@@ -1002,3 +1002,36 @@
   - target: 换位·随机
     mod: 1
   note: 负面配方
+- name: 折返卡
+  tier: 热斗
+  archetype: 移动
+  price: 5,000
+  timing: 主动
+  effect: 自己；本回合你第一次撞墙时，动量不归零，改为从可通行方向里重选并继续移动；第二次撞墙照常清零。
+  note: 把一次撞墙变成一次转弯；一回合只保一次。
+  refs:
+  - target: 改动量·动量
+    mod: 7
+- name: 换位链
+  tier: 大师
+  archetype: 移动
+  price: 7,000
+  timing: 主动
+  effect: 5 格内两名角色 A、B；你、A、B 三个块轮换：你到 B 原来的位置，B 到 A 原来的位置，A 到你的位置。朝向不变，不结算路面。
+  note: 一次动三个人；能把追兵和挡路的人一起换走。
+  refs:
+  - target: 换位
+    mod: 3
+- name: 预判卡
+  tier: 终末
+  archetype: 反制
+  price: 6,000
+  timing: 响应
+  effect: 一名对手使用卡时，秘密写下一个具体目标（一名角色、一块地、一栋建筑、一个格子，或「全场」/「自己」）；结算前如果这张卡的目标里有它，取消这张卡，你抽
+    1 张卡；猜错则这张卡照常结算。
+  note: 读人：猜中才成立，猜错白打。
+  refs:
+  - target: 改状态·解除
+    mod: 8
+  - target: 查看·一张
+    mod: 3
