@@ -63,7 +63,7 @@ def main():
     for a in names:
         print(f"| {a} | " + " | ".join("—" if a == b else str(list_dist(a, b)) for b in names) + " |")
 
-    errors, warnings = [], []
+    errors, related = [], []
     for i, a in enumerate(CARDS):
         for b in CARDS[i + 1:]:
             d = card_dist(a, b)
@@ -73,13 +73,13 @@ def main():
             if total == 0:
                 errors.append((a["name"], b["name"], x, y, z))
             elif total == 1 and z == 0:
-                warnings.append((a["name"], b["name"], x, y, z))
+                related.append((a["name"], b["name"], x, y, z))
 
-    print(f"\n## 卡片 3D 检查：{len(CARDS)} 张，错误 {len(errors)}，警告 {len(warnings)}")
+    print(f"\n## 卡片 3D 检查：{len(CARDS)} 张，错误 {len(errors)}，近邻 {len(related)}")
     for e in errors[:20]:
         print("ERROR", e)
-    for w in warnings[:20]:
-        print("WARN", w)
+    for w in related[:10]:
+        print("RELATED", w)
     if not errors:
         print("cards pass: no exact duplicate (effect, list, mod).")
 

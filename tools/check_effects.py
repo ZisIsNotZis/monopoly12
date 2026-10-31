@@ -9,7 +9,8 @@ NAMES = {e["name"] for e in EFF}
 unknown = []
 back = {e["name"]: [] for e in EFF}
 for c in CARDS:
-    for r in c.get("ref") or []:
+    refs = [x["target"] for x in (c.get("refs") or [])] if c.get("refs") else (c.get("ref") or [])
+    for r in refs:
         if r not in NAMES:
             unknown.append((c["name"], r))
         else:

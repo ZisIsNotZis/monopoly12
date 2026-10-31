@@ -226,7 +226,7 @@
   effect: 自己；抽 1 张卡，然后自己选 1 张弃掉（不做随机，萌新先学取舍）
   note: 萌新只留这一张组件卡做教学；三张换藏宝图
   refs:
-  - target: 改归属·单栋
+  - target: 抽卡·弃
     mod: 0
 - name: 传送卡
   tier: 标准
@@ -376,7 +376,7 @@
   effect: 5 格内对手；随机抽走目标一张手牌
   note: 抢关键卡
   refs:
-  - target: 抽卡
+  - target: 拾取
     mod: 0
 - name: 魔术卡
   tier: 标准
