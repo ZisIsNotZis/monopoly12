@@ -8,6 +8,11 @@ EFF = yaml.safe_load(open("docs/3_REQUIREMENT/effects.yaml", encoding="utf-8"))
 TIER = {"萌新": 0, "标准": 1, "热斗": 2, "大师": 3, "终末": 4}
 
 
+def price(r):
+    s = str(r.get("price", "0")).replace(",", "")
+    return int(s) if s.isdigit() else 0
+
+
 def components():
     adj = {e["name"]: set() for e in EFF}
     for e in EFF:
@@ -41,9 +46,7 @@ for r in rows:
         groups[comp.get(r["_ref"], r["_ref"])].append(r)
 
 for key, group in groups.items():
-    group.sort(key=lambda r: (TIER.get(r.get("tier"), 9),
-                              int(str(r.get("price", "0")).replace(",", "") or 0),
-                              r.get("name", "")))
+    group.sort(key=lambda r: (TIER.get(r.get("tier"), 9), price(r), r.get("name", "")))
     for i, r in enumerate(group):
         r["refs"] = [{"target": r["_ref"], "mod": i}]
         r.pop("_ref", None)

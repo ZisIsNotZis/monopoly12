@@ -237,7 +237,7 @@
   note: 逃跑、突袭
   refs:
   - target: 换块·传送
-    mod: 1
+    mod: 2
 - name: 传送门
   tier: 标准
   archetype: 移动
@@ -247,7 +247,7 @@
   note: 布一个自己的出入口
   refs:
   - target: 换块·传送
-    mod: 2
+    mod: 3
 - name: 转盘
   tier: 标准
   archetype: 移动
@@ -257,7 +257,7 @@
   note: 把对手埋的雷转到他脚下
   refs:
   - target: 换块·转盘
-    mod: 3
+    mod: 4
 - name: 混乱卡
   tier: 标准
   archetype: 移动
@@ -287,7 +287,7 @@
   note: 把对手推离岔口
   refs:
   - target: 换位
-    mod: 0
+    mod: 1
 - name: 换位卡
   tier: 标准
   archetype: 移动
@@ -297,7 +297,7 @@
   note: 钻进对手的收租区
   refs:
   - target: 换位
-    mod: 4
+    mod: 5
 - name: 涨价卡
   tier: 标准
   archetype: 经济
@@ -327,7 +327,7 @@
   note: 惩罚囤现金
   refs:
   - target: 改钱·中额
-    mod: 1
+    mod: 2
 - name: 均贫卡
   tier: 标准
   archetype: 经济
@@ -337,7 +337,7 @@
   note: 拉平差距
   refs:
   - target: 改钱·中额
-    mod: 0
+    mod: 1
 - name: 过路费卡
   tier: 标准
   archetype: 经济
@@ -505,7 +505,7 @@
   note: 单看是废牌；三张换冰封
   refs:
   - target: 改状态·跳过
-    mod: 1
+    mod: 2
 - name: 回收卡
   tier: 标准
   archetype: 组件
@@ -545,7 +545,7 @@
   note: 房子跟着新路走
   refs:
   - target: 换块·搬家
-    mod: 5
+    mod: 6
 - name: 改建卡
   tier: 热斗
   archetype: 地盘
@@ -593,7 +593,7 @@
   note: 落后时翻盘
   refs:
   - target: 改钱·中额
-    mod: 2
+    mod: 3
 - name: 辉煌卡
   tier: 热斗
   archetype: 经济
@@ -673,7 +673,7 @@
   note: 吃掉别人攥着的最后一角
   refs:
   - target: 改归属·整片
-    mod: 4
+    mod: 5
 - name: 铺路卡
   tier: 大师
   archetype: 地盘
@@ -693,7 +693,7 @@
   note: 把整栋拆小，躲开购地和拆迁
   refs:
   - target: 改状态·建筑降级
-    mod: 5
+    mod: 6
 - name: 断桥卡
   tier: 大师
   archetype: 地盘
@@ -733,7 +733,7 @@
   note: 把对手藏在存款里躲你的钱拖到地上，配合下一张牌
   refs:
   - target: 改钱·中额
-    mod: 3
+    mod: 4
 - name: 神眷卡
   tier: 大师
   archetype: 干扰
@@ -789,7 +789,7 @@
   note: 把飞弹、控制权、拆迁转给别人
   refs:
   - target: 改状态·建筑降级
-    mod: 6
+    mod: 7
 - name: 静默卡
   tier: 大师
   archetype: 反制
@@ -809,7 +809,7 @@
   note: 均势时一把翻盘，也可能一把出局
   refs:
   - target: 改钱·赌
-    mod: 4
+    mod: 5
 - name: 契约
   tier: 终末
   archetype: 经济
@@ -819,7 +819,7 @@
   note: 用未来的钱抢现在的地
   refs:
   - target: 改钱·赌
-    mod: 5
+    mod: 6
 - name: 末日钟
   tier: 终末
   archetype: 干扰
@@ -829,7 +829,7 @@
   note: 你楼少就敲钟，逼全场别再盖楼
   refs:
   - target: 改状态·建筑降级
-    mod: 7
+    mod: 8
 - name: 时间债
   tier: 终末
   archetype: 干扰
@@ -870,7 +870,7 @@
   note: 对称清场，谁的楼多谁疼
   refs:
   - target: 改状态·建筑降级
-    mod: 8
+    mod: 9
 - name: 回响卡
   tier: 终末
   archetype: 组件
@@ -881,3 +881,113 @@
   refs:
   - target: 回响
     mod: 0
+- name: 乌龟领域
+  tier: 大师
+  archetype: 合成
+  price: —
+  timing: 主动
+  effect: 以你所在格为中心 5×5；领域内所有角色掷骰只能掷出 1
+  refs:
+  - target: 领域
+    mod: 0
+  note: 合成卡
+- name: 燎原
+  tier: 大师
+  archetype: 合成
+  price: —
+  timing: 主动
+  effect: 所有对手建筑各降 2 层
+  refs:
+  - target: 改状态·建筑降级
+    mod: 5
+  note: 合成卡
+- name: 冰封
+  tier: 终末
+  archetype: 合成
+  price: —
+  timing: 主动
+  effect: 所有对手跳过 1 个回合
+  refs:
+  - target: 改状态·跳过
+    mod: 3
+  note: 合成卡
+- name: 藏宝图
+  tier: 大师
+  archetype: 合成
+  price: —
+  timing: 主动
+  effect: 选一块无主地面免费获得；或者挖 3 格虚空
+  refs:
+  - target: 改归属·单栋
+    mod: 4
+  note: 合成卡
+- name: 定身领域
+  tier: 大师
+  archetype: 合成
+  price: —
+  timing: 主动
+  effect: 领域内所有角色不能自选方向，从可通行方向里随机
+  refs:
+  - target: 领域
+    mod: 1
+  note: 合成卡
+- name: 爆破专家
+  tier: 大师
+  archetype: 合成
+  price: —
+  timing: 主动
+  effect: 全场每名角色各按地雷、炸药、定时炸弹的规则结算一次，全场被引爆的一次性路面块变回空路
+  refs:
+  - target: 触发
+    mod: 2
+  note: 合成卡
+- name: 经济危机
+  tier: 大师
+  archetype: 合成
+  price: —
+  timing: 主动
+  effect: 所有角色现金减半（包括自己）；这 3 天全场所有建筑停业
+  refs:
+  - target: 加持续·停业
+    mod: 2
+  note: 合成卡
+- name: 绝对防御
+  tier: 大师
+  archetype: 合成
+  price: —
+  timing: 主动
+  effect: 本回合你免疫所有负面效果
+  refs:
+  - target: 改状态·解除
+    mod: 5
+  note: 合成卡
+- name: 失控
+  tier: 标准
+  archetype: 负面
+  price: —
+  timing: 主动
+  effect: 你随机传送到一个可通行格，并随机失去一张手牌
+  refs:
+  - target: 换位·随机
+    mod: 0
+  note: 负面配方
+- name: 欠费
+  tier: 标准
+  archetype: 负面
+  price: —
+  timing: 主动
+  effect: 你支付 15,000 × 物价指数
+  refs:
+  - target: 改钱·中额
+    mod: 0
+  note: 负面配方
+- name: 迷航
+  tier: 标准
+  archetype: 负面
+  price: —
+  timing: 主动
+  effect: 你随机传送到一个可通行格，跳过下一个回合
+  refs:
+  - target: 改状态·跳过
+    mod: 1
+  note: 负面配方
