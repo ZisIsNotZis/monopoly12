@@ -66,7 +66,7 @@
     effect: 收租额外 +500；进入设施额外 +1,000
   - level: 中
     tier: 萌新
-    effect: 低 + 被交换时，交换者支付你 2,000
+    effect: 低 + 被交换时，交换者的动量设为 0
   - level: 高
     tier: 标准
     effect: 中 + 收租时抽 1 张卡
@@ -81,7 +81,7 @@
     effect: 被负面状态指定后抽 1 张卡；你的负面状态每结束 1 个，抽 1 张卡
   - level: 中
     tier: 标准
-    effect: 低 + 所有状态卡距离 ×2
+    effect: 低 + 你身上的每个负面状态，使你的租金 +20%
   - level: 高
     tier: 大师
     effect: 中 + 使用状态卡时，目标额外获得 1 天负面状态
@@ -93,14 +93,16 @@
   versions:
   - level: 低
     tier: 标准
-    effect: 所有正面状态持续时间 +3 天
+    effect: 自己回合外不能被卡指定
   - level: 中
     tier: 标准
-    effect: 低 + 自己回合外不能被卡指定
+    effect: 低 + 所有正面状态持续时间 +3 天
   - level: 高
     tier: 大师
-    effect: 中 + 被交换时，交换者获得 1 天负面状态
+    effect: 中 + 被交换时，交换者获得沉默 1 天
   refs:
+  - target: 改状态·护身
+    mod: 4
   - target: 加持续·状态
     mod: 0
 - name: 小丹尼
@@ -111,7 +113,7 @@
     effect: 免疫跳过回合；所有卡片距离 +1
   - level: 中
     tier: 标准
-    effect: 低 + 所有路面卡距离 ×2
+    effect: 低 + 你放置的路面块被对手触发时，你抽 1 张卡
   - level: 高
     tier: 标准
     effect: 中 + 被交换时，交换者动量 −1
@@ -156,13 +158,15 @@
     effect: 所有神仙附身时间 ×2
   - level: 中
     tier: 大师
-    effect: 低 + 被神仙附身时抽 1 张卡
+    effect: 低 + 每回合开始，你可以查看一名对手的 1 张随机手牌
   - level: 高
     tier: 大师
     effect: 中 + 使用路面卡时，额外抽 1 张卡
   refs:
-  - target: 抽卡
-    mod: 3
+  - target: 改状态·神仙
+    mod: 2
+  - target: 查看·一张
+    mod: 2
 - name: 千哥
   gender: 男
   versions:
@@ -171,10 +175,10 @@
     effect: 使用机器工人卡时 30% 获得一张工程车卡；使用工程车卡时 30% 获得一张机器工人卡
   - level: 中
     tier: 热斗
-    effect: 低 + 自己建造的建筑，建造费 −10%
+    effect: 低 + 你使用机器工人卡时，同一排的另一栋自己的建筑也升 1 层
   - level: 高
     tier: 大师
-    effect: 中 + 自己升级的建筑，升级费 −15%
+    effect: 中 + 你的机器工人卡和工程车卡距离无限
   refs:
   - target: 改状态·建筑升级
     mod: 0
@@ -189,7 +193,7 @@
     effect: 低 + 被交换时，每回合一次可以立刻换回来
   - level: 高
     tier: 大师
-    effect: 中 + 你的移动卡不能被反制卡、静默卡取消
+    effect: 中 + 你的移动卡不能被响应卡、静默卡取消
   refs:
   - target: 抽卡
     mod: 0
@@ -198,13 +202,13 @@
   versions:
   - level: 低
     tier: 热斗
-    effect: 使用移动卡时抽 1 张卡；使用响应卡时抽 1 张卡
+    effect: 你使用移动卡时抽 1 张卡；你的响应卡结算时抽 1 张卡
   - level: 中
     tier: 热斗
     effect: 低 + 每次卡片合成时额外抽 1 张卡
   - level: 高
     tier: 大师
-    effect: 中 + 每回合开始若手牌少于 3 张，抽 1 张
+    effect: 中 + 每回合开始，你可以弃 1 张手牌，抽 2 张卡
   refs:
   - target: 抽卡
     mod: 1
@@ -249,10 +253,12 @@
     effect: 低 + 你自己回合内失去卡片时也触发（自己抽 1 张卡）
   - level: 高
     tier: 终末
-    effect: 中 + 每有 1 名队友，手牌上限 +1
+    effect: 中 + 你的手牌上限 +2（每有一名队友再 +1）
   refs:
   - target: 抽卡
     mod: 6
+  - target: 改手牌上限
+    mod: 3
 - name: 莎拉公主
   gender: 女
   versions:
@@ -336,10 +342,10 @@
     effect: 兴奋：你收到的租金和你造成的爆炸伤害 +50%；你支付的强制付款也 +20%
   - level: 中
     tier: 终末
-    effect: 低 + 狂化：每 10 天，你收到的租金和你造成的爆炸伤害再 +10%，可累积
+    effect: 低 + 狂化：每 10 天，你收到的租金和你造成的爆炸伤害再 +10%，可累积，最多 +100%
   - level: 高
     tier: 终末
-    effect: 中 + 过载：你第一次破产时改为现金和存款归零、获得那笔付款等额的现金，继续游戏
+    effect: 中 + 过载：你第一次破产时，改为把现金和存款全部交给债主（不足则全交），然后获得 10,000 × 物价指数 现金，继续游戏
   refs:
   - target: 改钱·中额
     mod: 2
