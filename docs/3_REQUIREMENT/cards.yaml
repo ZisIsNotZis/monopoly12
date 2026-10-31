@@ -7,7 +7,7 @@
   note: 封住岔口入口
   refs:
   - target: 换块·路障
-    mod: 0
+    mod: 1
 - name: 香蕉皮
   tier: 萌新
   archetype: 移动
@@ -87,7 +87,7 @@
   note: 在必经之路上收钱
   refs:
   - target: 换块·收费
-    mod: 0
+    mod: 3
 - name: 梦游卡
   tier: 萌新
   archetype: 干扰
@@ -117,7 +117,7 @@
   note: 埋雷
   refs:
   - target: 换块·陷阱
-    mod: 1
+    mod: 2
 - name: 炸药卡
   tier: 萌新
   archetype: 干扰
@@ -237,7 +237,7 @@
   note: 逃跑、突袭
   refs:
   - target: 换块·传送
-    mod: 0
+    mod: 1
 - name: 传送门
   tier: 标准
   archetype: 移动
@@ -247,7 +247,7 @@
   note: 布一个自己的出入口
   refs:
   - target: 换块·传送
-    mod: 1
+    mod: 2
 - name: 转盘
   tier: 标准
   archetype: 移动
@@ -257,7 +257,7 @@
   note: 把对手埋的雷转到他脚下
   refs:
   - target: 换块·转盘
-    mod: 0
+    mod: 3
 - name: 混乱卡
   tier: 标准
   archetype: 移动
@@ -297,7 +297,7 @@
   note: 钻进对手的收租区
   refs:
   - target: 换位
-    mod: 1
+    mod: 4
 - name: 涨价卡
   tier: 标准
   archetype: 经济
@@ -377,7 +377,7 @@
   note: 抢关键卡
   refs:
   - target: 拾取
-    mod: 0
+    mod: 1
 - name: 魔术卡
   tier: 标准
   archetype: 经济
@@ -387,7 +387,7 @@
   note: 把对手攒的牌摊平，多出来的一张归你
   refs:
   - target: 抽卡
-    mod: 1
+    mod: 2
 - name: 定时炸弹
   tier: 标准
   archetype: 干扰
@@ -397,7 +397,7 @@
   note: 追着人跑
   refs:
   - target: 换块·陷阱
-    mod: 2
+    mod: 4
 - name: 放狗卡
   tier: 标准
   archetype: 干扰
@@ -405,7 +405,9 @@
   timing: 主动
   effect: 5 格内空路；空路 → 狗；进入者住院 3 天，狗随即变成 NPC 跑走
   note: 在必经之路放一条狗
-  refs: []
+  refs:
+  - target: 召唤
+    mod: 0
 - name: 夺神卡
   tier: 标准
   archetype: 状态
@@ -523,7 +525,7 @@
   note: 抢对手的最后一角
   refs:
   - target: 改归属·单栋
-    mod: 2
+    mod: 1
 - name: 换屋卡
   tier: 热斗
   archetype: 地盘
@@ -533,7 +535,7 @@
   note: 用边角换对方的核心，不付市价
   refs:
   - target: 改归属·单栋
-    mod: 4
+    mod: 3
 - name: 搬家卡
   tier: 热斗
   archetype: 地盘
@@ -543,7 +545,7 @@
   note: 房子跟着新路走
   refs:
   - target: 换块·搬家
-    mod: 0
+    mod: 5
 - name: 改建卡
   tier: 热斗
   archetype: 地盘
@@ -561,7 +563,7 @@
   note: 买够不到的第二排
   refs:
   - target: 改归属·单栋
-    mod: 3
+    mod: 2
 - name: 整地卡
   tier: 热斗
   archetype: 地盘
@@ -581,7 +583,7 @@
   note: 把一级建筑塞进别人的配方，顺便回血
   refs:
   - target: 改归属·单栋
-    mod: 1
+    mod: 0
 - name: 均富卡
   tier: 热斗
   archetype: 经济
@@ -621,7 +623,7 @@
   note: 连锁
   refs:
   - target: 触发
-    mod: 0
+    mod: 1
 - name: 量子飞弹
   tier: 热斗
   archetype: 干扰
@@ -671,7 +673,7 @@
   note: 吃掉别人攥着的最后一角
   refs:
   - target: 改归属·整片
-    mod: 0
+    mod: 4
 - name: 铺路卡
   tier: 大师
   archetype: 地盘
@@ -721,7 +723,7 @@
   note: 用一手废牌换对手的关键牌
   refs:
   - target: 抽卡
-    mod: 2
+    mod: 3
 - name: 挤兑卡
   tier: 大师
   archetype: 经济
@@ -761,7 +763,7 @@
   note: 打断所有人
   refs:
   - target: 改状态·住院·长
-    mod: 0
+    mod: 3
 - name: 灾祸卡
   tier: 大师
   archetype: 结构
@@ -807,7 +809,7 @@
   note: 均势时一把翻盘，也可能一把出局
   refs:
   - target: 改钱·赌
-    mod: 0
+    mod: 4
 - name: 契约
   tier: 终末
   archetype: 经济
@@ -817,7 +819,7 @@
   note: 用未来的钱抢现在的地
   refs:
   - target: 改钱·赌
-    mod: 1
+    mod: 5
 - name: 末日钟
   tier: 终末
   archetype: 干扰
@@ -848,7 +850,7 @@
   note: 提前十回合封掉一整条街，逼所有人绕路
   refs:
   - target: 改状态·住院·长
-    mod: 1
+    mod: 4
 - name: 绿化卡
   tier: 终末
   archetype: 结构

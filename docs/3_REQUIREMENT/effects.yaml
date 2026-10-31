@@ -16,6 +16,7 @@
   effect: ≥20,000；立即
   ref:
   - 改钱·中额
+  - 改钱·赌
   note: 一次能改变排名；破产边缘
 - name: 改钱·赌
   tier: 终末
@@ -28,6 +29,7 @@
   effect: 1–3 天
   ref:
   - 改状态·住院·长
+  - 改状态·入狱
   note: 短痛，可恢复；拖一回合
 - name: 改状态·住院·长
   tier: 热斗
@@ -44,32 +46,27 @@
 - name: 改状态·跳过
   tier: 热斗
   effect: 1 回合
-  ref:
-  - 改状态·住院·短
+  ref: []
   note: 跳过但不扣血；抢节奏
 - name: 改状态·动量
   tier: 萌新
   effect: ±1–3
-  ref:
-  - 改动量·动量
+  ref: []
   note: 只改移动，不改钱；拖慢追兵
 - name: 改状态·建筑降级
   tier: 萌新–终末
   effect: 1 层 / 多栋
-  ref:
-  - 改状态·建筑升级
+  ref: []
   note: 只降级，不换主人；削高楼层
 - name: 改状态·建筑升级
   tier: 萌新–终末
   effect: 1 层 / 多栋
-  ref:
-  - 改状态·建筑降级
+  ref: []
   note: 只升不降，补高楼；补层
 - name: 改状态·解除
   tier: 标准
   effect: 移除 1 个 / 全部
-  ref:
-  - 改状态·住院·短
+  ref: []
   note: 解除而不是施加；解围
 - name: 改归属·单栋
   tier: 热斗
@@ -87,6 +84,7 @@
   tier: 萌新
   effect: 空路→路障；动量 0
   ref:
+  - 换块·收费
   - 换块·陷阱
   note: 不伤人，只封路；封岔口
 - name: 换块·收费
@@ -94,18 +92,21 @@
   effect: 空路→收费站；向主人付钱
   ref:
   - 换块·路障
+  - 换块·陷阱
   note: 不封路，改现金流；必经之路收钱
 - name: 换块·陷阱
   tier: 萌新
   effect: 空路→地雷/炸药；付钱+状态
   ref:
   - 换块·路障
+  - 换块·收费
   note: 第一次真伤；埋雷
 - name: 换块·传送
   tier: 标准
   effect: 空路→传送门；远程换位
   ref:
   - 换块·搬家
+  - 换位
   note: 改位置，不改归属；布出入口
 - name: 换块·搬家
   tier: 热斗
@@ -116,81 +117,69 @@
 - name: 改动量·动量
   tier: 萌新
   effect: ±1–12
-  ref:
-  - 改状态·动量
+  ref: []
   note: 立即改本次移动；精确落点
 - name: 改朝向
   tier: 萌新
   effect: 设/反/随机
-  ref:
-  - 改动量·动量
+  ref: []
   note: 改方向，不改距离；单行道、混乱
 - name: 加持续·涨价
   tier: 标准
   effect: 租金 ×2；N 天
-  ref:
-  - 加持续·停业
+  ref: []
   note: 提高收入，不封路；收租回合前抬价
 - name: 加持续·停业
   tier: 标准
   effect: 租金 0；N 天
-  ref:
-  - 加持续·涨价
+  ref: []
   note: 断现金流；压死对手
 - name: 加持续·封口
   tier: 大师
   effect: 不能用卡；本回合
-  ref:
-  - 加持续·停业
+  ref: []
   note: 封的是行动，不是钱；先封口再连出
 - name: 抽卡
   tier: 萌新
   effect: 1–3 张
   ref:
-  - 查看
-  - 弃卡
+  - 抽卡·弃
+  - 拾取
   note: 拿资源；补手牌
 - name: 弃卡
   tier: 萌新
   effect: 1–3 张
-  ref:
-  - 抽卡
+  ref: []
   note: 掉资源；打断组合
 - name: 查看
   tier: 标准
   effect: 1 张 / 全部
-  ref:
-  - 抽卡
+  ref: []
   note: 只给信息，不给牌；读对手
 - name: 增块·路
   tier: 大师
   effect: 虚空→路面
-  ref:
-  - 删块
+  ref: []
   note: 开路，不改归属；接近中央
 - name: 删块
   tier: 大师
   effect: 路面→虚空
-  ref:
-  - 增块·路
+  ref: []
   note: 断路，可能断自己；切断捷径
 - name: 领域
   tier: 大师
   effect: 5×5；永久
-  ref:
-  - 加持续·封口
+  ref: []
   note: 区域规则，不是单点；改一块地盘的规则
 - name: 回收
   tier: 标准
   effect: 从弃牌堆取 1 张
-  ref:
-  - 抽卡
+  ref: []
   note: 拿回旧牌，不是新牌；二次利用
 - name: 回响
   tier: 大师
   effect: 下一张卡结算两次
-  ref:
-  - 回收
+  ref: []
   note: 放大一张，不是拿牌；连招爆发
 - name: 换块·转盘
   tier: 标准
@@ -207,50 +196,79 @@
 - name: 加持续·收费
   tier: 标准
   effect: 过路费 ×N；N 天
-  ref:
-  - 加持续·涨价
+  ref: []
   note: 只改收费，不改租金；让别人替你修路
 - name: 改状态·神仙
   tier: 萌新
   effect: 附身/送走/转移
-  ref:
-  - 改状态·解除
+  ref: []
   note: 管神仙，不管人；抢神
 - name: 加持续·状态
   tier: 标准
   effect: 状态剩余 ±N 天
-  ref:
-  - 改状态·解除
+  ref: []
   note: 改持续时间，不改状态本身；延长好神/加刑
 - name: 改状态·护身
   tier: 标准
   effect: 免一次负面
-  ref:
-  - 改状态·解除
+  ref: []
   note: 预防，不是事后解除；保关键回合
 - name: 改状态·残疾
   tier: 萌新
   effect: 骰子 −1 / 动量 −1
-  ref:
-  - 改状态·动量
+  ref: []
   note: 改骰子数，不改单次动量；拖慢
 - name: 触发
   tier: 热斗
   effect: 引爆/启动
-  ref:
-  - 改状态·建筑降级
+  ref: []
   note: 不直接结算，先触发已存在的；连锁
 - name: 抽卡·弃
   tier: 标准
   effect: 抽 N 张，然后随机弃 N 张
   ref:
   - 抽卡
-  - 弃卡
+  - 拾取
   note: 净手牌不变，换的是牌的质量
 - name: 拾取
   tier: 标准
   effect: 从一名对手手里随机拿走 1 张
   ref:
-  - 抽卡
-  - 弃卡
+  - 抽卡·弃
   note: 你拿，对手失去
+- name: 召唤
+  tier: 标准
+  effect: 生成一个单位或块
+  ref:
+  - 触发
+  note: 生命周期动作，不是内容动作
+- name: 住院·区域
+  tier: 热斗
+  effect: 一片区域内的角色都住院
+  ref:
+  - 改状态·住院·短
+  note: 单点 vs 区域
+- name: 换位·随机
+  tier: 热斗
+  effect: 和随机一个角色换位
+  ref:
+  - 换位
+  note: 随机 vs 自选
+- name: 换位·自选
+  tier: 大师
+  effect: 和自选的一个角色或块换位
+  ref:
+  - 换位
+  note: 随机 vs 自选
+- name: 查看·一张
+  tier: 标准
+  effect: 看一张手牌
+  ref:
+  - 查看
+  note: 一张 vs 全部
+- name: 查看·全部
+  tier: 大师
+  effect: 看全部手牌
+  ref:
+  - 查看
+  note: 一张 vs 全部
