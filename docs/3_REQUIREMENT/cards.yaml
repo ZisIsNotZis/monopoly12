@@ -4,760 +4,840 @@
   price: 1,500
   timing: 主动
   effect: 5 格内路面格；空路 → 路障；进入时动量设为 0
-  ref:
-  - 换块·路障
   note: 封住岔口入口
+  refs:
+  - target: 换块·路障
+    mod: 0
 - name: 香蕉皮
   tier: 萌新
   archetype: 移动
   price: 1,500
   timing: 主动
   effect: 5 格内路面格；空路 → 香蕉皮；进入时动量 +1
-  ref:
-  - 改动量·动量
   note: 把人推进雷区
+  refs:
+  - target: 改动量·动量
+    mod: 0
 - name: 果冻墙
   tier: 萌新
   archetype: 移动
   price: 2,000
   timing: 主动
   effect: 5 格内路面格；空路 → 果冻；进入时朝向反转、动量设为 2
-  ref:
-  - 改朝向
   note: 让追兵往回走
+  refs:
+  - target: 改朝向
+    mod: 1
 - name: 单行道
   tier: 萌新
   archetype: 移动
   price: 2,000
   timing: 主动
   effect: 5 格内路面格；空路 → 箭头；进入时朝向 = 箭头方向
-  ref:
-  - 改朝向
   note: 把一条路改成一去不回
+  refs:
+  - target: 改朝向
+    mod: 0
 - name: 转向卡
   tier: 萌新
   archetype: 移动
   price: 2,000
   timing: 主动
   effect: 5 格内角色；朝向改为指定方向；若前方不可通行，他下一次移动当场撞墙
-  ref:
-  - 改朝向
   note: 白扔对手一整次骰子
+  refs:
+  - target: 改朝向
+    mod: 2
 - name: 停留卡
   tier: 萌新
   archetype: 移动
   price: 2,500
   timing: 主动
   effect: 5 格内角色；目标获得停留：跳过一次移动，仍可行动
-  ref:
-  - 改动量·动量
   note: 把对手钉在岔口前
+  refs:
+  - target: 改动量·动量
+    mod: 1
 - name: 超级骰子
   tier: 萌新
   archetype: 移动
   price: 3,000
   timing: 主动
   effect: 自己；本回合动量自己定，0–12（选 0 就是原地不动，直接进入结算）
-  ref:
-  - 改动量·动量
   note: 精确落点，也用来原地停手
+  refs:
+  - target: 改动量·动量
+    mod: 3
 - name: 遥控骰子
   tier: 萌新
   archetype: 移动
   price: 2,500
   timing: 主动
   effect: 自己；本回合每颗骰子都按指定点数算
-  ref:
-  - 改动量·动量
   note: 在多点地图上控制距离
+  refs:
+  - target: 改动量·动量
+    mod: 2
 - name: 收费站卡
   tier: 萌新
   archetype: 地盘
   price: 3,000
   timing: 主动
   effect: 5 格内一块空路；空路 → 收费站；你成为这块路面的主人
-  ref:
-  - 换块·收费
   note: 在必经之路上收钱
+  refs:
+  - target: 换块·收费
+    mod: 0
 - name: 梦游卡
   tier: 萌新
   archetype: 干扰
   price: 2,500
   timing: 主动
   effect: 5 格内对手；目标获得梦游：跳过回合
-  ref:
-  - 改状态·跳过
   note: 便宜地拖住领跑者
+  refs:
+  - target: 改状态·跳过
+    mod: 0
 - name: 飞弹卡
   tier: 萌新
   archetype: 干扰
   price: 5,000
   timing: 主动
   effect: 5 格内角色；角色住院 3 天
-  ref:
-  - 改状态·住院·短
   note: 一手打人，比梦游多一天
+  refs:
+  - target: 改状态·住院·短
+    mod: 0
 - name: 地雷卡
   tier: 萌新
   archetype: 干扰
   price: 3,000
   timing: 主动
   effect: 5 格内路面格；空路 → 地雷；进入时支付配置金额 × 物价指数，然后住院 2 天
-  ref:
-  - 换块·陷阱
   note: 埋雷
+  refs:
+  - target: 换块·陷阱
+    mod: 1
 - name: 炸药卡
   tier: 萌新
   archetype: 干扰
   price: 1,500
   timing: 主动
   effect: 5 格内路面格；空路 → 炸药；进入时支付配置金额 × 物价指数，然后住院 1 天
-  ref:
-  - 换块·陷阱
   note: 便宜的路障
+  refs:
+  - target: 换块·陷阱
+    mod: 0
 - name: 请神卡
   tier: 萌新
   archetype: 干扰
   price: 2,500
   timing: 主动
   effect: 最近的、当前档位及以下的神仙；请来最近的神仙
-  ref:
-  - 改状态·神仙
   note: 抢神仙
+  refs:
+  - target: 改状态·神仙
+    mod: 1
 - name: 送神卡
   tier: 萌新
   archetype: 干扰
   price: 2,000
   timing: 主动
   effect: 5 格内角色；送走身上的神仙或定时炸弹
-  ref:
-  - 改状态·神仙
   note: 解围
+  refs:
+  - target: 改状态·神仙
+    mod: 0
 - name: 卸轮卡
   tier: 萌新
   archetype: 干扰
   price: 2,000
   timing: 主动
   effect: 5 格内角色；目标获得残疾：骰子数 −1，最低 1（单骰载具没有效果）
-  ref:
-  - 改状态·残疾
   note: 让对手的汽车、火箭白升级
+  refs:
+  - target: 改状态·残疾
+    mod: 0
 - name: 净化卡
   tier: 萌新
   archetype: 状态
   price: 3,000
   timing: 主动
   effect: 自己；移除自己三个槽里的所有状态
-  ref:
-  - 改状态·解除
   note: 用一次净化换掉神，也换掉病
+  refs:
+  - target: 改状态·解除
+    mod: 0
 - name: 续命卡
   tier: 萌新
   archetype: 状态
   price: 2,500
   timing: 主动
   effect: 自己；自己身上一个状态的剩余时间 +2 天
-  ref:
-  - 加持续·状态
   note: 让好神仙多待两天
+  refs:
+  - target: 加持续·状态
+    mod: 1
 - name: 加刑卡
   tier: 萌新
   archetype: 状态
   price: 2,500
   timing: 主动
   effect: 5 格内角色；目标身上一个负面状态的剩余时间 +2 天
-  ref:
-  - 加持续·状态
   note: 让对手多蹲两天
+  refs:
+  - target: 加持续·状态
+    mod: 0
 - name: 护身符卡
   tier: 萌新
   archetype: 状态
   price: 2,500
   timing: 主动
   effect: 自己；获得护身符：免一次负面状态，触发后消失
-  ref:
-  - 改状态·护身
   note: 提前买一张保险，等对手出手
+  refs:
+  - target: 改状态·护身
+    mod: 0
 - name: 工程车卡
   tier: 萌新
   archetype: 结构
   price: 3,500
   timing: 主动
   effect: 5 格内建筑；建筑降 1 层
-  ref:
-  - 改状态·建筑降级
   note: 拆对手一层
+  refs:
+  - target: 改状态·建筑降级
+    mod: 0
 - name: 机器工人卡
   tier: 萌新
   archetype: 结构
   price: 3,000
   timing: 主动
   effect: 5 格内己方建筑；建筑加 1 层
-  ref:
-  - 改状态·建筑升级
   note: 补自己的层
+  refs:
+  - target: 改状态·建筑升级
+    mod: 0
 - name: 罗盘碎片
   tier: 萌新
   archetype: 组件
   price: 1,500
   timing: 主动
   effect: 自己；抽 1 张卡，然后自己选 1 张弃掉（不做随机，萌新先学取舍）
-  ref:
-  - 改归属·单栋
   note: 萌新只留这一张组件卡做教学；三张换藏宝图
+  refs:
+  - target: 改归属·单栋
+    mod: 0
 - name: 传送卡
   tier: 标准
   archetype: 移动
   price: 3,000
   timing: 主动
   effect: 角色；和传送门四邻中的一块可通行块换位
-  ref:
-  - 换块·传送
   note: 逃跑、突袭
+  refs:
+  - target: 换块·传送
+    mod: 0
 - name: 传送门
   tier: 标准
   archetype: 移动
   price: 3,000
   timing: 主动
   effect: 自己的一块空路；空路 → 传送门
-  ref:
-  - 换块·传送
   note: 布一个自己的出入口
+  refs:
+  - target: 换块·传送
+    mod: 1
 - name: 转盘
   tier: 标准
   archetype: 移动
   price: 3,000
   timing: 主动
   effect: 5 格内路面格；空路 → 转盘；进入时四邻路面顺时针轮转一格
-  ref:
-  - 换块·转盘
   note: 把对手埋的雷转到他脚下
+  refs:
+  - target: 换块·转盘
+    mod: 0
 - name: 混乱卡
   tier: 标准
   archetype: 移动
   price: 3,000
   timing: 主动
   effect: 5 格内角色；目标获得混乱：不能自选方向，从可通行方向里随机
-  ref:
-  - 改朝向
   note: 打乱落点计划
+  refs:
+  - target: 改朝向
+    mod: 3
 - name: 乌龟卡
   tier: 标准
   archetype: 移动
   price: 2,000
   timing: 主动
   effect: 5 格内角色；目标动量固定为 1
-  ref:
-  - 改状态·动量
   note: 拖慢领跑者
+  refs:
+  - target: 改状态·动量
+    mod: 1
 - name: 推一把
   tier: 标准
   archetype: 移动
   price: 2,500
   timing: 主动
   effect: 5 格内角色；目标和正前方的块交换一格，不结算路面效果
-  ref:
-  - 换位
   note: 把对手推离岔口
+  refs:
+  - target: 换位
+    mod: 0
 - name: 换位卡
   tier: 标准
   archetype: 移动
   price: 4,000
   timing: 主动
   effect: 5 格内角色；和目标角色交换位置，双方朝向不变
-  ref:
-  - 换位
   note: 钻进对手的收租区
+  refs:
+  - target: 换位
+    mod: 1
 - name: 涨价卡
   tier: 标准
   archetype: 经济
   price: 4,000
   timing: 主动
   effect: 5 格内自己的一条排；这排建筑租金 ×2
-  ref:
-  - 加持续·涨价
   note: 收租回合前抬价
+  refs:
+  - target: 加持续·涨价
+    mod: 0
 - name: 停业卡
   tier: 标准
   archetype: 经济
   price: 4,000
   timing: 主动
   effect: 5 格内对手的一条排；这排建筑停业，不收租
-  ref:
-  - 加持续·停业
   note: 断对手现金流
+  refs:
+  - target: 加持续·停业
+    mod: 0
 - name: 征税卡
   tier: 标准
   archetype: 经济
   price: 4,000
   timing: 主动
   effect: 全场对手；每名对手支付你其现金的 5%（最低 5,000，最高 20,000）
-  ref:
-  - 改钱·中额
   note: 惩罚囤现金
+  refs:
+  - target: 改钱·中额
+    mod: 1
 - name: 均贫卡
   tier: 标准
   archetype: 经济
   price: 3,000
   timing: 主动
   effect: 5 格内角色；两人现金取平均
-  ref:
-  - 改钱·中额
   note: 拉平差距
+  refs:
+  - target: 改钱·中额
+    mod: 0
 - name: 过路费卡
   tier: 标准
   archetype: 经济
   price: 3,000
   timing: 主动
   effect: 自己；自己的收费站费用 ×3
-  ref:
-  - 加持续·收费
   note: 让别人替你修路
+  refs:
+  - target: 加持续·收费
+    mod: 0
 - name: 免费卡
   tier: 标准
   archetype: 经济
   price: 2,500
   timing: 响应
   effect: 自己；取消一次 10,000 以上的强制付款
-  ref:
-  - 改状态·解除
   note: 保命
+  refs:
+  - target: 改状态·解除
+    mod: 2
 - name: 查账卡
   tier: 标准
   archetype: 经济
   price: 2,000
   timing: 主动
   effect: 5 格内对手；查看目标手牌
-  ref:
-  - 查看
   note: 情报
+  refs:
+  - target: 查看
+    mod: 0
 - name: 拾取卡
   tier: 标准
   archetype: 经济
   price: 3,000
   timing: 主动
   effect: 5 格内对手；随机抽走目标一张手牌
-  ref:
-  - 抽卡
   note: 抢关键卡
+  refs:
+  - target: 抽卡
+    mod: 0
 - name: 魔术卡
   tier: 标准
   archetype: 经济
   price: 3,000
   timing: 主动
   effect: 5 格内角色；两人手牌合并洗牌，然后各抽到张数相等；多出来的一张归你
-  ref:
-  - 抽卡
   note: 把对手攒的牌摊平，多出来的一张归你
+  refs:
+  - target: 抽卡
+    mod: 1
 - name: 定时炸弹
   tier: 标准
   archetype: 干扰
   price: 4,000
   timing: 主动
   effect: 5 格内路面格；空路 → 定时炸弹；进入者被缠，30 步后爆炸
-  ref:
-  - 换块·陷阱
   note: 追着人跑
+  refs:
+  - target: 换块·陷阱
+    mod: 2
 - name: 放狗卡
   tier: 标准
   archetype: 干扰
   price: 3,000
   timing: 主动
   effect: 5 格内空路；空路 → 狗；进入者住院 3 天，狗随即变成 NPC 跑走
-  ref: []
   note: 在必经之路放一条狗
+  refs: []
 - name: 夺神卡
   tier: 标准
   archetype: 状态
   price: 4,000
   timing: 主动
   effect: 5 格内角色；把目标身上的神仙转移到自己身上
-  ref:
-  - 改状态·神仙
   note: 抢走别人的神
+  refs:
+  - target: 改状态·神仙
+    mod: 2
 - name: 状态引爆
   tier: 标准
   archetype: 状态
   price: 3,500
   timing: 主动
   effect: 5 格内角色；移除目标身上所有负面状态，每移除一个，目标住院 1 天
-  ref:
-  - 改状态·住院·短
   note: 把对手攒下的刑期一次性兑现
+  refs:
+  - target: 改状态·住院·短
+    mod: 1
 - name: 交换状态卡
   tier: 标准
   archetype: 状态
   price: 6,000
   timing: 主动
   effect: 5 格内角色；和目标交换三个槽的全部状态
-  ref: []
   note: 把炸弹换给别人，把神换给自己
+  refs: []
 - name: 无懈卡
   tier: 标准
   archetype: 反制
   price: 3,000
   timing: 响应
   effect: 自己；免一次入狱或住院
-  ref:
-  - 改状态·解除
   note: 保住关键回合
+  refs:
+  - target: 改状态·解除
+    mod: 3
 - name: 转移卡
   tier: 标准
   archetype: 反制
   price: 3,000
   timing: 响应
   effect: 自己；把入狱、住院或一次 10,000 以上的强制付款转给另一名角色
-  ref:
-  - 改状态·解除
   note: 嫁祸
+  refs:
+  - target: 改状态·解除
+    mod: 4
 - name: 同命卡
   tier: 标准
   archetype: 反制
   price: 2,000
   timing: 响应
   effect: 自己；被梦游或飞弹指定时，把同一效果反弹给使用者
-  ref:
-  - 改状态·解除
   note: 反制干扰
+  refs:
+  - target: 改状态·解除
+    mod: 1
 - name: 反制卡
   tier: 标准
   archetype: 反制
   price: 4,500
   timing: 响应
   effect: 自己；取消一张以你为目标的卡
-  ref:
-  - 改状态·建筑降级
   note: 反制控制权、拆迁、换位
+  refs:
+  - target: 改状态·建筑降级
+    mod: 2
 - name: 乌龟步
   tier: 标准
   archetype: 组件
   price: 1,000
   timing: 主动
   effect: 自己；本回合你所有骰子只能掷出 1
-  ref:
-  - 改状态·动量
   note: 单看是废牌；三张换乌龟领域
+  refs:
+  - target: 改状态·动量
+    mod: 0
 - name: 火种
   tier: 标准
   archetype: 组件
   price: 1,000
   timing: 主动
   effect: 自己；本回合你的动量 −2
-  ref:
-  - 改状态·建筑降级
   note: 单看是废牌；三张换燎原
+  refs:
+  - target: 改状态·建筑降级
+    mod: 1
 - name: 冰晶
   tier: 标准
   archetype: 组件
   price: 1,000
   timing: 主动
   effect: 自己；你获得冰冻（动量 0）
-  ref:
-  - 改状态·跳过
   note: 单看是废牌；三张换冰封
+  refs:
+  - target: 改状态·跳过
+    mod: 1
 - name: 回收卡
   tier: 标准
   archetype: 组件
   price: 2,000
   timing: 主动
   effect: 自己；从弃牌堆取回一张卡，放进手牌
-  ref:
-  - 回收
   note: 把用完的关键牌捞回来
+  refs:
+  - target: 回收
+    mod: 0
 - name: 购地卡
   tier: 热斗
   archetype: 地盘
   price: 3,000
   timing: 主动
   effect: 四邻地面/建筑；按市价强制买下
-  ref:
-  - 改归属·单栋
   note: 抢对手的最后一角
+  refs:
+  - target: 改归属·单栋
+    mod: 2
 - name: 换屋卡
   tier: 热斗
   archetype: 地盘
   price: 5,000
   timing: 主动
   effect: 自己的建筑 + 对手同图纸建筑；两栋互换归属，等级不变
-  ref:
-  - 改归属·单栋
   note: 用边角换对方的核心，不付市价
+  refs:
+  - target: 改归属·单栋
+    mod: 4
 - name: 搬家卡
   tier: 热斗
   archetype: 地盘
   price: 3,500
   timing: 主动
   effect: 自己的一栋建筑；收起来，放到自己同形状的空地面上
-  ref:
-  - 换块·搬家
   note: 房子跟着新路走
+  refs:
+  - target: 换块·搬家
+    mod: 0
 - name: 改建卡
   tier: 热斗
   archetype: 地盘
   price: 3,000
   timing: 主动
   effect: 自己的一栋建筑；换成同形状的另一张图纸
-  ref: []
   note: 住宅改商业，租金换类型
+  refs: []
 - name: 圈地卡
   tier: 热斗
   archetype: 地盘
   price: 5,000
   timing: 主动
   effect: 5 格内地面；买下 2×2 内所有地面，不管是否相邻
-  ref:
-  - 改归属·单栋
   note: 买够不到的第二排
+  refs:
+  - target: 改归属·单栋
+    mod: 3
 - name: 整地卡
   tier: 热斗
   archetype: 地盘
   price: 3,000
   timing: 主动
   effect: 5 格内虚空；虚空 → 地面
-  ref:
-  - 增块·路
   note: 造一块能盖房的地
+  refs:
+  - target: 增块·路
+    mod: 0
 - name: 强卖卡
   tier: 热斗
   archetype: 地盘
   price: 3,000
   timing: 主动
   effect: 5 格内自己的一栋建筑；按市价强制卖给一名对手；对手付现金，付不出就不能卖
-  ref:
-  - 改归属·单栋
   note: 把一级建筑塞进别人的配方，顺便回血
+  refs:
+  - target: 改归属·单栋
+    mod: 1
 - name: 均富卡
   tier: 热斗
   archetype: 经济
   price: 5,000
   timing: 主动
   effect: 全场；所有人现金取平均
-  ref:
-  - 改钱·中额
   note: 落后时翻盘
+  refs:
+  - target: 改钱·中额
+    mod: 2
 - name: 辉煌卡
   tier: 热斗
   archetype: 经济
   price: 10,000
   timing: 主动
   effect: 自己所有建筑；己方租金 ×2
-  ref:
-  - 加持续·涨价
   note: 后期爆发
+  refs:
+  - target: 加持续·涨价
+    mod: 1
 - name: 窘困卡
   tier: 热斗
   archetype: 经济
   price: 10,000
   timing: 主动
   effect: 对手所有建筑；对手建筑停业
-  ref:
-  - 加持续·停业
   note: 一次压死
+  refs:
+  - target: 加持续·停业
+    mod: 1
 - name: 启动卡
   tier: 热斗
   archetype: 干扰
   price: 2,500
   timing: 主动
   effect: 5 格内区域；区域内的雷一起爆：区内所有角色各按地雷、炸药、定时炸弹的规则结算一次，被引爆的一次性路面块变回空路
-  ref:
-  - 触发
   note: 连锁
+  refs:
+  - target: 触发
+    mod: 0
 - name: 量子飞弹
   tier: 热斗
   archetype: 干扰
   price: 8,000
   timing: 主动
   effect: 5 格内一格；区域内对手住院 5 天，并引爆区域内所有地雷、炸药、定时炸弹
-  ref:
-  - 改状态·住院·短
   note: 清场
+  refs:
+  - target: 改状态·住院·短
+    mod: 2
 - name: 怪兽卡
   tier: 热斗
   archetype: 结构
   price: 5,000
   timing: 主动
   effect: 5 格内对手的一条排；这排建筑各降 1 层
-  ref:
-  - 改状态·建筑降级
   note: 拆一整排
+  refs:
+  - target: 改状态·建筑降级
+    mod: 3
 - name: 拆迁卡
   tier: 热斗
   archetype: 结构
   price: 6,000
   timing: 主动
   effect: 5 格内建筑；整栋建筑拆掉，格子变回地面
-  ref:
-  - 改状态·建筑降级
   note: 拆联排核心
+  refs:
+  - target: 改状态·建筑降级
+    mod: 4
 - name: 挖掘卡
   tier: 大师
   archetype: 地盘
   price: 3,000
   timing: 主动
   effect: 5 格内贴路虚空；虚空 → 路面
-  ref:
-  - 增块·路
   note: 开一条新路
+  refs:
+  - target: 增块·路
+    mod: 1
 - name: 控制权卡
   tier: 大师
   archetype: 地盘
   price: 8,000
   timing: 主动
   effect: 一张图纸的形状；自己占超过一半就买断其余，并立刻按图纸盖房
-  ref:
-  - 改归属·整片
   note: 吃掉别人攥着的最后一角
+  refs:
+  - target: 改归属·整片
+    mod: 0
 - name: 铺路卡
   tier: 大师
   archetype: 地盘
   price: 5,000
   timing: 主动
   effect: 5 格内虚空；直线 3 格虚空 → 路面
-  ref:
-  - 增块·路
   note: 快速接近中央巨构
+  refs:
+  - target: 增块·路
+    mod: 2
 - name: 拆分卡
   tier: 大师
   archetype: 地盘
   price: 4,000
   timing: 主动
   effect: 5 格内自己的一栋建筑；按配方拆回组件，组件等级都等于原等级
-  ref:
-  - 改状态·建筑降级
   note: 把整栋拆小，躲开购地和拆迁
+  refs:
+  - target: 改状态·建筑降级
+    mod: 5
 - name: 断桥卡
   tier: 大师
   archetype: 地盘
   price: 4,000
   timing: 主动
   effect: 5 格内路面；路面 → 虚空
-  ref:
-  - 删块
   note: 切断捷径，把追兵隔在对岸；也可能切断自己
+  refs:
+  - target: 删块
+    mod: 0
 - name: 虚空倒灌
   tier: 大师
   archetype: 地盘
   price: 5,000
   timing: 主动
   effect: 5 格内一格路面；以这一格为中心的直线 5 格路面变成虚空，站在上面的角色被推到最近的可通行格；到你的下一个回合开始时全部变回路面
-  ref:
-  - 删块
   note: 临时切断一整条路
+  refs:
+  - target: 删块
+    mod: 1
 - name: 换手卡
   tier: 大师
   archetype: 经济
   price: 4,000
   timing: 主动
   effect: 5 格内角色；和目标交换全部手牌
-  ref:
-  - 抽卡
   note: 用一手废牌换对手的关键牌
+  refs:
+  - target: 抽卡
+    mod: 2
 - name: 挤兑卡
   tier: 大师
   archetype: 经济
   price: 4,000
   timing: 主动
   effect: 5 格内角色；目标的存款全部转为现金；这笔钱不再得利息，也可以被征税、均贫、拾取
-  ref:
-  - 改钱·中额
   note: 把对手藏在存款里躲你的钱拖到地上，配合下一张牌
+  refs:
+  - target: 改钱·中额
+    mod: 3
 - name: 神眷卡
   tier: 大师
   archetype: 干扰
   price: 10,000
   timing: 主动
   effect: 任一在场神仙；无视当前附身对象，直接请来一位当前档位及以下的神仙
-  ref:
-  - 改状态·神仙
   note: 抢关键神仙
+  refs:
+  - target: 改状态·神仙
+    mod: 3
 - name: 时停卡
   tier: 大师
   archetype: 状态
   price: 5,000
   timing: 主动
   effect: 5 格内角色；目标身上所有状态的剩余时间暂停 3 天
-  ref:
-  - 加持续·状态
   note: 把炸弹永远挂在他身上，或者把自己的神永远留住
+  refs:
+  - target: 加持续·状态
+    mod: 2
 - name: 急速弹卡
   tier: 大师
   archetype: 结构
   price: 10,000
   timing: 主动
   effect: 所有对手；每人住院 3 天，所在格建筑降 1 层
-  ref:
-  - 改状态·住院·长
   note: 打断所有人
+  refs:
+  - target: 改状态·住院·长
+    mod: 0
 - name: 灾祸卡
   tier: 大师
   archetype: 结构
   price: 10,000
   timing: 主动
   effect: 对手所有建筑；所有对手建筑降 4 层
-  ref: []
   note: 一次拆平
+  refs: []
 - name: 遥控劫持
   tier: 大师
   archetype: 反制
   price: 3,500
   timing: 响应
   effect: 一名使用遥控骰子卡的角色；秘密指定 1–6；他的遥控骰子按你指定的点数结算，结算前他不知道被改过，也不知道是谁改的
-  ref: []
   note: 让对手的精确落点变成你的选择
+  refs: []
 - name: 反间卡
   tier: 大师
   archetype: 反制
   price: 4,500
   timing: 响应
   effect: 一张以你为目标的卡；秘密把这张卡的目标改成另一名合法角色；原使用者不知道
-  ref:
-  - 改状态·建筑降级
   note: 把飞弹、控制权、拆迁转给别人
+  refs:
+  - target: 改状态·建筑降级
+    mod: 6
 - name: 静默卡
   tier: 大师
   archetype: 反制
   price: 5,000
   timing: 主动
   effect: 自己；本回合内，除你以外的任何人不能使用卡片
-  ref:
-  - 加持续·封口
   note: 先封口，再连续出牌
+  refs:
+  - target: 加持续·封口
+    mod: 0
 - name: 赌命卡
   tier: 终末
   archetype: 经济
   price: 3,000
   timing: 主动
   effect: 自己；押上当前现金的一半：掷 1 颗骰，4–6 双倍返还，1–3 全部失去
-  ref:
-  - 改钱·赌
   note: 均势时一把翻盘，也可能一把出局
+  refs:
+  - target: 改钱·赌
+    mod: 0
 - name: 契约
   tier: 终末
   archetype: 经济
   price: 5,000
   timing: 主动
   effect: 自己；立刻获得当前现金 2 倍的现金；10 天后支付这笔钱的 1.2 倍，付不出就破产
-  ref:
-  - 改钱·赌
   note: 用未来的钱抢现在的地
+  refs:
+  - target: 改钱·赌
+    mod: 1
 - name: 末日钟
   tier: 终末
   archetype: 干扰
   price: 6,000
   timing: 主动
   effect: 全场；从你的下一个回合开始数 5 天；这期间每有 1 栋建筑建成或升级，到期就多降 1 层；到期时全场所有建筑先降 2 层（包括自己的）
-  ref:
-  - 改状态·建筑降级
   note: 你楼少就敲钟，逼全场别再盖楼
+  refs:
+  - target: 改状态·建筑降级
+    mod: 7
 - name: 时间债
   tier: 终末
   archetype: 干扰
   price: 6,000
   timing: 主动
   effect: 自己；本回合动量 +12；接下来两个自己的回合开始时二选一：跳过本回合的移动（仍可行动），或者支付 30,000 × 物价指数免掉这一次
-  ref:
-  - 改动量·动量
   note: 用未来换现在；来不及还，就拿钱还
+  refs:
+  - target: 改动量·动量
+    mod: 4
 - name: 末日预言
   tier: 终末
   archetype: 干扰
@@ -765,33 +845,37 @@
   timing: 主动
   effect: 5 格内一个地面块；以目标地面块所在的地块群确定街道（引擎 5.3）；从你的下一个回合开始数 10 天；到期时，这条街道上的所有角色住院 10
     天，然后弃掉这张卡
-  ref:
-  - 改状态·住院·长
   note: 提前十回合封掉一整条街，逼所有人绕路
+  refs:
+  - target: 改状态·住院·长
+    mod: 1
 - name: 绿化卡
   tier: 终末
   archetype: 结构
   price: 10,000
   timing: 主动
   effect: 全场；清掉所有路面效果和神仙，包括自己的
-  ref:
-  - 删块
   note: 把棋盘洗干净，谁都别想留后手
+  refs:
+  - target: 删块
+    mod: 2
 - name: 地震
   tier: 终末
   archetype: 结构
   price: 8,000
   timing: 主动
   effect: 全场；全图所有建筑降 5 层，包括自己的
-  ref:
-  - 改状态·建筑降级
   note: 对称清场，谁的楼多谁疼
+  refs:
+  - target: 改状态·建筑降级
+    mod: 8
 - name: 回响卡
   tier: 终末
   archetype: 组件
   price: 6,000
   timing: 主动
   effect: 自己；你使用的下一张卡结算两次，然后回响结束
-  ref:
-  - 加持续·涨价
   note: 把一张大牌变成两张：两发拆迁、两次辉煌
+  refs:
+  - target: 加持续·涨价
+    mod: 2

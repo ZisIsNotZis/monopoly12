@@ -34,7 +34,8 @@ def main():
             for r in group:
                 if r["archetype"] != arch:
                     continue
-                ref = "、".join(r.get("ref") or []) or "—"
+                refs = [x["target"] for x in (r.get("refs") or [])]
+                ref = "、".join(refs) or "—"
                 out.append(f"| {r['name']} | {r['price']} | {r['timing']} | {r['effect']} | {ref} | {r.get('note','')} |")
             out.append("")
     open(OUT, "w", encoding="utf-8").write("\n".join(out) + "\n")
