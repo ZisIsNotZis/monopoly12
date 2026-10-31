@@ -108,33 +108,33 @@
 
 每种内容只回答一个核心问题，其余细节在它自己的文件里。类型选错，后面的功夫全废。
 
-**路面块**问“走过的人被改了什么”。它只能改路过的状态，不能改停下的结算；它会被换位推走，所以适合一次性的陷阱和流动的收费，不适合固定的资产。见 `3_REQUIREMENT/roads.md`。
+**路面块**问“走过的人被改了什么”。它只能改路过的状态，不能改停下的结算；它会被换位推走，所以适合一次性的陷阱和流动的收费，不适合固定的资产。见 `3_REQUIREMENT/generated/roads.md`。
 
-**设施**问“路过的人愿意为什么付钱”。它是路面上的可选服务，不是强制结算；它靠价格和位置赚钱。见 `3_REQUIREMENT/places.md`。
+**设施**问“路过的人愿意为什么付钱”。它是路面上的可选服务，不是强制结算；它靠价格和位置赚钱。见 `3_REQUIREMENT/generated/places.md`。
 
-**事件块**问“不在这格停下会怎样”。它在停下时结算四邻，可以被躲开；适合“躲不开会很难受”的惩罚和“专门来一次”的遭遇。见 `3_REQUIREMENT/events.md`。
+**事件块**问“不在这格停下会怎样”。它在停下时结算四邻，可以被躲开；适合“躲不开会很难受”的惩罚和“专门来一次”的遭遇。见 `3_REQUIREMENT/generated/events.md`。
 
-**NPC** 问“它替谁动、动完变成什么”。它只有事件态和移动态，只做换位和落脚，不产生新结算；会动的东西只能做成 NPC。见 `3_REQUIREMENT/events.md`。
+**NPC** 问“它替谁动、动完变成什么”。它只有事件态和移动态，只做换位和落脚，不产生新结算；会动的东西只能做成 NPC。见 `3_REQUIREMENT/generated/events.md`。
 
-**神仙**问“它让玩家多一个什么主动”。它是事件，能变 NPC，一队一个，每档五个，一局只上一部分。见 `3_REQUIREMENT/gods.md`。
+**神仙**问“它让玩家多一个什么主动”。它是事件，能变 NPC，一队一个，每档五个，一局只上一部分。见 `3_REQUIREMENT/generated/gods.md`。
 
-**随机事件**问“它给这一局加什么意外”。它从池子里抽，每档五条。见 `3_REQUIREMENT/random-events.md`。
+**随机事件**问“它给这一局加什么意外”。它从池子里抽，每档五条。见 `3_REQUIREMENT/generated/random-events.md`。
 
-**占卜**问“它把什么信息变成什么选择”。它是容器与池子，条件、效果、随机事件分开。见 `3_REQUIREMENT/divination-conditions.md`、`3_REQUIREMENT/divination-effects.md`。
+**占卜**问“它把什么信息变成什么选择”。它是容器与池子，条件、效果、随机事件分开。见 `3_REQUIREMENT/generated/divination-conditions.md`、`3_REQUIREMENT/generated/divination-effects.md`。
 
-**地面**问“这块地能盖什么”。它是地基，不参与换位，收租，可以被买。见 `3_REQUIREMENT/grounds.md`。
+**地面**问“这块地能盖什么”。它是地基，不参与换位，收租，可以被买。见 `3_REQUIREMENT/generated/grounds.md`。
 
-**建筑**问“它怎么把一块地变成资产”。它按图纸建，按配方合，合成有损，等级按组件最低算，交易单位是整栋；合成不是升级。见 `3_REQUIREMENT/buildings.md`。
+**建筑**问“它怎么把一块地变成资产”。它按图纸建，按配方合，合成有损，等级按组件最低算，交易单位是整栋；合成不是升级。见 `3_REQUIREMENT/generated/buildings.md`。
 
-**角色**问“它给玩家一个什么被动”。它有三个版本，档位单调不减，一局同一强度档。见 `3_REQUIREMENT/characters.md`。
+**角色**问“它给玩家一个什么被动”。它有三个版本，档位单调不减，一局同一强度档。见 `3_REQUIREMENT/generated/characters.md`。
 
-**载具**问“它改动量和撞墙响应中的哪一个”。它不能改换位，一档一个。见 `3_REQUIREMENT/vehicles.md`。
+**载具**问“它改动量和撞墙响应中的哪一个”。它不能改换位，一档一个。见 `3_REQUIREMENT/generated/vehicles.md`。
 
-**状态**问“它临时关掉或打开哪个选择”。它不分档，必须有出口。见 `3_REQUIREMENT/status.md`。
+**状态**问“它临时关掉或打开哪个选择”。它不分档，必须有出口。见 `3_REQUIREMENT/generated/status.md`。
 
 **卡片**问“它在哪个时机改变哪个选择”。它分即时、持续、响应三类，动词封闭，合成改变交易单位。见 `3_REQUIREMENT/generated/cards.md`。
 
-**地图**问“这一局的签名机制是什么”。它是元素的合集，档位等于最高元素，每档三张。见 `3_REQUIREMENT/maps.md`。
+**地图**问“这一局的签名机制是什么”。它是元素的合集，档位等于最高元素，每档三张。见 `3_REQUIREMENT/generated/maps.md`。
 
 ## 6. 档位与平衡
 

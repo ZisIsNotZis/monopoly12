@@ -80,11 +80,11 @@
 | 块 | 可通行 | 规则 |
 |---|---|---|
 | **虚空块** | 否 | 可以被挖成路面块或地面块。 |
-| **路面块** | 是 | 角色进入时结算。设施也是路面块。清单见 `3_REQUIREMENT/roads.md`、`3_REQUIREMENT/places.md`。 |
-| **地面块** | 否 | 可以买、可以盖房。清单见 `3_REQUIREMENT/grounds.md`。 |
-| **建筑块** | 否 | 按图纸建，按配方合。清单见 `3_REQUIREMENT/buildings.md`。 |
-| **事件块** | 否 | 只在移动结束时结算。清单见 `3_REQUIREMENT/events.md`。 |
-| **角色块** | 是 | 参赛者，有朝向。会被交换；部分角色的技能在被交换时触发。清单见 `3_REQUIREMENT/characters.md`。 |
+| **路面块** | 是 | 角色进入时结算。设施也是路面块。清单见 `3_REQUIREMENT/generated/roads.md`、`3_REQUIREMENT/generated/places.md`。 |
+| **地面块** | 否 | 可以买、可以盖房。清单见 `3_REQUIREMENT/generated/grounds.md`。 |
+| **建筑块** | 否 | 按图纸建，按配方合。清单见 `3_REQUIREMENT/generated/buildings.md`。 |
+| **事件块** | 否 | 只在移动结束时结算。清单见 `3_REQUIREMENT/generated/events.md`。 |
+| **角色块** | 是 | 参赛者，有朝向。会被交换；部分角色的技能在被交换时触发。清单见 `3_REQUIREMENT/generated/characters.md`。 |
 
 ### 5.1 建筑块占多格
 
@@ -123,7 +123,7 @@
 ## 7. 一个回合
 
 1. **回合开始**：拿回合基本收入；弃牌到手牌上限。
-2. **状态跳过**：如果角色处于“跳过回合”的状态（清单见 `3_REQUIREMENT/status.md`），跳过第 3–6 步，直接进入第 7 步。
+2. **状态跳过**：如果角色处于“跳过回合”的状态（清单见 `3_REQUIREMENT/generated/status.md`），跳过第 3–6 步，直接进入第 7 步。
 3. **行动**：使用手牌。顺序随意。
 4. **掷骰**：得到动量。掷骰之后行动阶段立即结束。
 5. **移动**（第 8 节）。
@@ -167,7 +167,7 @@
 
 ### 8.4 载具
 
-- 载具决定本回合掷几颗骰子，以及撞墙时动量怎么变。清单见 `3_REQUIREMENT/vehicles.md`。
+- 载具决定本回合掷几颗骰子，以及撞墙时动量怎么变。清单见 `3_REQUIREMENT/generated/vehicles.md`。
 - 撞墙响应每回合最多生效一次。同一次移动里第二次撞墙，一律把动量设为 0。
 - 这条限制解决一个死循环：2×2 的四格全是路面块，每格恰好有两个正交相邻的可通行格，四个格互为拐角。会加动量的载具每拐一个角加 1、每走一步减 1，净变化为 0，永远出不来。限制生效次数后，第二次撞墙就清零，移动结束。
 - 载具只影响撞墙。路面块的效果照常生效。
@@ -234,7 +234,7 @@
 - NPC 进入路面块时，不结算。
 - 一次性路面块结算后变回空路；永久路面块不因结算消失，但同样会被换位推走。
 - **路面块可以有主人。** 主人由放置它的效果或地图指定；没有主人的路面块不收费，也不属于任何人。路面所有权本身不产生效果，只在具体路面块（如收费站）向主人付钱时被引用。
-- 具体哪些路面块、哪些设施、各自什么效果，见 `3_REQUIREMENT/roads.md` 和 `3_REQUIREMENT/places.md`。
+- 具体哪些路面块、哪些设施、各自什么效果，见 `3_REQUIREMENT/generated/roads.md` 和 `3_REQUIREMENT/generated/places.md`。
 
 ### 11.2 路面块能做什么
 
@@ -272,7 +272,7 @@
 - 1×1，不可通行，没有朝向。
 - 有归属，或者无主。
 - 可以买、可以盖、可以被强制买卖。
-- 特殊地面在盖房时触发一次，然后变成普通地面块。清单见 `3_REQUIREMENT/grounds.md`。
+- 特殊地面在盖房时触发一次，然后变成普通地面块。清单见 `3_REQUIREMENT/generated/grounds.md`。
 
 ### 12.2 买地
 
@@ -282,14 +282,14 @@
 
 ### 12.3 建造
 
-- 建筑按图纸建。图纸写明形状、建造费、基础租金、最高等级，清单见 `3_REQUIREMENT/buildings.md`。
+- 建筑按图纸建。图纸写明形状、建造费、基础租金、最高等级，清单见 `3_REQUIREMENT/generated/buildings.md`。
 - 建造时，角色所在格必须与图纸形状中的至少一格正交相邻；并且图纸形状的所有格子都属于自己、且没有建筑。
 - 建好后，这些格子全部变成同一块建筑块。
 - 形状不需要是矩形：图纸可以占非矩形的格子，空出来的格子仍是空地面。
 
 ### 12.4 合成
 
-一组建筑按固定配方**自动**合成一栋更大的建筑，配方见 `3_REQUIREMENT/buildings.md`。组件数量由配方写定，通常是两个。
+一组建筑按固定配方**自动**合成一栋更大的建筑，配方见 `3_REQUIREMENT/generated/buildings.md`。组件数量由配方写定，通常是两个。
 
 1. 组件必须属于同一队伍，且都已经建成。
 2. 组件的格子必须正好拼成目标形状。
@@ -359,7 +359,7 @@
 
 ### 14.1 事件
 
-事件块不可通行，只在移动结束时结算。事件可以是永久事件，也可以是可离开事件。清单见 `3_REQUIREMENT/events.md`；其中有一类事件的效果单独成表，见 `3_REQUIREMENT/gods.md`。
+事件块不可通行，只在移动结束时结算。事件可以是永久事件，也可以是可离开事件。清单见 `3_REQUIREMENT/generated/events.md`；其中有一类事件的效果单独成表，见 `3_REQUIREMENT/generated/gods.md`。
 
 ### 14.2 NPC
 
@@ -387,7 +387,7 @@ NPC 有两种形态：
 
 ### 14.5 NPC 的行动模式
 
-NPC 只会用下面四种模式之一。每个会跑的事件在 `3_REQUIREMENT/events.md` 里指定它用哪种模式、在什么时机。
+NPC 只会用下面四种模式之一。每个会跑的事件在 `3_REQUIREMENT/generated/events.md` 里指定它用哪种模式、在什么时机。
 
 | 模式 | 触发时机 | 行动 |
 |---|---|---|
@@ -492,17 +492,17 @@ NPC 只会用下面四种模式之一。每个会跑的事件在 `3_REQUIREMENT/
 
 | 内容 | 文件 |
 |---|---|
-| 路面块 | `3_REQUIREMENT/roads.md` |
-| 地面块与特殊地面 | `3_REQUIREMENT/grounds.md` |
-| 建筑图纸与合成配方 | `3_REQUIREMENT/buildings.md` |
-| 公共建筑（设施） | `3_REQUIREMENT/places.md` |
-| 事件块 | `3_REQUIREMENT/events.md` |
-| 随机事件表 | `3_REQUIREMENT/random-events.md` |
-| 占卜屋效果表 | `3_REQUIREMENT/divination-effects.md` |
-| 占卜屋对象条件表 | `3_REQUIREMENT/divination-conditions.md` |
-| 神仙 | `3_REQUIREMENT/gods.md` |
-| 角色 | `3_REQUIREMENT/characters.md` |
-| 载具 | `3_REQUIREMENT/vehicles.md` |
-| 状态 | `3_REQUIREMENT/status.md` |
-| 地图 | `3_REQUIREMENT/maps.md` |
+| 路面块 | `3_REQUIREMENT/generated/roads.md` |
+| 地面块与特殊地面 | `3_REQUIREMENT/generated/grounds.md` |
+| 建筑图纸与合成配方 | `3_REQUIREMENT/generated/buildings.md` |
+| 公共建筑（设施） | `3_REQUIREMENT/generated/places.md` |
+| 事件块 | `3_REQUIREMENT/generated/events.md` |
+| 随机事件表 | `3_REQUIREMENT/generated/random-events.md` |
+| 占卜屋效果表 | `3_REQUIREMENT/generated/divination-effects.md` |
+| 占卜屋对象条件表 | `3_REQUIREMENT/generated/divination-conditions.md` |
+| 神仙 | `3_REQUIREMENT/generated/gods.md` |
+| 角色 | `3_REQUIREMENT/generated/characters.md` |
+| 载具 | `3_REQUIREMENT/generated/vehicles.md` |
+| 状态 | `3_REQUIREMENT/generated/status.md` |
+| 地图 | `3_REQUIREMENT/generated/maps.md` |
 | 卡片 | `3_REQUIREMENT/generated/cards.md` |

@@ -13,6 +13,7 @@ FILES = {
     "events": "事件", "random-events": "随机事件",
     "divination-effects": "占卜效果", "divination-conditions": "占卜条件",
     "buildings": "建筑", "gods": "神仙", "vehicles": "载具", "maps": "地图",
+    "characters": "角色", "status": "状态",
 }
 
 

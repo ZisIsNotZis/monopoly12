@@ -5,7 +5,8 @@ from collections import defaultdict
 
 R = "docs/3_REQUIREMENT/"
 STEMS = ["roads", "places", "grounds", "events", "random-events",
-         "divination-effects", "buildings", "gods", "vehicles"]
+         "divination-effects", "buildings", "gods", "vehicles",
+         "characters", "status"]
 TIER = {"萌新": 0, "标准": 1, "热斗": 2, "大师": 3, "终末": 4}
 
 for stem in STEMS:
