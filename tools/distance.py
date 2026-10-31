@@ -1,22 +1,28 @@
 #!/usr/bin/env python3
-"""List distance matrix, effect graph distance, and 3D card distance check."""
-import yaml
+"""List matrix, effect graph distance, and 3D check across all migrated lists."""
+import os
 from collections import deque
+import yaml
 
 R = "docs/3_REQUIREMENT/"
 AXES = {"acquisition": 6, "trigger": 1, "duration": 2, "cost": 3, "info": 1}
 LISTS = {x["name"]: x for x in yaml.safe_load(open(R + "lists.yaml", encoding="utf-8"))}
 EFF = yaml.safe_load(open(R + "effects.yaml", encoding="utf-8"))
-CARDS = yaml.safe_load(open(R + "cards.yaml", encoding="utf-8"))
-ENAMES = {e["name"] for e in EFF}
+FILES = {
+    "cards": "卡", "roads": "路面", "places": "设施", "grounds": "地面",
+    "events": "事件", "random-events": "随机事件",
+    "divination-effects": "占卜效果", "divination-conditions": "占卜条件",
+    "buildings": "建筑", "gods": "神仙", "vehicles": "载具", "maps": "地图",
+}
 
 
 def list_dist(a, b):
+    if a == b:
+        return 0
     A, B = LISTS[a], LISTS[b]
     return sum(w for k, w in AXES.items() if A[k] != B[k])
 
 
-# effect graph
 adj = {e["name"]: set() for e in EFF}
 for e in EFF:
     for r in e.get("ref") or []:
@@ -24,30 +30,38 @@ for e in EFF:
             adj[e["name"]].add(r)
             adj[r].add(e["name"])
 
-
-def eff_dist(a, b):
-    if a == b:
-        return 0
-    if a not in adj or b not in adj:
-        return 99
-    q, seen = deque([(a, 0)]), {a}
+EDIST = {}
+for a in adj:
+    dist = {a: 0}
+    q = deque([a])
     while q:
-        n, d = q.popleft()
+        n = q.popleft()
         for m in adj[n]:
-            if m == b:
-                return d + 1
-            if m not in seen:
-                seen.add(m)
-                q.append((m, d + 1))
-    return 99
+            if m not in dist:
+                dist[m] = dist[n] + 1
+                q.append(m)
+    for b, d in dist.items():
+        EDIST[(a, b)] = d
 
 
-def card_dist(a, b):
+def load():
+    items = []
+    for stem, lname in FILES.items():
+        p = f"{R}{stem}.yaml"
+        if not os.path.exists(p):
+            continue
+        for r in yaml.safe_load(open(p, encoding="utf-8")):
+            r["_list"] = lname
+            items.append(r)
+    return items
+
+
+def item_dist(a, b):
     best = None
     for ra in a.get("refs") or []:
         for rb in b.get("refs") or []:
-            x = eff_dist(ra["target"], rb["target"])
-            y = list_dist("卡", "卡")
+            x = EDIST.get((ra["target"], rb["target"]), 99)
+            y = list_dist(a["_list"], b["_list"])
             z = abs(int(ra.get("mod", 0)) - int(rb.get("mod", 0)))
             cand = (x + y + z, x, y, z)
             if best is None or cand < best:
@@ -63,25 +77,23 @@ def main():
     for a in names:
         print(f"| {a} | " + " | ".join("—" if a == b else str(list_dist(a, b)) for b in names) + " |")
 
+    items = load()
     errors, related = [], []
-    for i, a in enumerate(CARDS):
-        for b in CARDS[i + 1:]:
-            d = card_dist(a, b)
+    for i, a in enumerate(items):
+        for b in items[i + 1:]:
+            d = item_dist(a, b)
             if not d:
                 continue
             total, x, y, z = d
             if total == 0:
-                errors.append((a["name"], b["name"], x, y, z))
+                errors.append((a["_list"], a["name"], b["_list"], b["name"]))
             elif total == 1 and z == 0:
-                related.append((a["name"], b["name"], x, y, z))
+                related.append((a["_list"], a["name"], b["_list"], b["name"]))
 
-    print(f"\n## 卡片 3D 检查：{len(CARDS)} 张，错误 {len(errors)}，近邻 {len(related)}")
-    for e in errors[:20]:
+    print(f"\n## 3D 检查：{len(items)} 条，错误 {len(errors)}，近邻 {len(related)}")
+    for e in errors[:30]:
         print("ERROR", e)
-    for w in related[:10]:
-        print("RELATED", w)
-    if not errors:
-        print("cards pass: no exact duplicate (effect, list, mod).")
+    print("cards pass" if not errors else "fix the errors above")
 
 
 if __name__ == "__main__":
