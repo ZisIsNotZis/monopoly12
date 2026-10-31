@@ -1,5 +1,5 @@
-> 生成物，可复用。用途：给每个 `docs/content/` 枚举文件派一个独立 worker，做「正确性 + 出彩」审查。
-> 如果设计原则 `docs/3_REQUIREMENT-design.md` 或引擎 `docs/3_REQUIREMENT.md` 改了，这份简报要跟着改。
+> 生成物，可复用。用途：给每个 `docs/3_REQUIREMENT/` 枚举文件派一个独立 worker，做「正确性 + 出彩」审查。
+> 如果设计原则 `docs/3_REQUIREMENT/design.md` 或引擎 `docs/3_REQUIREMENT/engine.md` 改了，这份简报要跟着改。
 
 # Monopoly 12 内容审查简报
 
@@ -7,10 +7,10 @@
 
 ## 必读
 
-- `docs/3_REQUIREMENT-design.md`（设计原则，方法）
-- `docs/3_REQUIREMENT.md`（引擎，规则）
+- `docs/3_REQUIREMENT/design.md`（设计原则，方法）
+- `docs/3_REQUIREMENT/engine.md`（引擎，规则）
 - 你被分配的文件
-- 需要交叉核对时，读相邻的 `docs/content/` 文件
+- 需要交叉核对时，读相邻的 `docs/3_REQUIREMENT/` 文件
 
 ## 第一遍：正确性（快速，不是重点）
 

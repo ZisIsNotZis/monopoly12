@@ -1,6 +1,6 @@
 # Monopoly 12 卡表
 
-> 从 `docs/data/cards.yaml` 生成。合成、框架、删卡记录见 `cards-rules.md`。
+> 从 `cards.yaml` 生成。合成、框架、删卡记录见 `../cards-rules.md`。
 
 ## 萌新
 

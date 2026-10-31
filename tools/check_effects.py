@@ -2,8 +2,8 @@
 """Validate library refs and print backlinks. No semantic distance: that is a design judgement."""
 import yaml
 
-EFF = yaml.safe_load(open("docs/data/effects.yaml", encoding="utf-8"))
-CARDS = yaml.safe_load(open("docs/data/cards.yaml", encoding="utf-8"))
+EFF = yaml.safe_load(open("docs/3_REQUIREMENT/effects.yaml", encoding="utf-8"))
+CARDS = yaml.safe_load(open("docs/3_REQUIREMENT/cards.yaml", encoding="utf-8"))
 NAMES = {e["name"] for e in EFF}
 
 unknown = []
