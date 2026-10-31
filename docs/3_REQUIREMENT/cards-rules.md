@@ -1,5 +1,7 @@
 # 卡牌规则
 
+> 卡面数据（名字、档位、效果、引用）在 `cards.yaml` / `generated/cards.md`；这里的表只用于配方和规则。
+
 > 合成、框架、删卡记录。卡表来源于 `docs/3_REQUIREMENT/cards.yaml`。
 
 ## 六、合成系统
