@@ -1,31 +1,41 @@
 #!/usr/bin/env python3
-"""Validate library refs and print backlinks. No semantic distance: that is a design judgement."""
+"""Validate refs and print backlinks across all lists."""
+import os
 import yaml
 
-EFF = yaml.safe_load(open("docs/3_REQUIREMENT/effects.yaml", encoding="utf-8"))
-CARDS = yaml.safe_load(open("docs/3_REQUIREMENT/cards.yaml", encoding="utf-8"))
+R = "docs/3_REQUIREMENT/"
+EFF = yaml.safe_load(open(R + "effects.yaml", encoding="utf-8"))
 NAMES = {e["name"] for e in EFF}
+FILES = {
+    "cards": "卡", "roads": "路面", "places": "设施", "grounds": "地面",
+    "events": "事件", "random-events": "随机事件",
+    "divination-effects": "占卜效果", "divination-conditions": "占卜条件",
+    "buildings": "建筑", "gods": "神仙", "vehicles": "载具", "maps": "地图",
+    "characters": "角色", "status": "状态",
+}
 
-unknown = []
-back = {e["name"]: [] for e in EFF}
-for c in CARDS:
-    refs = [x["target"] for x in (c.get("refs") or [])] if c.get("refs") else (c.get("ref") or [])
-    for r in refs:
-        if r not in NAMES:
-            unknown.append((c["name"], r))
+rows = []
+for stem, lname in FILES.items():
+    p = R + stem + ".yaml"
+    if os.path.exists(p):
+        for r in yaml.safe_load(open(p, encoding="utf-8")):
+            r["_list"] = lname
+            rows.append(r)
+
+unknown, back = [], {e["name"]: [] for e in EFF}
+for r in rows:
+    for ref in r.get("refs") or []:
+        t = ref["target"]
+        if t not in NAMES:
+            unknown.append((r["_list"], r["name"], t))
         else:
-            back[r].append(c)
+            back[t].append(r)
 
-print(f"effects: {len(EFF)}, cards: {len(CARDS)}")
+print(f"effects: {len(EFF)}, items: {len(rows)}")
 print("unknown refs:", unknown or "none")
-orphan = [k for k, v in back.items() if not v]
-print("orphan effects:", orphan or "none")
-
-print("\n## 反向引用（同一效果下的卡）")
+print("orphan effects:", [k for k, v in back.items() if not v] or "none")
+print("\n## 反向引用")
 for e in EFF:
-    cards = back[e["name"]]
-    if not cards:
-        continue
-    print(f"\n### {e['name']}（{e['tier']}）")
-    for c in cards:
-        print(f"- {c['name']}（{c['tier']}，{c['price']}，{c['timing']}）：{c['note']}")
+    if back[e["name"]]:
+        names = "、".join(f"{x['_list']}:{x['name']}" for x in back[e["name"]][:8])
+        print(f"- {e['name']}：{names}")
