@@ -94,6 +94,8 @@ def main():
     print(f"\n## 3D 检查：{len(items)} 条，错误 {len(errors)}，近邻 {len(related)}")
     for e in errors[:30]:
         print("ERROR", e)
+    for r in related[:60]:
+        print("RELATED", r)
     print("cards pass" if not errors else "fix the errors above")
 
 

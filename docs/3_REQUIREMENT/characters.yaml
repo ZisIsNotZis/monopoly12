@@ -11,8 +11,8 @@
     tier: 热斗
     effect: 中 + 你身上的每个正面状态，使你的租金再 +10%
   refs:
-  - target: 改钱·中额
-    mod: 1
+  - target: 加持续·涨价
+    mod: 0
 - name: 阿土伯
   gender: 男
   versions:
@@ -100,7 +100,9 @@
   - level: 高
     tier: 大师
     effect: 中 + 被交换时，交换者获得 1 天负面状态
-  refs: []
+  refs:
+  - target: 加持续·状态
+    mod: 0
 - name: 小丹尼
   gender: 男
   versions:
@@ -143,7 +145,9 @@
   - level: 高
     tier: 大师
     effect: 中 + 被交换时，交换者获得停留 1 天
-  refs: []
+  refs:
+  - target: 加持续·状态
+    mod: 1
 - name: 忍太郎
   gender: 男
   versions:
@@ -321,7 +325,9 @@
   - level: 高
     tier: 终末
     effect: 中 + 疯狂触手：使用非拾取卡的主动卡时，30% 获得 1 张拾取卡
-  refs: []
+  refs:
+  - target: 改状态·护身
+    mod: 0
 - name: 小熊
   gender: 男
   versions:

@@ -272,3 +272,31 @@
   ref:
   - 查看
   note: 一张 vs 全部
+- name: 拆除
+  tier: 大师
+  effect: 整栋建筑 → 地面
+  ref:
+  - 改状态·建筑降级
+  note: 按整栋算，不按层；拆掉的是资产，不是等级
+- name: 改股价
+  tier: 热斗
+  effect: 股价 ×N / −50% / +100%
+  ref:
+  - 改钱·大额
+  note: 只动证券市值，不动现金
+- name: 改物价
+  tier: 终末
+  effect: 物价指数 ±0.3；永久
+  ref: []
+  note: 改的是全场所有金额的乘数
+- name: 改骰子
+  tier: 标准
+  effect: 骰子数 ±N
+  ref:
+  - 改状态·残疾
+  note: 改每回合能掷几颗，不改单颗点数
+- name: 改手牌上限
+  tier: 大师
+  effect: 手牌上限 ±N
+  ref: []
+  note: 改容量，不改抽牌

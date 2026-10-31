@@ -24,7 +24,7 @@ def refs_cell(r):
 
 def render_generic(stem, name_key, rows):
     keys = ["name"] + [k for k in rows[0] if k not in ("name", "refs", "versions", "kind")]
-    out = [f"# {name_key}（表）", "", f"> 从 `{stem}.yaml` 生成，不要手改。", ""]
+    out = [f"# {name_key}（表）", "", f"> 从 `../{stem}.yaml` 生成，不要手改。", ""]
     groups = [("", rows)]
     if "kind" in rows[0]:
         kinds = []
@@ -45,7 +45,7 @@ def render_generic(stem, name_key, rows):
 
 
 def render_characters(rows):
-    out = ["# 角色（表）", "", "> 从 `characters.yaml` 生成，不要手改。", "",
+    out = ["# 角色（表）", "", "> 从 `../characters.yaml` 生成，不要手改。", "",
            "| 角色 | 性别 | 低 | 中 | 高 | 引用 |", "|---|---|---|---|---|---|"]
     for r in rows:
         v = {x["level"]: f"{x['tier']}：{x['effect']}" for x in r["versions"]}

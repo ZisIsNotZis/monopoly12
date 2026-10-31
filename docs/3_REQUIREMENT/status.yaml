@@ -30,7 +30,7 @@
   nature: 负面
   duration: N 天
   effect: 你支付的所有金额 ×2（租金、事件、卡片、建造）
-  source: 待接线
+  source: 许愿井
   refs:
   - target: 改钱·中额
     mod: 2
@@ -40,7 +40,9 @@
   duration: 到触发
   effect: 免一次负面状态；触发后消失
   source: 护身符卡、保险公司
-  refs: []
+  refs:
+  - target: 改状态·护身
+    mod: 0
 - name: 乌龟
   slot: 人物
   nature: 负面
@@ -82,7 +84,7 @@
   nature: 负面
   duration: N 天
   effect: 掷骰结果随机；遥控骰子、超级骰子无效
-  source: 待接线
+  source: 赌场
   refs: []
 - name: 沉默
   slot: 人物
@@ -90,14 +92,18 @@
   duration: N 天
   effect: 不能使用手牌
   source: 占卜屋、地面
-  refs: []
+  refs:
+  - target: 加持续·封口
+    mod: 2
 - name: 混乱
   slot: 人物
   nature: 负面
   duration: N 天
   effect: 不能自选方向，从可通行方向里随机
   source: 混乱卡、定身领域
-  refs: []
+  refs:
+  - target: 改朝向
+    mod: 0
 - name: 中毒
   slot: 人物
   nature: 负面
@@ -112,17 +118,19 @@
   nature: 正面
   duration: N 天
   effect: 自己的租金 +50%；每个自己的回合开始支付 1,000 × 物价指数
-  source: 待接线
+  source: 擂台
   refs:
-  - target: 改钱·中额
-    mod: 1
+  - target: 加持续·涨价
+    mod: 0
 - name: 隐身
   slot: 人物
   nature: 正面
   duration: N 天
   effect: 不能被卡片指定为目标
-  source: 待接线
-  refs: []
+  source: 绝对防御
+  refs:
+  - target: 改状态·护身
+    mod: 1
 - name: 住院
   slot: 物理
   nature: 负面
@@ -156,13 +164,15 @@
   duration: N 天
   effect: 骰子数 −1（最低 1）；单骰载具没有效果
   source: 卸轮卡、载具
-  refs: []
+  refs:
+  - target: 改状态·残疾
+    mod: 0
 - name: 虚弱
   slot: 物理
   nature: 负面
   duration: N 天
   effect: 建造费和升级费 +20%
-  source: 待接线
+  source: 龙卷风
   refs:
   - target: 改状态·建筑升级
     mod: 0

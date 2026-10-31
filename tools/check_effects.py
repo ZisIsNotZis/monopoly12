@@ -31,9 +31,11 @@ for r in rows:
         else:
             back[t].append(r)
 
+empty = [(r["_list"], r["name"]) for r in rows if not r.get("refs")]
 print(f"effects: {len(EFF)}, items: {len(rows)}")
 print("unknown refs:", unknown or "none")
 print("orphan effects:", [k for k, v in back.items() if not v] or "none")
+print("empty refs:", empty or "none")
 print("\n## 反向引用")
 for e in EFF:
     if back[e["name"]]:

@@ -17,7 +17,7 @@ INTRO = {
 def main():
     rows = yaml.safe_load(open(SRC, encoding="utf-8"))
     out = ["# Monopoly 12 卡表", "",
-           "> 从 `cards.yaml` 生成。合成、框架、删卡记录见 `../cards-rules.md`。", ""]
+           "> 从 `../cards.yaml` 生成。合成、框架、删卡记录见 `../cards-rules.md`。", ""]
     for tier in ORDER:
         group = [r for r in rows if r["tier"] == tier]
         if not group:

@@ -56,7 +56,7 @@
   effect: 5 格内角色；目标获得停留：跳过一次移动，仍可行动
   note: 把对手钉在岔口前
   refs:
-  - target: 改动量·动量
+  - target: 改状态·跳过
     mod: 1
 - name: 超级骰子
   tier: 萌新
@@ -771,7 +771,9 @@
   timing: 主动
   effect: 对手所有建筑；所有对手建筑降 4 层
   note: 一次拆平
-  refs: []
+  refs:
+  - target: 改状态·建筑降级
+    mod: 10
 - name: 遥控劫持
   tier: 大师
   archetype: 反制
@@ -956,10 +958,12 @@
   archetype: 合成
   price: —
   timing: 主动
-  effect: 本回合你免疫所有负面效果
+  effect: 本回合你免疫所有负面效果，并获得隐身 1 天
   refs:
   - target: 改状态·解除
     mod: 5
+  - target: 改状态·护身
+    mod: 1
   note: 合成卡
 - name: 失控
   tier: 标准
@@ -989,5 +993,7 @@
   effect: 你随机传送到一个可通行格，跳过下一个回合
   refs:
   - target: 改状态·跳过
+    mod: 4
+  - target: 换位·随机
     mod: 1
   note: 负面配方

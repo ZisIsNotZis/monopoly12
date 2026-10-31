@@ -1,6 +1,6 @@
 # 条件（表）
 
-> 从 `divination-conditions.yaml` 生成，不要手改。
+> 从 `../divination-conditions.yaml` 生成，不要手改。
 
 | 条件 | 档位 | 引用 |
 |---|---|---|
