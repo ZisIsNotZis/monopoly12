@@ -38,7 +38,7 @@
 
 ## 大清单覆盖矩阵
 
-状态：`有家` = 已有文档/章节；`待补` = 家已定、章节待写；`待建` = 文件待建；`rejected` = 明确不做，写在 `ROADMAP.md`；`backlog` = 全量库存，不进 v1。
+状态：`有家` = 已有文档/章节；`待补` = 家已定、章节待写；`待建` = 文件待建；`rejected` = 明确不做（out），写在 `ROADMAP.md`；`backlog` = 单页可做但不进 v1。
 
 | 视角/线 | 它回答 | 家 | 状态 |
 |---|---|---|---|
@@ -73,19 +73,22 @@
 | IP/法务/许可 | 能不能公开用 | `ROADMAP.md` IP 姿态 | 有家 |
 | 玩家心理/动机 | 自主/胜任/归属/损失厌恶 | `PROBLEM.md` + `PRODUCT.md` | 待建/待补 |
 | 元设计/递归 | 怎么设计“怎么设计” | `REQUIREMENT/design.md` | 有家 |
+| 战役/成就/每日挑战/额外模式/皮肤/收藏/本地排行榜/回放/观战 | 内容扩展 | `ROADMAP.md` Backlog | backlog |
+| 更多 AI 性格/难度微调 | AI 扩展 | `PRODUCT.md` + `ROADMAP.md` Backlog | backlog |
 | 全量内容库存 | 15 图/25 角色×3/103 卡…… | `ROADMAP.md` 范围阶梯 | backlog |
 | 商业发行/商店/定价/Demo/媒体/publisher | 卖游戏 | `ROADMAP.md` 明确不做 | rejected |
 | 广告/付费推广/KOL/analytics/社区运营/发布列车 | 营销/运营 | `ROADMAP.md` 明确不做 | rejected |
 | 在线/后端/账号/云存档/排行榜/遥测/A-B/live ops | 在线服务 | `ROADMAP.md` 明确不做 | rejected |
-| 3D/建模/粒子/骨骼/全语音/完整配乐/过场 | 高成本表现 | `ROADMAP.md` 明确不做 | rejected |
-| 插件/mod/地图编辑器/发布周期/DLC/续作计划 | 平台化 | `ROADMAP.md` 明确不做 | rejected |
-| 官方本地化/WCAG 认证/年龄分级/EULA/隐私政策 | 发行合规 | `ROADMAP.md` 明确不做（fan 声明除外） | rejected |
+| 3D/建模/粒子/骨骼/全语音/完整配乐/过场/立绘 | 高成本表现 | `ROADMAP.md` Backlog | backlog |
+| 插件/mod API/地图编辑器/本地 mod 导入导出 | 平台化 | `ROADMAP.md` Backlog | backlog |
+| 发布周期/DLC/续作计划 | 发布运营 | `ROADMAP.md` 明确不做 | rejected |
+| 年龄分级/EULA/隐私政策 | 发行合规 | `ROADMAP.md` 明确不做（fan 声明除外） | rejected |
 | 团队/排期/预算/外包 | 制作规模 | `ROADMAP.md` 明确不做 | rejected |
 | 社区/粉丝运营/官方二创 | 运营粉丝 | `ROADMAP.md` 明确不做 | rejected |
 
 ## 明确不做
 
-见 `ROADMAP.md` 的 **“明确不做（deliberate non-goals）”**。覆盖矩阵里标 `rejected` 的项必须能在那段找到；找不到就是文档缺陷，不是“没计划”。
+见 `ROADMAP.md` 的 **“明确不做（out）”** 与 **“Backlog”**。覆盖矩阵里标 `rejected` 的项必须能在 out 找到；`backlog` 的项必须能在 Backlog 找到；找不到就是文档缺陷。
 
 ## 待补/待建
 

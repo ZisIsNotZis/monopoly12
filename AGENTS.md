@@ -47,6 +47,6 @@ README.md           # 公开首屏（待写）
 - **明确不做的事写在 `ROADMAP.md` 的“明确不做”**，不要只在对话里说过。覆盖矩阵里标 `rejected` 的项必须能指到那段。
 - **待写文档/章节在 `INDEX.md` 标 `待补/待建`**，不写空模板；写的时候替换状态。
 - 移动文件时同步更新：文档内相对链接、`tools/` 里的 `docs/REQUIREMENT/` 路径、`tools/generated/review-brief.md`。
-- 这是 fan、非商业、LGPL、单页、本地派对项目：不引入发行/商店/广告/运营/在线后端/3D/全语音/发布周期；触达只有 GitHub + Bilibili。
+- 这是 fan、非商业、LGPL、单页、本地派对项目：不引入发行/商店/广告/运营/在线后端/发布周期；3D/全语音/本地化是 backlog，不是 out。触达只有 GitHub + Bilibili。
 - 设计质量按 `REQUIREMENT/design.md` 的 12 条判据；魅力是其中一条，不等于可爱，也不等于力量。
 - 文档检查：`python3 tools/check_links.py`；内容检查：`python3 tools/check_effects.py`；距离检查：`python3 tools/distance.py`。
