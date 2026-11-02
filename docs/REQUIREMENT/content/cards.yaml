@@ -1,0 +1,605 @@
+# 卡：canonical 记录（字段字典 = content-rules.md §3；机制 = cards-rules.md；本批只写前 20 张）
+#
+# ## 本批范围（W8-k1 首批）
+#
+# 20 张：T1 5 / T2 5 / T3 5 / T4 3 / T5 2。总目标 103，配额 T1 5 / T2 5 / T3 83 / T4 5 / T5 5。
+# 每条记录写：`rule.axes`（卡的三轴，content/cards.md「设计轴」）、`refs`（效果组命中，
+# `mod` 为整数 z 坐标，content-rules.md §3.1.2）、`rule.timing`（主动 = T3；响应 = W1–W7
+# 里的具体窗口，不写「随时」）、`rule.effects`（effects.yaml 里的字面量，档位带由宿主按
+# tier 取）、`balance.cost`（价格带引用，不写裸数字）、`balance.niche`（一行同档差异）。
+#
+# ## 尚未填的条件字段（后续批次补，不是本批遗漏）
+#
+# 卡类必填的 `charm.surface` / `charm.play` / `presentation.*` 与可填的 `tags` 本批不写：
+# 它们要读 PRODUCT.md 的素材字号与 world.md §4.5 的文案，超出本批派单范围。补齐前这些
+# 记录只过效果 / 轴 / 引用的机检，不过卡的整行白名单。
+#
+# ## 三轴坐标（content/cards.md）
+#
+# 轴1 效果落点：A = 先换块、效果等进入时触发；B = 当次在目标身上结算。
+# 轴2 触发权：A = 主动（T3）；B = 响应（W1–W7 的某一个窗口）。
+# 轴3 独立性：A = 单独成牌；B = 单独看没有作战价值（要另一张牌 / 已有状态才成立）。
+#
+# 同档内容坐标 = (`rule.axes` 元组, `refs` 组类)。本批 20 张各命中一个互不相同的效果组，
+# 因此同档坐标天然不重复；地址与 z 见下。
+
+- id: land-deed
+  kind: card
+  slot: card/T1/1
+  name: 地契
+  tier: T1
+  rule:
+    axes: [B, A, A]
+    verbs: [登记]
+    timing: T3
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改归属
+      mod: 1
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：唯一直接改一格的归属，不是加状态、不是改数值。
+  canon:
+    name_reason: 〔条款名｜物件名〕——一张写定一格归谁的契约，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 改归属。
+    status: draft
+
+- id: upgrade-writ
+  kind: card
+  slot: card/T1/2
+  name: 升楼令
+  tier: T1
+  rule:
+    axes: [B, A, A]
+    verbs: [升级]
+    timing: T3
+    effects:
+      - verb: 升级
+        window: T3
+        target: 一块目标格
+        amount: 一级
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 升级
+      mod: 2
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：只抬已有建筑的级，不换归属、不动棋盘。
+  canon:
+    name_reason: 〔条款名〕——一道准人加高一层楼的令，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 升级。
+    status: draft
+
+- id: ward-charm
+  kind: card
+  slot: card/T1/3
+  name: 护身符
+  tier: T1
+  rule:
+    axes: [B, A, B]
+    verbs: [改状态]
+    timing: T3
+    effects:
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 时长带/T2
+        mod: 触发方式
+  refs:
+    - target: 改状态·护身
+      mod: 3
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：预防性地给自己挂一条护身状态，等别人的负面来才生效。
+  canon:
+    name_reason: 〔物件名〕——一件带在身上挡一次坏事的符，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 A / 轴3 极 B（要别人的负面命中才成立）；效果组 改状态·护身。
+    status: draft
+
+- id: hand-case
+  kind: card
+  slot: card/T1/4
+  name: 加牌匣
+  tier: T1
+  rule:
+    axes: [B, A, B]
+    verbs: [改动量]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 加
+        locus: 手牌上限
+        amount: 一张
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 手牌上限
+      mod: 4
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：改的是手牌容量这条全局公式，当场不产生任何数值变化。
+  canon:
+    name_reason: 〔物件名〕——一只多装一张牌的匣子，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 A / 轴3 极 B（要抽牌与留牌才成立）；效果组 手牌上限。
+    status: draft
+
+- id: paste-note
+  kind: card
+  slot: card/T1/5
+  name: 贴条
+  tier: T1
+  rule:
+    axes: [B, B, A]
+    verbs: [改状态]
+    timing: W1
+    effects:
+      - verb: 改状态
+        window: W1
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改状态·加
+      mod: 5
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：唯一挂在 W1 进入的响应卡，别人踩进来才轮到你出。
+  canon:
+    name_reason: 〔物件名〕——一张随手贴到进门者身上的条子，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 B（W1 进入）/ 轴3 极 A；效果组 改状态·加。
+    status: draft
+
+- id: downgrade-writ
+  kind: card
+  slot: card/T2/1
+  name: 降楼令
+  tier: T2
+  rule:
+    axes: [B, A, A]
+    verbs: [改动量]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 一块目标格
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 降级
+      mod: 1
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：只掉一级、不换主人、不拆楼，和拆房令分在两条线上。
+  canon:
+    name_reason: 〔条款名〕——一道压人楼层的令，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 降级。
+    status: draft
+
+- id: life-tag
+  kind: card
+  slot: card/T2/2
+  name: 续命签
+  tier: T2
+  rule:
+    axes: [B, B, B]
+    verbs: [改动量]
+    timing: W5
+    effects:
+      - verb: 改动量
+        window: W5
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 状态剩余
+      mod: 2
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：只在 W5 回合结束的倒计时里给已有状态续天数，不新挂状态。
+  canon:
+    name_reason: 〔物件名〕——一张给身上状态续几天的签，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 B（W5 回合结束）/ 轴3 极 B（身上得先有状态）；效果组 状态剩余。
+    status: draft
+
+- id: swap-charm
+  kind: card
+  slot: card/T2/3
+  name: 换位符
+  tier: T2
+  rule:
+    axes: [B, B, A]
+    verbs: [改位置]
+    timing: W2
+    effects:
+      - verb: 改位置
+        window: W2
+        target: 一块目标格
+        amount: 一格
+        duration: 立即
+  refs:
+    - target: 换位
+      mod: 3
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：唯一挂在 W2 换位反应上的位移，别人被换位时你改自己/目标所在格。
+  canon:
+    name_reason: 〔物件名〕——一张一换就把位置对调的符，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 B（W2 换位反应）/ 轴3 极 A；效果组 换位。
+    status: draft
+
+- id: cleanse-charm
+  kind: card
+  slot: card/T2/4
+  name: 解咒符
+  tier: T2
+  rule:
+    axes: [B, A, B]
+    verbs: [改状态]
+    timing: T3
+    effects:
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 减
+        locus: 状态剩余
+        amount: 全部
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 改状态·解除
+      mod: 4
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：把身上状态一次性清空，和续命签一个加一个减。
+  canon:
+    name_reason: 〔物件名〕——一张把坏状态解干净的符，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 A / 轴3 极 B（身上得先有状态）；效果组 改状态·解除。
+    status: draft
+
+- id: move-writ
+  kind: card
+  slot: card/T2/5
+  name: 挪楼令
+  tier: T2
+  rule:
+    axes: [B, A, A]
+    verbs: [搬家]
+    timing: T3
+    effects:
+      - verb: 搬家
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 搬家
+      mod: 5
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：把整栋楼搬走而不拆不降，唯一动建筑位置的一条。
+  canon:
+    name_reason: 〔条款名〕——一道准人把楼挪到别处的令，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 搬家。
+    status: draft
+
+- id: demolish-writ
+  kind: card
+  slot: card/T3/1
+  name: 拆房令
+  tier: T3
+  rule:
+    axes: [B, A, A]
+    verbs: [拆房]
+    timing: T3
+    effects:
+      - verb: 拆房
+        window: T3
+        target: 一块目标格
+        amount: 全部
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 拆房
+      mod: 1
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：直接拿走一整栋，是唯一让对手资产凭空少一块的卡。
+  canon:
+    name_reason: 〔条款名〕——一道准人拆掉整栋的令，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 拆房。
+    status: draft
+
+- id: rent-deed
+  kind: card
+  slot: card/T3/2
+  name: 加租契
+  tier: T3
+  rule:
+    axes: [B, B, A]
+    verbs: [改动量]
+    timing: W4
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 租金
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - target: 租金倍率
+      mod: 2
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：只改租金倍率、不碰过路费，挂在 W4 移动结束上收口。
+  canon:
+    name_reason: 〔条款名｜物件名〕——一张把租金按倍率抬起来的契，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 B（W4 移动结束）/ 轴3 极 A；效果组 租金倍率。
+    status: draft
+
+- id: spin-writ
+  kind: card
+  slot: card/T3/3
+  name: 转圈令
+  tier: T3
+  rule:
+    axes: [B, B, A]
+    verbs: [改位置]
+    timing: W4
+    effects:
+      - verb: 改位置
+        window: W4
+        target: 四邻格
+        amount: 全部
+        duration: 立即
+        mod: 频次
+  refs:
+    - target: 四邻轮转
+      mod: 3
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：一次把四邻各换一遍，动的是全场站位而不是一个人。
+  canon:
+    name_reason: 〔条款名〕——一道让四邻轮着换位的令，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 B（W4 移动结束）/ 轴3 极 A；效果组 四邻轮转。
+    status: draft
+
+- id: trip-patch
+  kind: card
+  slot: card/T3/4
+  name: 绊脚贴
+  tier: T3
+  rule:
+    axes: [B, B, A]
+    verbs: [改状态]
+    timing: W1
+    effects:
+      - verb: 改状态
+        window: W1
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 本回合
+        mod: 时限
+  refs:
+    - target: 改状态·跳过
+      mod: 4
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：状态只到本回合（跳过 T3–T6），和贴条按天算的时长不同。
+  canon:
+    name_reason: 〔物件名〕——一张贴上去这一回合就迈不开步的贴，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 B（W1 进入）/ 轴3 极 A；效果组 改状态·跳过。
+    status: draft
+
+- id: dice-writ
+  kind: card
+  slot: card/T3/5
+  name: 骰子令
+  tier: T3
+  rule:
+    axes: [B, A, A]
+    verbs: [改动量]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 5
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：改的是每回合掷几颗，不是单次步数，影响整段移动。
+  canon:
+    name_reason: 〔条款名〕——一道改掷骰颗数的令，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 骰子数。
+    status: draft
+
+- id: spike-writ
+  kind: card
+  slot: card/T4/1
+  name: 埋钉单
+  tier: T4
+  rule:
+    axes: [A, A, A]
+    verbs: [换块]
+    timing: T3
+    effects:
+      - verb: 换块
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+  refs:
+    - target: 换块
+      mod: 1
+  balance:
+    cost: 价格带/T4
+    niche: 同档差异：先把一格换成带进入效果的块，效果等别人走上来才发生。
+  canon:
+    name_reason: 〔物件名〕——一张埋在格里的单子，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 A（换块寄存）/ 轴2 极 A / 轴3 极 A；效果组 换块。
+    status: draft
+
+- id: dig-license
+  kind: card
+  slot: card/T4/2
+  name: 挖路证
+  tier: T4
+  rule:
+    axes: [A, A, A]
+    verbs: [挖]
+    timing: T3
+    effects:
+      - verb: 挖
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+  refs:
+    - target: 挖
+      mod: 2
+  balance:
+    cost: 价格带/T4
+    niche: 同档差异：唯一把虚空挖成可通行格的卡，改的是棋盘可通行性。
+  canon:
+    name_reason: 〔条款名｜物件名〕——一张准人挖开一格的证，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 A（改棋盘）/ 轴2 极 A / 轴3 极 A；效果组 挖。
+    status: draft
+
+- id: peek-writ
+  kind: card
+  slot: card/T4/3
+  name: 查牌令
+  tier: T4
+  rule:
+    axes: [B, B, A]
+    verbs: [查看]
+    timing: W4
+    effects:
+      - verb: 查看
+        window: W4
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 查看
+      mod: 3
+  balance:
+    cost: 价格带/T4
+    niche: 同档差异：只改谁知道哪张牌，不动牌、不动钱、不动格子。
+  canon:
+    name_reason: 〔条款名〕——一道准人看一张牌的令，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 B（W4 移动结束）/ 轴3 极 A；效果组 查看。
+    status: draft
+
+- id: bet-slip
+  kind: card
+  slot: card/T5/1
+  name: 押注券
+  tier: T5
+  rule:
+    axes: [B, A, A]
+    verbs: [改钱]
+    timing: T3
+    effects:
+      - verb: 改钱
+        window: T3
+        target: 自己
+        op: 加
+        locus: 现金
+        amount: 价格带/T4
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 改钱·押注
+      mod: 1
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：票价最低、摆动最大的一张，赌的是整局一次的输赢。
+  canon:
+    name_reason: 〔物件名〕——一张押输赢的券，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 改钱·押注。档位取方差（高摆动 → T5），价取价格带/T1。
+    status: draft
+
+- id: price-writ
+  kind: card
+  slot: card/T5/2
+  name: 物价令
+  tier: T5
+  rule:
+    axes: [B, B, A]
+    verbs: [改动量]
+    timing: W6
+    effects:
+      - verb: 改动量
+        window: W6
+        target: 全体座位
+        op: 乘
+        locus: 物价
+        amount: 强度带/T1
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 物价
+      mod: 2
+  balance:
+    cost: 价格带/T5
+    niche: 同档差异：全场金额乘数，只在天界（W6）结算时生效，是唯一动物价的卡。
+  canon:
+    name_reason: 〔条款名〕——一道抬全场物价的令，能被「一张」量。
+  provenance:
+    origin: W8-k1 首批，轴1 极 B / 轴2 极 B（W6 天界）/ 轴3 极 A；效果组 物价。
+    status: draft

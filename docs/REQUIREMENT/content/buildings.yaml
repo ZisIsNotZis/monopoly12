@@ -1,25 +1,30 @@
-# 建筑（kind=`building`）首批 16 条：T1 8 席 + T2 8 席。
+# 建筑（kind=`building`）46 条：T1 8 席 + T2 8 席 + T3 14 席 + T4 8 席 + T5 8 席
+# （配额见 `content-rules.md` §4.1；W8-b1 首批 16 条，W8-b2 追加批 30 条）。
 #
 # 本文件是 L2 记录，不是 L1 指南：设计轴、五条「什么叫好」、七条边界、容量上限
 # 全在 `buildings.md`；字段白名单与取值域在 `content-rules.md` §3.1–§3.2；效果语法
 # §8；价格带 / 建造费 / 升级费 / 收租触达在 `balance.md` §1.2 与 §2；带与势力在
 # `world.md` §2.2 / §3.1；命名法 §4.2–§4.3。本文件只放条目，不复述上述任何一条。
 #
-# ## 本批的五条约定（跨记录，写在文件头，不在每条里重复）
+# ## W8-b1 首批的五条约定（跨记录，写在文件头，不在每条里重复）
 #
 # 1. `rule.axes` 的项序 = `buildings.md` 的轴序（4 条）：
 #      轴1 形制与占地：A = 单格贴路落子，B = 多格拼块；
 #      轴2 落地路径：  A = 从零建起，B = 由已有建筑凑组件合出来；
 #      轴3 结算对象：  A = 只落主人，B = 把主人以外的座位写进触发条件；
 #      轴4 生效的存续：A = 停在那一刻结算一次，B = 只要它还站着就一直改着某个数。
-#     §3.5 的判重按 (kind, tier, rule.axes) 三元组：本文件同档 8 条四元组两两不同。
+#     §3.5 的判重键 = 内容坐标 `(rule.axes 元组, refs 组类)`：本文件同档内两两不同
+#     （W8-b1 每档 8 条；W8-b2 的 T3 14 条 / T4 8 条 / T5 8 条同样两两不同，见下节）。
 #    （`buildings.md` 给的是四条轴；§3.5 规定项数 = 该 kind 的轴数，故写 4 项。）
 #
-# 2. `relations` = **建筑谱系**。本批约定：数组里每个键是「本栋可合成为 / 升级为」的
-#    目标建筑（去向）；来源由别人的边反向读出。空数组 = 叶（本批到它为止，下一批的
-#    T3 从这些叶接上）。合成边守 `buildings.md`「槽位与数量」：组件格数之和 = 目标
-#    格数，且能正交铺满目标形状（全部矩形或十字/环，见各条 `charm.play` 的格数）。
-#    升级链是 DAG（本批所有边只从 T1 指向 T2，或在 T1 内由两格指向四格），可拓扑排。
+# 2. `relations` = **建筑谱系**。数组里每个键是「本栋可合成为 / 升级为」的目标建筑
+#    （去向）；来源由别人的边反向读出。空数组 = 叶。边只有两种：**合成边**守
+#    `buildings.md`「槽位与数量」——组件格数之和 = 目标格数，且能正交铺满目标形状；
+#    **升级边**是同族升一档，目标格数 = 2 × 来源格数。全图是 DAG，可拓扑排。
+#    W8-b1 的边只从 T1 指向 T2、或在 T1 内两格→四格；W8-b2（见下节第 7 条）另给了
+#    三条从本批 T2 叶出发的升级边（`rent-court`→`gate-court`、`contract-court`→
+#    `bound-court`、`transfer-court`→`move-tower`），其余四条 T2 叶（`bridge-shed`、
+#    `re-pledge-house`、`watch-house`、`street-ring`）仍是叶——不是每条链都被接下去。
 #
 # 3. `balance.cost` 只写价格带引用，不写裸数字。取值按 `balance.md` §2.5 的
 #    `P_build = p0 · G`（p0 = 1,000 = `价格带/T1` 下沿）：1 格 → `价格带/T1`，
@@ -43,6 +48,14 @@
 # ## 证据（生成时跑过的命令）
 #   python3 tools/check_effects.py   → exit 0（含 buildings.yaml 的 refs / rule.axes）
 #   python3 tools/distance.py        → 建筑无 ERROR（同组不同 z，见各条 refs.mod）
+#
+# W8-b2 追加后重跑（46 条）：
+#   python3 tools/check_effects.py   → exit 0；输出「mod / 轴坐标 / 版本层效果：PASS」
+#   python3 tools/distance.py        → exit 0；「3D 检查：195 条，错误 0，近邻 2，缺 mod 0」
+#   谱系自检（内联脚本，输入本文件）→ 边 36、格数不是 2× 的边 0；七条轴 2=B 的目标
+#     组件格数之和 = 目标格数；拓扑序长度 46 / 46 节点 = 无环；链深分布
+#     {1: 28, 2: 10, 3: 5, 4: 3}（最长 4 跳，只有 3 条走到）；同档内容坐标重复 0 处；
+#     重名 0 处；新条目用途词撞已有 16 条 0 处，且两两不同。
 #
 # ## 条目
 
@@ -429,7 +442,7 @@
     palette: warm-paper-wood
     icon: ico-rent-court
     lines: 尺子一到，租子就长。
-  relations: []
+  relations: [building/gate-court]
   provenance:
     origin: W8-b1 首批建筑；母题「一栋靠必经之路活着的楼」的最省地版本。
     references: [原点带/地契行会/尺子一到租子就长]
@@ -513,7 +526,7 @@
     palette: enamel-brick
     icon: ico-contract-court
     lines: 契一立，方格就归你。
-  relations: []
+  relations: [building/bound-court]
   provenance:
     origin: W8-b1 首批建筑；母题「一栋为某个错误设计的楼」，错误就是契立得太晚。
     references: [市镇带/地契行会/契一立方格就归你]
@@ -685,7 +698,7 @@
     palette: enamel-brick
     icon: ico-transfer-court
     lines: 账过完了，院子才落地。
-  relations: []
+  relations: [building/move-tower]
   provenance:
     origin: W8-b1 首批建筑；母题「把两张账过到一张纸上」的院子。
     references: [市镇带/账房/账过完了院子才落地]
@@ -733,5 +746,1343 @@
   provenance:
     origin: W8-b1 首批建筑；母题「把未来的租子先借出来」的仓房。
     references: [市镇带/账房/仓里不放货放的是下个月的租]
+    author: worker
+    status: draft
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ## W8-b2 追加批（T3 14 席 / T4 8 席 / T5 8 席）的三条约定
+#
+# 6. 格数 ↔ 价格带沿用上面第 3 条：1 格 `价格带/T1`、2 格 `价格带/T2`、4 格
+#    `价格带/T3`、8 格 `价格带/T4`。16 格不出现：`balance.md` §1.3 的 `P_max` = 12,000
+#    是内容价上沿，所以本档最大的图纸是 8 格。**价格不编码档位**：T5 里有三条是一格、
+#    只写 `价格带/T1`（`table-shed` / `bound-line-house` / `hold-shed`），它们抬档靠
+#    结算对象与存续，不靠尺寸（`buildings.md` F4）。
+#
+# 7. 边只有两种，逐条写在 `relations`（去向）里，来源由别人反向读出：
+#      - **合成边**：两栋同格数的组件，组件格数之和 = 目标格数（1+1=2、2+2=4、4+4=8）。
+#        这类目标的 `rule.axes` 第 2 项 = B（先凑组件再落地），且来源恰好两条；
+#      - **升级边**：同族升一档，目标格数 = 2 × 来源格数（1→2、4→8）。
+#        这类目标的第 2 项仍是 A——轴 2 记「第一次怎么落地」，与 W8-b1 把
+#        `contract-court` 记为 A 的处理一致。
+#    轴 2 = B 而没有来源的条目 = 空配方（`buildings.md` F7），所以本批七条轴 2=B 的
+#    目标（`seize-shed` / `renew-shed` / `raze-court` / `card-depot` / `stock-court` /
+#    `raze-ring` / `erase-ring`）各有两个来源，写在 `charm.play` 的第一句里。
+#
+# 8. 拓扑与深度：全图 46 个节点、无环（拓扑序 46 条）；最长链 4 跳（一格 T3 → 二格
+#    T3 → 四格 T3 → 八格 T4/T5）。只有 3 条链走到第 4 跳——30 条新条目里 26 条是叶或根，
+#    W8-b1 的四条 T2 叶仍是叶，所以「新增节点没有把所有链都拉长」。
+#
+# 9. 边界（`buildings.md` B1/B4/B5）：本批不用 `换块` 与 `挖`——两者都改可通行格，
+#    那是地格与路面的家；不用表外动词，全部效果逐字取自 `effects.yaml` 的组。
+#
+
+- id: take-cut-house
+  kind: building
+  slot: building/T3/1
+  name: 抽头楼
+  tier: T3
+  tags: [账本]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [A, A, A, A]
+    effects:
+      - verb: 改钱
+        window: T3
+        target: 自己
+        op: 加
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 改钱
+      mod: 1
+  canon:
+    带: 潮汐带
+    faction: 黑市
+    bio: 一格的小楼，盖起来的第一件事就是从工钱里抽一成记到自己账上。
+    name_reason: 〔用途〕抽头 + 〔形制〕楼，一格临街楼，抽头说的是只从这一手里抽。
+  balance:
+    cost: 价格带/T1
+    niche: 同档唯一「建造就回一笔现金」的一格：跟押账棚同价，它换现金不换地。
+  charm:
+    play: 一格盖起来就回一笔钱——同档里唯一把「建造」那一刻当收钱的楼。
+  presentation:
+    silhouette: bld-take-cut-house
+    palette: glass-water
+    icon: ico-take-cut-house
+    lines: 盖的时候抽一成，盖完照收。
+  relations: [building/seize-shed]
+  provenance:
+    origin: W8-b2 追加批；母题「把工钱抽一成揣进兜里的楼」。
+    references: [潮汐带/黑市/盖的时候抽一成盖完照收]
+    author: worker
+    status: draft
+
+- id: levy-shed
+  kind: building
+  slot: building/T3/2
+  name: 摊派棚
+  tier: T3
+  tags: [账本, 棋盘]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [A, A, B, A]
+    effects:
+      - verb: 改钱
+        window: T3
+        target: 四邻格
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 改钱·四邻
+      mod: 1
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 一格的棚子，门一开就把摊派的账派到四邻每一家门口。
+    name_reason: 〔用途〕摊派 + 〔形制〕棚，一格棚子只够摆一张派单的桌。
+  balance:
+    cost: 价格带/T1
+    niche: 同档唯一「建造即向四邻收钱」的一格：不占地，换的是别人此刻的现金。
+  charm:
+    play: 一格，盖的时候四邻各付一笔——同档里唯一开局就把手伸到别人账上的棚。
+  presentation:
+    silhouette: bld-levy-shed
+    palette: enamel-brick
+    icon: ico-levy-shed
+    lines: 账不是我派的，我只是先垫。
+  relations: [building/seize-shed]
+  provenance:
+    origin: W8-b2 追加批；母题「一张派单就能敲四家门」的棚。
+    references: [市镇带/地契行会/账不是我派的我只是先垫]
+    author: worker
+    status: draft
+
+- id: ward-shed
+  kind: building
+  slot: building/T3/3
+  name: 遮护棚
+  tier: T3
+  tags: [身体]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [A, A, A, B]
+    effects:
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 时长带/T2
+        mod: 触发方式
+  refs:
+    - target: 改状态·护身
+      mod: 1
+  canon:
+    带: 原点带
+    faction: 神庙
+    bio: 一格的棚，替主人把下一条负面状态挡回去，挡到期限自己走完。
+    name_reason: 〔用途〕遮护 + 〔形制〕棚，一格棚顶就是一顶盾的占地。
+  balance:
+    cost: 价格带/T1
+    niche: 同档的防守一格：不给自己加数，只让下一次负面命中白挨一次。
+  charm:
+    play: 一格站着，下一次负面状态落到你身上就作废——同档里唯一防守型的。
+  presentation:
+    silhouette: bld-ward-shed
+    palette: warm-paper-wood
+    icon: ico-ward-shed
+    lines: 棚顶不漏，账就不落。
+  relations: [building/renew-shed]
+  provenance:
+    origin: W8-b2 追加批；母题「一顶不漏的棚顶」。
+    references: [原点带/神庙/棚顶不漏账就不落]
+    author: worker
+    status: draft
+
+- id: guest-shed
+  kind: building
+  slot: building/T3/4
+  name: 留客棚
+  tier: T3
+  tags: [身体, 棋盘]
+  rule:
+    verbs: [建造, 收租]
+    timing: W4
+    axes: [A, A, B, B]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 四邻格
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改状态·加·四邻
+      mod: 1
+  canon:
+    带: 原点带
+    faction: 神庙
+    bio: 一格的棚子，谁在你门口站过，身上就多沾一条散不掉的东西。
+    name_reason: 〔用途〕留客 + 〔形制〕棚，一格棚子留的是路过的人，不是货。
+  balance:
+    cost: 价格带/T1
+    niche: 同档的常驻四邻状态：跟遮护棚同价，一个挡别人，一个沾别人。
+  charm:
+    play: 一格站着，停在你门口的人各沾一条永久状态——同档里唯一持续污染四邻的。
+  presentation:
+    silhouette: bld-guest-shed
+    palette: warm-paper-wood
+    icon: ico-guest-shed
+    lines: 进来歇脚，出门带走一样东西。
+  relations: [building/renew-shed]
+  provenance:
+    origin: W8-b2 追加批；母题「歇脚的人总要带走点什么」。
+    references: [原点带/神庙/进来歇脚出门带走一样东西]
+    author: worker
+    status: draft
+
+- id: swap-stack
+  kind: building
+  slot: building/T3/5
+  name: 换牌栈
+  tier: T3
+  tags: [手牌, 账本]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [B, A, A, A]
+    effects:
+      - verb: 抽卡
+        window: T3
+        target: 自己
+        amount: 一张
+        duration: 立即
+      - verb: 弃卡
+        window: T3
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 抽卡
+      mod: 1
+    - target: 弃卡
+      mod: 1
+  canon:
+    带: 潮汐带
+    faction: 新闻社
+    bio: 两格的栈房，账房的人在里面替你换一次手里的牌：抽一张、弃一张。
+    name_reason: 〔用途〕换牌 + 〔形制〕栈，两格栈房是换手的地方。
+  balance:
+    cost: 价格带/T2
+    niche: 同档唯一的换牌：净手牌不变，换的是牌的质量，跟缴牌棚是一条的两端。
+  charm:
+    play: 两格建起来抽一弃一——同档里唯一不增不减、只换质量的楼。
+  presentation:
+    silhouette: bld-swap-stack
+    palette: glass-water
+    icon: ico-swap-stack
+    lines: 牌还是那几张，只是换了名字。
+  relations: [building/card-depot]
+  provenance:
+    origin: W8-b2 追加批；母题「换手不换张数」的栈房。
+    references: [潮汐带/新闻社/牌还是那几张只是换了名字]
+    author: worker
+    status: draft
+
+- id: seize-shed
+  kind: building
+  slot: building/T3/6
+  name: 缴牌棚
+  tier: T3
+  tags: [手牌]
+  rule:
+    verbs: [建造, 合成, 收租]
+    timing: T3
+    axes: [B, B, B, A]
+    effects:
+      - verb: 弃卡
+        window: T3
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 弃卡
+      mod: 2
+  canon:
+    带: 市镇带
+    faction: 黑市
+    bio: 两栋一格的楼并成的两格棚，合并那天顺手把对手手里一张牌缴了。
+    name_reason: 〔用途〕缴牌 + 〔形制〕棚，两格棚子摆得下两张桌：一张收，一张记。
+  balance:
+    cost: 价格带/T2
+    niche: 同档唯一的削手牌：不比谁抽得多，比谁手里少一张。
+  charm:
+    play: 两格，由抽头楼与摊派棚拼成，落成让一名对手弃一张——同档里唯一动手牌的。
+  presentation:
+    silhouette: bld-seize-shed
+    palette: enamel-brick
+    icon: ico-seize-shed
+    lines: 缴上来那张，登记不进任何一本账。
+  relations: [building/raze-court]
+  provenance:
+    origin: W8-b2 追加批；母题「缴上来的牌不进账」。
+    references: [市镇带/黑市/缴上来那张登记不进任何一本账]
+    author: worker
+    status: draft
+
+- id: swap-shed
+  kind: building
+  slot: building/T3/7
+  name: 对调棚
+  tier: T3
+  tags: [棋盘]
+  rule:
+    verbs: [建造, 收租]
+    timing: W4
+    axes: [B, A, B, A]
+    effects:
+      - verb: 改位置
+        window: W4
+        target: 一名对手
+        amount: 一格
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 换位
+      mod: 1
+  canon:
+    带: 机械带
+    faction: 道路局
+    bio: 两格的棚子，谁在你门口停下，就跟他换个位置再走。
+    name_reason: 〔用途〕对调 + 〔形制〕棚，两格棚子的门朝两头，进来就得换着出。
+  balance:
+    cost: 价格带/T2
+    niche: 同档唯一的位移型：不换钱不换牌，只换两个人站的地方。
+  charm:
+    play: 两格，别人停在你门口就跟你换位——同档里唯一改走位的棚。
+  presentation:
+    silhouette: bld-swap-shed
+    palette: steel-ice
+    icon: ico-swap-shed
+    lines: 你进来的门，就是我出去的门。
+  relations: [building/raze-court]
+  provenance:
+    origin: W8-b2 追加批；母题「两个门朝两头」的棚。
+    references: [机械带/道路局/你进来的门就是我出去的门]
+    author: worker
+    status: draft
+
+- id: slow-house
+  kind: building
+  slot: building/T3/8
+  name: 缓行楼
+  tier: T3
+  tags: [全局, 身体]
+  rule:
+    verbs: [建造, 收租]
+    timing: W4
+    axes: [B, A, B, B]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 范围
+  refs:
+    - target: 改动量·动量·全体
+      mod: 1
+  canon:
+    带: 机械带
+    faction: 工坊
+    bio: 两格的楼，门口那阵风让全桌的步子都短一截，只要它还站着就不散。
+    name_reason: 〔用途〕缓行 + 〔形制〕楼，两格楼身挡出来的风口。
+  balance:
+    cost: 价格带/T2
+    niche: 同档唯一的全体减速：跟对调棚同价，它换的不是一个人的位置，是所有人的步数。
+  charm:
+    play: 两格站着，全场每人少走几步——同档里唯一按「全体」算的持续型。
+  presentation:
+    silhouette: bld-slow-house
+    palette: steel-ice
+    icon: ico-slow-house
+    lines: 风从这栋楼里过，腿就跟着短。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「一栋让全桌腿变短的楼」。
+    references: [机械带/工坊/风从这栋楼里过腿就跟着短]
+    author: worker
+    status: draft
+
+- id: renew-shed
+  kind: building
+  slot: building/T3/9
+  name: 续时棚
+  tier: T3
+  tags: [身体]
+  rule:
+    verbs: [建造, 合成, 收租]
+    timing: W5
+    axes: [B, B, A, A]
+    effects:
+      - verb: 改动量
+        window: W5
+        target: 自己
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 状态剩余
+      mod: 1
+  canon:
+    带: 原点带
+    faction: 神庙
+    bio: 两栋一格的棚并成的两格棚，把主人身上那条状态的日子往后延。
+    name_reason: 〔用途〕续时 + 〔形制〕棚，两格棚子一块记日子、一块盖章。
+  balance:
+    cost: 价格带/T2
+    niche: 同档唯一的续期：不动状态本身，只动它还剩几天。
+  charm:
+    play: 两格，由遮护棚与留客棚拼成，给身上的状态续一段日子——同档里唯一动时限的。
+  presentation:
+    silhouette: bld-renew-shed
+    palette: warm-paper-wood
+    icon: ico-renew-shed
+    lines: 日子不够，就再盖一个章。
+  relations: [building/card-depot]
+  provenance:
+    origin: W8-b2 追加批；母题「日子不够就再盖一个章」。
+    references: [原点带/神庙/日子不够就再盖一个章]
+    author: worker
+    status: draft
+
+- id: raze-court
+  kind: building
+  slot: building/T3/10
+  name: 清拆院
+  tier: T3
+  tags: [棋盘, 账本]
+  rule:
+    verbs: [建造, 合成, 收租, 拆房]
+    timing: T3
+    axes: [B, B, B, A]
+    effects:
+      - verb: 拆房
+        window: T3
+        target: 一块目标格
+        amount: 全部
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 拆房
+      mod: 1
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 两栋两格的棚并成的四格院子，围起来就是为了有一天能把里面的楼拆干净。
+    name_reason: 〔用途〕清拆 + 〔形制〕院，四格院子是清拆队落脚的地方。
+  balance:
+    cost: 价格带/T3
+    niche: 同档唯一把「拆」当成品的：两格的楼并成四格的院，落成时整栋拆一次。
+  charm:
+    play: 四格，由缴牌棚与对调棚拼成，落成拆掉一栋楼——同档里唯一能清场的。
+  presentation:
+    silhouette: bld-raze-court
+    palette: enamel-brick
+    icon: ico-raze-court
+    lines: 院子圈起来，是为了让里面的东西消失。
+  relations: [building/raze-ring, building/erase-ring]
+  provenance:
+    origin: W8-b2 追加批；母题「为了拆而围的院子」。
+    references: [市镇带/地契行会/院子圈起来是为了让里面的东西消失]
+    author: worker
+    status: draft
+
+- id: wall-court
+  kind: building
+  slot: building/T3/11
+  name: 围墙院
+  tier: T3
+  tags: [身体, 棋盘]
+  rule:
+    verbs: [建造, 收租]
+    timing: W4
+    axes: [B, A, B, B]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 区域<n×n>
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 永久
+        mod: 时限
+  refs:
+    - target: 改状态·加·区域
+      mod: 2
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 四格围出的院子，墙根以内谁都带着同一条走不掉的东西。
+    name_reason: 〔用途〕围墙 + 〔形制〕院，四格围出的院子，墙就是它的用途。
+  balance:
+    cost: 价格带/T3
+    niche: 同档唯一的常驻区域：把状态挂在院里而不是某一格上，站进去就躲不开。
+  charm:
+    play: 四格围起来，院里的人各沾一条永久状态——同档里唯一按区域算的。
+  presentation:
+    silhouette: bld-wall-court
+    palette: enamel-brick
+    icon: ico-wall-court
+    lines: 墙以内，规矩另算。
+  relations: [building/stock-court, building/raze-ring]
+  provenance:
+    origin: W8-b2 追加批；母题「墙以内另算一套规矩」。
+    references: [市镇带/地契行会/墙以内规矩另算]
+    author: worker
+    status: draft
+
+- id: gate-court
+  kind: building
+  slot: building/T3/12
+  name: 设卡院
+  tier: T3
+  tags: [账本, 棋盘]
+  rule:
+    verbs: [建造, 收租]
+    timing: W4
+    axes: [B, A, A, B]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - target: 过路费倍率
+      mod: 2
+  canon:
+    带: 机械带
+    faction: 道路局
+    bio: 两格的卡院，门外那条街的过路费按它的规矩算，卡立一天就收一天。
+    name_reason: 〔用途〕设卡 + 〔形制〕院，两格院子只够立一道杆。
+  balance:
+    cost: 价格带/T2
+    niche: 同档的抬费型：跟转押楼同一条效果、更小的图纸，早一手但更脆。
+  charm:
+    play: 两格，站着把过路费乘上去——同档里最省地的收费点。
+  presentation:
+    silhouette: bld-gate-court
+    palette: steel-ice
+    icon: ico-gate-court
+    lines: 杆子立着，路就归它算。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「一道杆子养一条街」。
+    references: [机械带/道路局/杆子立着路就归它算]
+    author: worker
+    status: draft
+
+- id: card-depot
+  kind: building
+  slot: building/T3/13
+  name: 存牌楼
+  tier: T3
+  tags: [手牌]
+  rule:
+    verbs: [建造, 合成, 收租]
+    timing: T3
+    axes: [B, B, A, B]
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 加
+        locus: 手牌上限
+        amount: 一张
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 手牌上限
+      mod: 3
+  canon:
+    带: 市镇带
+    faction: 账房
+    bio: 两栋两格的楼并成的四格仓楼，牌在这里存得住，多留一张。
+    name_reason: 〔用途〕存牌 + 〔形制〕楼，四格楼身装的是牌不是货。
+  balance:
+    cost: 价格带/T3
+    niche: 同档唯一的加容量：站着永久抬一格手牌上限，比寄存阁贵在四格的墙。
+  charm:
+    play: 四格，由换牌栈与续时棚拼成，站着多留一张牌——同档里最耐拆的容量。
+  presentation:
+    silhouette: bld-card-depot
+    palette: enamel-brick
+    icon: ico-card-depot
+    lines: 牌放进来，日子就不用算。
+  relations: [building/stock-court, building/erase-ring]
+  provenance:
+    origin: W8-b2 追加批；母题「牌放进来日子就不用算」。
+    references: [市镇带/账房/牌放进来日子就不用算]
+    author: worker
+    status: draft
+
+- id: peek-shed
+  kind: building
+  slot: building/T3/14
+  name: 探牌棚
+  tier: T3
+  tags: [手牌]
+  rule:
+    verbs: [建造, 收租, 查看]
+    timing: W4
+    axes: [A, A, B, A]
+    effects:
+      - verb: 查看
+        window: W4
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 查看
+      mod: 2
+  canon:
+    带: 潮汐带
+    faction: 新闻社
+    bio: 一格的棚子，谁在你门口停下，棚里的人就能看清他手里的一张。
+    name_reason: 〔用途〕探牌 + 〔形制〕棚，一格棚子只够放一双眼。
+  balance:
+    cost: 价格带/T1
+    niche: 同档的信息型：比过桥棚早一手，看的还是那一张，只是看得更早。
+  charm:
+    play: 一格，站着看对手手里一张牌——同档里唯一不产生数字、只产生信息的棚。
+  presentation:
+    silhouette: bld-peek-shed
+    palette: glass-water
+    icon: ico-peek-shed
+    lines: 看清楚一张，比收一笔稳。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「看得早比收得快值钱」。
+    references: [潮汐带/新闻社/看清楚一张比收一笔稳]
+    author: worker
+    status: draft
+
+- id: bound-court
+  kind: building
+  slot: building/T4/1
+  name: 圈地院
+  tier: T4
+  tags: [棋盘, 账本]
+  rule:
+    verbs: [建造, 收租, 登记]
+    timing: T3
+    axes: [B, A, A, A]
+    effects:
+      - verb: 登记
+        window: T3
+        target: 街道
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改归属
+      mod: 4
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 八格的院子圈住整条街，落成那天街上的空地一次全登记。
+    name_reason: 〔用途〕圈地 + 〔形制〕院，八格围一圈，圈的就是一条街。
+  balance:
+    cost: 价格带/T4
+    niche: 同档唯一的整条街登记：立契院登记一格，它一次登记一条。
+  charm:
+    play: 八格，落成把整条街的空地一次记到自己名下——同档里最狠的占地。
+  presentation:
+    silhouette: bld-bound-court
+    palette: enamel-brick
+    icon: ico-bound-court
+    lines: 圈起来那一天，街就不姓别人了。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「一条街一次圈完」。
+    references: [市镇带/地契行会/圈起来那一天街就不姓别人了]
+    author: worker
+    status: draft
+
+- id: force-raze-court
+  kind: building
+  slot: building/T4/2
+  name: 强拆院
+  tier: T4
+  tags: [棋盘, 账本]
+  rule:
+    verbs: [建造, 收租, 拆房]
+    timing: T3
+    axes: [B, A, B, A]
+    effects:
+      - verb: 拆房
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 拆房
+      mod: 2
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 四格的院子，判决书一贴，别人整张图纸上的楼一次拆到地基。
+    name_reason: 〔用途〕强拆 + 〔形制〕院，四格院子是执行官站的地方。
+  balance:
+    cost: 价格带/T3
+    niche: 同档的第二条拆房：清拆院拆一栋，它按整张图纸拆，贵在范围不贵在量。
+  charm:
+    play: 四格，落成把别人整张图纸上的楼一起拆——同档里唯一按图纸算的。
+  presentation:
+    silhouette: bld-force-raze-court
+    palette: enamel-brick
+    icon: ico-force-raze-court
+    lines: 一张判决，拆的是一整张图纸。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「一张判决拆一整张图纸」。
+    references: [市镇带/地契行会/一张判决拆的是一整张图纸]
+    author: worker
+    status: draft
+
+- id: price-warehouse
+  kind: building
+  slot: building/T4/3
+  name: 平价仓
+  tier: T4
+  tags: [全局, 账本]
+  rule:
+    verbs: [建造, 收租]
+    timing: W6
+    axes: [B, A, B, B]
+    effects:
+      - verb: 改动量
+        window: W6
+        target: 全体座位
+        op: 乘
+        locus: 物价
+        amount: 强度带/T1
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 物价
+      mod: 1
+  canon:
+    带: 市镇带
+    faction: 账房
+    bio: 八格的仓，只要它站着，全场的物价就按它那杆秤算。
+    name_reason: 〔用途〕平价 + 〔形制〕仓，八格仓房装的是秤不是货。
+  balance:
+    cost: 价格带/T4
+    niche: 同档唯一的物价型：不动某一笔钱，动全场金额的乘数。
+  charm:
+    play: 八格站着，全场物价按它的秤走——同档里唯一改全场公式的。
+  presentation:
+    silhouette: bld-price-warehouse
+    palette: enamel-brick
+    icon: ico-price-warehouse
+    lines: 秤在我这里，价钱就在我这里。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「秤在谁手里价钱就归谁」。
+    references: [市镇带/账房/秤在我这里价钱就在我这里]
+    author: worker
+    status: draft
+
+- id: stock-court
+  kind: building
+  slot: building/T4/4
+  name: 挂票院
+  tier: T4
+  tags: [全局, 账本]
+  rule:
+    verbs: [建造, 合成, 收租]
+    timing: W6
+    axes: [B, B, B, B]
+    effects:
+      - verb: 改动量
+        window: W6
+        target: 全体座位
+        op: 乘
+        locus: 证券市值
+        amount: 强度带/T1
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 证券市值
+      mod: 1
+  canon:
+    带: 潮汐带
+    faction: 账房
+    bio: 两栋四格的院子并成的八格票院，票挂在这里，市价按它的牌价走。
+    name_reason: 〔用途〕挂票 + 〔形制〕院，八格院子挂一墙牌价。
+  balance:
+    cost: 价格带/T4
+    niche: 同档唯一的证券型：不动现金，只动资产比较时才算得出的那一栏。
+  charm:
+    play: 八格，由围墙院与存牌楼拼成，站着改全场证券市值——同档里唯一动证券的。
+  presentation:
+    silhouette: bld-stock-court
+    palette: glass-water
+    icon: ico-stock-court
+    lines: 牌价一挂，值多少就不由你说。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「牌价一挂值多少不由你说」。
+    references: [潮汐带/账房/牌价一挂值多少就不由你说]
+    author: worker
+    status: draft
+
+- id: turn-court
+  kind: building
+  slot: building/T4/5
+  name: 转向院
+  tier: T4
+  tags: [棋盘]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [B, A, B, A]
+    effects:
+      - verb: 改朝向
+        window: T3
+        target: 四邻格
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 立即
+        mod: 选择权
+  refs:
+    - target: 改朝向
+      mod: 1
+  canon:
+    带: 机械带
+    faction: 工坊
+    bio: 四格的院子压在路口，落成那天把四邻每个人的朝向一起拧到背对。
+    name_reason: 〔用途〕转向 + 〔形制〕院，四格院子是拧方向的那台机器落脚的地方。
+  balance:
+    cost: 价格带/T3
+    niche: 同档唯一的朝向型：不改钱不改价，只让四邻的人下回合走错方向。
+  charm:
+    play: 四格，落成把四邻对手的朝向一起拧——同档里唯一改走法起点的。
+  presentation:
+    silhouette: bld-turn-court
+    palette: steel-ice
+    icon: ico-turn-court
+    lines: 方向一拧，路就白记了。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「方向一拧路就白记了」。
+    references: [机械带/工坊/方向一拧路就白记了]
+    author: worker
+    status: draft
+
+- id: dice-tower
+  kind: building
+  slot: building/T4/6
+  name: 加骰塔
+  tier: T4
+  tags: [全局]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [B, A, A, B]
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 加
+        locus: 骰子数
+        amount: 一级
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 2
+  canon:
+    带: 机械带
+    faction: 工坊
+    bio: 八格的塔，齿轮一转，主人每回合多掷一颗骰。
+    name_reason: 〔用途〕加骰 + 〔形制〕塔，八格塔身只装一套齿轮。
+  balance:
+    cost: 价格带/T4
+    niche: 同档唯一的加骰：跟转轨楼反向，贵在八格的塔身而不是效果。
+  charm:
+    play: 八格站着，自己每回合多一颗骰——同档里唯一把「快」当买卖的。
+  presentation:
+    silhouette: bld-dice-tower
+    palette: steel-ice
+    icon: ico-dice-tower
+    lines: 多一颗骰子，多一条路。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「多一颗骰子多一条路」。
+    references: [机械带/工坊/多一颗骰子多一条路]
+    author: worker
+    status: draft
+
+- id: copy-tower
+  kind: building
+  slot: building/T4/7
+  name: 抄牌塔
+  tier: T4
+  tags: [手牌]
+  rule:
+    verbs: [建造, 收租, 抽卡]
+    timing: T3
+    axes: [B, A, B, B]
+    effects:
+      - verb: 抽卡
+        window: T3
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 抽卡
+      mod: 2
+  canon:
+    带: 潮汐带
+    faction: 新闻社
+    bio: 八格的塔，塔里的人从对手手里抄一张牌进你的手。
+    name_reason: 〔用途〕抄牌 + 〔形制〕塔，八格塔身装的是别人的牌。
+  balance:
+    cost: 价格带/T4
+    niche: 同档唯一的「从别人手里抽」：跟换牌栈分工，一个换自己的，一个拿别人的。
+  charm:
+    play: 八格，落成从一名对手手牌里取一张——同档里唯一抽别人牌的。
+  presentation:
+    silhouette: bld-copy-tower
+    palette: glass-water
+    icon: ico-copy-tower
+    lines: 牌在哪只手里，塔上看得见。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「牌在哪只手里塔上看得见」。
+    references: [潮汐带/新闻社/牌在哪只手里塔上看得见]
+    author: worker
+    status: draft
+
+- id: move-tower
+  kind: building
+  slot: building/T4/8
+  name: 迁址塔
+  tier: T4
+  tags: [棋盘]
+  rule:
+    verbs: [建造, 收租, 搬家]
+    timing: T3
+    axes: [B, A, A, A]
+    effects:
+      - verb: 搬家
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 搬家
+      mod: 2
+  canon:
+    带: 机械带
+    faction: 工坊
+    bio: 八格的塔，塔基一动，整张图纸跟着换一块地。
+    name_reason: 〔用途〕迁址 + 〔形制〕塔，八格塔身是为了搬得动一张图纸。
+  balance:
+    cost: 价格带/T4
+    niche: 同档唯一的大搬家：过账院搬四格，它搬八格。
+  charm:
+    play: 八格，落成把整张图纸搬一次——同档里唯一能挪整排的。
+  presentation:
+    silhouette: bld-move-tower
+    palette: steel-ice
+    icon: ico-move-tower
+    lines: 塔不动，地换一块。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「塔不动地换一块」。
+    references: [机械带/工坊/塔不动地换一块]
+    author: worker
+    status: draft
+
+- id: raze-ring
+  kind: building
+  slot: building/T5/1
+  name: 拆城环
+  tier: T5
+  tags: [棋盘, 账本]
+  rule:
+    verbs: [建造, 合成, 收租, 拆房]
+    timing: T3
+    axes: [B, B, B, A]
+    effects:
+      - verb: 拆房
+        window: T3
+        target: 地块群
+        amount: 全部
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 拆房
+      mod: 3
+  canon:
+    带: 边缘带
+    faction: 边陲拓荒者
+    bio: 两栋四格的院子并成的八格环，落成那天一整片地块群上的楼全清掉。
+    name_reason: 〔用途〕拆城 + 〔形制〕环，八格环围住一整片，围的就是拆的范围。
+  balance:
+    cost: 价格带/T4
+    niche: 同档唯一的整片清场：强拆院按一张图纸，它按一整片地块群。
+  charm:
+    play: 八格，由清拆院与围墙院拼成，落成清掉一整片地块群上的楼——同档里最大的手。
+  presentation:
+    silhouette: bld-raze-ring
+    palette: obsidian-ember
+    icon: ico-raze-ring
+    lines: 环围住的地方，明年要重新量。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「围住的地方明年重新量」。
+    references: [边缘带/边陲拓荒者/环围住的地方明年要重新量]
+    author: worker
+    status: draft
+
+- id: erase-ring
+  kind: building
+  slot: building/T5/2
+  name: 挪城环
+  tier: T5
+  tags: [棋盘]
+  rule:
+    verbs: [建造, 合成, 收租, 搬家]
+    timing: T3
+    axes: [B, B, B, A]
+    effects:
+      - verb: 搬家
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 搬家
+      mod: 3
+  canon:
+    带: 边缘带
+    faction: 边陲拓荒者
+    bio: 两栋四格的院子并成的八格环，落成把对手整张图纸搬到棋盘另一头。
+    name_reason: 〔用途〕挪城 + 〔形制〕环，八格环是抬得动一座小院的框。
+  balance:
+    cost: 价格带/T4
+    niche: 同档唯一的「搬别人的楼」：不拆不降，让它还在，只是换了个地方。
+  charm:
+    play: 八格，由存牌楼与清拆院拼成，把对手整张图纸搬走一次——同档里唯一动别人图纸位置的。
+  presentation:
+    silhouette: bld-erase-ring
+    palette: obsidian-ember
+    icon: ico-erase-ring
+    lines: 你的院子还在，只是不在原处。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「院子还在只是不在原处」。
+    references: [边缘带/边陲拓荒者/你的院子还在只是不在原处]
+    author: worker
+    status: draft
+
+- id: odds-house
+  kind: building
+  slot: building/T5/3
+  name: 盘口楼
+  tier: T5
+  tags: [全局, 账本]
+  rule:
+    verbs: [建造, 收租]
+    timing: W6
+    axes: [B, A, B, B]
+    effects:
+      - verb: 改动量
+        window: W6
+        target: 全体座位
+        op: 乘
+        locus: 物价
+        amount: 强度带/T2
+        duration: 永久
+        mod: 幅度
+      - verb: 改动量
+        window: W6
+        target: 全体座位
+        op: 乘
+        locus: 证券市值
+        amount: 强度带/T2
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 物价
+      mod: 2
+    - target: 证券市值
+      mod: 2
+  canon:
+    带: 潮汐带
+    faction: 黑市
+    bio: 四格的楼，门口的盘口同时写着全场的物价与票值。
+    name_reason: 〔用途〕盘口 + 〔形制〕楼，四格楼面挂两块牌价。
+  balance:
+    cost: 价格带/T3
+    niche: 同档唯一的双公式：一组效果动物价，另一组动证券市值，两头一起抬。
+  charm:
+    play: 四格，站着同时改物价与证券市值——同档里唯一一次动两个全场数的。
+  presentation:
+    silhouette: bld-odds-house
+    palette: glass-water
+    icon: ico-odds-house
+    lines: 两块牌子一起翻，谁都得重新算。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「两块牌子一起翻」。
+    references: [潮汐带/黑市/两块牌子一起翻谁都得重新算]
+    author: worker
+    status: draft
+
+- id: altar-court
+  kind: building
+  slot: building/T5/4
+  name: 换坛院
+  tier: T5
+  tags: [身体]
+  rule:
+    verbs: [建造, 收租, 神降]
+    timing: W4
+    axes: [B, A, B, A]
+    effects:
+      - verb: 神降
+        window: W4
+        target: 全体座位
+        amount: 一名
+        duration: 时长带/T2
+        mod: 范围
+  refs:
+    - target: 换神
+      mod: 2
+  canon:
+    带: 原点带
+    faction: 神庙
+    bio: 四格的院子，落成那天全场的坛位重新排一遍，谁都换了一尊。
+    name_reason: 〔用途〕换坛 + 〔形制〕院，四格院子摆得下四座坛。
+  balance:
+    cost: 价格带/T3
+    niche: 同档唯一的改神：不动钱不动地，换的是每个座位求的那一尊。
+  charm:
+    play: 四格，落成把全场的神位重排——同档里唯一动神位的。
+  presentation:
+    silhouette: bld-altar-court
+    palette: warm-paper-wood
+    icon: ico-altar-court
+    lines: 坛还在，坛上那位换了。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「坛还在坛上那位换了」。
+    references: [原点带/神庙/坛还在坛上那位换了]
+    author: worker
+    status: draft
+
+- id: top-cut-house
+  kind: building
+  slot: building/T5/5
+  name: 削顶楼
+  tier: T5
+  tags: [棋盘, 账本]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [B, A, B, B]
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 全体座位
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 降级
+      mod: 4
+  canon:
+    带: 边缘带
+    faction: 地契行会
+    bio: 两格的楼，落成那天全场的楼各掉一级，谁也说不清是哪道手续。
+    name_reason: 〔用途〕削顶 + 〔形制〕楼，两格楼身只够摆一把尺。
+  balance:
+    cost: 价格带/T2
+    niche: 同档唯一的全体降级：兑零楼降一格，它让每一栋都降一格，贵在结算对象。
+  charm:
+    play: 两格，落成把全场每栋楼各降一级——同档里唯一不针对某一栋的。
+  presentation:
+    silhouette: bld-top-cut-house
+    palette: obsidian-ember
+    icon: ico-top-cut-house
+    lines: 尺子一压，屋顶都矮一寸。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「一把尺子压全场屋顶」。
+    references: [边缘带/地契行会/尺子一压屋顶都矮一寸]
+    author: worker
+    status: draft
+
+- id: stall-shed
+  kind: building
+  slot: building/T5/6
+  name: 滞场棚
+  tier: T5
+  tags: [全局, 身体]
+  rule:
+    verbs: [建造, 收租]
+    timing: W1
+    axes: [A, A, B, B]
+    effects:
+      - verb: 改动量
+        window: W1
+        target: 全体座位
+        op: 减
+        locus: 动量
+        amount: 强度带/T2
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改动量·动量·全体
+      mod: 3
+  canon:
+    带: 机械带
+    faction: 工坊
+    bio: 一格的棚子，只要它站着，全桌每动一步都短一截。
+    name_reason: 〔用途〕滞场 + 〔形制〕棚，一格棚子挡在风道上就够。
+  balance:
+    cost: 价格带/T1
+    niche: 同档最便宜的全场减速：一格的钱买全桌的步数，成本全在「永久」上，不在价上。
+  charm:
+    play: 一格站着，全场每一步都短一截——同档里最便宜的一格，也最难忽视。
+  presentation:
+    silhouette: bld-stall-shed
+    palette: steel-ice
+    icon: ico-stall-shed
+    lines: 风一挡，谁的腿都短。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「一块挡风的板子换全桌的腿」。
+    references: [机械带/工坊/风一挡谁的腿都短]
+    author: worker
+    status: draft
+
+- id: bound-line-house
+  kind: building
+  slot: building/T5/7
+  name: 划界楼
+  tier: T5
+  tags: [棋盘, 账本]
+  rule:
+    verbs: [建造, 收租, 登记]
+    timing: T3
+    axes: [A, A, A, B]
+    effects:
+      - verb: 登记
+        window: T3
+        target: 区域<n×n>
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改归属
+      mod: 5
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 一格的楼，落成那天把它所在的一整片区域都划进自己的地契。
+    name_reason: 〔用途〕划界 + 〔形制〕楼，一格小楼只够画一道线。
+  balance:
+    cost: 价格带/T1
+    niche: 同档最便宜的最大范围：一格的钱登记一整个区域，代价是它自己也只占一格。
+  charm:
+    play: 一格，落成把一整片区域登记到自己名下——同档里最不平衡的一格。
+  presentation:
+    silhouette: bld-bound-line-house
+    palette: enamel-brick
+    icon: ico-bound-line-house
+    lines: 线从这栋楼起，画到哪里由它说。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「一格楼画出的一整片线」。
+    references: [市镇带/地契行会/线从这栋楼起画到哪里由它说]
+    author: worker
+    status: draft
+
+- id: hold-shed
+  kind: building
+  slot: building/T5/8
+  name: 收牌棚
+  tier: T5
+  tags: [手牌]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [A, A, B, B]
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 全体座位
+        op: 减
+        locus: 手牌上限
+        amount: 一张
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 手牌上限
+      mod: 4
+  canon:
+    带: 潮汐带
+    faction: 新闻社
+    bio: 一格的棚子，只要它站着，全桌每个人手里都少留一张牌。
+    name_reason: 〔用途〕收牌 + 〔形制〕棚，一格棚子收得下全桌的余牌。
+  balance:
+    cost: 价格带/T1
+    niche: 同档唯一压全场手牌上限的一格：寄存阁抬自己的，它压所有人的。
+  charm:
+    play: 一格，站着让全场手牌上限各降一张——同档里唯一按座位算的容量。
+  presentation:
+    silhouette: bld-hold-shed
+    palette: glass-water
+    icon: ico-hold-shed
+    lines: 手里留不住，牌就得当场出。
+  relations: []
+  provenance:
+    origin: W8-b2 追加批；母题「手里留不住就得当场出」。
+    references: [潮汐带/新闻社/手里留不住牌就得当场出]
     author: worker
     status: draft

@@ -1,0 +1,783 @@
+# 事件：`event/T<n>/<k>` 的 L2 记录（席位 / 字段 / 键 = content-rules.md §3.2「事件」行、§4.1）。
+#
+# ## 本文件是什么
+#
+# 每条 = 一块**事件块**：玩家移动结束（W4）时它落在四邻才结算，路过不结算
+# （engine.md §5.1 的窗口序；躲得开是这个种类存在的全部理由，见 content/events.md「边界」）。
+# 本批 15 条（T1–T5 各 3），目标 30（content-rules.md §4.1 事件行：5/5/10/5/5）。
+#
+# ## 每条记录的两个必读注释
+#
+# 每条上方两行注，一行固定格式，读者不必再猜：
+#   `# 触发：`    哪个窗口结算、结算序在哪 —— 事件只有 W4；四邻事件块先于四邻地面 / 建筑块
+#                 （engine.md §5.1）。事件名后紧跟的「受影响」= 谁的表被改：本人 / 一名对手 /
+#                 四邻格上的角色 / 全体座位。这是 content/events.md 轴 1 的可读形式。
+#   `# 同档差异：` 本条与本档另两条差在哪 —— 只看§槽位与数量「一档之内的差异来源」的两处：
+#                 `rule.verbs` 的首个动词（换的是什么）与 `balance.niche`（成立的局面）。
+#                 只差金额或只差天数的两条是同一份（content-rules.md §5.1 闸 2）。
+#
+# ## 三条落在字面量上的约定（本批统一，不是每条的私事）
+#
+# 1. **`window` 一律写 W4**。事件的 `rule.timing` 只有 W4（content/events.md §槽位与数量）；
+#    效果的 `window` 是宿主记录里那条效果的结算窗口（content-rules.md §8.2），效果由事件块
+#    发出，就与宿主同窗。`effects.yaml` 各组字面量的 `window` 是**那组的示范宿主**（路面块
+#    W1、行动阶段 T3、天界 W6……），不是组的常量：`verb / target / op / locus / amount /
+#    duration / mod` 逐字照抄，只把窗口换成宿主自己的窗口。组内有 W4 变体的几组
+#    （换块 #e3、改状态·加·区域、四邻轮转、租金倍率、过路费倍率、查看、换神）正是为
+#    这类宿主准备的。
+# 2. **`refs[].mod` = 本记录的 z 坐标**（content-rules.md §3.1.2）：整数，同一条记录的所有
+#    refs 取同一个 z，各条之间不重号（1–15）。同组竖线上两条记录取到同一个 z，
+#    `tools/distance.py` 就判距离 0 并报 ERROR；本批按序号错开，ERROR 0。
+# 3. **`rule.axes` 按 content/events.md「设计轴」的三条轴序**：轴 1 = 结算落在谁身上
+#    （A 只自己 / B 也落到别人）、轴 2 = 结算在哪一拍结清（A 当场 / B 延迟）、轴 3 = 停下的人
+#    要不要做决定（A 要挑 / B 只领受）。轴 3 极 A 的「玩家挑什么」写在 `charm.play`
+#    （content/events.md：极 A 的条目在 `rule.effects` 外面多一句，写进 `charm.play`）。
+#
+# ## 强度（事件无价格）
+#
+# `balance.cost` 禁填（content-rules.md §3.2），强度落在两处：`rule.effects` 里玩家实际
+# 付 / 得的那一笔，与 `balance.power`。事件的强度上界由 balance.md §1.4「事实 2」封顶：
+# 单次期望 ≤ 6u、单次摆动 ≤ 44,000（= I2 上沿），所以 `balance.power` 只取最低两带
+# `强度带/T1`（T1–T2）与 `强度带/T2`（T3–T5），带号由宿主按 tier 取（effects.yaml 组注）。
+#
+# ## 两处要上游对账的口径（写在这里，不是每条的注）
+#
+# - `canon.faction`：派单要求每条写势力，本文件照写；但 content-rules.md §3.2「事件」行的
+#   必填增量 / 可填列都没有它，按该表末段「字典里有、白名单没点到的，在该类里就是禁填」，
+#   它在事件上目前是禁填。这是一条**待改白名单**（content-rules.md §6.3 第一类，需所有者批），
+#   不是本文件的第二个家；批下来之前本文件按派单写，不另开字段。
+# - 延迟（轴 2 极 B）本批 0 条：延迟必须绑一个玩家看得见的剩余量 —— `status/*` 记录或可数的
+#   状态（content/events.md 失败 4），而 `content/status.yaml` 尚未落盘，绑不上就不是延迟，
+#   是黑箱。等状态记录齐了，按档补 T1（存量里 T1 有多条）与 T5（一条）。
+
+# ── T1 萌新（3 条，都是当场结清；选择打在走哪条路上，不在这五席里）────────────────
+
+- id: contract-check
+  kind: event
+  slot: event/T1/1
+  name: 查契单
+  tier: T1
+  tags: [账本]
+  # 触发：W4 移动结束时结算；四邻事件块先于四邻地面 / 建筑块。受影响：停下的本人。
+  # 同档差异：首个动词 改钱（T1 另两条是 改钱+改朝向 与 改钱·四邻），niche = 有地但现金薄。
+  rule:
+    verbs: [改钱]
+    timing: W4
+    axes: [A, A, B]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改钱
+      mod: 1
+  canon:
+    带: 原点带
+    faction: 地契行会
+    bio: 老地契三年一验，验的人只带章。
+    name_reason: 〔条款名〕槽：查契＋单，一张能被「一张」量的单据。
+  charm:
+    table: 有人把地契翻到背面找钢印，翻了半分钟。
+    story: 收租那天，登记员比房东先到。
+    play: 只领结果：付掉验契那一笔，没有可挑的。
+  balance:
+    power: 强度带/T1
+    niche: 成立的局面：手里有地、现金薄；落后一方仍然成立 —— 付完这一笔还走得动。
+  provenance:
+    origin: 从「一次按章办事的强制执行」生成：原点带的验契日，账只结一次。
+    references:
+      - 主题卡：一次按章办事的强制执行
+    status: draft
+
+- id: top-up-ticket
+  kind: event
+  slot: event/T1/2
+  name: 补票
+  tier: T1
+  tags: [账本, 棋盘]
+  # 触发：W4 移动结束时结算。受影响：停下的本人（现金与朝向两样）。
+  # 同档差异：首个动词 改钱，多带一条 改朝向（T1 另两条都不动朝向），niche = 方向比钱更要紧。
+  rule:
+    verbs: [改钱, 改朝向]
+    timing: W4
+    axes: [A, A, B]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+        mod: 幅度
+      - verb: 改朝向
+        window: W4
+        target: 本次触发者
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 立即
+        mod: 选择权
+  refs:
+    - target: 改钱
+      mod: 2
+    - target: 改朝向
+      mod: 2
+  canon:
+    带: 市镇带
+    faction: 道路局
+    bio: 票根撕一半贴闸机，另一半进票箱。
+    name_reason: 〔条款名〕槽：补票，两字，能说「一张补票」。
+  charm:
+    table: 有人掏出一把旧票根，一张张问还作不作数。
+    story: 闸机认票不认人，人认路不认票。
+    play: 只领结果：补票、被闸机转向。
+  balance:
+    power: 强度带/T1
+    niche: 成立的局面：现金薄、朝向不对；落后一方仍然成立 —— 被转个方向只花一步，不花存款。
+  provenance:
+    origin: 从「一次按章办事的强制执行」生成：市镇带街口的收费站，两个人的规矩坐在一张桌上。
+    references:
+      - 主题卡：一次按章办事的强制执行
+    status: draft
+
+- id: stall-fee
+  kind: event
+  slot: event/T1/3
+  name: 摊位费
+  tier: T1
+  tags: [账本]
+  # 触发：W4 移动结束时结算。受影响：四邻格上的角色各付一次（无主格那份进银行）；停下的人不收。
+  # 同档差异：首个动词仍是 改钱，但目标是 四邻格（T1 另两条都只打本人），niche = 四邻都摆着摊。
+  rule:
+    verbs: [改钱]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 四邻格
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 改钱·四邻
+      mod: 3
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 摊位摆到别人的格上，费记在摊主头上。
+    name_reason: 〔条款名〕槽：摊位＋费，一笔能被「一笔」量的钱。
+  charm:
+    table: 四个摊主同时掏钱，有人骂完又笑着补上。
+    story: 市集散得比收租早，账留得比市集久。
+    play: 只领结果：四邻各付一份，你收不到。
+  balance:
+    power: 强度带/T1
+    niche: 成立的局面：四邻都有人摆摊；落后一方仍然成立 —— 钱少的那个挑着边走，只被收一次。
+  provenance:
+    origin: 从「一次按章办事的强制执行」生成：市镇带把摊位摆上了别人的地契。
+    references:
+      - 主题卡：一次按章办事的强制执行
+    status: draft
+
+# ── T2 标准（3 条；轴 1 极 B ≥2、轴 3 极 A ≥2，content/events.md 测试 1）──────────
+
+- id: swap-deed
+  kind: event
+  slot: event/T2/1
+  name: 对调契
+  tier: T2
+  tags: [棋盘]
+  # 触发：W4 移动结束时结算。受影响：停下的本人 + 被挑中的一名对手，两块互换位置。
+  # 同档差异：首个动词 改位置（本档唯一一条动位置的），niche = 自己的位置比对手差。
+  rule:
+    verbs: [改位置]
+    timing: W4
+    axes: [B, A, A]
+    effects:
+      - verb: 改位置
+        window: W4
+        target: 一名对手
+        amount: 一格
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 换位
+      mod: 4
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 两张契对调一次，两个门牌就换了主人。
+    name_reason: 〔条款名〕槽：对调＋契，一张能被「一张」量的契。
+  charm:
+    table: 被挑中的那位先看自己的门牌，再看你的。
+    story: 行会说，换契比换锁便宜。
+    play: 玩家挑一名对手互换位置，挑的是人。
+  balance:
+    power: 强度带/T1
+    niche: 成立的局面：你的位置比对手差；落后一方仍然成立 —— 换位不花现金，位置差的人反而占便宜。
+  provenance:
+    origin: 从「一次被公开的私账」生成：市镇带的两张契当街对调，谁站哪儿被重新念一遍。
+    references:
+      - 主题卡：一次被公开的私账
+    status: draft
+
+- id: flood-line
+  kind: event
+  slot: event/T2/2
+  name: 涨水线
+  tier: T2
+  tags: [身体]
+  # 触发：W4 移动结束时结算。受影响：全体座位各减一次动量（按 K4 座位序），停下的人也在内。
+  # 同档差异：首个动词 改动量（本档唯一一条动量的），niche = 全桌都在赶路。
+  rule:
+    verbs: [改动量]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 改动量·动量·全体
+      mod: 5
+  canon:
+    带: 潮汐带
+    faction: 账房
+    bio: 水线漫过四邻那年，全街都晚到一天。
+    name_reason: 〔条款名〕槽：涨水＋线，一条能被「一条」量的线。
+  charm:
+    table: 全桌一起数自己少走的那几步，数完互相看。
+    story: 交易所把水线挂在墙上，比钟表还准。
+    play: 只领结果：全桌各慢一步，没有可挑的。
+  balance:
+    power: 强度带/T1
+    niche: 成立的局面：全桌都在赶路；落后一方仍然成立 —— 它不挑人，领先的人丢的步数一样多。
+  provenance:
+    origin: 从「一次被公开的私账」生成：潮汐带的水线写在交易所墙上，谁都得看。
+    references:
+      - 主题卡：一次被公开的私账
+    status: draft
+
+- id: detour-sign
+  kind: event
+  slot: event/T2/3
+  name: 改道牌
+  tier: T2
+  tags: [棋盘, 账本]
+  # 触发：W4 移动结束时结算。受影响：停下的本人（脚下那一块格与他的现金）。
+  # 同档差异：首个动词 换块（本档唯一一条改块种类的），niche = 前方断了、绕路比工本费贵。
+  rule:
+    verbs: [换块, 改钱]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 换块
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+      - verb: 改钱
+        window: W4
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 换块
+      mod: 6
+    - target: 改钱
+      mod: 6
+  canon:
+    带: 机械带
+    faction: 道路局
+    bio: 牌一插，断的那截就又能走了。
+    name_reason: 〔条款名〕槽：改道＋牌，一块能被「一块」量的牌子。
+  charm:
+    table: 有人挑格挑了很久，后面的人开始数拍子。
+    story: 道路局修牌不修路，牌比路便宜。
+    play: 玩家挑一格，换回路面，付工本费。
+  balance:
+    power: 强度带/T1
+    niche: 成立的局面：前方断了、手上还有一点钱；落后一方仍然成立 —— 工本费比绕路便宜，钱少的人用位置换时间。
+  provenance:
+    origin: 从「一次按章办事的强制执行」生成：机械带的断口，路是写出来的，不是修出来的。
+    references:
+      - 主题卡：一次按章办事的强制执行
+    status: draft
+
+# ── T3 热斗（3 条；同上，轴 1 极 B ≥2、轴 3 极 A ≥2）────────────────────────────
+
+- id: pledge-cabinet
+  kind: event
+  slot: event/T3/1
+  name: 押账柜
+  tier: T3
+  tags: [账本, 身体]
+  # 触发：W4 移动结束时结算。受影响：停下的本人（出手续费）+ 被挑中那栋楼的主人（少一层租金）。
+  # 同档差异：首个动词 改动量·等级（本档唯一一条掉楼层的），niche = 对手的楼压着你的街。
+  rule:
+    verbs: [改动量, 改钱]
+    timing: W4
+    axes: [B, A, A]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 永久
+        mod: 方向
+      - verb: 改钱
+        window: W4
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 降级
+      mod: 7
+    - target: 改钱
+      mod: 7
+  canon:
+    带: 市镇带
+    faction: 账房
+    bio: 押在柜上的楼，掉一层不用通知房东。
+    name_reason: 〔机构〕槽的物件面：押账＋柜，一只能被「一只」量的柜子。
+  charm:
+    table: 被降级那栋的主人问了一句，又低头算租金。
+    story: 柜台上写着一句：先押后拆，按章办理。
+    play: 玩家挑一栋楼，降它一级，付手续费。
+  balance:
+    power: 强度带/T2
+    niche: 成立的局面：对手的楼压着你的街；落后一方仍然成立 —— 不用买下那栋楼也能让它少收钱。
+  provenance:
+    origin: 从「一次按章办事的强制执行」生成：市镇带的押账柜台，拆楼和收租用同一张单。
+    references:
+      - 主题卡：一次按章办事的强制执行
+    status: draft
+
+- id: broken-rail
+  kind: event
+  slot: event/T3/2
+  name: 断轨
+  tier: T3
+  tags: [棋盘, 身体]
+  # 触发：W4 移动结束时结算。受影响：本格变虚空 + 全体座位各减一次动量。
+  # 同档差异：首个动词 换块，目标写 本格（本档另两条挑的是别人的格与楼），niche = 这一带只有一条路。
+  rule:
+    verbs: [换块, 改动量]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 换块
+        window: W4
+        target: 本格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 改动量
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 换块
+      mod: 8
+    - target: 改动量·动量·全体
+      mod: 8
+  canon:
+    带: 机械带
+    faction: 道路局
+    bio: 轨断在半截，剩下的人只好绕。
+    name_reason: 〔条款名〕槽：断＋轨，一条能被「一条」量的轨。
+  charm:
+    table: 全桌盯着那段虚空看，没人先开口。
+    story: 修轨的报价单比轨还长。
+    play: 只领结果：这一格变虚空，全桌各慢一步。
+  balance:
+    power: 强度带/T2
+    niche: 成立的局面：这一带只有一条路；落后一方仍然成立 —— 全员同被拖慢，钱少的人不用付修轨费。
+  provenance:
+    origin: 从「一次被公开的私账」生成：机械带的断轨，谁都得绕，绕法还被记下来。
+    references:
+      - 主题卡：一次被公开的私账
+    status: draft
+
+- id: boundary-post
+  kind: event
+  slot: event/T3/3
+  name: 界桩
+  tier: T3
+  tags: [棋盘, 账本]
+  # 触发：W4 移动结束时结算。受影响：停下的本人（地契与现金）。
+  # 同档差异：首个动词 登记（本档唯一一条改归属的），niche = 邻格无主、手上有登记费。
+  rule:
+    verbs: [登记, 改钱]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 登记
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 改钱
+        window: W4
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改归属
+      mod: 9
+    - target: 改钱
+      mod: 9
+  canon:
+    带: 原点带
+    faction: 地契行会
+    bio: 桩子挪一格，界线就多一条。
+    name_reason: 〔条款名〕槽：界＋桩，一根能被「一根」量的桩。
+  charm:
+    table: 有人把桩拔起来量了三次，才落下去。
+    story: 老地主说，桩比人可靠，因为桩不走。
+    play: 玩家挑一格无主格，记到自己名下。
+  balance:
+    power: 强度带/T2
+    niche: 成立的局面：手上有现金、邻格无主；落后一方仍然成立 —— 补一格比抢一栋便宜。
+  provenance:
+    origin: 从「一次被公开的私账」生成：原点带的界桩，界线一挪，四邻都要重报一次。
+    references:
+      - 主题卡：一次被公开的私账
+    status: draft
+
+# ── T4 大师（3 条；容量上限放宽到 3 条效果 / 3 类目标，本批每条只用 2 条）────────
+
+- id: short-slip
+  kind: event
+  slot: event/T4/1
+  name: 沽空单
+  tier: T4
+  tags: [账本]
+  # 触发：W4 移动结束时结算。受影响：停下的本人（买单的钱）+ 被挑那条街的登记主人（收费被压）。
+  # 同档差异：首个动词 改动量·过路费（本档唯一一条动收费的），niche = 有人在靠过路费吃饭。
+  rule:
+    verbs: [改动量, 改钱]
+    timing: W4
+    axes: [B, A, A]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T2
+        duration: 时长带/T2
+        mod: 方向
+      - verb: 改钱
+        window: W4
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 过路费倍率
+      mod: 10
+    - target: 改钱
+      mod: 10
+  canon:
+    带: 潮汐带
+    faction: 账房
+    bio: 一张空单把对手那条街的价压到一半。
+    name_reason: 〔条款名〕槽：沽空＋单，一张能被「一张」量的单子。
+  charm:
+    table: 有人站在街口念出新价，排队的人笑了一声。
+    story: 账房卖的不是路，是别人过路的价钱。
+    play: 玩家挑一块街口，压那条街的过路费。
+  balance:
+    power: 强度带/T2
+    niche: 成立的局面：有人靠过路费吃饭；落后一方仍然成立 —— 压价不用买地，钱少的人也能让贵的路变便宜。
+  provenance:
+    origin: 从「一次被公开的私账」生成：潮汐带的空单，价钱先印出来，路才有人走。
+    references:
+      - 主题卡：一次被公开的私账
+    status: draft
+
+- id: swing-bridge
+  kind: event
+  slot: event/T4/2
+  name: 开合桥
+  tier: T4
+  tags: [棋盘, 身体]
+  # 触发：W4 移动结束时结算。受影响：四邻格上的角色各换一次位（K3 空间序）+ 全体座位各减动量。
+  # 同档差异：首个动词 改位置·四邻轮转（与 T2/1 的单人换位差在目标宽度），niche = 四邻都站着人。
+  rule:
+    verbs: [改位置, 改动量]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 改位置
+        window: W4
+        target: 四邻格
+        amount: 全部
+        duration: 立即
+        mod: 频次
+      - verb: 改动量
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 四邻轮转
+      mod: 11
+    - target: 改动量·动量·全体
+      mod: 11
+  canon:
+    带: 潮汐带
+    faction: 新闻社
+    bio: 桥开的那一拍，四邻的人各自换了位置。
+    name_reason: 〔地名〕槽：形貌 开合＋后缀 桥，三个字的地名。
+  charm:
+    table: 四个人被轮过一圈，谁都坐回了别人的位置。
+    story: 开桥时刻先卖给常客，再卖给桥本身。
+    play: 只领结果：四邻各换一次位，全桌各慢一步。
+  balance:
+    power: 强度带/T2
+    niche: 成立的局面：四邻都站着人；落后一方仍然成立 —— 轮转不看资产，只看谁站在哪。
+  provenance:
+    origin: 从「一次被公开的私账」生成：潮汐带的开桥时刻表，先知道的人先站对位置。
+    references:
+      - 主题卡：一次被公开的私账
+    status: draft
+
+- id: ember-pile
+  kind: event
+  slot: event/T4/3
+  name: 余烬堆
+  tier: T4
+  tags: [棋盘, 账本]
+  # 触发：W4 移动结束时结算。受影响：停下的本人（一块格与他的现金）。
+  # 同档差异：首个动词 挖（本档唯一一条把虚空改回路的），niche = 边缘带的虚空卡住路。
+  rule:
+    verbs: [挖, 改钱]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 挖
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+      - verb: 改钱
+        window: W4
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 挖
+      mod: 12
+    - target: 改钱
+      mod: 12
+  canon:
+    带: 边缘带
+    faction: 边陲拓荒者
+    bio: 余烬底下那格还热，挖开就是路。
+    name_reason: 〔地名〕槽：形貌 余烬＋后缀 堆，三个字的地名。
+  charm:
+    table: 有人戴着手套扒了半天，扒出一块能走的格。
+    story: 拓荒者说，灰是没写完的格。
+    play: 玩家挑一块虚空，挖成路面，付工钱。
+  balance:
+    power: 强度带/T2
+    niche: 成立的局面：边缘带的虚空卡住路；落后一方仍然成立 —— 挖一格比买一格便宜，钱少的人用剩下的格换路。
+  provenance:
+    origin: 从「一次被公开的私账」生成：边缘带的余烬堆，谁挖出来谁登记。
+    references:
+      - 主题卡：一次被公开的私账
+    status: draft
+
+# ── T5 终末（3 条；本档是唯一允许 3 条效果 / 3 类目标的档，本批每条仍只用 2 条）──
+
+- id: unclaimed-deed
+  kind: event
+  slot: event/T5/1
+  name: 无主契
+  tier: T5
+  tags: [棋盘, 账本]
+  # 触发：W4 移动结束时结算。受影响：停下的本人（得地、付手续费）+ 原主人（失一格地契）。
+  # 同档差异：首个动词 登记，目标是一块**已登记**的格（T5/3 登记自己的楼、T3/3 登记无主的格），niche = 对手的地散。
+  rule:
+    verbs: [登记, 改钱]
+    timing: W4
+    axes: [B, A, A]
+    effects:
+      - verb: 登记
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 改钱
+        window: W4
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改归属
+      mod: 13
+    - target: 改钱
+      mod: 13
+  canon:
+    带: 边缘带
+    faction: 边陲拓荒者
+    bio: 无主契不是没有主人，是主人不在场。
+    name_reason: 〔条款名〕槽：无主＋契，一张能被「一张」量的契。
+  charm:
+    table: 被夺格的那位伸手去摸自己的地契，摸了个空。
+    story: 拓荒者卖契，行会盖章，法院排队。
+    play: 玩家挑一块已登记的地，改到自己名下。
+  balance:
+    power: 强度带/T2
+    niche: 成立的局面：对手的地散、你的人在边上；落后一方仍然成立 —— 改契只看手续费，不看资产。
+  provenance:
+    origin: 从「一次按章办事的强制执行」生成：边缘带的无主契，人到不了的地方就算无主。
+    references:
+      - 主题卡：一次按章办事的强制执行
+    status: draft
+
+- id: collapsed-street
+  kind: event
+  slot: event/T5/2
+  name: 塌街
+  tier: T5
+  tags: [账本, 棋盘]
+  # 触发：W4 移动结束时结算。受影响：四邻格上的角色各付一次绕路钱，并按 K3 各换一次位。
+  # 同档差异：首个动词 改钱·四邻（T5 另两条的首动词是 登记 / 升级），niche = 四邻都站着人。
+  rule:
+    verbs: [改钱, 改位置]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 四邻格
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 范围
+      - verb: 改位置
+        window: W4
+        target: 四邻格
+        amount: 全部
+        duration: 立即
+        mod: 频次
+  refs:
+    - target: 改钱·四邻
+      mod: 14
+    - target: 四邻轮转
+      mod: 14
+  canon:
+    带: 边缘带
+    faction: 边陲拓荒者
+    bio: 一段街塌下去，四邻的账和位置一起乱。
+    name_reason: 〔地名〕槽：形貌 塌＋后缀 街，两个字的地名。
+  charm:
+    table: 四个人一起掏钱，掏完发现站的位置全换了。
+    story: 塌的那段没人认领，绕路费却有人收。
+    play: 只领结果：四邻各付一份、各换一次位。
+  balance:
+    power: 强度带/T2
+    niche: 成立的局面：四邻都站着人；落后一方仍然成立 —— 收的是位置与人头，不是资产。
+  provenance:
+    origin: 从「一次按章办事的强制执行」生成：边缘带的塌街，地没了，费照收。
+    references:
+      - 主题卡：一次按章办事的强制执行
+    status: draft
+
+- id: beat-book
+  kind: event
+  slot: event/T5/3
+  name: 巡街簿
+  tier: T5
+  tags: [账本, 棋盘]
+  # 触发：W4 移动结束时结算。受影响：停下的本人（自己的楼升一级、付升级费）。
+  # 同档差异：首个动词 升级（T5 另两条是 登记 与 改钱·四邻），niche = 自己的楼压在街角。
+  rule:
+    verbs: [升级, 改钱]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 升级
+        window: W4
+        target: 一块目标格
+        amount: 一级
+        duration: 永久
+        mod: 幅度
+      - verb: 改钱
+        window: W4
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 价格带/T3
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 升级
+      mod: 15
+    - target: 改钱
+      mod: 15
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 巡街的人记一笔，楼就长一层。
+    name_reason: 〔条款名〕槽：巡街＋簿，一本能被「一本」量的簿子。
+  charm:
+    table: 有人把楼指给巡街的人看，指得比说得好听。
+    story: 簿子在行会手里，钥匙在账房手里。
+    play: 玩家挑自己的一栋楼，升它一级。
+  balance:
+    power: 强度带/T2
+    niche: 成立的局面：自己的楼压在街角；落后一方仍然成立 —— 升一层比买一栋便宜，钱少的人也能加租。
+  provenance:
+    origin: 从「一次被公开的私账」生成：市镇带的巡街簿，谁被记上一笔，谁的楼就长高。
+    references:
+      - 主题卡：一次被公开的私账
+    status: draft
