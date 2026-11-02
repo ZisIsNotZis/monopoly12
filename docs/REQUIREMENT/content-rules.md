@@ -9,6 +9,8 @@
 > INFERRED — 新判重键 = `(rule.axes 元组, refs 组类)`，带版本种类在实体层取 `(版本序列, 组类)`；由本文 §3.5 决定，落选分支在 §3.5 末段。
 > EXPLICIT — W3j 派单点名三个已暴露的缺口：事件用了 `canon.faction` 而 §3.2 事件行没点它；卡的 `charm.*` / `presentation.*` / `tags` 该必填还是可填（首批 20 张没填就过了检查）；窗口域还写 `W1`–`W7` 而 `engine.md` §5.1 已有 W0。三处都落在本文。
 > INFERRED — 三处的裁定由本文决定，落选分支在 §3.8：`canon.faction` 进事件的可填列且分工写进 §3.1 的字段行（R6）；卡的三组字段按整组必填、带一条有界的过渡条款（R7）；窗口域改成指向 `engine.md` §5.1 的清单，本文不重抄窗口表（R8）。
+> EXPLICIT — W3k 派单点名两处 schema 债：`places.yaml` 已有两条 `canon.bio`，而 §3.2「地点」行没点它（字典有、白名单没点 = 禁填）；`tools/check_links.py` 的 PENDING 没有过期机制，已有项在文件落地后仍留在表里。两处都落在本文（工具另单改）。
+> INFERRED — 两处的裁定由本文决定：`canon.bio` 分工写进 §3.1 字典行、地点行进可填列，14 类的 bio 状态见 §3.9；PENDING 的生命周期规则见 §9，本文只登记规则，不改工具。
 >
 > 本文回答「一条料是什么、它的名字怎么不撞、它住哪个席位、它必须填什么」。**它不回答**：卡怎么打（`cards-rules.md`）、效果怎么写（§8）、数值多强（`balance.md`）、引擎有哪些动词（`engine.md`）、名字像不像这个世界（`world.md` §4.3）、重复检测的距离怎么算（`MILESTONE.md` 的 3D，本文只引不抄）、内容怎么设计（`content/<kind>.md` 的六节，见 `design.md` §2）。
 
@@ -97,8 +99,8 @@
 | `rule.hidden` | A1 + A3 | 条件 | 隐藏四件套之一，见 §3.3 |
 | `canon.带` | A3 | 条件 | `world.md` §2.1 的五带枚举，一格只属一带。**空间的带**：这条料落在棋盘哪一带 |
 | `canon.faction` | A3 | 条件 | `world.md` §3.2 的九势力轴值。**社会归属**：这件事由谁办。与 `canon.带` 正交、互不代替：同一带可有多家势力，同一家势力跨带出现——带回答「在哪」，势力回答「谁」，一个字段承载不了另一个的取值域 |
-| `canon.bio` | A3 | 条件 | 来历的句子；长度按 `world.md` §4.5 |
-| `canon.name_reason` | A3 | 共用 | 一句话，能用 `world.md` §4.2 的槽位复现这个名字 |
+| `canon.bio` | A3 | 条件 | **世界内的来历**：它是什么、在世界里从哪来（一句，句长按 `world.md` §4.5）。与两个「为什么」字段分工——`canon.name_reason` 答**名字为什么这么叫**（构词，共用核必填），`provenance.origin` 答**这条料是谁、从哪张主题卡 / 母题写出来的**（生产溯源，共用核必填）。三者不许互相顶替：bio 写世界内的事实，name_reason 写构词，origin 写产线；同一句话同一个意思只写一处，换字段不换内容 = 第二个家 |
+| `canon.name_reason` | A3 | 共用 | 一句话，能用 `world.md` §4.2 的槽位复现这个名字（与 `canon.bio` / `provenance.origin` 的分工见 `canon.bio` 行） |
 | `board.*` | A1（另有 B7 · D2 子键，逐键见 §3.1.1） | 条件（只对地图，§3.2） | 世界层几何组，11 个子键；每个子键的面 / 取值域 / 必填见 §3.1.1。其余 13 类禁填 |
 | `relations` | D2 | 条件 | 指向别的料的键（或版本键）的数组；空数组算填 |
 | `presentation.silhouette/palette/icon` | B6 | 条件 | 引用素材 id；剪影要能画成 SVG |
@@ -108,7 +110,7 @@
 | `balance.cost` | A2 | 条件 | 价格带引用（`balance.md`），不写裸数字 |
 | `balance.power/counters/combos/niche` | A2 | 条件 | 强度档、克制、连招、成立局面 |
 | `mastery.complexity/depth/learning_gate` | A2（+B5 引 `PRODUCT.md` 节奏） | 条件 | C0–C2 口径，与 `design.md` §1.5 同一批 |
-| `provenance.origin` | D3 | 共用 | 谁写的、从哪个母题 / 参考来 |
+| `provenance.origin` | D3 | 共用 | 谁写的、从哪个母题 / 参考来（与 `canon.bio` / `canon.name_reason` 的分工见 `canon.bio` 行） |
 | `provenance.references` | D3 | 条件 | 含主题卡编号（`world.md` §5.1）时才算有幻想来源 |
 | `provenance.author` | D3 | 条件 | 人 / agent 标识 |
 | `provenance.status` | D3 | 共用 | draft → reviewed → accepted，三值 |
@@ -172,7 +174,7 @@
 | 建筑 | `canon.带`、`canon.faction`、`canon.bio`、`balance.cost`、`presentation.*`、`charm.play`、`provenance.references`（含主题卡） | `relations`、`charm.*` 其余、`balance.power/counters/combos/niche`、`mastery.*`、`tags`、隐藏四件套 | `version` |
 | 路 | `canon.带`、`presentation.icon`、`provenance.references` | `presentation.*` 其余、`relations`、`rule.constraints`、`balance.power/niche`、`tags`、隐藏四件套 | `charm.*`、`balance.cost`、`canon.faction`、`version` |
 | 地 | `canon.带`、`balance.cost`、`presentation.icon` | `canon.bio`、`presentation.*` 其余、`relations`、`balance.power/niche`、`tags`、隐藏四件套 | `charm.*`、`canon.faction`、`version` |
-| 地点 | `canon.带`、`canon.faction`、`balance.cost`、`presentation.icon` | `relations`、`balance.power/niche`、`tags`、`rule.constraints` | `charm.*`、`version` |
+| 地点 | `canon.带`、`canon.faction`、`balance.cost`、`presentation.icon` | `canon.bio`、`relations`、`balance.power/niche`、`tags`、`rule.constraints` | `charm.*`、`version` |
 | 事件 | `canon.带`、`canon.bio`、`charm.table`、`charm.story`、`provenance.references`（含主题卡） | `canon.faction`、`relations`、`presentation.icon`、`charm.*` 其余、`balance.power/niche`、`tags`、隐藏四件套 | `balance.cost`、`version` |
 | 随机事件 | `canon.带`、`canon.bio`、`charm.table` | `relations`、`presentation.icon`、`charm.*` 其余、`tags` | `balance.cost`、`version`、`provenance.references`（无主题卡——随机事件按带抽，不按母题写） |
 | 占卜效果 | `canon.bio`、`charm.story`、`provenance.references`（含主题卡） | `canon.带`、`relations`、`presentation.icon`、`charm.*` 其余、`balance.power/niche`、`mastery.learning_gate` | `balance.cost`、`version` |
@@ -301,6 +303,32 @@
 | R7 | 卡的 `charm.*` / `presentation.*` / `tags` 必填还是可选 | **必填**，且按整组判（`charm` 六格、`presentation` 五键、`tags` ≥1 桶），机检三条写在 §3.2 | 落选：保持「可填」——首批 20 张就是这样一路过检查的，而面表里料 × B6 / B7 是 `B`（必须本地决定），不是 `－`（N/A），空着就是这一面没答；落选：必填但不给过渡条款——20 条现存记录当场全判不合格，检查变噪声，且与 §3.5「缺填先记缺口、补齐后转必填」两种口径打架。**与 §3.7 R4 不冲突**：R4 否掉的是 `tags` 的**全局**必填（当时 55 条一条没填、词表还没用过），R7 只裁卡行且带一条有界的过渡条款 |
 | R8 | `rule.timing` / 效果 `window` 的域写 `W1`–`W7`，而 `engine.md` §5.1 已有 W0 | 三处窗口语（§3.1 字典行、§3.6、§8.2）都指向 `engine.md` §5.1 的清单（W0–W7），本文只引名字；卡的用法归 `cards-rules.md` §4.2（W0 只收针对 T3 主动卡的反制） | 落选：本文另抄一张窗口表——窗口表的家是 `engine.md` §5.1，两处必有一处过期；落选：给卡单开一个「反制窗口」名——与 engine 的封闭清单冲突（§3.6 否掉 `W8` 用的是同一条理由） |
 
+### 3.9 W3k：`canon.bio` 在 14 类的状态与两处收口
+
+**判据**：`canon.bio` 是 §3.1 的**条件**字段；它在某一类里的状态只由 §3.2 该类的三列决定——出现在「必填增量」= 必填，出现在「可填」= 可填，两列都没有 = 禁填（字典有、白名单没点 = 禁填，§3.1「无主字段判据」）。「在用」是数据侧的事实，不是规则：它只能用来发现「在用但禁填」这种缺陷，不能反过来把禁填变成可填。「在用」列是一轮读数（W3k 对 `content/*.yaml` 逐条数 `canon.bio`），随内容增长会漂；**耐久的是「白名单状态」与「结论」两列**，「在用」只在这一轮用来证明「规则与数据有没有打架」，不要求以后每加一条记录回来改数字——它一旦与「结论」矛盾，才是本文缺陷。
+
+| # | 种类 | 白名单状态 | 数据侧在用（`content/*.yaml` 实查） | 结论 |
+|---|---|---|---|---|
+| 1 | 角色 | 必填 | 25/25 | 一致 |
+| 2 | 卡 | 可填（卡行「其余条件字段」整列覆盖，禁填列不含 bio） | 0/103 | 允许、未用；不改 |
+| 3 | 地图 | 必填 | 15/15 | 一致 |
+| 4 | 建筑 | 必填 | 46/46 | 一致 |
+| 5 | 路 | 禁填 | 0/38 | 一致（没人用禁填字段） |
+| 6 | 地 | 可填（§3.7 R2） | 12/25 | 一致 |
+| 7 | 地点 | **可填（本轮 R9 补点）** | 2/27 | 修复：补点前是「在用但禁填」 |
+| 8 | 事件 | 必填 | 30/30 | 一致（事件行早已点 bio，W3k 只核对） |
+| 9 | 随机事件 | 必填 | 25/25 | 一致 |
+| 10 | 占卜效果 | 必填 | 27/27 | 一致 |
+| 11 | 神仙 | 必填 | 25/25 | 一致 |
+| 12 | 状态 | 必填（谁造成的 = 出处） | 19/19 | 一致 |
+| 13 | 载具 | 禁填 | 0/5 | 一致 |
+| 14 | 占卜条件 | 禁填（§3.2 明列） | 0/29 | 一致 |
+
+**两处收口**：
+
+- **R9｜地点行的 `canon.bio`**：进「地点」的**可填**列（§3.2）。理由与本表第 7 行的数据一致：两条设施已经用 bio 写了地方风土（`zhexian-hang`、`qingzhai-hang`），而白名单没点它，规则与数据当场打架；bio 承载的是「这处设施在世界里是什么」，`provenance.origin` 承载产线（共用核必填），两件事不合并。不强求必填：27 条里只有 2 条写了，升必填等于先把 25 条判不合格。落选分支：改必填——比例不够，且会与随机事件 / 占卜效果那类「按带写」的行形成两套口径；落选：把 bio 的内容并进 `provenance.origin`——产线句变成世界内设定，D3 面被塞进 A3 的内容。
+- **事件行已一致，无裁定**：事件行的必填增量里已有 `canon.bio`，30 条也全在用，W3k 只把它记进上表第 8 行，不改白名单。**留档这一条是为了不再重开**：派单怀疑的「事件行同病」经查不成立，改动的只有地点行。
+
 ## 4 槽位表（骨架：表头 + 填空规则）
 
 ### 4.1 席位总量（派生值）
@@ -421,6 +449,8 @@
 8. `tags` / `rule.timing` / `rule.axes` / `refs[].mod` 四项在 §3.1 各行只给指针，取值域的唯一家分别是 §3.4 / §3.6 / §3.5 / §3.1.2——四处各只有一份。
 9. `tools/check_effects.py` exit 0；把任一 `refs[].mod` 写成 `100`，或把 `rule.axes` 的某项写成 `X`，它必须报 FAIL（越域就是不合格）。
 9a. 判重的两个失败例各造一次、验完恢复：同 kind 同 tier 的两个扁平记录写同一内容坐标（轴坐标 + `refs` 组类）→ FAIL，报错点出撞的两条与撞的分量；同 kind 同 tier 的两个 `versions:` 实体写同一版本序列与同一组类 → FAIL。两个不同组类、同轴坐标的扁平记录必须 PASS（否则新键退化成旧键）。
+10. §3.9 的 14 行逐行与 `content/*.yaml` 实查一致：某类「在用」而 §3.2 该行写禁填即本文缺陷；改 §3.2 白名单时同一次更新 §3.9 的核对表（规则的家仍是 §3.2，§3.9 只是这 14 行的审计快照）。
+11. `tools/check_links.py` 的 PENDING 表逐条有理由与触发条件、同一理由类 ≤2 条、已能解析的项 0 条（§9）；它的 `pending:` 行就是本项的读数，`links ok` 单独不算通过。**当前 4 条已能解析的项是已知缺陷**（§9.2，等注销工具的那张单），未清零前本项记红，不等于本文写错。
 
 ## 8 效果引用语法
 
@@ -573,3 +603,20 @@
 6. `组件` / `触发` 子图拓扑排序通过；每条 `变种` 边的两端只差 `mod`。
 7. 与同记录内已写的效果比过：逐字段全同的已合并，只差 `mod` 的已连 `变种` 边。
 8. 没有改 §1.2 的五条不变量、没有改 K1–K5、没有往 `mod` / `cond` 里夹带新动词名或数值。
+
+## 9 文档内引用的 PENDING 生命周期
+
+> 本节管 `tools/check_links.py` 的 `PENDING` 表：哪些「还不存在的路径」被允许当链接目标、暂时不报。它不是料的规则，但它是文档树里唯一允许「指着空气」的地方，所以规则要写死——表会过期，过期就变成眼瞎。**工具怎么读这张表归检查器**（本轮不改，另单收口）；本节定的是表里能放什么、什么时候必须拿掉。
+
+### 9.1 三条规则
+
+1. **入表必须交代两件事**：为什么现在没有（`待写` / `待生成` / `待迁移` 之一 = 理由类），以及**触发条件**——什么事件发生时它就能解析（哪个批次落地、哪个生成器跑过、哪个文件迁完）。只写「待写」两个字的条目不成立：它没说什么时候该删，下一个读的人就永远不敢删。键写**解析后的 repo 相对路径**（`tools/check_links.py` 按解析后路径判，同一条引用从两个文件进来只算一条），不写引用处的字面文本。
+2. **落地即注销，同一次提交**：被引用的文件一旦出现在树里——不管是谁、因为哪张单写的——**同一次提交**就从 PENDING 删掉，不留给下一轮。判据是 `Path.exists()` 为真，不是人的记忆；判的人就是跑检查器那一位。落地而不注销 = 那一条从此永久豁免，链接后来坏掉也报不出来——这是本条唯一要防的事。
+3. **两条缺陷线**：① **同一理由类超过 2 条** = 缺陷——表在变成垃圾场，说明这一类缺的不是一两个文件，而是一条该进路线图的批次；② **已能解析（文件已存在）的项** = 缺陷，一条也算。两种都由看到的人当缺陷记，不许用「反正检查器 exit 0」放行：exit 0 恰恰是因为这些条目还被豁免，绿不能拿来证明表是干净的。
+
+### 9.2 现状（W3k 实查；本节只登记，不改工具）
+
+- **已能解析却在表里的 4 条**：`docs/USECASE.md`、`docs/IMPLEMENTATION.md`、`docs/REQUIREMENT/balance.md`、`docs/REQUIREMENT/content/places.yaml`——文件都已存在，按 §9.1 规则 2 早已该删；`places.yaml` 的理由还写着「待迁移」。**失败例**：`docs/IMPLEMENTATION.md` 已写出来，表里仍是「待写」，于是今天指向它的链接「通过」——不是因为链接好，是因为它被豁免。
+- **理由仍成立的 3 条**：`docs/PROBLEM.md`、`docs/README.md`（待写）、`docs/REQUIREMENT/content/generated/status.md`（待生成）。这 3 条按规则 1 还需补触发条件（哪个批次 / 哪个生成器）。
+- **同一理由类超限**：`待写` 现有 5 条 > 2，按规则 3① 已是缺陷；4 条注销后只剩 `PROBLEM.md` 一条，缺陷消除。`待迁移` 注销后为 0；`待生成` 1 条，合规。
+- 以上 4 条的注销与理由补全、以及「超过 2 条就报错」的机械检查（规则 3 目前只有人查），都归改 `tools/check_links.py` 的那张单，不在本节落代码。
