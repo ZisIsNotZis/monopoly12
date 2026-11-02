@@ -4,7 +4,7 @@ import os
 from collections import deque
 import yaml
 
-R = "docs/REQUIREMENT/"
+R = "docs/migrating/REQUIREMENT/"
 AXES = {"acquisition": 6, "trigger": 1, "duration": 2, "cost": 3, "info": 1}
 LISTS = {x["name"]: x for x in yaml.safe_load(open(R + "lists.yaml", encoding="utf-8"))}
 EFF = yaml.safe_load(open(R + "effects.yaml", encoding="utf-8"))

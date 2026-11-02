@@ -4,7 +4,7 @@ import os
 import re
 import yaml
 
-R = "docs/REQUIREMENT/"
+R = "docs/migrating/REQUIREMENT/"
 GEN = R + "generated/"
 LISTS = {
     "roads": "路面块", "places": "设施", "grounds": "地面", "events": "事件块",

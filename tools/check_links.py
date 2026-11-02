@@ -20,8 +20,8 @@ PENDING = {
     "docs/PROBLEM.md",
     "docs/README.md",
     "docs/IMPLEMENTATION.md",
-    "docs/REQUIREMENT/world.md",
-    "docs/REQUIREMENT/balance.md",
+    "docs/migrating/REQUIREMENT/world.md",
+    "docs/migrating/REQUIREMENT/balance.md",
 }
 
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")

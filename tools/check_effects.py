@@ -3,7 +3,7 @@
 import os
 import yaml
 
-R = "docs/REQUIREMENT/"
+R = "docs/migrating/REQUIREMENT/"
 EFF = yaml.safe_load(open(R + "effects.yaml", encoding="utf-8"))
 NAMES = {e["name"] for e in EFF}
 FILES = {
