@@ -121,7 +121,7 @@ M1 → wave → 要素（一个要素 = 一次 dispatch）→ 面（该要素适
 | W2 | L0-2：`engine.md` | 1 | W1 |
 | W3 | L0-3：`content-rules.md`（字段、唯一键、槽位表骨架、效果语法、变种） | 1 | W2 |
 | W4 | 词表：`effects.yaml` + `lists.yaml` | 2 | W3 |
-| W5 | L1 种类基座（元设计）：`content/{characters,maps,buildings,roads,places,grounds,events,divination,gods,status,vehicles,cards}.md` + `cards-rules.md` | ≤4 | W2 + W3 + W4 |
+| W5 | L1 种类基座（元设计；源 = `migrating/REQUIREMENT/<kind>.md` + `<kind>.yaml`，一类一对，未切片，一人一类）：`content/{characters,maps,buildings,roads,places,grounds,events,divination,gods,status,vehicles,cards}.md` + `cards-rules.md` | ≤4 | W2 + W3 + W4 |
 | W6 | 舞台数据：`maps.yaml` 骨架 → `roads` / `places` / `grounds` | 1 → 3 | W5 |
 | W7 | 平衡带 `balance.md` + 槽位表填名（曲目） | 2 | W6 |
 | W8 | 主体数据：`characters` / `buildings` / `cards`（密度高就加批量，不加并发） | 3 | W7 |
