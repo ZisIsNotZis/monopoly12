@@ -1,0 +1,1221 @@
+# 占卜效果（签位）的 L2 记录：`divine/<id>` 的唯一家（content-rules.md §2 #10、§4.1）。
+#
+# 本批 27 条（W8-d1）：T1 5 / T2 5 / T3 7 / T4 5 / T5 5，档档满席，合计 = §4.1 的库存目标 27。
+# 席位分配逐格取自 §4.1（5/5/7/5/5，差额全压中档 T3）；空席不预留、不写草案名（§4.2 规则 2）。
+#
+# 字段白名单 = content-rules.md §3.2「占卜效果」行：
+#   共用核（id / kind / slot / name / tier / rule.verbs / rule.timing / rule.effects /
+#          refs / canon.name_reason / provenance.origin / provenance.status）
+#   ∪ 必填增量（canon.bio / charm.story / provenance.references）
+#   ∪ 可填（canon.带 / relations / presentation.icon / charm.* 其余 /
+#          balance.power / balance.niche / mastery.learning_gate）。
+# `balance.cost` 与 `version` 禁填，本文件一条都没有；`tags`、`rule.constraints` 不在
+# 本类可填列，同样一条都没有（占卜不能自带条件，divination.md「边界」1）。
+#
+# ## 两半的分工（divination.md「槽位与数量」）
+# 签位只写「扑到什么」，不写「谁中」：条件位 `condition/<k>`（#14，另一份文件）才决定目标集。
+# 所以本文件的每条都不带 `rule.constraints`、不带 `cond: condition/…`，也不挑条件。
+# **抽到才知道**：玩家在占卜屋挑的是一条签位，挑的时候不知道随机抽到哪条条件、谁会中；
+# 这是本类的价格（抽空不是缺陷，divination.md 好-3 只给它上限）。每条 `canon.bio` 都写清
+# 「现在付什么 / 以后得什么」，因为一次结算里玩家先付出、收益往往落到后面的窗口。
+#
+# ## 三条设计轴（`rule.axes`，§3.5；项序 = divination.md「设计轴」的轴序）
+#   [轴1 作用面, 轴2 受益方, 轴3 落点]
+#   轴1 A = 逐目标（等条件选中的人）｜B = 全场（不看条件，包括你自己）
+#   轴2 A = 有一个具名受益者（通常是「你」）｜B = 没有受益者（进银行 / 清零 / 只改状态与位置）
+#   轴3 A = 账本与状态（钱、手牌、楼层、状态）｜B = 位置与归属（换位、易主）
+#
+# 本文件的一处裁定（INFERRED，只动本文件，不动 guideline）：**轴只写 3 项**。
+# divination.md 的轴4「条件位的判定依据」判的是 #14 条件位，而 #14 按 §3.5 无设计轴、禁填
+# `rule.axes`；签位自己不带条件，也就落不了轴4。第 4 项若硬填，填的是别人的属性。
+# 轴4 的差异因此只活在条件位那一半（另一份文件），本文件不复制。
+#
+# 档位政策（divination.md「四条轴在各档的分配」，逐条可核）：
+#   - 全场写法只在 T4（1 条）与 T5（3 条）——低档不教随机、不给玩家拿东西、不放过自己；
+#   - 受益方＝你：T1 0 条，T2 起每档 ≥1 条；
+#   - 落点＝位置／归属：T1 0 条，T2 起出现。
+#   - T1 五条因此三槽同为 [A,B,A]；档内差异落在「动哪一本账」——现金、动量、一次行动、
+#     一张手牌、一条状态（五个效果组各不相同）。好-6 的「三槽」在 T1 读到这一层：
+#     同族才算只差幅度，跨族不是。这是档位政策（T1 禁两极）与好-6 的交界，记为债：
+#     若将来放开 T1 的轴2／轴3，先把这五条重排，不要在此处补第 6 席。
+#
+# ## 效果字面量（§8.2）的写法
+#   - 所有字面量的 `window` 都是 W4：占卜在「停下」的那一刻结算（lists.yaml「占卜效果」行：
+#     trigger = 停下；W4 = 一次移动结束）。组库里同一动词另有 W1/W2/W3/T3 的字面量，那些
+#     是别的宿主（路面块、卡、地点）的窗口，不是占卜的。`rule.timing` 同写 W4。
+#   - `target`：逐目标的签位写 `全体座位`，因为字面量只描述「对目标集里每个座位做什么」，
+#     抽到的条件负责把座位集收窄（§8.2 的枚举没有「每个目标」，新增即结构变更）。
+#     动到目标名下资产的写 `一块目标格`，拆整场的写 `地块群`——作用对象仍是§2 允许的
+#     「他的资产 / 无主对象」（divination.md「槽位与数量 · 效果侧」）。
+#   - 「全场 / 每个目标」不是字段，是写法（divination.md 轴1 原话）：写在场条目的
+#     `canon.bio` 里，必须出现「全场……包括你自己」；全场条目不读抽到的条件，条件被白抽。
+#   - 一条签位 ≤2 条效果引用（本批用到 2 条的只有 T3 的六条连招，见各条 `# 差异：`）。
+#
+# ## `refs`（记录级，§3.1.2）
+#   项 = `{target: <effects.yaml 的组名，逐字>, mod: <整数 z, 0–99>}`。z 是 3D 第三轴的位置：
+#   同组的不同记录取不同的 z（取同一个 z 会被 tools/distance.py 判距离 0）。本文件 27 条
+#   取 1–32 的互异整数，所以同组的两条不会撞在同一个格上。
+#   z 的取法（INFERRED）：按「这条记录与同组基线主要差在哪一项」的 §8.4 表序就近取值，
+#   同组第二条起向下一格排；它不是幅度，改 z 只是换格子，不换设计。
+#
+# ## 命名（world.md §4.2 / §4.3）
+#   占卜的名字是〔一句要问棋盘的话〕，≤6 字，问句式（……会不会 / 谁在…… / 还剩几）。
+#   条目的 `canon.name_reason` 逐条写拆法与过判名器的理由；名字不过就换词根，不换规则。
+#
+# ## 机检
+#   python3 tools/check_effects.py   # 期望 exit 0：refs 组名、z 取值域、rule.axes、效果字面量
+#   python3 tools/distance.py        # 期望「占卜效果」ERROR 0
+#   两份都在 `tools/` 下用 `python3 tools/<name>.py` 跑（paths.py 要求该工作目录可导入）。
+
+# ── T1 萌新档：逐目标、无受益者、只动账本或状态；方向与大小都摆在明面上 ──────────────
+
+# 差异：同档只碰现金——不碰步数、不碰状态、不碰牌；与 T1/2 差在动的是钱而不是一次行动。
+# 档：I1（单次摆动 = 价格带/T1，落在 9,600 内）/ S0（固定方向、无选择）/ C0（当场公开）→ T1
+- id: money-leak
+  kind: divine
+  slot: divine/T1/1
+  name: 谁在漏财
+  tier: T1
+  rule:
+    verbs: [改钱]
+    timing: W4
+    axes: [A, B, A]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+  refs:
+    - target: 改钱
+      mod: 1
+  canon:
+    带: 原点带
+    name_reason: >-
+      〔问句：谁在漏财〕四个字，问的是「谁身上那本账在漏」，落在这条签只动现金。判名器：
+      N1 四字在 6 字内；N2 无生僻字；N3 无现实专名；N4 纯中文；N5 占卜走问句槽；N6 不撞
+      机构与地名；N7 无「最后 / 唯一」。
+    bio: >-
+      怎么得：在占卜屋求签后随机抽到。现在付：抽中的每个目标当场把一小笔现金
+      （价格带/T1）付给银行，钱离开桌面；以后得：无，这一签当场结清，留下的是「谁在漏财」
+      这条公开情报。写法：每个目标——不读全场，你只有自己满足条件时才会挨。
+      收益方：银行（无受益者）。
+  charm:
+    story: 签上只写一句：钱不会不见，只会换个口袋。
+  presentation:
+    icon: divine/money-leak
+  provenance:
+    origin: W8-d1 占卜效果第 1 条，萌新档；母题取 world.md §5.2 占卜示例「一次会被人误读的签」。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一动「本回合还剩几步」的一条——不记账、不挂状态，只削这一步。
+- id: step-halt
+  kind: divine
+  slot: divine/T1/2
+  name: 谁先停步
+  tier: T1
+  rule:
+    verbs: [改动量]
+    timing: W4
+    axes: [A, B, A]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+  refs:
+    - target: 改动量·动量
+      mod: 2
+  canon:
+    带: 市镇带
+    name_reason: >-
+      〔问句：谁先停步〕四个字，问的是行动顺序里谁先走不动。判名器七条同 T1/1；「停步」
+      是棋盘的步数，不是比喻。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标本回合少走一步（动量 −强度带/T1）；
+      以后得：无，回合结束这一步就还回来。写法：每个目标。收益方：无受益者（只是少走，
+      没人因此多得一分）。
+  charm:
+    story: 签只提醒一句：先走的人，未必先到。
+  presentation:
+    icon: divine/step-halt
+  provenance:
+    origin: W8-d1 占卜效果第 2 条，萌新档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一让目标整回合「少一次行动」的一条——比 T1/2 狠一级，但仍只到本回合。
+- id: stumble-turn
+  kind: divine
+  slot: divine/T1/3
+  name: 谁被绊住
+  tier: T1
+  rule:
+    verbs: [改状态]
+    timing: W4
+    axes: [A, B, A]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 全体座位
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 本回合
+  refs:
+    - target: 改状态·跳过
+      mod: 3
+  canon:
+    带: 机械带
+    name_reason: >-
+      〔问句：谁被绊住〕四个字，问的是这一回合谁被绊在原地。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标本回合被跳过（一次行动机会，
+      状态只活到回合边界）；以后得：无。写法：每个目标。收益方：无受益者（只改状态）。
+  charm:
+    story: 签说：今天少走一步，明天未必补得回来。
+  presentation:
+    icon: divine/stumble-turn
+  provenance:
+    origin: W8-d1 占卜效果第 3 条，萌新档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一动「手牌」的一条——丢的牌进弃牌堆，不归任何人，落点仍是账本那一极。
+- id: drop-one
+  kind: divine
+  slot: divine/T1/4
+  name: 谁丢一张
+  tier: T1
+  rule:
+    verbs: [弃卡]
+    timing: W4
+    axes: [A, B, A]
+    effects:
+      - verb: 弃卡
+        window: W4
+        target: 全体座位
+        amount: 一张
+        duration: 立即
+  refs:
+    - target: 弃卡
+      mod: 4
+  canon:
+    带: 潮汐带
+    name_reason: >-
+      〔问句：谁丢一张〕四个字，问的是谁手里那张留不住。判名器七条同 T1/1；量词「张」
+      照 world.md §4.5 的量词表。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标当场弃一张手牌（由他选弃哪张，
+      进弃牌堆）；以后得：无，牌不回手。写法：每个目标。收益方：无受益者（牌进弃牌堆，
+      不给任何人拿）。
+  charm:
+    story: 签上写：手里那张，本来就不是你的。
+  presentation:
+    icon: divine/drop-one
+  provenance:
+    origin: W8-d1 占卜效果第 4 条，萌新档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「挂一条会自己走的倒计时」的一条——付的是接下来的天数，不是当场的钱。
+- id: heavy-body
+  kind: divine
+  slot: divine/T1/5
+  name: 谁身上发沉
+  tier: T1
+  rule:
+    verbs: [改状态]
+    timing: W4
+    axes: [A, B, A]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 全体座位
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 立即
+  refs:
+    - target: 改状态·加
+      mod: 5
+  canon:
+    带: 边缘带
+    name_reason: >-
+      〔问句：谁身上发沉〕五个字，问的是谁身上先压上东西。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标当场多担一条短状态
+      （时长带/T1，此后每次天界少一截）；以后得：无，状态只往下拖，不倒贴收益。
+      写法：每个目标。收益方：无受益者（只改状态）。
+  charm:
+    story: 签只写：沉的东西，自己会数日子。
+  presentation:
+    icon: divine/heavy-body
+  provenance:
+    origin: W8-d1 占卜效果第 5 条，萌新档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# ── T2 标准档：逐目标；开始有取舍（拿钱还是卸状态、动哪一栋、锁手牌），随机换位入场 ─────
+
+# 差异：同档唯一「钱改姓到你名下」的一条——其余四条都不给你一分；受益方从「银行」挪到「你」，
+#   这是轴2 换极，不是幅度加大。
+- id: cash-come
+  kind: divine
+  slot: divine/T2/1
+  name: 钱会不会来
+  tier: T2
+  rule:
+    verbs: [改钱]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+  refs:
+    - target: 改钱
+      mod: 6
+  canon:
+    带: 原点带
+    name_reason: >-
+      〔问句：钱会不会来〕五个字，问的是这一签的钱往不往你这边来。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标把一笔现金（价格带/T2）交给你；
+      以后得：你当场进账，之后靠这笔钱过价带门槛。收益人是你——你自己也满足条件时从目标里
+      排除：不向自己收钱，也不和自己做这笔账。写法：每个目标（你只在不是目标时才收钱）。
+  charm:
+    story: 签说：钱会来，但没说从谁的口袋来。
+  presentation:
+    icon: divine/cash-come
+  provenance:
+    origin: W8-d1 占卜效果第 6 条，标准档；母题同上，收益方第一次改姓。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一把变化落在「卸下一条状态」的一条——其余四条都在加东西，这条在减；
+#   轴2 仍是极 B（卸状态不把钱或资产给任何人）。
+- id: loose-hand
+  kind: divine
+  slot: divine/T2/2
+  name: 谁的手最松
+  tier: T2
+  rule:
+    verbs: [改状态]
+    timing: W4
+    axes: [A, B, A]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 状态剩余
+        amount: 全部
+        duration: 立即
+  refs:
+    - target: 改状态·解除
+      mod: 7
+  canon:
+    带: 市镇带
+    name_reason: >-
+      〔问句：谁的手最松〕五个字，问的是谁身上那条东西先松手。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标身上一条状态被解除（剩余清零）；
+      以后得：无负担，卸下的是接下来几天的拖累。写法：每个目标。收益方：无受益者
+      （只改状态，不把钱或资产给谁）。
+  charm:
+    story: 签上写：松手的不是人，是日子。
+  presentation:
+    icon: divine/loose-hand
+  provenance:
+    origin: W8-d1 占卜效果第 7 条，标准档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一改「位置」的一条（轴3 从极 A 换到极 B，随机换位第一次入场）；
+#   其余四条改的是账本或状态。
+- id: move-house
+  kind: divine
+  slot: divine/T2/3
+  name: 谁要挪窝
+  tier: T2
+  rule:
+    verbs: [改位置]
+    timing: W4
+    axes: [A, B, B]
+    effects:
+      - verb: 改位置
+        window: W4
+        target: 一名对手
+        amount: 一格
+        duration: 立即
+        mod: 选择权
+  refs:
+    - target: 换位
+      mod: 8
+  canon:
+    带: 机械带
+    name_reason: >-
+      〔问句：谁要挪窝〕四个字，问的是谁先被挪了地方。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标与一名随机邻座互换位置（双方都
+      不算「进入」新格）；以后得：无，位置本身就是损益，不再兑现。写法：每个目标。
+      收益方：无受益者（两块互换，没人多占一格）。
+  charm:
+    story: 签说：地方还是那个地方，人换了一个。
+  presentation:
+    icon: divine/move-house
+  provenance:
+    origin: W8-d1 占卜效果第 8 条，标准档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「换地契」的一条——轴3 的归属极，轴2 的「你」；其余四条不动归属。
+- id: title-change
+  kind: divine
+  slot: divine/T2/4
+  name: 楼会不会换姓
+  tier: T2
+  rule:
+    verbs: [登记]
+    timing: W4
+    axes: [A, A, B]
+    effects:
+      - verb: 登记
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+  refs:
+    - target: 改归属
+      mod: 9
+  canon:
+    带: 潮汐带
+    name_reason: >-
+      〔问句：楼会不会换姓〕六个字，问的是地契上那一栏名字换不换。判名器七条同 T1/1，
+      六字正好在预算内。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标名下最矮的一栋楼登记到你名下
+      （地契当场换人，楼与层数不动）；以后得：那栋楼此后收的租进你的账。收益人是你——
+      你自己也满足条件时从目标里排除：不向自己收楼，也不和自己换地契。写法：每个目标。
+  charm:
+    story: 签只说：名字写在纸上，纸在谁手里才算。
+  presentation:
+    icon: divine/title-change
+  provenance:
+    origin: W8-d1 占卜效果第 9 条，标准档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一锁「手牌容量」的一条——其余四条动钱、状态、位置或归属，这条动的是上限
+#   （永久少一格，锁的是以后，不是当场）。
+- id: hand-cap
+  kind: divine
+  slot: divine/T2/5
+  name: 谁手里最满
+  tier: T2
+  rule:
+    verbs: [改动量]
+    timing: W4
+    axes: [A, B, A]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 手牌上限
+        amount: 一张
+        duration: 永久
+  refs:
+    - target: 手牌上限
+      mod: 10
+  canon:
+    带: 边缘带
+    name_reason: >-
+      〔问句：谁手里最满〕五个字，问的是谁的手牌先顶到上限。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标手牌上限永久少一张（下个抽牌
+      窗口起生效，超出的那张按弃牌规则处理）；以后得：无，容量不会还回来。写法：每个目标。
+      收益方：无受益者（只改容量，牌不给谁）。
+  charm:
+    story: 签上写：手只有这么大，别什么都攥着。
+  presentation:
+    icon: divine/hand-cap
+  provenance:
+    origin: W8-d1 占卜效果第 10 条，标准档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# ── T3 热斗档：连招开始（两条效果引用配成一次结算），档内 7 席 ─────────────────────
+
+# 差异：同档唯一「读一张牌 + 收一笔钱」的连招——两条效果：查看给情报、改钱给现金；
+#   单看任一条都不如 T4/1（看全部）或 T2/1（只收钱），合起来才是热斗的取舍。
+- id: read-cash
+  kind: divine
+  slot: divine/T3/1
+  name: 谁在装穷
+  tier: T3
+  rule:
+    verbs: [查看, 改钱]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 查看
+        window: W4
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+      - verb: 改钱
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+  refs:
+    - target: 查看
+      mod: 11
+    - target: 改钱
+      mod: 12
+  canon:
+    带: 潮汐带
+    name_reason: >-
+      〔问句：谁在装穷〕四个字，问的是嘴上没钱的人手里到底有什么。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标被你看一张手牌，再交给你一笔
+      现金（价格带/T2）；以后得：你当场既知道他手里一张牌，又进一笔钱，下一轮读牌有底。
+      收益人是你——你自己也满足条件时从目标里排除：不看自己的牌，也不向自己收钱。
+      写法：每个目标（两条效果都落在同一个目标集上）。
+  charm:
+    story: 签说：喊穷的人，牌都是新的。
+  presentation:
+    icon: divine/read-cash
+  provenance:
+    origin: W8-d1 占卜效果第 11 条，热斗档；母题同上，第一条双效果连招。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「换神 + 加状态」的连招——把神附到目标身上，再让他多担一条状态；
+#   神位与状态槽是两处，不是同一条效果写两遍。
+- id: god-swap
+  kind: divine
+  slot: divine/T3/2
+  name: 神会不会换
+  tier: T3
+  rule:
+    verbs: [神降, 改状态]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 神降
+        window: W4
+        target: 全体座位
+        amount: 一名
+        duration: 时长带/T2
+      - verb: 改状态
+        window: W4
+        target: 全体座位
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 立即
+  refs:
+    - target: 换神
+      mod: 13
+    - target: 改状态·加
+      mod: 14
+  canon:
+    带: 原点带
+    name_reason: >-
+      〔问句：神会不会换〕五个字，问的是谁槽里那位神先换人。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标人物槽里的神被请走、送进你的槽
+      （同槽只留最新一位，你的旧神离场），并当场多担一条短状态；以后得：你从此供着这些神里
+      最新那一位，它的持续效果从下一条结算起生效；目标槽里空了，此后无神可依。
+      收益人是你——你自己也满足条件时从目标里排除：不搬自己槽里的神。写法：每个目标。
+  charm:
+    story: 签说：神不挑人，是人挑错了神。
+  presentation:
+    icon: divine/god-swap
+  provenance:
+    origin: W8-d1 占卜效果第 12 条，热斗档；母题同上，神位 + 状态两槽的连招。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「换位 + 拧朝向」的连招——两处都在位置那一极；其余连招不是账本就是状态。
+- id: cross-step
+  kind: divine
+  slot: divine/T3/3
+  name: 谁先走岔
+  tier: T3
+  rule:
+    verbs: [改位置, 改朝向]
+    timing: W4
+    axes: [A, B, B]
+    effects:
+      - verb: 改位置
+        window: W4
+        target: 全体座位
+        amount: 一格
+        duration: 立即
+        mod: 选择权
+      - verb: 改朝向
+        window: W4
+        target: 全体座位
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 立即
+        mod: 选择权
+  refs:
+    - target: 换位
+      mod: 15
+    - target: 改朝向
+      mod: 16
+  canon:
+    带: 机械带
+    name_reason: >-
+      〔问句：谁先走岔〕四个字，问的是谁先被挪偏了方向。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标与随机邻座换位，落地后朝向被
+      随机重设；以后得：无——下一步怎么走已经被改写，损益在下一回合自己显形。写法：
+      每个目标。收益方：无受益者（只动位置与朝向）。
+  charm:
+    story: 签只写：路没歪，是人先歪了。
+  presentation:
+    icon: divine/cross-step
+  provenance:
+    origin: W8-d1 占卜效果第 13 条，热斗档；母题同上，位置 + 朝向两槽的连招。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「双倍率」的连招——租金与过路费各挂一条压价乘数（两条效果、两个 locus，
+#   落点都是账本）；其余连招不碰收费公式，只碰钱、状态、位置或归属。
+- id: rent-toll
+  kind: divine
+  slot: divine/T3/4
+  name: 谁的租最重
+  tier: T3
+  rule:
+    verbs: [改动量]
+    timing: W4
+    axes: [A, B, A]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 租金
+        amount: 强度带/T1
+        duration: 时长带/T2
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T1
+        duration: 时长带/T2
+  refs:
+    - target: 租金倍率
+      mod: 17
+    - target: 过路费倍率
+      mod: 18
+  canon:
+    带: 市镇带
+    name_reason: >-
+      〔问句：谁的租最重〕五个字，问的是谁名下的楼先压人。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：无，当场不结账；以后得：抽中的每个目标名下
+      一栋楼的租金乘数、以及楼前那条路的过路费乘数一起被压低（乘数 <1，时长带/T2），
+      他下一次收租 / 收过路费时少收一截。收益方：无受益者（少收的钱不回任何人的口袋）。
+      写法：每个目标。
+  charm:
+    story: 签说：门口的路，比楼还会收钱。
+  presentation:
+    icon: divine/rent-toll
+  provenance:
+    origin: W8-d1 占卜效果第 14 条，热斗档；母题同上，租金 + 过路费两条 locus 的连招。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一动「手牌质量」的一条——抽一弃一，净手牌不变；其余六条动的是钱、
+#   状态、位置、归属或牌数上限。
+- id: card-turn
+  kind: divine
+  slot: divine/T3/5
+  name: 牌会不会换手
+  tier: T3
+  rule:
+    verbs: [抽卡, 弃卡]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 抽卡
+        window: W4
+        target: 全体座位
+        amount: 一张
+        duration: 立即
+      - verb: 弃卡
+        window: W4
+        target: 全体座位
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - target: 抽卡·弃
+      mod: 19
+  canon:
+    带: 潮汐带
+    name_reason: >-
+      〔问句：牌会不会换手〕六个字，问的是手里那张牌换不换得掉。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标当场弃一张手牌；以后得：
+      同时从牌堆顶抽一张，净手牌不变，换的是牌的质量。收益人是你（换牌是你的动作），
+      你自己也满足条件时从目标里排除：不和自己换牌。写法：每个目标。
+  charm:
+    story: 签说：换的不是运气，是牌面。
+  presentation:
+    icon: divine/card-turn
+  provenance:
+    origin: W8-d1 占卜效果第 15 条，热斗档；母题同上，抽 + 弃一条组件边。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「先削高、再把削下来的那栋改姓」的连招——降级 + 改归属，两个落点都在
+#   归属那一极；其余连招要么不降层，要么改姓的不是最高的那栋。
+- id: tall-fall
+  kind: divine
+  slot: divine/T3/6
+  name: 谁家楼最高
+  tier: T3
+  rule:
+    verbs: [改动量, 登记]
+    timing: W4
+    axes: [A, A, B]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 永久
+      - verb: 登记
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+  refs:
+    - target: 降级
+      mod: 20
+    - target: 改归属
+      mod: 21
+  canon:
+    带: 边缘带
+    name_reason: >-
+      〔问句：谁家楼最高〕五个字，问的是谁家那栋最高的楼先出事。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标名下最高的一栋楼先降一级，再把
+      这栋降过级的楼登记到你名下；以后得：你此后收它的租（按降过级的那一档算）。收益人是
+      你——你自己也满足条件时从目标里排除：不削自己的楼，也不和自己换地契。写法：每个目标。
+  charm:
+    story: 签说：最高的那栋，先看见外面。
+  presentation:
+    icon: divine/tall-fall
+  provenance:
+    origin: W8-d1 占卜效果第 16 条，热斗档；母题同上，降级 + 改归属两条落点都在归属。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一只削「状态剩余天数」的一条——不解除状态，只让它提前到期；
+#   与 T2/2（解除）差在落点还是同一条状态，但一个清零、一个只削几天。
+- id: days-shave
+  kind: divine
+  slot: divine/T3/7
+  name: 谁在数日子
+  tier: T3
+  rule:
+    verbs: [改动量]
+    timing: W4
+    axes: [A, B, A]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 立即
+  refs:
+    - target: 状态剩余
+      mod: 22
+  canon:
+    带: 潮汐带
+    name_reason: >-
+      〔问句：谁在数日子〕五个字，问的是谁身上那条正在数日子。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标身上一条正在进行中的状态，
+      剩余天数被削短（时长带/T1，状态本身不除）；以后得：无，只是它的到期日提前了。
+      写法：每个目标。收益方：无受益者（只改计时，不把状态转给谁）。
+  charm:
+    story: 签上写：日子是别人的，先到期的是你的。
+  presentation:
+    icon: divine/days-shave
+  provenance:
+    origin: W8-d1 占卜效果第 17 条，热斗档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# ── T4 大师档：信息与整栋；第一条全场入场；档内 5 席 ───────────────────────────────
+
+# 差异：同档唯一「读」的一条，也是唯一不动物理筹码的一条——只把目标整副手牌写进你的
+#   已知牌集；其余四条动楼、动骰子或收钱。
+- id: peek-all
+  kind: divine
+  slot: divine/T4/1
+  name: 谁在藏牌
+  tier: T4
+  rule:
+    verbs: [查看]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 查看
+        window: W4
+        target: 一名对手
+        amount: 全部
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 查看
+      mod: 23
+  canon:
+    带: 市镇带
+    name_reason: >-
+      〔问句：谁在藏牌〕四个字，问的是谁手里藏着东西。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：无，当场什么都不动；以后得：抽中的每个目标
+      的手牌全部写进你的已知牌集（一张一张按牌面 id 记，牌不动、归属不变），下一轮你
+      读牌有全表。收益人是你——你自己也满足条件时从目标里排除：不翻自己的牌。写法：
+      每个目标。
+  charm:
+    story: 签说：看见了，就等于拿过一半。
+  presentation:
+    icon: divine/peek-all
+  provenance:
+    origin: W8-d1 占卜效果第 18 条，大师档；母题同上，信息那一面。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「整栋拆到底」的一条——落点与 T4/3 同是归属，但一个把楼拆没、一个把
+#   地契交给银行；这一条不给任何人留下资产。
+- id: tower-fall
+  kind: divine
+  slot: divine/T4/2
+  name: 楼会不会倒
+  tier: T4
+  rule:
+    verbs: [拆房]
+    timing: W4
+    axes: [A, B, B]
+    effects:
+      - verb: 拆房
+        window: W4
+        target: 一块目标格
+        amount: 全部
+        duration: 永久
+  refs:
+    - target: 拆房
+      mod: 24
+  canon:
+    带: 机械带
+    name_reason: >-
+      〔问句：楼会不会倒〕五个字，问的是谁家那栋楼先倒。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标名下最高的一栋楼被拆到底
+      （每一层都不留，块消失、地面归最后一个房主）；以后得：无，这栋楼此后不再收租。
+      写法：每个目标。收益方：无受益者（楼进虚空，不转给谁）。
+  charm:
+    story: 签上写：楼倒了，地基还没想好归谁。
+  presentation:
+    icon: divine/tower-fall
+  provenance:
+    origin: W8-d1 占卜效果第 19 条，大师档；母题同上，整栋那一面。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「易主给银行」的整栋——与 T4/2 同落点、同受益方极，但一个拆、一个登记；
+#   与 T2/4 差在受益人（银行 vs 你）与整栋里的「最高」而不是「最矮」。
+- id: estate-bank
+  kind: divine
+  slot: divine/T4/3
+  name: 谁家业易主
+  tier: T4
+  rule:
+    verbs: [登记]
+    timing: W4
+    axes: [A, B, B]
+    effects:
+      - verb: 登记
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+  refs:
+    - target: 改归属
+      mod: 25
+  canon:
+    带: 潮汐带
+    name_reason: >-
+      〔问句：谁家业易主〕五个字，问的是谁的家业先换主人。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标名下最高的一栋楼登记给银行
+      （地契当场换名，楼与层数不动）；以后得：无——银行不经营，这栋楼此后不再给他收租。
+      写法：每个目标。收益方：银行（无受益者）。
+  charm:
+    story: 签只写：家业不是丢的，是被登记的。
+  presentation:
+    icon: divine/estate-bank
+  provenance:
+    origin: W8-d1 占卜效果第 20 条，大师档；母题同上，整栋易主给银行。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一动「每回合骰子数」的一条——不改这一回合，改接下来几天每次掷几颗；
+#   其余四条要么当场结清，要么只动一栋楼的归属。
+- id: dice-cut
+  kind: divine
+  slot: divine/T4/4
+  name: 谁少一颗骰
+  tier: T4
+  rule:
+    verbs: [改动量]
+    timing: W4
+    axes: [A, B, A]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 时长带/T2
+  refs:
+    - target: 骰子数
+      mod: 26
+  canon:
+    带: 边缘带
+    name_reason: >-
+      〔问句：谁少一颗骰〕五个字，问的是谁手里先少一颗骰子。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：无，当场不结账；以后得：抽中的每个目标接下来
+      几天（时长带/T2）每次掷骰都少一颗，步数的上限与方差一起掉。写法：每个目标。
+      收益方：无受益者（只改掷骰基数，不把钱或资产给谁）。
+  charm:
+    story: 签说：少一颗骰，不是少一次运气。
+  presentation:
+    icon: divine/dice-cut
+  provenance:
+    origin: W8-d1 占卜效果第 21 条，大师档；母题同上，掷骰基数那一面。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「全场」且把你自己算进去的一条（轴1 极 B 入场，轴2 因此必为极 B）；
+#   其余四条是逐目标，只有满足条件的人才挨。
+- id: all-pay
+  kind: divine
+  slot: divine/T4/5
+  name: 谁也在劫里
+  tier: T4
+  rule:
+    verbs: [改钱]
+    timing: W4
+    axes: [B, B, A]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+  refs:
+    - target: 改钱
+      mod: 27
+  canon:
+    带: 原点带
+    name_reason: >-
+      〔问句：谁也在劫里〕五个字，问的是这一劫里还有谁。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：全场每个座位当场把一笔现金（价格带/T1）
+      付给银行——包括你自己；以后得：无，当场结清。写法：全场，不读抽到的条件，
+      抽到的条件这一签白抽。收益方：银行（无受益者）。
+  charm:
+    story: 签上写：你问的是谁倒霉，签答的是「都在」。
+  presentation:
+    icon: divine/all-pay
+  provenance:
+    origin: W8-d1 占卜效果第 22 条，大师档；母题同上，全场写法第一次入场。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# ── T5 终末档：天灾与反噬——全场、不问条件、也不放过你；档内 5 席 ───────────────────
+
+# 差异：同档唯一「全场所有楼一起塌」的一条——作用面从一格扩到地块群（轴1 极 B），
+#   连你自己的楼也在内；与 T4/2 差在 target 的宽度，不是差幅度。
+- id: all-fall
+  kind: divine
+  slot: divine/T5/1
+  name: 谁家楼全塌
+  tier: T5
+  rule:
+    verbs: [拆房]
+    timing: W4
+    axes: [B, B, B]
+    effects:
+      - verb: 拆房
+        window: W4
+        target: 地块群
+        amount: 全部
+        duration: 永久
+  refs:
+    - target: 拆房
+      mod: 28
+  canon:
+    带: 边缘带
+    name_reason: >-
+      〔问句：谁家楼全塌〕五个字，问的是谁家的楼先全塌。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：全场每一栋楼被拆到底——包括你自己的楼；
+      以后得：无，全桌的租金一起归零。写法：全场，不读抽到的条件，条件这一签白抽。
+      收益方：无受益者（楼进虚空，不转给谁）。
+  charm:
+    story: 签只写：楼塌的时候，地契最轻。
+  presentation:
+    icon: divine/all-fall
+  provenance:
+    origin: W8-d1 占卜效果第 23 条，终末档；母题同上，天灾那一面。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「全场一起挂状态」的一条——不碰资产、不碰位置，只让全桌共用一条长状态；
+#   与 T5/2（全场换位）差在落点，与 T1/5（逐目标挂状态）差在作用面。
+- id: all-ill
+  kind: divine
+  slot: divine/T5/2
+  name: 谁身上都沉
+  tier: T5
+  rule:
+    verbs: [改状态]
+    timing: W4
+    axes: [B, B, A]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 全体座位
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+  refs:
+    - target: 改状态·加
+      mod: 29
+  canon:
+    带: 潮汐带
+    name_reason: >-
+      〔问句：谁身上都沉〕五个字，问的是全桌谁身上不沉。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：无，当场不结账；以后得：全场每个座位
+      （包括你自己）挂上同一条长状态（时长带/T2），接下来几天一起被它拖。写法：
+      全场，不读抽到的条件。收益方：无受益者（只改状态）。
+  charm:
+    story: 签说：一起背着，就不算谁欠谁。
+  presentation:
+    icon: divine/all-ill
+  provenance:
+    origin: W8-d1 占卜效果第 24 条，终末档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「整桌换位置」的一条——位置那一极、全场写法；与 T5/1 差在落点，
+#   与 T5/2 差在碰的是块而不是状态。
+- id: all-turn
+  kind: divine
+  slot: divine/T5/3
+  name: 谁都要重排
+  tier: T5
+  rule:
+    verbs: [改位置]
+    timing: W4
+    axes: [B, B, B]
+    effects:
+      - verb: 改位置
+        window: W4
+        target: 全体座位
+        amount: 一格
+        duration: 立即
+        mod: 频次
+  refs:
+    - target: 换位
+      mod: 30
+  canon:
+    带: 机械带
+    name_reason: >-
+      〔问句：谁都要重排〕五个字，问的是这一桌谁不用重排。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：全场每个座位的块按座位序与下一座位互换
+      （包括你自己），一次结算里每条座位各换一次；以后得：无，位置就是损益。
+      写法：全场，不读抽到的条件。收益方：无受益者（块互换，没人多占一格）。
+  charm:
+    story: 签上写：桌子没动，是坐的人动了。
+  presentation:
+    icon: divine/all-turn
+  provenance:
+    origin: W8-d1 占卜效果第 25 条，终末档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「清零」的一条——把每个目标身上的状态一次抹掉（好坏都不分），
+#   其余四条要么拆、要么挂、要么换位、要么换地契。
+- id: all-clear
+  kind: divine
+  slot: divine/T5/4
+  name: 谁身上空了
+  tier: T5
+  rule:
+    verbs: [改状态]
+    timing: W4
+    axes: [A, B, A]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 状态剩余
+        amount: 全部
+        duration: 立即
+  refs:
+    - target: 改状态·解除
+      mod: 31
+  canon:
+    带: 市镇带
+    name_reason: >-
+      〔问句：谁身上空了〕五个字，问的是谁身上先被抹空。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标身上所有状态被清零
+      （负面的解除，正面的护身也一起没）；以后得：无——空出来的槽既是解脱，也是失去了
+      接下来几天的护身。写法：每个目标。收益方：无受益者（只改状态）。
+  charm:
+    story: 签说：干净是一种代价。
+  presentation:
+    icon: divine/all-clear
+  provenance:
+    origin: W8-d1 占卜效果第 26 条，终末档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft
+
+# 差异：同档唯一「挑最贵的那一栋改姓给你」的一条——与 T5/1（全拆）差在只动一栋、
+#   且有地契换人；与 T4/3（被银行收走）差在受益人是你。
+- id: estate-handover
+  kind: divine
+  slot: divine/T5/5
+  name: 谁先交家底
+  tier: T5
+  rule:
+    verbs: [登记]
+    timing: W4
+    axes: [A, A, B]
+    effects:
+      - verb: 登记
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+  refs:
+    - target: 改归属
+      mod: 32
+  canon:
+    带: 原点带
+    name_reason: >-
+      〔问句：谁先交家底〕五个字，问的是谁先得把家底交出去。判名器七条同 T1/1。
+    bio: >-
+      怎么得：占卜屋求签后随机抽到。现在付：抽中的每个目标名下最贵的一栋楼登记到你名下
+      （地契当场换名，楼与层数不动）；以后得：这栋楼此后收的租进你的账，他少了最值钱的一处
+      进项。收益人是你——你自己也满足条件时从目标里排除：不收自己的楼，也不和自己换地契。
+      写法：每个目标。
+  charm:
+    story: 签只写：家底是最后才拿出来，也是最先被收走的。
+  presentation:
+    icon: divine/estate-handover
+  provenance:
+    origin: W8-d1 占卜效果第 27 条，终末档；母题同上。
+    references:
+      - 主题卡：一次会被人误读的签
+      - content-rules.md §3.2 #10（占卜效果白名单）
+    status: draft

@@ -1,0 +1,525 @@
+# 占卜条件（divination-conditions）——29 条，不分档，席位 condition/<k>（k = 1–29）。
+#
+# 来源：EXPLICIT — W8-d2 派单：29 条、不分档、席位 `condition/<id>`；每条 = 一个可被引擎
+# 检查的局面，必须写清用哪个动词 / 窗口 / 状态判定，不许「由主持人判断」。字段只取
+# `content-rules.md` §3.2「占卜条件」行允许的那一集：
+#   共用核 id / kind / slot / name / rule.verbs / rule.timing / rule.effects / refs /
+#          canon.name_reason / provenance.origin / provenance.status
+#   必填增量 rule.constraints（绑一个可被检查的属性）
+#   可填 rule.effects / tags / relations
+#   禁填 tier / rule.axes / charm.* / balance.* / presentation.* / canon.带 / canon.faction /
+#        canon.bio / version / provenance.references——所以本文件没有 tier、没有 axis 坐标，
+#        「主观档」只以注释出现（见下），禁填由 `tools/check_effects.py` 执行。
+#
+# 判定约定（INFERRED 高信心，全部取自 `engine.md`，每条 constraint 自足复述，不靠本注）：
+#   快照 = W1 占卜结算的开场快照——占卜屋是可通行块（设施也是路面块，§1.1），它的结算是
+#          进入结算，宿主动词是 `换位（一步）`，在 §5.1 W1 打开；判定在这一刻的棋盘与账本
+#          上做（`engine.md` §5.1）。
+#   判定集合 = 全部未出局座位（含占卜者）；出局者不在目标集里（`engine.md` §5.4）。
+#   一条只绑 1 个可被检查的属性（§3.2 #14）；位次类（最多 / 最少、最近 / 最远）一律
+#   并列全中，不只取一人（`content/divination.md`「条件侧」）。
+#   `rule.verbs` 一律空数组：条件不执行任何动词，它只读局面；判定路径（读哪个量、由哪个
+#   动词 / 原子写入、在哪个窗口看）逐条写在 `rule.constraints` 里，是那句话的唯一家。
+#   `rule.effects` 与 `refs` 同时为空：条件不带独立冲击（F8），冲击只在签位一侧。
+#
+# 轴 4 分布（`content/divination.md`「槽位与数量」：A 极 18、B 极 11）：
+#   A 极 18 条 = slot 1–18（只看固定身份或已摆在桌面上的量）；
+#   B 极 11 条 = slot 19–29（要打开藏起来的一列，或要当场才算得出）。
+# 不含占卜者自己的 4 条 = slot 15、16、17、23（按定义把占卜者排除）；其余 25 条都可能
+# 抽到占卜者自己，逐条在 constraint 末尾点明。
+#
+# 主观档（仅注释，非字段；§3.2 禁填 `tier`）：T1 萌新 → T5 终末。每条上方一行注释承载，
+# 不另立一张表（同一事实只住一处）。分布 T1 4 / T2 5 / T3 8 / T4 8 / T5 4。
+
+# 主观档：T1 萌新
+- id: cash-low
+  kind: condition
+  slot: condition/1
+  name: 谁最穷
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；快照时点见 `engine.md` §5.1 W1，宿主 = `换位（一步）` 的进入结算）：取各座位现金（公开量，由 `改钱`（§3.4 原子）、`收租`、`过路费` 写入，`engine.md` §3.2）的最小值，现金等于该最小值的座位全部命中；并列全中，不只取一人。本条的属性只有现金一个。与 condition/2 成对覆盖全部座位，任一快照上目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕三字问句：谁 最穷；穷 = 现金最少，直读账本。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T1 萌新
+- id: cash-high
+  kind: condition
+  slot: condition/2
+  name: 谁最富
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位现金（公开量，由 `改钱`（§3.4 原子）、`收租`、`过路费` 写入，`engine.md` §3.2）的最大值，现金等于该最大值的座位全部命中；并列全中。属性只有现金一个。与 condition/1 成对覆盖全部座位，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕三字问句：谁 最富；富 = 现金最多，直读账本。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T2 标准
+- id: building-low
+  kind: condition
+  slot: condition/3
+  name: 谁楼最少
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位名下建筑块的栋数（一栋建筑无论占几格都算 1 栋，`engine.md` §1.3；归属与存在由 `建造` / `拆房` / `合成` / `强制收购` / `搬家` 改变，§3.2）的最小值，栋数等于该最小值的座位全部命中；并列全中。属性只有「名下建筑栋数」一个。与 condition/4 成对覆盖全部座位，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕四字问句：谁 楼 最少；楼 = 名下建筑栋数，数桌面上的楼。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T2 标准
+- id: building-high
+  kind: condition
+  slot: condition/4
+  name: 谁楼最多
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位名下建筑块的栋数（一栋多格算 1 栋，`engine.md` §1.3；由 `建造` / `拆房` / `合成` / `强制收购` / `搬家` 改变，§3.2）的最大值，栋数等于该最大值的座位全部命中；并列全中。属性只有「名下建筑栋数」一个。与 condition/3 成对覆盖全部座位，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕四字问句：谁 楼 最多；楼 = 名下建筑栋数，数桌面上的楼。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T2 标准
+- id: vehicle-dice-low
+  kind: condition
+  slot: condition/5
+  name: 谁骰子最少
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位当前载具的骰子数（`engine.md` §4.1：骰子数 = 载具骰子数 + 全局加减；步行按 1 计，即 §4.1 的下限 1；换代由 `改装` 写入，§3.2）的最小值，骰子数等于该最小值的座位全部命中；并列全中。属性只有「载具骰子数」一个。与 condition/6 成对覆盖全部座位，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 骰子 最少；骰子 = 载具给的骰子数，看桌面上的载具。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T2 标准
+- id: vehicle-dice-high
+  kind: condition
+  slot: condition/6
+  name: 谁骰子最多
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位当前载具的骰子数（`engine.md` §4.1：载具骰子数 + 全局加减；步行按 1 计；由 `改装` 换代，§3.2）的最大值，等于该最大值的座位全部命中；并列全中。属性只有「载具骰子数」一个。与 condition/5 成对覆盖全部座位，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 骰子 最多；骰子 = 载具给的骰子数，看桌面上的载具。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T3 热斗
+- id: has-deity
+  kind: condition
+  slot: condition/7
+  name: 谁有神
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 该座位的人物槽当前有神在场（由 `神降` 写入，`engine.md` §3.2；同槽被更强神顶替只改变是哪一位，不改变有无）。属性只有「人物槽是否非空」一个。与 condition/8 成对覆盖全部座位，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕三字问句：谁 有神；有神 = 人物槽非空，看座位旁的神位。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T3 热斗
+- id: no-deity
+  kind: condition
+  slot: condition/8
+  name: 谁没神
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 该座位的人物槽为空（无神在场；`神降` 是唯一写入者，§3.2）。属性只有「人物槽是否非空」一个。与 condition/7 成对覆盖全部座位，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕三字问句：谁 没神；没神 = 人物槽为空，看座位旁的神位。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T3 热斗
+- id: neighbor-building
+  kind: condition
+  slot: condition/9
+  name: 谁挨着楼
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 以该座位角色块所在格为中心的正交四邻（`engine.md` §1.1 四邻）里至少有 1 格是建筑块（建筑块的存在与位置由 `建造` / `拆房` / `搬家` / `合成` / `强制收购` 改变，§3.2）。属性只有「四邻建筑数是否 ≥1」一个。与 condition/10 成对覆盖全部座位（有楼 ∪ 无楼 = 全部），单条可抽空：全部座位都邻楼时本条目标为空。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕四字问句：谁 挨着 楼；挨着楼 = 四邻有建筑块，看脚下四格。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T3 热斗
+- id: no-neighbor-building
+  kind: condition
+  slot: condition/10
+  name: 谁不挨楼
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 以该座位角色块所在格为中心的正交四邻（`engine.md` §1.1）里 0 格是建筑块（建筑块由 `建造` / `拆房` / `搬家` / `合成` / `强制收购` 改变，§3.2）。属性只有「四邻建筑数是否 ≥1」一个。与 condition/9 成对覆盖全部座位，单条可抽空：全部座位都不邻楼时目标为空。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕四字问句：谁 不挨楼；不挨楼 = 四邻没有建筑块，看脚下四格。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T1 萌新
+- id: gender-male
+  kind: condition
+  slot: condition/11
+  name: 谁是男
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 该角色记录的性别标记为男（固定身份，集结时随座位表定下，`engine.md` §2.3；无动词写入）。属性只有「性别标记」一个。与 condition/12 成对但有洞：没有性别标记的席两条都不命中，洞在 `content/divination.md`「条件侧」已点名一次。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕三字问句：谁 是男；是男 = 角色记录的性别标记为男，读固定身份。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T1 萌新
+- id: gender-female
+  kind: condition
+  slot: condition/12
+  name: 谁是女
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 该角色记录的性别标记为女（固定身份，集结时定下，`engine.md` §2.3；无动词写入）。属性只有「性别标记」一个。与 condition/11 成对但有洞：没有性别标记的席两条都不命中。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕三字问句：谁 是女；是女 = 角色记录的性别标记为女，读固定身份。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T4 大师
+- id: has-status
+  kind: condition
+  slot: condition/13
+  name: 谁身上有状态
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 该座位角色身上有至少 1 个状态实例（由 §3.4 原子 `改状态` 挂上，`engine.md` §3.2；到期在 W5 对每名参赛者各减 1，§5.1）。属性只有「身上状态数是否 ≥1」一个。单条可抽空：全桌无人带状态时目标为空。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕六字问句：谁 身上 有状态；有状态 = 状态实例数 ≥1，数座位边挂着的状态标记。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T4 大师
+- id: no-asset
+  kind: condition
+  slot: condition/14
+  name: 谁名下无产
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 该座位名下已登记的地面块与建筑块合计 0 个（归属由 `登记` / `买地` / `建造` / `强制收购` / `拍卖` 写入，`engine.md` §3.2；一栋建筑按 1 个资产计，§1.3）。属性只有「名下资产数是否 = 0」一个。单条可抽空：全桌都有资产时目标为空。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 名下 无产；无产 = 名下已登记的地面块与建筑块合计 0。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T5 终末
+- id: not-yet-turned
+  kind: condition
+  slot: condition/15
+  name: 谁没轮到
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 座位表序（集结时定下，`engine.md` §2.3）中排在占卜者之后、且本天尚未开始自己的回合（T1 未开始，§2.2）的座位。属性只有「本天回合是否已开始」一个。按定义不含占卜者（其回合正在进行），故保证不中自己；占卜者是本天最后一个座位时目标为空（单条可抽空）。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕四字问句：谁 没轮到；没轮到 = 座位表里排你之后且本天还没开回合的人。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T3 热斗
+- id: next-seat
+  kind: condition
+  slot: condition/16
+  name: 谁是你下家
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 座位表（集结时定下，`engine.md` §2.3）中紧随占卜者的下一个未出局座位，跳过已出局座位（出局处理见 §5.4）。属性只有「座位表相邻」一个。恰 1 个目标；按定义不含占卜者，保证不中自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 是你 下家；下家 = 座位表里紧接占卜者的下一个未出局座位。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T3 热斗
+- id: prev-seat
+  kind: condition
+  slot: condition/17
+  name: 谁是你上家
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 座位表（集结时定下，`engine.md` §2.3）中占卜者的上一个未出局座位，跳过已出局座位（§5.4）。属性只有「座位表相邻」一个。恰 1 个目标；按定义不含占卜者，保证不中自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 是你 上家；上家 = 座位表里占卜者的上一个未出局座位。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T2 标准
+- id: same-row
+  kind: condition
+  slot: condition/18
+  name: 谁与你同行
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 该座位角色块所在格与占卜者角色块所在格的行坐标相同（格的坐标，`engine.md` §1.1；位置由 `换位（一步）` / `远程换位` 改变，§3.2）。属性只有「行坐标是否相同」一个。占卜者与自己同行，恒命中，目标数恒 ≥1；其余同行者并列全中。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 与你 同行；同行 = 与占卜者同一行，读棋盘行坐标。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T3 热斗
+- id: deposit-high
+  kind: condition
+  slot: condition/19
+  name: 谁存款最多
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位存款（`收租` / `过路费` 的收款进主人存款，`engine.md` §3.2；利息在 W6 结，§5.1）的最大值，存款等于该最大值的座位全部命中；并列全中。属性只有「存款」一个。与 condition/20 成对覆盖全部座位，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 存款 最多；存款 = 收租与过路费攒下的那一本账，要打开账本看。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T3 热斗
+- id: deposit-low
+  kind: condition
+  slot: condition/20
+  name: 谁存款最少
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位存款（`收租` / `过路费` 收款进存款，§3.2；W6 结息，§5.1）的最小值，等于该最小值的座位全部命中；并列全中。属性只有「存款」一个。与 condition/19 成对覆盖全部座位，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 存款 最少；存款 = 收租与过路费攒下的那一本账，要打开账本看。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T4 大师
+- id: hand-high
+  kind: condition
+  slot: condition/21
+  name: 谁手牌最多
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位手牌张数（由 `抽牌` / `买牌` / `出牌` 与 §3.4 原子 `弃卡` 改变，`engine.md` §3.2；回合开始弃到上限见 §2.2 T1.③）的最大值，张数等于该最大值的座位全部命中；并列全中。属性只有「手牌张数」一个。与 condition/22 成对覆盖全部座位，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 手牌 最多；手牌 = 手牌张数，要翻出平时扣着的那一列。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T4 大师
+- id: hand-low
+  kind: condition
+  slot: condition/22
+  name: 谁手牌最少
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位手牌张数（由 `抽牌` / `买牌` / `出牌` 与 §3.4 原子 `弃卡` 改变，§3.2；上限见 §2.2 T1.③）的最小值，等于该最小值的座位全部命中；并列全中。属性只有「手牌张数」一个。与 condition/21 成对覆盖全部座位，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 手牌 最少；手牌 = 手牌张数，要翻出平时扣着的那一列。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T5 终末
+- id: hand-more-than-diviner
+  kind: condition
+  slot: condition/23
+  name: 谁手牌比你多
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 该座位手牌张数（同 condition/21 的量，由 `抽牌` / `买牌` / `出牌` / §3.4 原子 `弃卡` 改变，§3.2）严格大于占卜者手牌张数。属性只有「手牌张数」一个。占卜者不满足自己的条件，按定义保证不中自己；无人多于占卜者时目标为空。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕六字问句：谁 手牌 比你多；比你多 = 手牌张数严格大于占卜者，要两列一起看。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T4 大师
+- id: deposit-over-cash
+  kind: condition
+  slot: condition/24
+  name: 谁存款压现金
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 同一座位的存款严格大于该座位现金（两本账都是公开量，`engine.md` §3.2；存款由 `收租` / `过路费` 写入，现金由 `改钱` / `收租` 等写入）。属性只有「两本账的比较」一个。与 condition/25 成对但有洞：两本账相等时两条都不命中，洞在 `content/divination.md`「条件侧」已点名一次。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕六字问句：谁 存款 压现金；压 = 存款严格大于同一座位的现金，两本账一起读。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T4 大师
+- id: cash-over-deposit
+  kind: condition
+  slot: condition/25
+  name: 谁现金压存款
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 同一座位的现金严格大于该座位存款（两本账都是公开量，`engine.md` §3.2）。属性只有「两本账的比较」一个。与 condition/24 成对但有洞：两本账相等时两条都不命中。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕六字问句：谁 现金 压存款；压 = 现金严格大于同一座位的存款，两本账一起读。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T4 大师
+- id: nearest
+  kind: condition
+  slot: condition/26
+  name: 谁离你最近
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位角色块到本源块当前所在格的曼哈顿距离（本源块 = 发出占卜的占卜屋块，`engine.md` §1.1；位置由 `换位（一步）` / `远程换位` 改变，§3.2）的最小值，距离等于该最小值的座位全部命中；并列全中。属性只有「到本源块的距离」一个。占卜者进入时与本源块互换，相距恒为 1 格（§1.1 换位），故占卜者自己恒在最小值上，目标数恒 ≥1。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 离你 最近；离你 = 到占卜屋块当前所在格的曼哈顿距离最小。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T4 大师
+- id: farthest
+  kind: condition
+  slot: condition/27
+  name: 谁离你最远
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位角色块到本源块当前所在格的曼哈顿距离（`engine.md` §1.1 本源块；位置由 `换位（一步）` / `远程换位` 改变，§3.2）的最大值，距离等于该最大值的座位全部命中；并列全中。属性只有「到本源块的距离」一个。全桌等距时占卜者自己也可能命中；目标数恒 ≥1。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 离你 最远；离你 = 到占卜屋块当前所在格的曼哈顿距离最大。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T5 终末
+- id: low-roll
+  kind: condition
+  slot: condition/28
+  name: 谁掷不过三
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：命中 = 该座位本天在自己回合 T4 写下的动量初值 ≤ 2（`engine.md` §3.2 `掷骰`：动量 = 各颗骰子点数之和；§2.2 T4）。属性只有「本天掷骰点数和」一个。本天尚未轮到、因而没有掷骰记录的座位不命中；全桌无人掷出 ≤2 时目标为空。可能抽到占卜者自己（其本回合已掷）。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 掷不过三；掷不过三 = 本天自己回合掷出的点数和 ≤ 2，读 T4 记下的那一列。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
+
+# 主观档：T5 终末
+- id: assets-low
+  kind: condition
+  slot: condition/29
+  name: 谁家底最薄
+  rule:
+    timing: W1
+    verbs: []
+    effects: []
+    constraints: "判定（W1 占卜结算开场快照；判定集合 = 全部未出局座位，含占卜者；`engine.md` §5.1 W1，宿主 = `换位（一步）`）：取各座位总资产（`engine.md` §5.4 的资产比较键：现金 + 存款 + 地产估值（购买价 + 已付建造费）+ 证券市值，当场求和）的最小值，总资产等于该最小值的座位全部命中；并列全中，不只取一人。属性只有「总资产」一个。总资产要把四处公开量当场加总，是四个数算出的一个量，目标数恒 ≥1。可能抽到占卜者自己。"
+  refs: []
+  canon:
+    name_reason: "〔一句要问棋盘的话〕五字问句：谁 家底 最薄；家底 = §5.4 的四项资产合计最小，要当场加起来。"
+  provenance:
+    origin: W8-d2 占卜条件
+    status: draft
