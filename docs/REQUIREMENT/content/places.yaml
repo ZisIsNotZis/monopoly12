@@ -1,0 +1,683 @@
+# 地点（设施）的 L2 记录：`site/<id>` 的唯一家（content-rules.md §2 #7、§4.1 设施位）。
+#
+# 本批 14 条（W6c-3 第一批）：T1 2 / T2 5 / T3 2 / T4 3 / T5 2。每档下限 5 席、库存目标 27
+# （content-rules §4.1），所以本文件只占了 14/27。
+#   **缺口要说的那一句**：席位总量只有 25（5 档 × 5 席），把库存目标 27 补满必须先做一次
+#   §6.3 的结构变更（加席或改席位名式），否则最多只能到 25。本批不动表，只记这一条。
+# T2 已满 5 席；T1 空 3、T3 空 3、T4 空 2、T5 空 3，留给后续批次，本文件不预留、不写草案名
+# （§4.2 规则 2）。
+#
+# 字段白名单 = content-rules.md §3.2「地点」行：
+#   共用核 ∪ 必填增量（canon.带 / canon.faction / balance.cost / presentation.icon）
+#   ∪ 可填（relations / balance.power / balance.niche / tags / rule.constraints）。
+# `charm.*` 与 `version` 禁填，本文件一条都没有。
+#
+# 三条轴（places.md「设计轴」）与档位（design.md §1.5）都写在每条上方的注释里，**不占字段**
+# ——白名单是封闭的，加一个 `axis` / `isc` 键就是 §3.1「不在表内的字段一律不存在」。
+# 轴口径（INFERRED，本文件记录，见本节末「本文件做的两处裁定」）：
+#   轴1 A = 进门结清（duration: 立即）；B = 挂账到期兑现（买的是凭证，收益由后续窗口兑现）。
+#   轴2 A = 私有侧：手牌、自己的账目（现金 / 存款 / 证券 / 物价）、本回合的动量；
+#        B = 棋盘侧：楼的等级、租金、过路费、格位、朝向、所有人每回合走几步。
+#   轴3 A = 只收现金（balance.cost 即全部代价）；B = 另要交出资产 / 手牌，
+#        或自带一次会失败的前置。
+# 档的口径：每条的 `# 档：` 注释写 I / S / C 三个值与该条最终档，最终档 = 三者最高
+# （design.md §1.5「算档规则」）。I0/I1 → 萌新、I2/I3 → 热斗、I4 → 大师、I5 → 终末；
+# S1 → 标准、S2 → 大师、S3/S4 → 终末；C1 → 标准、C2 → 大师。
+#
+# `rule.timing` 恒为 W1（places.md「常见失败」1：时机钉回进入窗）；效果里的每个 `window`
+# 也写 W1——地点只在被进入的那一拍结算，「几天 / 下一次」是 `duration` 的事。
+# 每条的效果都挂在 W1 的询问点之后：进门问一次「买不买」，不买则本条 0 条结算条目
+# （places.md「什么叫好」T1 可选性）。`rule.constraints` 只承担三件事：目标在四邻之内
+# （T5）、前置失败时整条不发生（不强制，回指 T1）、不越 places.md「边界」。
+#
+# `refs` 的项 = `{target: <effects.yaml 的组名，逐字>, mod: <§8.4 表序>}`：
+#   mod 0 = 缺省基线，1 幅度 / 2 时限 / 3 频次 / 4 方向 / 5 范围 / 6 选择权 /
+#   7 牌源去向 / 8 作用层 / 9 触发方式 / 10 可见性。`mod` 取该条主效果自己写的 §8.4 序号；
+#   取值域与 tools/check_maps.py 对 `refs` 的校验同一条（0–10 的整数），词表 = effects.yaml
+#   的组名（逐字命中，tools/check_effects.py 查）。
+#
+# `balance.cost` 只写档位引用 `价格带/T<n>`（balance.md §1.2）；内容价上沿 P_max = 12,000，
+# 所以只用到 T1–T4，没有一条写 `价格带/T5`。非现金代价写进 `rule.effects`，不折成钱塞进
+# 价格（places.md「字段」）。每条的 `# 差异：` 注释是它和已写地点的分别（places.md「什么
+# 叫好」T3 的第二份证据）。
+#
+# 本文件做的两处裁定（都是 INFERRED，改动只动这两行注释与相关条目，不动别处）：
+#   裁定 1｜轴2 的判据取「是否落在某一格 / 某一栋楼上，或改全场的规则」：落不上的是 A。
+#     places.md 的 A 极只点名「手牌与情报」，账目（存款 / 证券 / 物价）与本回合的动量不在
+#     两极字面里；不这样判，「存款兑现金」「买几天物价」这类服务在两条轴上无处安放。
+#   裁定 2｜`refs.mod` 取该条主效果在 §8.4 表里的序号（0 = 无 mod）。它是列表距离的 z 轴
+#     （tools/distance.py 的 item_dist），不是新字段。
+
+# ── T1 萌新档：单次摆动在一级以内，进门即结清，代价是一笔小钱或一张手牌 ──────────
+
+# 档：I0（1 张卡）/ S0（固定加减）/ C0（立刻、全公开、单决定）→ T1
+# 轴1 A（即时：抽一张弃一张，出门就没了）｜轴2 A（手牌）｜轴3 A（只收现金）
+# 差异：本批第一条；同档另一条（site/T1/2）动的是楼层，不碰手牌。
+- id: duipai-chu
+  kind: site
+  slot: site/T1/1
+  name: 兑牌处
+  tier: T1
+  rule:
+    verbs: [抽卡, 弃卡]
+    timing: W1
+    constraints: >-
+      只在手牌与牌堆之间换，不动别人的牌、不碰棋盘；牌堆与弃牌堆都空时前置不成立，
+      整条不发生（engine.md §3.2 抽牌 的降级路径照旧）。
+    effects:
+      - verb: 抽卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+      - verb: 弃卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 频次
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - target: 抽卡·弃
+      mod: 3
+  canon:
+    带: 潮汐带
+    faction: 黑市
+    name_reason: >-
+      〔功能：兑牌〕+〔体：处〕＝兑牌处，俗称「兑牌」，量词用「家」；柜台只做一件事——
+      把手里那张换成牌堆顶那张，名字不需要第二个意思。
+  balance:
+    cost: 价格带/T1
+  presentation:
+    icon: icon/site/duipai-chu
+  provenance:
+    origin: >-
+      W6c-3 原生的地点条目；母题取 world.md §3.2 黑市的「不该被定价的东西」——
+      牌面质量是能被标价的那一半。
+    status: draft
+
+# 档：I0（1 层）/ S0（单栋、固定一级）/ C0（立刻、全公开；押一张是代价不是第二个效果）→ T1
+# 轴1 A（即时：楼层当场掉一级）｜轴2 B（楼层）｜轴3 B（先交出一张手牌当入场费）
+# 差异：与 site/T1/1 差在轴2 与轴3——那条只换手牌、只收现金，这条落在棋盘上，且要先押一张牌。
+- id: yanlou-chu
+  kind: site
+  slot: site/T1/2
+  name: 验楼处
+  tier: T1
+  rule:
+    verbs: [弃卡, 改动量]
+    timing: W1
+    constraints: >-
+      目标只取四邻格（正交相邻）里的一栋楼，一次一栋；入场费是 1 张手牌（弃进弃牌堆），
+      付不出则整条不发生。只掉一级，不拆到底、不换房主（拆到底归 engine.md §3.2 拆房）。
+    effects:
+      - verb: 弃卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+      - verb: 改动量
+        window: W1
+        target: 四邻格
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 永久
+        mod: 方向
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - target: 弃卡
+      mod: 7
+    - target: 降级
+      mod: 4
+  canon:
+    带: 机械带
+    faction: 工坊
+    name_reason: >-
+      〔功能：验楼〕+〔体：处〕＝验楼处，俗称「验楼」，量词用「家」；稽查的名义、
+      掉一层的结果，是 world.md §4.1 那条官僚礼貌的幽默来源。
+  balance:
+    cost: 价格带/T1
+  presentation:
+    icon: icon/site/yanlou-chu
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §3.2 工坊的「可改写性」——楼层是能被重写的那一层。
+    status: draft
+
+# ── T2 标准档：成组或要算的第一次，单价进入价格带/T1–T2。本档 5 席已满 ────────────
+
+# 档：I0（单格）/ S0（单格）/ C1（要看四邻有谁、算换过去落在哪）→ T2
+# 轴1 A（即时：换完位置就结束，不花动量）｜轴2 B（格位）｜轴3 A（只收现金）
+# 差异：与 site/T1/2 差在 shape（改的是位置不是楼层）；与同档 site/T2/2 差在作用面（手牌）。
+- id: zhuanwei-suo
+  kind: site
+  slot: site/T2/1
+  name: 转位所
+  tier: T2
+  rule:
+    verbs: [改位置]
+    timing: W1
+    constraints: >-
+      目标只取四邻格（与本源格正交相邻）上的一名角色块，一次一名；隔空不成立，
+      换位不花动量、不算进入（engine.md §3.2 远程换位）。
+    effects:
+      - verb: 改位置
+        window: W1
+        target: 四邻格
+        amount: 一格
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 换位
+      mod: 5
+  canon:
+    带: 机械带
+    faction: 道路局
+    name_reason: >-
+      〔功能：转位〕+〔体：所〕＝转位所，俗称「转位」，量词用「家」；「转位」就是它卖的
+      那件事，不借用「传送」「隧道」这类别处的词。
+  balance:
+    cost: 价格带/T1
+  presentation:
+    icon: icon/site/zhuanwei-suo
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §3.2 道路局的「必经之路」——位置本身可以标价。
+    status: draft
+
+# 档：I0（1 张卡）/ S0 / C1（两个决定：押哪张、取哪张）→ T2
+# 轴1 A（即时：当场取回）｜轴2 A（手牌）｜轴3 B（先交出一张手牌当入场费，现金只是服务费）
+# 差异：与 site/T2/1 差在作用面（格位 → 手牌）；与 site/T1/1 差在轴3（只收现金 → 先押一张）。
+- id: jishou-hang
+  kind: site
+  slot: site/T2/2
+  name: 寄售行
+  tier: T2
+  rule:
+    verbs: [弃卡, 抽卡]
+    timing: W1
+    constraints: >-
+      入场费是 1 张手牌（弃进弃牌堆），付不出就整条不发生；取回的那张必须是有价牌，
+      弃牌堆空或没有有价牌时前置不成立（engine.md §3.2 买牌 / 抽牌 的降级路径照旧）。
+    effects:
+      - verb: 弃卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+      - verb: 抽卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - target: 弃卡
+      mod: 7
+    - target: 抽卡
+      mod: 7
+  canon:
+    带: 边缘带
+    faction: 黑市
+    name_reason: >-
+      〔功能：寄售〕+〔体：行〕＝寄售行，俗称「寄售」，量词用「家」；把一张押在柜上、
+      再赎一张回来，正是寄售两个字的本义。
+  balance:
+    cost: 价格带/T1
+  presentation:
+    icon: icon/site/jishou-hang
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §3.2 黑市的「不可追溯」——押进来的牌不问来路。
+    status: draft
+
+# 档：I1（一栋楼几天的租金）/ S1（乘 / 减一个倍率，单栋）→ 标准 / C1（持续 N 天）→ T2
+# 轴1 B（挂账：付款只买到一张租约凭证，收益在之后几天的 W4 收租里兑现）｜轴2 B（租金）｜轴3 A（只收现金）
+# 差异：与 site/T2/1 差在轴1（即时 → 几天）与作用面；与 site/T1/2 差在轴1（那条当场掉层）。
+- id: yazu-hang
+  kind: site
+  slot: site/T2/3
+  name: 压租行
+  tier: T2
+  rule:
+    verbs: [改动量]
+    timing: W1
+    constraints: >-
+      目标只取四邻格（正交相邻）里已登记的楼，一次一栋、目标角色至多一名；不隔空取物
+      （places.md「什么叫好」T5）。压的是租金倍率，不换房主、不动楼层。
+    effects:
+      - verb: 改动量
+        window: W1
+        target: 四邻格
+        op: 减
+        locus: 租金
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - target: 租金倍率
+      mod: 4
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    name_reason: >-
+      〔功能：压租〕+〔体：行〕＝压租行，俗称「压租」，量词用「家」；行会做的是替人
+      「把租压下来」，不叫「打折」「促销」这类市井买卖词。
+  balance:
+    cost: 价格带/T1
+  presentation:
+    icon: icon/site/yazu-hang
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §2.2 市镇带「怕门口被绕过」的反面：把别人的门口变便宜。
+    status: draft
+
+# 档：I0（一格上限）/ S0 / C1（持续 N 天，要算什么时候进门才值）→ T2
+# 轴1 B（挂账：买的是额度，真正生效在之后每次抽牌的 T1.③ 上限判定里）｜轴2 A（手牌）｜轴3 A（只收现金）
+# 差异：与 site/T2/3 差在轴2（租金 → 手牌上限）；与 site/T1/1 差在轴1（当场换牌 → 几天的额度）。
+- id: jicun-suo
+  kind: site
+  slot: site/T2/4
+  name: 寄存所
+  tier: T2
+  rule:
+    verbs: [改动量]
+    timing: W1
+    constraints: >-
+      只加手牌上限，不改抽牌张数、不立刻给牌；额度按天计，到期回落到基线。
+    effects:
+      - verb: 改动量
+        window: W1
+        target: 自己
+        op: 加
+        locus: 手牌上限
+        amount: 一张
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - target: 手牌上限
+      mod: 4
+  canon:
+    带: 潮汐带
+    faction: 新闻社
+    name_reason: >-
+      〔功能：寄存〕+〔体：所〕＝寄存所，俗称「寄存」，量词用「家」；卖的是「多存一份」
+      的那格空间，不是「仓库」那种不动产。
+  balance:
+    cost: 价格带/T2
+  presentation:
+    icon: icon/site/jicun-suo
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §3.2 新闻社的「时效」——多留一份报纸要按天租格子。
+    status: draft
+
+# 档：I0（≤5,000，价格带/T2 的量级）/ S0（两本账之间同额搬）/ C1（要算两本账）→ T2
+# 轴1 A（即时：当场换手）｜轴2 A（账目：存款 → 现金）｜轴3 A（服务费只是一笔小钱）
+# 差异：与 site/T2/4 差在轴2 的对象（额度 → 已存的现金）；全批唯一一条只搬账目、不碰牌不碰棋盘的，
+#       也是落后时可做的一条（现金少时把存款变现）。
+- id: zhexian-hang
+  kind: site
+  slot: site/T2/5
+  name: 折现行
+  tier: T2
+  rule:
+    verbs: [改钱]
+    timing: W1
+    constraints: >-
+      只在两本账之间搬同一笔钱：存款减多少、现金加多少，两边同额；存款不足时前置不成立，
+      整条不发生（不报错、不强制）。
+    effects:
+      - verb: 改钱
+        window: W1
+        target: 本次触发者
+        op: 减
+        locus: 存款
+        amount: 价格带/T2
+        duration: 立即
+        mod: 方向
+      - verb: 改钱
+        window: W1
+        target: 本次触发者
+        op: 加
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 方向
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - target: 改钱
+      mod: 4
+  canon:
+    带: 市镇带
+    faction: 账房
+    name_reason: >-
+      〔功能：折现〕+〔体：行〕＝折现行，俗称「折现」，量词用「家」；折现是行话，
+      柜台收的是手续费，不是利息。
+  balance:
+    cost: 价格带/T1
+  presentation:
+    icon: icon/site/zhexian-hang
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §3.2 账房的「流动性」——钱在账上和在手上不是同一件东西。
+    status: draft
+
+# ── T3 热斗档：摆动跨进「8 天以上 / 一整类收费」这一层 ────────────────────────────
+
+# 档：I2（8+ 天，一整段收费）/ S1（乘一个倍率）/ C1（持续 N 天）→ 热斗 T3
+# 轴1 B（挂账：卡设下去，收益在之后每次有人路过时才兑现）｜轴2 B（过路费）｜轴3 B（押一张手牌当保证金）
+# 差异：与 site/T2/3 差在 locus（租金 → 过路费）与时限；与同档 site/T3/2 差在轴3（押牌 → 只收现金）。
+- id: sheka-chu
+  kind: site
+  slot: site/T3/1
+  name: 设卡处
+  tier: T3
+  rule:
+    verbs: [弃卡, 改动量]
+    timing: W1
+    constraints: >-
+      保证金是 1 张手牌（弃进弃牌堆），付不出则整条不发生；目标只取四邻格（正交相邻）里
+      已登记收费的路面块，一次一块。只改过路费的倍率，不改块的种类、不改归属
+      （places.md「边界」不能 4）。
+    effects:
+      - verb: 弃卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+      - verb: 改动量
+        window: W1
+        target: 四邻格
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T1
+        duration: 时长带/T4
+        mod: 方向
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - target: 弃卡
+      mod: 7
+    - target: 过路费倍率
+      mod: 4
+  canon:
+    带: 市镇带
+    faction: 道路局
+    name_reason: >-
+      〔功能：设卡〕+〔体：处〕＝设卡处，俗称「设卡」，量词用「家」；「卡」是路上那道
+      能抬价的横杆，不是行政机构名。
+  balance:
+    cost: 价格带/T1
+  presentation:
+    icon: icon/site/sheka-chu
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §3.2 道路局的「瓶颈」——卡设在别人必经的那一格上。
+    status: draft
+
+# 档：I2（8+ 天，乘性归零不会自己恢复）/ S1（乘一个倍率）/ C1（持续 N 天）→ 热斗 T3
+# 轴1 B（乘性归零要在之后几次 W4 收租里才看出效果）｜轴2 B（租金）｜轴3 A（只收现金）
+# 差异：与 site/T2/3 差在修饰项与时限（方向减 / 时长带/T2 → 乘性归零 / 时长带/T4）；
+#       与 site/T3/1 差在 locus 与轴3——那条押牌改过路费，这条只收现金改租金。
+- id: duanzu-ju
+  kind: site
+  slot: site/T3/2
+  name: 断租局
+  tier: T3
+  rule:
+    verbs: [改动量]
+    timing: W1
+    constraints: >-
+      目标只取四邻格（正交相邻）里的一栋楼，一次一栋、目标角色至多一名；只乘租金倍率
+      （压到下界即停收），不换房主、不动楼层、不隔空（places.md「什么叫好」T5）。
+    effects:
+      - verb: 改动量
+        window: W1
+        target: 四邻格
+        op: 乘
+        locus: 租金
+        amount: 强度带/T1
+        duration: 时长带/T4
+        mod: 方向
+  refs:
+    - target: 租金倍率
+      mod: 4
+  canon:
+    带: 原点带
+    faction: 地契行会
+    name_reason: >-
+      〔功能：断租〕+〔体：局〕＝断租局，俗称「断租」，量词用「家」；「局」在这里是
+      办这桩事的地方，不是官署，所以不叫「断租所」。
+  balance:
+    cost: 价格带/T3
+  presentation:
+    icon: icon/site/duanzu-ju
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §2.2 原点带「怕被登记」的另一面——地契一落，
+      租金就可以被别人按下去。
+    status: draft
+
+# ── T4 大师档：要读人、或改资产形状。每一档的代价开始要求取舍 ──────────────────────
+
+# 档：I0（1 张卡）/ S0（单张）/ C2（要读对手手里有什么）→ 大师 T4
+# 轴1 A（即时：牌当场进手）｜轴2 A（手牌：来源是对手的手牌）｜轴3 A（只收现金）
+# 差异：与 site/T1/1 差在轴2 的作用对象（自己的手牌 → 对手的手牌）；
+#       与 site/T2/2 差在轴2 的来源与 C（要读人 → 大师）。
+- id: duopai-ju
+  kind: site
+  slot: site/T4/1
+  name: 夺牌局
+  tier: T4
+  rule:
+    verbs: [抽卡]
+    timing: W1
+    constraints: >-
+      目标座位须有一名角色块在本格四邻（正交相邻），一次一名对手；抽的是该座位手牌里
+      一张被点名的牌（牌源去向的另一档），牌离手即进自己手中，原座位不抽回。
+    effects:
+      - verb: 抽卡
+        window: W1
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 抽卡
+      mod: 7
+  canon:
+    带: 边缘带
+    faction: 黑市
+    name_reason: >-
+      〔功能：夺牌〕+〔体：局〕＝夺牌局，俗称「夺牌」，量词用「家」；「局」是摆开的
+      一桌，不是行政机构，所以体取「局」不取「处」。
+  balance:
+    cost: 价格带/T1
+  presentation:
+    icon: icon/site/duopai-ju
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §3.2 黑市的「差价」——同一张牌，在两个座位之间换价。
+    status: draft
+
+# 档：I1（两三个目标）/ S1（两个以上目标）→ 标准 / C2（多目标布局、要读人）→ 大师 T4
+# 轴1 A（即时：一圈人在进门那一刻被一起换位）｜轴2 B（格位，且一次多名）｜轴3 A（只收现金）
+# 差异：与 site/T2/1 差在人数（一人一格 → 四邻整圈）与 C1/C2；与 site/T4/1 差在作用面（手牌 → 格位）。
+- id: lunwei-chu
+  kind: site
+  slot: site/T4/2
+  name: 轮位处
+  tier: T4
+  rule:
+    verbs: [改位置]
+    timing: W1
+    constraints: >-
+      只在本格四邻（正交相邻）之内轮转：每个四邻角色块顺次换到下一位，自己也在圈里转一格；
+      四邻无人时前置不成立，整条不发生。换位不花动量、不算进入（engine.md §3.2）。
+    effects:
+      - verb: 改位置
+        window: W1
+        target: 四邻格
+        amount: 全部
+        duration: 立即
+        mod: 频次
+  refs:
+    - target: 四邻轮转
+      mod: 3
+  canon:
+    带: 边缘带
+    faction: 竞技场
+    name_reason: >-
+      〔功能：轮位〕+〔体：处〕＝轮位处，俗称「轮位」，量词用「家」；「轮」是它一次
+      转一圈的方式，不是「旋转木马」那类物件名。
+  balance:
+    cost: 价格带/T2
+  presentation:
+    icon: icon/site/lunwei-chu
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §3.2 竞技场的「注意力」——一圈人同时换位，所有人都得重看棋盘。
+    status: draft
+
+# 档：I0（价格带/T2 的量级）/ S2（改变资产形状：现金 → 不可变现的证券）→ 大师 / C1 → T4
+# 轴1 B（挂账：买的是凭证，市值往上走与按天计的收益在之后才兑现）｜轴2 A（账目：证券市值）｜轴3 A（只收现金）
+# 差异：与 site/T2/5 差在轴1（即时换手 → 持有待涨）与 S0/S2；与 site/T3/2 差在 locus。
+- id: chiquan-suo
+  kind: site
+  slot: site/T4/3
+  name: 持券所
+  tier: T4
+  rule:
+    verbs: [改动量]
+    timing: W1
+    constraints: >-
+      只加证券市值，不加现金、不发牌；市值按 i(t) 在 W6 上调，中途不可变现
+      （engine.md §3.2 没有「卖出」，这条不新造动词）。
+    effects:
+      - verb: 改动量
+        window: W1
+        target: 自己
+        op: 加
+        locus: 证券市值
+        amount: 价格带/T2
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 证券市值
+      mod: 1
+  canon:
+    带: 潮汐带
+    faction: 账房
+    name_reason: >-
+      〔功能：持券〕+〔体：所〕＝持券所，俗称「持券」，量词用「家」；它卖的是「拿着」，
+      不是「买卖」，所以功能词落在「持」上。
+  balance:
+    cost: 价格带/T3
+  presentation:
+    icon: icon/site/chiquan-suo
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 balance.md §2.9 的股票落地形态（有价地点 + 证券市值），
+      世界侧由 world.md §3.2 账房的「兑现不了」解释风险。
+    status: draft
+
+# ── T5 终末档：改的是全场的规则（S4），胜负可以被一条地点改写 ──────────────────────
+
+# 档：I2（全场所有座位同时少走一步）/ S4（持续改所有角色的移动规则）→ 终末 / C1 → T5
+# 轴1 B（挂账：买的是 N 天的规则，收益在之后每个回合的掷骰里兑现）｜轴2 B（所有人每回合走几步）｜轴3 A（只收现金）
+# 差异：与 site/T3/2 差在 target（一栋楼 → 全体座位）与 S1/S4；与 site/T5/2 差在 locus 与轴2。
+- id: xianxing-chu
+  kind: site
+  slot: site/T5/1
+  name: 限行处
+  tier: T5
+  rule:
+    verbs: [改动量]
+    timing: W1
+    constraints: >-
+      只改全局骰子数（engine.md §4.1 的「全局加减」），不动载具、不改单颗点数；
+      骰子数下限 1 照旧，因此不影响任何人破产判定；按天计，到期回落到基线。
+    effects:
+      - verb: 改动量
+        window: W1
+        target: 全体座位
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 时长带/T4
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 4
+  canon:
+    带: 机械带
+    faction: 道路局
+    name_reason: >-
+      〔功能：限行〕+〔体：处〕＝限行处，俗称「限行」，量词用「家」；限的是全场的脚，
+      不是某一辆车，所以功能词取「限行」。
+  balance:
+    cost: 价格带/T3
+  presentation:
+    icon: icon/site/xianxing-chu
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §2.2 机械带「没有一条路是永久的」——今天全场的路都短一步。
+    status: draft
+
+# 档：I2（几天内全场的钱都变）/ S4（持续改全场的物价规则）→ 终末 / C1 → T5
+# 轴1 B（挂账：乘数在 W6 天界才兑现，付款那一刻只是一张凭证）｜轴2 A（账目：物价）｜轴3 A（只收现金）
+# 差异：与 site/T5/1 差在 locus（骰子数 → 物价）与轴2（棋盘 → 账目）；
+#       票价是全批最便宜的一档，档位却最高——价格 ≠ 档位（balance.md §1.2）。
+- id: pingzhun-chu
+  kind: site
+  slot: site/T5/2
+  name: 平准处
+  tier: T5
+  rule:
+    verbs: [改动量]
+    timing: W1
+    constraints: >-
+      只乘物价（W6 天界的结算），不改任何人的现金与存款；按天计，到期回落到基线，
+      物价下界照 balance.md。
+    effects:
+      - verb: 改动量
+        window: W1
+        target: 全体座位
+        op: 乘
+        locus: 物价
+        amount: 强度带/T1
+        duration: 时长带/T4
+        mod: 方向
+  refs:
+    - target: 物价
+      mod: 4
+  canon:
+    带: 市镇带
+    faction: 账房
+    name_reason: >-
+      〔功能：平准〕+〔体：处〕＝平准处，俗称「平准」，量词用「家」；平准是旧籍里的
+      调节物价说法，已是中文常用词（world.md §4.3 N3 / N4），不指向任何现实机构。
+  balance:
+    cost: 价格带/T1
+  presentation:
+    icon: icon/site/pingzhun-chu
+  provenance:
+    origin: >-
+      W6c-3 原生；母题取 world.md §3.5 市镇带「谁决定租：账本的公式还是房东的门口」——
+      这条让账本的公式先动。
+    status: draft

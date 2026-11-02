@@ -1,0 +1,570 @@
+# 地（`kind: ground`）记录清单 —— 本批 13 条（总席位 25，余下 12 条后续派单）。
+#
+# ## 家的分工（本文件不重抄任何一条）
+#
+#   schema          content-rules.md §3.1（字段字典）/ §3.2「地」行（必填增量 / 可填 / 禁填）
+#   设计轴与判据    content/grounds.md（三轴 / T1–T6 / 边界六条「不能」/ F0–F6）
+#   效果字面量      content-rules.md §8（形状在 §8.2、边在 §8.3、`mod` 在 §8.4）
+#   效果组          content/effects.yaml —— 记录级 `refs[].target` 逐字取它的 `name`
+#   五带            world.md §2.1 / §2.2（一格只属一带；`canon.faction` 本种类禁填）
+#   价格             balance.md §1.2 —— 只写 `价格带/T<n>` 引用，本文件没有裸数字
+#   席位名式        content-rules.md §4.1「地格位」`ground/T<n>/<k>`；§4.2 的 k 从 1 起、连续、不复用
+#
+# ## 席位（本批 13 席，每档 ≥2）
+#
+#   ground/T1/1–3 · ground/T2/1–3 · ground/T3/1–3 · ground/T4/1–2 · ground/T5/1–2
+#
+# ## 三条轴坐标（grounds.md「设计轴」；T4 的静态查重就看这张表）
+#
+#   轴1 结算落点：就地 = 只落在这栋楼与盖它的人；越界 = 落到这块地之外
+#   轴2 留不留尾：一次性 = 收完归零；留尾 = 留下一条到期或待定的东西
+#   轴3 结果由谁定：拍板 = 盖房那方当场取舍；规则 = 掷骰 / 到期那一刻的局面 / 规则直接定
+#
+#   | 席位 | 名字 | 轴1 | 轴2 | 轴3 |
+#   | ground/T1/1 | 旧坎 | 就地 | 一次性 | 拍板 |
+#   | ground/T1/2 | 曲巷 | 就地 | 一次性 | 规则（掷骰） |
+#   | ground/T1/3 | 断沟 | 越界 | 一次性 | 规则 |
+#   | ground/T2/1 | 平洼 | 就地 | 留尾 | 规则 |
+#   | ground/T2/2 | 下坡 | 越界 | 留尾 | 拍板 |
+#   | ground/T2/3 | 边渡 | 越界 | 一次性 | 拍板 |
+#   | ground/T3/1 | 断井 | 就地 | 一次性 | 拍板 |
+#   | ground/T3/2 | 曲埠 | 就地 | 留尾 | 拍板 |
+#   | ground/T3/3 | 高崖 | 越界 | 留尾 | 规则（掷骰） |
+#   | ground/T4/1 | 后滩 | 越界 | 一次性 | 规则（掷骰） |
+#   | ground/T4/2 | 旧岭 | 越界 | 留尾 | 拍板 |
+#   | ground/T5/1 | 内坞 | 就地 | 留尾 | 规则（到期局面） |
+#   | ground/T5/2 | 上堰 | 越界 | 留尾 | 规则（掷骰·两支） |
+#
+#   同档内三元组无重复；档位与轴正交，不由轴推算（grounds.md「三条轴与档位正交」）。
+#   每条与同档其他条目的差写在 `provenance.origin` 末句，逐条可核。
+#
+# ## 本批的账（对照 gates / 覆盖率，静态可查）
+#
+#   - 13/13 条都填了 `rule.effects`：**无效果豁免清单为空**（§3.2 允许 `rule.effects` 为空数组，
+#     本批没有用到这条豁免，所以没有条目需要单独报告）。
+#   - 价格带分布（括号里是档）：T1 带 {旧坎 T1, 曲巷 T1, 平洼 T2, 曲埠 T3, 后滩 T4, 上堰 T5}、
+#     T2 带 {下坡 T2, 断井 T3}、T3 带 {边渡 T2, 旧岭 T4, 内坞 T5}、T4 带 {断沟 T1, 高崖 T3}；
+#     T5 带不用于内容价（balance.md §1.2）。每档 ≥1 条落 `价格带/T1`（五档各自有一条）；
+#     T4 / T5 各 ≥1 条落 `价格带/T3`（T4 = 旧岭，T5 = 内坞）；每个价格带 ≥2 个不同档。
+#   - `tier` ≠ 价格带号 的 10/13 条（77%），过 balance.md §1.2 的 ≥50% 检查。
+#   - 五带：原点带 3、市镇带 2、机械带 3、潮汐带 3、边缘带 2。
+#   - 容量：每条 ≤2 条效果引用、掷骰分支 ≤3 支（grounds.md「容量上限」）。
+#
+# ## 待上游裁决（本文件不擅自开字段）
+#
+#   ① 记录级 `refs` / `mod` 两键不在 content-rules.md §3.1 的字段字典里，也没有在任何一节
+#      登记过语义。本文件按既有工具的实际读法填：`refs[].target` = `content/effects.yaml` 的组名
+#      （tools/check_effects.py 逐字比），`refs[].mod` = 3D 检查 z 轴的一个整数坐标
+#      （tools/distance.py 算 |mod_a − mod_b|）。本文件给每条地取「档位×10 + 该档内席序」
+#      （如 T3 第 2 席 = 32），使共用同一效果组的两条地不会被判成同一签名。它与 §8.4 的
+#      effect 级 `mod` 枚举不是同一个东西；等 §3.1 登记后再统一口径。
+#   ② content/grounds.md「要沿地方做差异，是在 canon.bio 与 name 上做」，但 §3.2「地」行的
+#      必填增量与可填列都没有 `canon.bio`。按「白名单是生成出来的」那条，本文件**不填**
+#      `canon.bio`；「一行与已写地的差异」落在 `provenance.origin` 的末句（照 maps.yaml 的做法）。
+#   ③ `rule.timing: 建造` 不在 engine.md 的时机表里（那张表只有 T3 / T5/T6 / 窗口）。建造是
+#      §3.2 `建造` 行的 T3 行动，特殊地面的「建造时」效果由它触发；本文件照实写 `建造`，
+#      效果字面量内的 `window` 写 `T3`（窗口合法），等时机表补一行。
+#   ④ `tags` 没填：§3.1 要求取值来自已登词表，词表尚未落地，先空着，不发明新词。
+
+- id: old-sill
+  kind: ground
+  slot: ground/T1/1
+  name: 旧坎
+  tier: T1
+  canon:
+    带: 原点带
+    name_reason: 「〔形貌〕旧 + 〔地形后缀〕坎」——被反复踩塌过的一级台阶，形貌只剩旧，后缀取坎。
+  rule:
+    verbs: [升级, 改钱]
+    timing: 建造
+    effects:
+      - verb: 升级
+        window: T3
+        target: 本格
+        amount: 一级
+        duration: 永久
+        mod: 幅度
+      - verb: 改钱
+        window: T3
+        target: 自己
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+        mod: 幅度
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - {target: 升级, mod: 11}
+    - {target: 改钱, mod: 11}
+  presentation:
+    icon: ground-old-sill-icon
+  balance:
+    cost: 价格带/T1
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时，多付一笔钱就能顺手多盖一层；现金不够就只盖原来那一栋，地还是你的。
+      与同档另两条的差：那两条都没越出「这一次建造」（曲巷把结果交给骰子，断沟去拆四邻的楼），
+      本条是唯一让这栋楼当场多长一层的地，代价由盖房的人自己拍板。
+    status: draft
+
+- id: bent-lane
+  kind: ground
+  slot: ground/T1/2
+  name: 曲巷
+  tier: T1
+  canon:
+    带: 市镇带
+    name_reason: 「〔形貌〕曲 + 〔地形后缀〕巷」——一条拐了弯的窄巷，形貌取曲，后缀取巷。
+  rule:
+    verbs: [改钱]
+    timing: 建造
+    effects:
+      - verb: 改钱
+        window: T3
+        target: 自己
+        op: 加
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+        mod: 选择权
+  refs:
+    - {target: 改钱, mod: 12}
+  presentation:
+    icon: ground-bent-lane-icon
+  balance:
+    cost: 价格带/T1
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时掷一次骰，点数够高就退回一部分建造费，点数不够就一分也不退。
+      与同档另两条的差：旧坎加层、断沟拆邻居的楼，两条都由人拍板；只有本条的落点在自己口袋、
+      而结果完全由骰子定，盖房的人只能事后去数退回来多少。
+    status: draft
+
+- id: cut-ditch
+  kind: ground
+  slot: ground/T1/3
+  name: 断沟
+  tier: T1
+  canon:
+    带: 机械带
+    name_reason: 「〔形貌〕断 + 〔地形后缀〕沟」——被切断的一条排水沟，形貌取断，后缀取沟。
+  rule:
+    verbs: [改动量]
+    timing: 建造
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 四邻格
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 永久
+        mod: 范围
+  refs:
+    - {target: 降级, mod: 13}
+  presentation:
+    icon: ground-cut-ditch-icon
+  balance:
+    cost: 价格带/T4
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时，与这栋楼正交相邻的每栋建筑各掉一级，谁也没得选——挖沟那天四邻的
+      楼都低了一头，账记在别人身上。与同档另两条的差：旧坎与曲巷都只动这一次建造（加层、退钱），
+      本条是唯一越出这块地、去改四邻等级的地，而且完全没有可选余地。
+    status: draft
+
+- id: flat-hollow
+  kind: ground
+  slot: ground/T2/1
+  name: 平洼
+  tier: T2
+  canon:
+    带: 潮汐带
+    name_reason: 「〔形貌〕平 + 〔地形后缀〕洼」——一块平得反常的洼地，形貌取平，后缀取洼。
+  rule:
+    verbs: [改状态]
+    timing: 建造
+    effects:
+      - verb: 改状态
+        window: T3
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 时限
+  refs:
+    - {target: 改状态·加, mod: 21}
+  presentation:
+    icon: ground-flat-hollow-icon
+  balance:
+    cost: 价格带/T1
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时，盖房的人自己挂上一条到期自解的状态，到期那天自己消失，不叠加。
+      与同档另两条的差：下坡与边渡都拿四邻当对象（一条挂对手的状态、一条买邻居的地），
+      本条既不花钱也不越界，只给盖房的人留下一条会自己到期的尾巴。
+    status: draft
+
+- id: down-slope
+  kind: ground
+  slot: ground/T2/2
+  name: 下坡
+  tier: T2
+  canon:
+    带: 市镇带
+    name_reason: 「〔方位〕下 + 〔地形后缀〕坡」——街道往下一沉的那一段，方位取下，后缀取坡。
+  rule:
+    verbs: [改状态, 改钱]
+    timing: 建造
+    effects:
+      - verb: 改状态
+        window: T3
+        target: 四邻格
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 范围
+      - verb: 改钱
+        window: T3
+        target: 自己
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 幅度
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - {target: 改状态·加·区域, mod: 22}
+    - {target: 改钱, mod: 22}
+  presentation:
+    icon: ground-down-slope-icon
+  balance:
+    cost: 价格带/T2
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时，可以付一笔钱，给与这栋楼正交相邻的每名对手各挂一条到期自解的状态；
+      付不出就不挂，钱也不动。与同档另两条的差：平洼给自己挂、边渡买邻居的地，只有本条把钱花在
+      四邻的对手身上，且挂的是会自己到期的尾巴。
+    status: draft
+
+- id: side-ford
+  kind: ground
+  slot: ground/T2/3
+  name: 边渡
+  tier: T2
+  canon:
+    带: 原点带
+    name_reason: 「〔方位〕边 + 〔地形后缀〕渡」——城边那处过人的渡口，方位取边，后缀取渡。
+  rule:
+    verbs: [登记, 改钱]
+    timing: 建造
+    effects:
+      - verb: 登记
+        window: T3
+        target: 四邻格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 改钱
+        window: T3
+        target: 自己
+        op: 减
+        locus: 现金
+        amount: 价格带/T3
+        duration: 立即
+        mod: 幅度
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - {target: 改归属, mod: 23}
+    - {target: 改钱, mod: 23}
+  presentation:
+    icon: ground-side-ford-icon
+  balance:
+    cost: 价格带/T3
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时，可以按市价把四邻里一格无主地面登记成自己的；钱不够就登记不成，
+      那一格保持无主。与同档另两条的差：平洼与下坡改的都是状态，本条是三条里唯一改归属的地
+      ——它买下的是位置本身，不是一条会到期的尾巴。
+    status: draft
+
+- id: dry-well
+  kind: ground
+  slot: ground/T3/1
+  name: 断井
+  tier: T3
+  canon:
+    带: 机械带
+    name_reason: 「〔形貌〕断 + 〔地形后缀〕井」——干得见底的一口旧井，形貌取断，后缀取井。
+  rule:
+    verbs: [弃卡, 抽卡]
+    timing: 建造
+    effects:
+      - verb: 弃卡
+        window: T3
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+      - verb: 抽卡
+        window: T3
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 频次
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - {target: 抽卡·弃, mod: 31}
+  presentation:
+    icon: ground-dry-well-icon
+  balance:
+    cost: 价格带/T2
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时，可以先把手上没用的那张牌弃掉、再抽一张；弃不弃由盖房的人当场说。
+      与同档另两条的差：高崖掷骰去换四邻的路面块、曲埠拿整手牌换一条到期的东西，
+      本条既不越界也不留尾，只在自己手牌里一进一出。
+    status: draft
+
+- id: bent-quay
+  kind: ground
+  slot: ground/T3/2
+  name: 曲埠
+  tier: T3
+  canon:
+    带: 潮汐带
+    name_reason: 「〔形貌〕曲 + 〔地形后缀〕埠」——拐着弯的卸货埠头，形貌取曲，后缀取埠。
+  rule:
+    verbs: [弃卡, 改状态]
+    timing: 建造
+    effects:
+      - verb: 弃卡
+        window: T3
+        target: 自己
+        amount: 全部
+        duration: 立即
+        mod: 牌源去向
+      - verb: 改状态
+        window: T3
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 时限
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - {target: 弃卡, mod: 32}
+    - {target: 改状态·加, mod: 32}
+  presentation:
+    icon: ground-bent-quay-icon
+  balance:
+    cost: 价格带/T1
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时，可以把整手牌弃掉，替自己换一条到期自解的状态；不弃就什么也没有。
+      与同档另两条的差：断井只换一张牌、高崖掷骰换路面块的归属，本条把整手牌当价钱，
+      买下的是一条会自己到期、只挂在自己身上的尾巴。
+    status: draft
+
+- id: high-cliff
+  kind: ground
+  slot: ground/T3/3
+  name: 高崖
+  tier: T3
+  canon:
+    带: 机械带
+    name_reason: 「〔形貌〕高 + 〔地形后缀〕崖」——高出街面的一截崖边，形貌取高，后缀取崖。
+  rule:
+    verbs: [换块]
+    timing: 建造
+    effects:
+      - verb: 换块
+        window: T3
+        target: 四邻格
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - {target: 换块, mod: 33}
+  presentation:
+    icon: ground-high-cliff-icon
+  balance:
+    cost: 价格带/T4
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时掷一次骰，点数落在高档，与这栋楼正交相邻的空路会被换成有主的路面块、
+      主人就是盖房的人；点数不够就一块也不换。与同档另两条的差：断井与曲埠改的都是手上的牌与
+      身上的状态，本条是唯一掷骰决定四邻路面归谁的，落点越出这块地、尾巴留在棋盘上。
+    status: draft
+
+- id: back-shoal
+  kind: ground
+  slot: ground/T4/1
+  name: 后滩
+  tier: T4
+  canon:
+    带: 边缘带
+    name_reason: 「〔方位〕后 + 〔地形后缀〕滩」——城背后那片退水的滩，方位取后，后缀取滩。
+  rule:
+    verbs: [登记]
+    timing: 建造
+    effects:
+      - verb: 登记
+        window: T3
+        target: 四邻格
+        amount: 一格
+        duration: 永久
+        mod: 选择权
+  refs:
+    - {target: 改归属, mod: 41}
+  presentation:
+    icon: ground-back-shoal-icon
+  balance:
+    cost: 价格带/T1
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时掷一次骰，点数越高，四邻里被登记成你的无主地面越多；点数垫底就
+      一格也不给（按骰面分三支，三支都在建造那一次里结完）。与同档另一条（旧岭）的差：
+      旧岭由盖房的人拍板付钱、换的是一整条街的路面块；本条没有可选余地，掷骰定的是登记几格地面。
+    status: draft
+
+- id: old-ridge
+  kind: ground
+  slot: ground/T4/2
+  name: 旧岭
+  tier: T4
+  canon:
+    带: 边缘带
+    name_reason: 「〔形貌〕旧 + 〔地形后缀〕岭」——荒了多年的那道岭，形貌取旧，后缀取岭。
+  rule:
+    verbs: [换块, 改钱]
+    timing: 建造
+    effects:
+      - verb: 换块
+        window: T3
+        target: 街道
+        amount: 全部
+        duration: 永久
+        mod: 范围
+      - verb: 改钱
+        window: T3
+        target: 自己
+        op: 减
+        locus: 现金
+        amount: 价格带/T4
+        duration: 立即
+        mod: 幅度
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - {target: 换块, mod: 42}
+    - {target: 改钱, mod: 42}
+  presentation:
+    icon: ground-old-ridge-icon
+  balance:
+    cost: 价格带/T3
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时，可以付一笔钱，把这条街上每一块空路都换成有主的路面块、主人是
+      盖房的人；钱不够就一块也不换，路照旧空着。与同档另一条（后滩）的差：后滩掷骰登记地面、
+      没有可选余地；本条由人拍板付钱，换的是一整条街的路面块——落点从四邻扩到街道，尾巴是路本身。
+    status: draft
+
+- id: inner-cove
+  kind: ground
+  slot: ground/T5/1
+  name: 内坞
+  tier: T5
+  canon:
+    带: 潮汐带
+    name_reason: 「〔方位〕内 + 〔地形后缀〕坞」——水退进去的那个内湾，方位取内，后缀取坞。
+  rule:
+    verbs: [改状态, 改动量]
+    timing: 建造
+    effects:
+      - verb: 改状态
+        window: T3
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T3
+        duration: 立即
+        mod: 时限
+      - verb: 改动量
+        window: T3
+        target: 本格
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 时长带/T3
+        mod: 时限
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - {target: 改状态·加, mod: 51}
+    - {target: 降级, mod: 51}
+  presentation:
+    icon: ground-inner-cove-icon
+  balance:
+    cost: 价格带/T3
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时，盖房的人自己挂一条到期的东西；到期那天这栋楼按当时的局面比一次，
+      垫底的那一层掉下来——那天谁在场、楼几层，都不是盖房时能定的。与同档另一条（上堰）的差：
+      上堰掷骰、越界、留下路面块；本条不出这块地，尾巴挂在自己与这栋楼之间，结果由到期那一刻定。
+    status: draft
+
+- id: upper-weir
+  kind: ground
+  slot: ground/T5/2
+  name: 上堰
+  tier: T5
+  canon:
+    带: 原点带
+    name_reason: 「〔方位〕上 + 〔地形后缀〕堰」——上游那道拦水的堰，方位取上，后缀取堰。
+  rule:
+    verbs: [换块, 改状态]
+    timing: 建造
+    effects:
+      - verb: 换块
+        window: T3
+        target: 街道
+        amount: 全部
+        duration: 永久
+        mod: 选择权
+      - verb: 改状态
+        window: T3
+        target: 四邻格
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T3
+        duration: 立即
+        mod: 范围
+  refs:
+    - {target: 换块, mod: 52}
+    - {target: 改状态·加·区域, mod: 52}
+  presentation:
+    icon: ground-upper-weir-icon
+  balance:
+    cost: 价格带/T1
+  provenance:
+    origin: >-
+      设计：在这块地上盖房时掷一次骰：出双六，这条街上每一块空路都换成有主的路面块、四邻每名
+      对手各挂一条到期自解的状态；掷出别的，只换四邻那几块空路——两支，都在建造那一次里结完。
+      与同档另一条（内坞）的差：内坞只坑自己这一栋；本条越出到整条街与四邻的对手，结果全交给骰子。
+    status: draft

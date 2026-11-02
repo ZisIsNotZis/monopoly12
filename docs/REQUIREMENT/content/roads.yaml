@@ -1,0 +1,470 @@
+# 路（`kind: road`）记录清单；本批 13 条（基座），余量后续补齐。
+# schema 的家：`content-rules.md` §3.1（字段字典）/ §3.2（「路」行白名单）；本类 guideline：`content/roads.md`。
+#
+# 字段清单（记录级键 → 家）：
+#   id / kind / slot / name / tier / tags / relations   → content-rules.md §3.1 各行；席位名式 §4.1「路段位」
+#   canon.带 / canon.name_reason                        → §3.1 各行；五带枚举 world.md §2.1；构词式 §4.2；判名 §4.3
+#   rule.verbs / rule.timing / rule.effects             → §3.1 各行；动词 engine.md §3.4 七行子集；时机 engine.md §5.1 只有 W1；
+#                                                         效果字面量 content-rules.md §8.2
+#   rule.constraints                                    → §3.1 行；本文件里只放「状态绑哪一类 / 归属怎么来 / 换块怎么回填」
+#   refs                                                → `content/effects.yaml` 的组名（逐字命中，tools/check_effects.py 的输入）；
+#                                                         mod 写 §8.4 的项名（不是数字），说明这一条与同 (verb, window, target)
+#                                                         基线的差落在哪一性质上。
+#   balance.power                                       → 强度档，取 `强度带/T<n>`；路禁填 `balance.cost`，同档同价 = 同档 + 同 power 档
+#   presentation.icon / provenance.*                    → §3.1 各行；白名单（§3.2）要求 icon 与 references 必填
+#
+# 数量计划：库存目标 38、每档 5 席（content-rules.md §4.1「路段位」= design.md §1.7 的席位翻译）。
+#   本批 13 条：T1 3 条、T2 2 条、T3 3 条、T4 2 条、T5 3 条 —— **每档 ≥2**，是基座，不是定稿；
+#   后续补到每档 ≥5（下限 25）与库存 38：T1 +2、T2 +3、T3 +2、T4 +3、T5 +2。
+#   空席位（road/T1/4–5、T2/3–5、T3/4–5、T4/3–5、T5/4–5）留给下一批，按 §4.2「先到先得，不预留」不写草案名。
+#   同档区分靠 content/roads.md 的三条轴（作用面 / 格动 / 结算层）：**同档内三元组两两不同**（见每条 provenance.origin）。
+#   本批三元组取值：作用面 = 进入者本人 / 进入者与路主人两端 / 本格（不结算人）；格动 = 块不动 / 换块；
+#   结算层 = 走法（动量·朝向）/ 账本（现金）/ 账本（手牌）/ 身体（状态）。
+#
+# 待上游裁决（本批已按现状落数据，不阻塞 tools/check_effects.py）：
+#   ① 轴1 极 B（邻格 / 全场）在 W1 没有可引用的效果组：effects.yaml 里 target 为 四邻格 / 区域 / 全体座位
+#      的组，window 都是 W4 / W6；道路的 rule.timing 只有 W1（content/roads.md「槽位与数量」3），
+#      所以本批 13 条里没有一条落在轴1 极 B。要补这一侧，需 effects.yaml 增一个 W1 + 四邻/全场的组，
+#      或 engine.md §5.1 给道路第二个窗口——两处都不是本文件能改的。
+#   ② refs 的 `mod`：maps.yaml 写的是数字（4 / 6），§8.4 的 mod 是十项名字，两处不一致。本文件按 §8.4 写项名；
+#      check_effects.py 只读 `target`，不受影响；待 maps.yaml 与本文件统一到一种写法。
+#   ③ 纯路面（rule.effects 为空、refs 也为空）本批 0 条：删格与空路都已有内容承担，没有需要豁免的条目；
+#      豁免口径见 content-rules.md §3.2「路」行（refs 不在白名单，空数组算填）。
+#
+# 命名：本类取「形貌 / 方位 + 地形后缀」的短名（2–4 字，world.md §4.2 地名式、§4.3 七条判名器、N7 不自封终焉）。
+#   13 个名字：旧关、平桥、凹窟、折街、窄坞、回港、陡谷、漏渡、坍滩、空台、滑镇、焦原、沉城。
+#   与 maps.yaml 的 15 个图名无一处逐字相同；后缀与图名共用（如 关 / 桥）是允许的，闸 1 的近名只在同 kind 内查。
+
+- id: worn-gate
+  kind: road
+  slot: road/T1/1
+  name: 旧关
+  tier: T1
+  canon:
+    带: 原点带
+    name_reason: 「〔形貌〕旧 + 〔地形后缀〕关」——关口的石条被踩塌了一半，形貌取旧，后缀取关。
+  rule:
+    verbs: [改动量]
+    timing: W1
+    effects:
+      - verb: 改动量
+        window: W1
+        target: 本次触发者
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+        mod: 方向
+  refs:
+    - {target: 改动量·动量, mod: 方向}
+  balance:
+    power: 强度带/T1
+  presentation:
+    icon: road-worn-gate-icon
+  provenance:
+    origin: 母题取自原点带「只要一直走，总能买到地」——把「一直走」在这里拖慢一格，让人少踩一块地；写法照 content/roads.md 的设计轴与 effects.yaml 的 momentum 组。轴：作用面＝进入者本人、格动＝块不动、结算层＝走法（动量）。差异：同档另两条一条收钱（平桥）、一条封本回合（凹窟），只有本条扣动量；与 T5 滑镇同走动量、方向相反（扣步 / 推进一步）；与陡谷同一条只差档位带（本类允许的同族档差）。
+    references: ["原点带/地契行会/被踩塌的旧关口"]
+    status: draft
+
+- id: flat-bridge
+  kind: road
+  slot: road/T1/2
+  name: 平桥
+  tier: T1
+  canon:
+    带: 原点带
+    name_reason: 「〔形貌〕平 + 〔地形后缀〕桥」——桥面平得能推车过去，桥头设一道收钱的口，形貌取平，后缀取桥。
+  rule:
+    verbs: [改钱]
+    timing: W1
+    effects:
+      - verb: 改钱
+        window: W1
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 强度带/T1
+        duration: 永久
+        mod: 幅度
+    constraints: >-
+      有主：主人由登记取得本格，过桥钱进主人账；无主时这一笔进银行。被换位推走即失效。
+      不按四邻收租（收租是地面的事），只收进入那一刻这一笔。
+  refs:
+    - {target: 改钱, mod: 幅度}
+  balance:
+    power: 强度带/T1
+  presentation:
+    icon: road-flat-bridge-icon
+  provenance:
+    origin: 母题取自原点带「地比人久」——一块人人都得过的平桥，谁登记谁收钱；写法照 content/roads.md 的满例（永久块 + 改钱一行 + 一条效果 + 归属写进约束）。轴：作用面＝进入者与路主人两端、格动＝块不动、结算层＝账本（现金）。差异：同档另两条一条扣动量（旧关）、一条封本回合（凹窟），本条只动现金；与回港（T3）、焦原（T5）同一条改钱，只差档位带（同族档差，高档那条见焦原的说明）。
+    references: ["原点带/地契行会/桥头收了三百年的过桥钱"]
+    status: draft
+
+- id: sunken-pit
+  kind: road
+  slot: road/T1/3
+  name: 凹窟
+  tier: T1
+  canon:
+    带: 市镇带
+    name_reason: 「〔形貌〕凹 + 〔地形后缀〕窟」——路面凹下去一块，踩进去要绕半天才出得来，形貌取凹，后缀取窟。
+  rule:
+    verbs: [改状态]
+    timing: W1
+    effects:
+      - verb: 改状态
+        window: W1
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 本回合
+        mod: 时限
+    constraints: >-
+      绑一条「停留」类状态（状态位按类别取，发号后回填 id）：只封 T3–T6，T1 的收入照拿，所以踩中的人
+      是走不动、不是没钱。不给询问点，结算强制。
+  refs:
+    - {target: 改状态·跳过, mod: 时限}
+  balance:
+    power: 强度带/T1
+  presentation:
+    icon: road-sunken-pit-icon
+  provenance:
+    origin: 母题取自市镇带「门口被绕过」的反面——这一格不是赚你钱，是让你这一回合哪儿都去不了；写法照 effects.yaml 的 status-skip 组。轴：作用面＝进入者本人、格动＝块不动、结算层＝身体（状态）。差异：同档另两条一条扣动量（旧关）、一条收钱（平桥），本条封的是这一回合的行动；与沉城（T5）同改状态，那边挂的是不会自己走完的（时限），本条只到本回合。
+    references: ["市镇带/账房/凹下去一块的街面"]
+    status: draft
+
+- id: bent-street
+  kind: road
+  slot: road/T2/1
+  name: 折街
+  tier: T2
+  canon:
+    带: 市镇带
+    name_reason: 「〔形貌〕折 + 〔地形后缀〕街」——街到这里硬拐一个直角，形貌取折，后缀取街。
+  rule:
+    verbs: [改朝向]
+    timing: W1
+    effects:
+      - verb: 改朝向
+        window: W1
+        target: 本次触发者
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 立即
+        mod: 选择权
+    constraints: 设为固定一向（本格指向的那一向），不给选择、不给询问点；改得了腿，动不了账。
+  refs:
+    - {target: 改朝向, mod: 选择权}
+  balance:
+    power: 强度带/T2
+  presentation:
+    icon: road-bent-street-icon
+  provenance:
+    origin: 母题取自市镇带「别人必须经过我这里」——拐角是唯一能把人留在本片的写法；写法照 effects.yaml 的 heading 组。轴：作用面＝进入者本人、格动＝块不动、结算层＝走法（朝向）。差异：与同档窄坞一个改腿一个动手牌；与曲谷以外的路都不共动词；本条的朝向是钉死的（选择权＝固定），随机向的那条留给后续席位，不在这里重复。
+    references: ["市镇带/地契行会/直角拐过去的街"]
+    status: draft
+
+- id: narrow-dock
+  kind: road
+  slot: road/T2/2
+  name: 窄坞
+  tier: T2
+  canon:
+    带: 机械带
+    name_reason: 「〔形貌〕窄 + 〔地形后缀〕坞」——只容一人侧身过的卸货坞，形貌取窄，后缀取坞。
+  rule:
+    verbs: [弃卡]
+    timing: W1
+    effects:
+      - verb: 弃卡
+        window: W1
+        target: 本次触发者
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+    constraints: 弃进弃牌堆（不是移出本局、不是放回牌堆顶）；牌由弃的那个人自己挑，这是弃牌的既定结算，不是新增询问点。
+  refs:
+    - {target: 弃卡, mod: 牌源去向}
+  balance:
+    power: 强度带/T2
+  presentation:
+    icon: road-narrow-dock-icon
+  provenance:
+    origin: 母题取自机械带「没有一条路是永久的」——过坞要交一张牌当凭证，交出去的那张不再回来；写法照 effects.yaml 的 card-discard 组。轴：作用面＝进入者本人、格动＝块不动、结算层＝账本（手牌）。差异：与同档折街一个动手牌一个改腿；与漏渡（T3）同为牌的动词，漏渡是抽一张再弃一张（净手牌不变、换质量），本条净少一张；与空台（T4）同走牌这一行，那边的弃是换不是减。
+    references: ["机械带/转运行/只容侧身过的卸货坞"]
+    status: draft
+
+- id: back-harbor
+  kind: road
+  slot: road/T3/1
+  name: 回港
+  tier: T3
+  canon:
+    带: 潮汐带
+    name_reason: 「〔方位〕回 + 〔地形后缀〕港」——绕一圈又回到的港，方位取回，后缀取港。
+  rule:
+    verbs: [改钱]
+    timing: W1
+    effects:
+      - verb: 改钱
+        window: W1
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 强度带/T3
+        duration: 永久
+        mod: 幅度
+    constraints: >-
+      有主：主人由登记取得本格，这一笔进主人账；无主时进银行。被换位推走即失效。
+      同一条港面不按四邻收租，只收进入那一刻。
+  refs:
+    - {target: 改钱, mod: 幅度}
+  balance:
+    power: 强度带/T3
+  presentation:
+    icon: road-back-harbor-icon
+  provenance:
+    origin: 母题取自潮汐带「错过比买贵更贵」——潮水每天把船送回同一个港口，回一次收一次；写法照 content/roads.md 的满例与 effects.yaml 的 money 组。轴：作用面＝进入者本人、格动＝块不动、结算层＝账本（现金）。差异：同档另两条一条扣动量（陡谷）、一条换手牌（漏渡），只有本条动现金；与平桥（T1）、焦原（T5）同一条改钱，只差档位带（同族档差；高档那条的差异见焦原）。
+    references: ["潮汐带/转运行/每天把船送回同一个口"]
+    status: draft
+
+- id: steep-valley
+  kind: road
+  slot: road/T3/2
+  name: 陡谷
+  tier: T3
+  canon:
+    带: 机械带
+    name_reason: 「〔形貌〕陡 + 〔地形后缀〕谷」——整条谷道是一段长上坡，形貌取陡，后缀取谷。
+  rule:
+    verbs: [改动量]
+    timing: W1
+    effects:
+      - verb: 改动量
+        window: W1
+        target: 本次触发者
+        op: 减
+        locus: 动量
+        amount: 强度带/T3
+        duration: 立即
+        mod: 方向
+  refs:
+    - {target: 改动量·动量, mod: 方向}
+  balance:
+    power: 强度带/T3
+  presentation:
+    icon: road-steep-valley-icon
+  provenance:
+    origin: 母题取自机械带「昨天记住的路今天不成立」——同一段谷道每次都得重新估它吃掉几步；写法照 effects.yaml 的 momentum 组，负向由宿主取。轴：作用面＝进入者本人、格动＝块不动、结算层＝走法（动量）。差异：同档另两条一条收钱（回港）、一条换手牌（漏渡），只有本条扣步；与旧关（T1）同一条、只差档位带（同族档差，低档那条）；与滑镇（T5）同走动量、方向相反（扣步 / 推进）。
+    references: ["机械带/改装行/一段得重新估的谷道"]
+    status: draft
+
+- id: leaky-crossing
+  kind: road
+  slot: road/T3/3
+  name: 漏渡
+  tier: T3
+  canon:
+    带: 潮汐带
+    name_reason: 「〔形貌〕漏 + 〔地形后缀〕渡」——渡口的木板缝漏得下东西，形貌取漏，后缀取渡。
+  rule:
+    verbs: [抽卡]
+    timing: W1
+    effects:
+      - verb: 抽卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+      - verb: 弃卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 频次
+        refs:
+          - to: "#e1"
+            rel: 组件
+    constraints: 先抽一张、再弃一张，同一个窗口里结算完；弃进弃牌堆。净手牌不变，换的是牌的质量。
+  refs:
+    - {target: 抽卡·弃, mod: 频次}
+  balance:
+    power: 强度带/T3
+  presentation:
+    icon: road-leaky-crossing-icon
+  provenance:
+    origin: 母题取自潮汐带「先知道」——过一趟渡口，你摸到一张新的、也漏掉一张手上的；写法照 effects.yaml 的 card-draw-discard 组（两条效果、一条动词行）。轴：作用面＝进入者本人、格动＝块不动、结算层＝账本（手牌）。差异：同档另两条一条收钱（回港）、一条扣动量（陡谷）；与窄坞（T2）同走牌这一行，那边只弃不抽（净少一张），本条一抽一弃（净不变）；与空台（T4）同一个组，那边的弃回牌堆顶、本条弃进弃牌堆。
+    references: ["潮汐带/转运行/缝里漏得下东西的渡口"]
+    status: draft
+
+- id: collapsed-shoal
+  kind: road
+  slot: road/T4/1
+  name: 坍滩
+  tier: T4
+  canon:
+    带: 边缘带
+    name_reason: 「〔形貌〕坍 + 〔地形后缀〕滩」——退潮后塌下去的半片滩，形貌取坍，后缀取滩。
+  rule:
+    verbs: [换块]
+    timing: W1
+    effects:
+      - verb: 换块
+        window: W1
+        target: 本格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+    constraints: >-
+      本格换成虚空（engine.md §3.4「换块」四种之一：路面 → 虚空），**永久**留在盘上；回填不靠本块，
+      靠 engine.md §3.2 的「挖」及其费率（挖地费按 balance.md §2.10 的档位，不在此写数字）。
+      换位可以把这一块推走；档位按 design.md §1.5 I4，只在 T4–T5 出现。
+  refs:
+    - {target: 换块, mod: 范围}
+  balance:
+    power: 强度带/T4
+  presentation:
+    icon: road-collapsed-shoal-icon
+  provenance:
+    origin: 母题取自边缘带「棋盘不是被赢走的，是被用完的」——踩中一次，这一格从此不在盘上；写法照 content/roads.md「四件必答」的第一答与 effects.yaml 的 block-swap #e2。轴：作用面＝本格（不结算人，只换块）、格动＝换块、结算层＝走法（这一格走不通了）。差异：全档唯一改可通行格的一条，本批无第二条换块；与同档空台一个动盘面一个动手牌；与所有改钱、改动量的路都不同层。
+    references: ["边缘带/边陲拓荒者/退潮后塌掉的半片滩"]
+    status: draft
+
+- id: cargo-deck
+  kind: road
+  slot: road/T4/2
+  name: 空台
+  tier: T4
+  canon:
+    带: 机械带
+    name_reason: 「〔形貌〕空 + 〔地形后缀〕台」——卸空了的货台，只剩一副还在转的吊臂，形貌取空，后缀取台。
+  rule:
+    verbs: [抽卡]
+    timing: W1
+    effects:
+      - verb: 抽卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+      - verb: 弃卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+        refs:
+          - to: "#e1"
+            rel: 组件
+    constraints: 先抽一张、再放回牌堆顶一张（不是弃进弃牌堆）：这一趟只改写你知道什么，不改牌池里还剩什么。
+  refs:
+    - {target: 抽卡·弃, mod: 牌源去向}
+  balance:
+    power: 强度带/T4
+  presentation:
+    icon: road-cargo-deck-icon
+  provenance:
+    origin: 母题取自机械带「记忆失效」——台上那一副吊臂还能再吊起一张牌，吊上来的和放回去的由你自己挑；写法照 effects.yaml 的 card-draw-discard 组与 §8.4 的「牌源去向」。轴：作用面＝进入者本人、格动＝块不动、结算层＝账本（手牌）。差异：同档坍滩动盘面、本条动手牌；与漏渡（T3）同一个组，那边弃进弃牌堆、本条放回牌堆顶（牌源去向不同，不是同一个取值）；与窄坞（T2）同走牌这一行，本条净手牌不变、窄坞净少一张。
+    references: ["机械带/转运行/卸空了的货台"]
+    status: draft
+
+- id: sliding-town
+  kind: road
+  slot: road/T5/1
+  name: 滑镇
+  tier: T5
+  canon:
+    带: 潮汐带
+    name_reason: 「〔形貌〕滑 + 〔地形后缀〕镇」——整段街面被潮水磨得打滑，形貌取滑，后缀取镇。
+  rule:
+    verbs: [改动量]
+    timing: W1
+    effects:
+      - verb: 改动量
+        window: W1
+        target: 本次触发者
+        op: 加
+        locus: 动量
+        amount: 强度带/T5
+        duration: 立即
+        mod: 方向
+  refs:
+    - {target: 改动量·动量, mod: 方向}
+  balance:
+    power: 强度带/T5
+  presentation:
+    icon: road-sliding-town-icon
+  provenance:
+    origin: 母题取自潮汐带「错过比买贵更贵」——潮水顺着街面把人往前推，推过头就错过了要停的那一格；写法照 effects.yaml 的 momentum 组，正向由宿主取。轴：作用面＝进入者本人、格动＝块不动、结算层＝走法（动量）。差异：同档另两条一条收钱（焦原）、一条挂上不会走完的状态（沉城），只有本条把人往前推；与旧关（T1）、陡谷（T3）同走动量、方向相反（推进 vs 扣步），所以不是只差数值的同族档差。
+    references: ["潮汐带/边陲拓荒者/被潮水磨滑的街面"]
+    status: draft
+
+- id: scorched-flat
+  kind: road
+  slot: road/T5/2
+  name: 焦原
+  tier: T5
+  canon:
+    带: 边缘带
+    name_reason: 「〔形貌〕焦 + 〔地形后缀〕原」——被烧过一遍的平地，形貌取焦，后缀取原。
+  rule:
+    verbs: [改钱]
+    timing: W1
+    effects:
+      - verb: 改钱
+        window: W1
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 强度带/T5
+        duration: 永久
+        mod: 幅度
+    constraints: >-
+      有主：主人由登记取得本格，这一笔进主人账；无主时进银行。被换位推走即失效。
+      进入那一刻结算一次，不做「按四邻收租」。
+  refs:
+    - {target: 改钱, mod: 幅度}
+  balance:
+    power: 强度带/T5
+  presentation:
+    icon: road-scorched-flat-icon
+  provenance:
+    origin: 母题取自边缘带「资产还在，但已不属于你」——踩过焦原，账上少的那一笔就是这里最贵的单项；写法照 content/roads.md 的满例与 effects.yaml 的 money 组。轴：作用面＝进入者本人、格动＝块不动、结算层＝账本（现金）。差异：同档另两条一条推动量（滑镇）、一条挂长期状态（沉城），只有本条动大额现金；与平桥（T1）、回港（T3）同一条改钱，**只差档位带**——这是本批唯一一条「只差数值」的高档条目（占 T4–T5 五条的 1/5，在 design.md §1.7 的 ≤1/3 以内）。
+    references: ["边缘带/地契行会/被烧过一遍的平地"]
+    status: draft
+
+- id: sunken-city
+  kind: road
+  slot: road/T5/3
+  name: 沉城
+  tier: T5
+  canon:
+    带: 潮汐带
+    name_reason: 「〔形貌〕沉 + 〔地形后缀〕城」——水位漫过门洞、半个城沉在下面的那一段，形貌取沉，后缀取城。
+  rule:
+    verbs: [改状态]
+    timing: W1
+    effects:
+      - verb: 改状态
+        window: W1
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T5
+        duration: 永久
+        mod: 时限
+    constraints: >-
+      绑一条「住院」类状态（状态位按类别取，发号后回填 id），时长取永久：上了这条街就一直带着，
+      直到被状态自己的解除结算拿走，不按天倒计时。不给询问点。
+  refs:
+    - {target: 改状态·加, mod: 时限}
+  balance:
+    power: 强度带/T5
+  presentation:
+    icon: road-sunken-city-icon
+  provenance:
+    origin: 母题取自潮汐带「错过比买贵更贵」的极端形态——水漫过来那一刻没走掉，这一段就一直在水下；写法照 effects.yaml 的 status-add 组，时限一项由宿主取永久。轴：作用面＝进入者本人、格动＝块不动、结算层＝身体（状态）。差异：同档另两条一条推动量（滑镇）、一条收大额现金（焦原），只有本条把一条不会自己走完的状态挂上人；与凹窟（T1）同改状态，那边封本回合（时限＝本回合），本条不按天；本批没有第二条长期状态路，因此不存在只差数值的同族档差。
+    references: ["潮汐带/边陲拓荒者/半个城沉在水下"]
+    status: draft
