@@ -2,13 +2,19 @@
 """List matrix, effect graph distance, and 3D check across all content lists."""
 from collections import deque
 
-from paths import DATA, load_yaml, no_content
+from paths import DATA, load_yaml, no_content, rel
 
-AXES = {"acquisition": 6, "trigger": 1, "duration": 2, "cost": 3, "info": 1}
-LISTS = {x["name"]: x for x in (load_yaml(DATA / "lists.yaml") or [])}
+# Axis weights and each list's five values both live in lists.yaml; a weight
+# change is a file edit, never a code edit. `axes[*].why` says what each
+# weight pulls apart. AXES maps axis -> weight, keeping list_dist unchanged.
+_CONFIG = load_yaml(DATA / "lists.yaml") or {}
+if not isinstance(_CONFIG, dict):
+    _CONFIG = {}
+AXES = {axis: spec.get("weight") for axis, spec in (_CONFIG.get("axes") or {}).items()}
+LISTS = {row["name"]: row for row in (_CONFIG.get("lists") or [])}
 EFF = load_yaml(DATA / "effects.yaml") or []
 FILES = {
-    "cards": "卡", "roads": "路面", "places": "设施", "grounds": "地面",
+    "cards": "卡", "roads": "路", "places": "地点", "grounds": "地",
     "events": "事件", "random-events": "随机事件",
     "divination-effects": "占卜效果", "divination-conditions": "占卜条件",
     "buildings": "建筑", "gods": "神仙", "vehicles": "载具", "maps": "地图",
@@ -67,12 +73,31 @@ def item_dist(a, b):
     return best
 
 
+def missing_axes():
+    """(list, axis) pairs whose value is absent or empty in lists.yaml."""
+    return [
+        (name, axis)
+        for name, row in LISTS.items()
+        for axis in AXES
+        if row.get(axis) in (None, "")
+    ]
+
+
 def main():
     names = sorted(LISTS)
     if not names:
         print(no_content(DATA / "lists.yaml"))
         print("\n## 3D 检查：0 条，错误 0，近邻 0")
         return 0
+    gaps = missing_axes()
+    if gaps:
+        for name, axis in gaps:
+            print(f"缺字段：list「{name}」缺轴「{axis}」的取值，在 {rel(DATA / 'lists.yaml')} 补齐")
+        return 2
+    no_weight = [axis for axis, weight in AXES.items() if weight is None]
+    if no_weight:
+        print(f"缺权重：轴 {no_weight} 在 {rel(DATA / 'lists.yaml')} 的 axes 下没有 weight")
+        return 2
     print("## 列表距离矩阵")
     print("| | " + " | ".join(names) + " |")
     print("|---|" + "---|" * len(names))

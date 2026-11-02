@@ -1,0 +1,203 @@
+# 内容列表的投递属性 + 轴权重。
+#
+# 距离 = 两条料在五轴上「取值不同」的权重和（同值不计）。公式住在
+# `tools/distance.py` 的 `list_dist`，权重与取值域住在本文件——改权重只改这里，
+# 不改代码。每个 list 的名字 = `content-rules.md` §2 的种类名（逐字，见 §3.2 /
+# §4.1 同名列），一行一条料种类。
+#
+# `axes` 下每个轴三相：`weight` 是它在距离里的权重，`values` 是合法取值域，
+# `why` 说明这个权重决定哪两类拉得更远（为什么是这个数，不是凭感觉）。
+# 每个 list 的 `reason` 一行，说明它为什么落在这五个值上——引用
+# `content-rules.md` §3.2 的字段白名单或 `design.md` §1.5/§1.6 的判据。
+
+axes:
+
+  acquisition:
+    weight: 6
+    values: [原生, 选择, 买到, 抽到, 地图, 建造, 附带]
+    why: >-
+      最高权重。获取方式决定玩家「怎么遇到它」——自带（原生）、开局挑（选择）、
+      花钱买（买到）、抽牌（抽到）、走地图踩到（地图）、自己盖（建造）、被效果
+      附加（附带）是五条不同的路径。它把 角色(原生) 与 载具(买到)、卡(抽到) 拉
+      得最远；若降到 1，角色和载具会被误判为近邻。这是区分力最强的一条轴。
+
+  trigger:
+    weight: 1
+    values: [主动, 经过, 停下, 建造, 开局, 被动]
+    why: >-
+      最低权重。板上的触发（经过 / 停下 / 建造）彼此很接近，真正拉开的是
+      「主动打出 / 被动常驻」与板上触发之间。给 1 只用来分开 卡/角色/载具
+      （主动 / 被动）与 路/建筑/事件（经过 / 停下 / 建造），不把 建筑(停下)
+      与 地点(经过) 推得过远。
+
+  duration:
+    weight: 2
+    values: [永久, N天, 立即]
+    why: >-
+      中等权重。一次性（立即）与常驻（永久）是玩家能直接察觉的差别，给 2 让它
+      比 trigger 更有分量：把 事件/随机事件/占卜效果（立即）与 建筑/地点/路
+      （永久）分开；但不压过 acquisition，因为「多久」不如「怎么来的」根本。
+
+  cost:
+    weight: 3
+    values: [无, 现金, 建造费, 技能预算]
+    why: >-
+      `design.md` §1.6「价格 = 强度」——代价不同的料，强度载体不同。权重 3 使
+      有价可买（卡/地/地点/载具=现金、建筑=建造费、角色=技能预算）与无价随缘
+      （无）明显分开；把 建筑(建造费) 与 卡(现金) 也拉出一点距离，对应 §1.6
+      「努力型 vs 随缘型」的差分。
+
+  info:
+    weight: 1
+    values: [公开, 随机]
+    why: >-
+      只有 公开 / 随机 两值，权重 1。用来给 占卜效果/随机事件（随机）与同获取、
+      同触发的兄弟（公开）加一点额外距离，但不把「结果随机」放大成另一类料——
+      随机是一种投递方式，不是新种类。
+
+lists:
+
+  - name: 角色
+    acquisition: 原生
+    trigger: 被动
+    duration: 永久
+    cost: 技能预算
+    info: 公开
+    reason: >-
+      角色自带技能（原生，不是从牌堆或地图取得）；技能常驻生效（被动）；
+      整局在场（永久）；§1.5「角色没有价格」，代价是技能预算而非现金；
+      技能对所有人可见（公开，§3.2 charm.play 可读）。
+
+  - name: 卡
+    acquisition: 抽到
+    trigger: 主动
+    duration: 永久
+    cost: 现金
+    info: 公开
+    reason: >-
+      从牌堆抽到、作为持有物留在手牌（抽到 / 永久）；玩家主动打出（主动）；
+      §3.2 卡必填 balance.cost，§1.6 价格=强度（现金）；效果公开（公开）。
+
+  - name: 地图
+    acquisition: 选择
+    trigger: 开局
+    duration: 永久
+    cost: 无
+    info: 公开
+    reason: >-
+      开局挑选（选择），选定即生效（开局）并整局沿用（永久）；§3.2 地图禁填
+      balance.cost，故无代价（无）；地形对所有人可见（公开）。
+
+  - name: 建筑
+    acquisition: 建造
+    trigger: 停下
+    duration: 永久
+    cost: 建造费
+    info: 公开
+    reason: >-
+      玩家自己盖（建造，§1.6 努力型）；停在建筑格触发（停下）；盖好后常驻
+      （永久）；§3.2 建筑必填 balance.cost，取建造费以区别现金直购（建造费）；
+      公开。
+
+  - name: 路
+    acquisition: 地图
+    trigger: 经过
+    duration: 永久
+    cost: 无
+    info: 公开
+    reason: >-
+      固定铺在棋盘上（地图），路过即触发（经过），路面不消失（永久）；§3.2 路
+      禁填 balance.cost（无）；公开。
+
+  - name: 地
+    acquisition: 地图
+    trigger: 建造
+    duration: 永久
+    cost: 现金
+    info: 公开
+    reason: >-
+      固定地格（地图）；地面本身不触发，是在其上建造时生效（建造）；永久；
+      §3.2 地把 balance.cost 列为必填增量，故代价不能是无（现金）；公开。
+
+  - name: 地点
+    acquisition: 地图
+    trigger: 经过
+    duration: 永久
+    cost: 现金
+    info: 公开
+    reason: >-
+      固定设施格（地图）；路过即触发（经过）；常驻（永久）；§3.2 地点必填
+      balance.cost（现金）；公开。
+
+  - name: 事件
+    acquisition: 地图
+    trigger: 停下
+    duration: 立即
+    cost: 无
+    info: 公开
+    reason: >-
+      棋盘上的事件格（地图）；停在事件格才触发（停下）；结算一次后消失（立即，
+      修正旧表把事件记作「永久」、与随机事件不一致的缺陷）；§3.2 事件禁填
+      balance.cost（无）；公开。
+
+  - name: 随机事件
+    acquisition: 抽到
+    trigger: 停下
+    duration: 立即
+    cost: 无
+    info: 随机
+    reason: >-
+      §3.2 随机事件「按带抽」，是抽出来的而非棋盘上的固定格（抽到）；停在随机事件格
+      触发（停下）；抽一次即结算（立即）；§3.2 禁填 balance.cost（无）；结果随机且
+      不预设幻想（随机，§3.2 随机事件禁 provenance.references）。
+
+  - name: 占卜效果
+    acquisition: 地图
+    trigger: 停下
+    duration: 立即
+    cost: 无
+    info: 随机
+    reason: >-
+      签位挂在地图上（地图）；停下求签触发（停下）；一次占卜立即结算（立即）；
+      §3.2 禁填 balance.cost（无）；签的内容抽到才知道（随机）。
+
+  - name: 占卜条件
+    acquisition: 附带
+    trigger: 停下
+    duration: 立即
+    cost: 无
+    info: 公开
+    reason: >-
+      条件挂在签位上，只被占卜引用、不能单独被玩家拿到（附带，§2 #14）；
+      随同一次占卜在停下时判定（停下 / 立即）；§3.2 占卜条件禁填 balance.*（无）；
+      条件本身可核对（公开，§3.2 rule.constraints 绑一个可检查的属性）。
+
+  - name: 神仙
+    acquisition: 地图
+    trigger: 停下
+    duration: N天
+    cost: 无
+    info: 公开
+    reason: >-
+      神位在图上（地图）；拜到才触发（停下）；临时保佑、以天计（N天，§1.5
+      冲击表以「天」为持续时间单位）；§3.2 神仙禁填 balance.cost（无）；公开。
+
+  - name: 状态
+    acquisition: 附带
+    trigger: 被动
+    duration: N天
+    cost: 无
+    info: 公开
+    reason: >-
+      由别的效果附加产生（附带，§3.2 canon.bio = 谁造成的）；常驻生效（被动）；
+      临时状态（N天）；§3.2 状态禁填 balance.cost（无）；公开。
+
+  - name: 载具
+    acquisition: 买到
+    trigger: 被动
+    duration: 永久
+    cost: 现金
+    info: 公开
+    reason: >-
+      花钱买（买到，§3.2 载具必填 balance.cost）；持有即生效（被动）；持有到整局
+      （永久）；现金（§1.6 价格=强度）；公开。
