@@ -1,0 +1,996 @@
+# 随机事件：`random/T<n>/<k>` 的 L2 记录（席位 / 字段 / 键 = content-rules.md §3.2「随机事件」行、§4.1）。
+#
+# ## 本文件是什么
+#
+# 随机事件 = 停下时（W4）**按带抽一张**的遭遇：它不铺在棋盘上，抽到才结算，结算一次即消失
+# （content/lists.yaml「随机事件」行：抽到 / 停下 / 立即 / 无 / 随机）。事件块与它同系
+# （content/events.md）：同样是 W4 结算，同样躲得开——躲得开的办法是「走哪条路」，因为抽哪张
+# 由带决定。全文 25 条，五档各 5 条（content-rules.md §4.1 随机事件行：5/5/5/5/5 = 25）。
+#
+# ## 字段
+#
+# 按 content-rules.md §3.2「随机事件」行：共用核 + 必填增量 `canon.带` / `canon.bio` /
+# `charm.table`；可填 `relations` / `presentation.icon` / `charm.*` 其余 / `tags`。
+# 禁填 `balance.cost`、`version`、`provenance.references`（无主题卡——随机事件按带抽，不按母题写）。
+# 本文件用到 `relations` 与 `charm.story` / `charm.play`，不填 `presentation.icon`。
+# `balance.*` 一行都不填：白名单的可填列没有它，强度只由效果字面量的 `amount` 带引用承载
+# （effects.yaml 头注：`amount` 只写带引用或离散计数，档由宿主按 tier 取）。
+#
+# ## 三条轴：与事件同源（content/events.md「设计轴」，本文件不另立一套）
+#
+# `rule.axes` 项序 = events.md 的轴序，A = 先写那极、B = 后写那极（content-rules.md §3.5）：
+#   轴1 结算落在谁身上：A 只落在停下的本人｜B 至少一个后果落到别人或全场
+#   轴2 结算在哪一拍结清：A 当场结清｜B 当场只写欠条，之后兑现
+#   轴3 停下的人要不要做决定：A 从若干项里挑一项｜B 只领受
+# 极名与判据的家是 events.md，此处只给代码对应的极，不重抄判据。
+#
+# ## 延迟（轴 2 极 B）怎么落地：绑一条状态，剩余量看得见
+#
+# events.md 轴 2 极 B 的代价是「必须有一个玩家看得见的剩余量，否则它不是延迟，是黑箱」，
+# 失败 4 的检测是「静态查带延迟效果的条目是否绑了 `status/*` 或写进 `rule.constraints`」。
+# 随机事件禁填 `rule.constraints`，所以本文件 6 条延迟一律**绑 `content/status.yaml` 的一条状态**：
+# 效果写 `改状态·加`（locus = 状态剩余，amount = 时长带），被绑的状态写进 `relations`，
+# 每条上方的 `# 延迟：` 注释点名「绑的是哪个状态的哪个剩余量」——状态剩余 = 剩余天数，
+# 由回合结束窗口（W5）对每名参赛者减 1（content/status.md：状态只由 W5 减 1，不自带倒计时），
+# 减到 0 兑现完毕。六条绑的六条状态互不重复，覆盖「每回合扣钱 / 每回合到账 / 每回合少一步 /
+# 每回合少一颗骰 / 压短别的状态 / 每回合拧朝向」六种可数后果。
+#
+# ## 每条记录的两个必读注释（与 events.yaml 同一格式）
+#
+#   `# 触发：`    哪个窗口结算、按什么抽、受影响的是谁（受影响人 = 轴 1 的可读形式）。
+#   `# 同档差异：` 本条与本档其余条目差在哪——`rule.verbs` 的首个动词与目标 / 成立的局面。
+#                 只差金额或只差天数的两条是同一份（content-rules.md §5.1 闸 2）。
+#
+# ## `refs[].mod` = 本记录的 z 坐标（content-rules.md §3.1.2）
+#
+# 整数，同一条记录的所有 refs 取同一个 z，各条之间不重号（1–25）。同组竖线上两条记录取到
+# 同一个 z，`tools/distance.py` 就判距离 0 并报 ERROR；全文按席位号错开，ERROR 0。
+#
+# ## 一档之内的分布（content/events.md §槽位与数量 的同一条纪律，本文件照做）
+#
+# 组合数 ≥3、同一组合 ≤2 席；T2 以上每档轴 1 极 B ≥2 席、轴 3 极 A ≥2 席；T1 的轴 3 整档取 B
+# （萌新档的选择打在走哪条路上）。实测（组合按席列数）：
+#   T1 [A,A,B]2 [B,A,B]2 [A,B,B]1；T2 [B,A,A]2 [B,A,B]1 [A,B,B]1 [A,A,B]1；
+#   T3 五席五个组合各 1；T4 [B,A,A]1 [B,B,A]1 [B,A,B]1 [A,B,B]1 [A,A,A]1；
+#   T5 [B,A,B]2 [B,A,A]1 [A,B,B]1 [A,A,A]1。
+# 同档内容坐标（轴坐标 + refs 组类）五席互不相同：每档五席的 `refs` 组类两两不同（T4 的两条
+# `改状态·加` 靠轴坐标区分）。
+#
+# ## 命名
+#
+# 随机事件没有专属构词式（content/events.md §槽位与数量：按这条在世界里「是什么」从八类里选
+# 一类的槽位拼），每条 `canon.name_reason` 点名用的是哪一类槽；过 `world.md` §4.3 判名七条。
+
+# ── T1 萌新（5 条；选择打在走哪条路上，窗口里只有领受）─────────────────────────
+
+- id: short-weight
+  kind: random
+  slot: random/T1/1
+  name: 短秤
+  tier: T1
+  tags: [账本]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（现金）。
+  # 同档差异：首个动词 改钱，目标是 本次触发者 的单笔；本档另一条 改钱（摊派单）打四邻，不比金额。
+  rule:
+    verbs: [改钱]
+    timing: W4
+    axes: [A, A, B]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改钱
+      mod: 1
+  canon:
+    带: 市镇带
+    bio: 收摊后的秤砣少一颗，账照旧收。
+    name_reason: 〔物件名〕槽：短＋秤，一杆秤能被「一杆」量，两字直读。
+  charm:
+    table: 有人把找零数了两遍，还是差一截。
+    story: 秤是从隔壁借的，账不是。
+    play: 只领结果：当场补一笔短秤钱。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：市镇带收摊后留下的空秤。
+    status: draft
+
+- id: seal-paper
+  kind: random
+  slot: random/T1/2
+  name: 封条
+  tier: T1
+  tags: [棋盘]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（身上挂一条状态，之后每回合读）。
+  # 同档差异：首个动词 改状态（本档唯一一条把后果推到以后），另四条一律当场结清。
+  # 延迟：绑 status/disorient「迷向」的「状态剩余」＝ 剩余天数；W5 每回合减 1 天，到期前每次
+  #       读到的朝向被拧（状态自己的效果），天数走到 0 才解。
+  rule:
+    verbs: [改状态]
+    timing: W4
+    axes: [A, B, B]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改状态·加
+      mod: 2
+  relations: [status/disorient]
+  canon:
+    带: 原点带
+    bio: 浆糊没干，封条已经贴上第三张。
+    name_reason: 〔物件名〕槽：封＋条，一条能被「一条」量的纸条，两字直读。
+  charm:
+    table: 有人第二天开局先看自己朝哪边。
+    story: 封条不是给铺面的，是给人的。
+    play: 只领结果：封条挂在自己身上，剩余天数摆在桌上。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：原点带封铺那天的浆糊桶。
+    status: draft
+
+- id: turn-gate
+  kind: random
+  slot: random/T1/3
+  name: 掉头闸
+  tier: T1
+  tags: [棋盘]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（朝向）。
+  # 同档差异：首个动词 改朝向（本档唯一一条不动钱的），后果只落在方向、不落在账本。
+  rule:
+    verbs: [改朝向]
+    timing: W4
+    axes: [A, A, B]
+    effects:
+      - verb: 改朝向
+        window: W4
+        target: 本次触发者
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 立即
+        mod: 选择权
+  refs:
+    - target: 改朝向
+      mod: 3
+  canon:
+    带: 市镇带
+    bio: 巷口的闸只认方向，不认人。
+    name_reason: 〔地名〕槽：形貌 掉头＋后缀 闸，三个字，一格一闸。
+  charm:
+    table: 有人被拨回头，站在闸前把路牌读了两遍。
+    story: 闸是修来管车的，管人只是顺带。
+    play: 只领结果：朝向被设成闸开的那一边。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：市镇带巷口的单向闸。
+    status: draft
+
+- id: levy-slip
+  kind: random
+  slot: random/T1/4
+  name: 摊派单
+  tier: T1
+  tags: [账本]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：四邻格上的角色各付一份（按 K3 空间序），停下的人不收。
+  # 同档差异：首个动词 改钱，但目标是 四邻格（本档另两条 改钱 / 改状态 只打本人），是这一档里
+  #           唯一一条让别人也低头的事件。
+  rule:
+    verbs: [改钱]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 四邻格
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 改钱·四邻
+      mod: 4
+  canon:
+    带: 原点带
+    bio: 一张纸从街口传到街尾，谁都得签。
+    name_reason: 〔条款名〕槽：摊派＋单，一张能被「一张」量的摊派凭据。
+  charm:
+    table: 四个人传着同一张纸，签完又传回来核对。
+    story: 单子上头一个名字，是这条街最有钱的那家。
+    play: 只领结果：四邻各摊一份，你摊不到。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：原点带街坊凑份子的那张纸。
+    status: draft
+
+- id: dead-lock
+  kind: random
+  slot: random/T1/5
+  name: 堵车
+  tier: T1
+  tags: [身体]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：全体座位各减一次动量（按 K4 座位序），停下的人也在内。
+  # 同档差异：首个动词 改动量，目标是 全体座位（本档其余四条只落在一人或四邻），是这一档里
+  #           唯一一条「一个人停下、全桌都慢」的事件。
+  rule:
+    verbs: [改动量]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 全体座位
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 改动量·动量·全体
+      mod: 5
+  canon:
+    带: 机械带
+    bio: 两辆车在窄口对上，谁也不肯先退。
+    name_reason: 〔条款名〕槽：堵＋车，市井里的路况词，两字直读。
+  charm:
+    table: 四个人一起数自己还剩几步，数完都叹气。
+    story: 车是空的，堵着不让路的是人。
+    play: 只领结果：全桌这一回合都少走一步。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：机械带窄口的车流。
+    status: draft
+
+# ── T2 标准（5 条；轴 1 极 B ≥2、轴 3 极 A ≥2）─────────────────────────────────
+
+- id: body-search
+  kind: random
+  slot: random/T2/1
+  name: 搜检单
+  tier: T2
+  tags: [账本]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：被点名的对手（现金）。
+  # 同档差异：首个动词 改钱，目标 一名对手（本档没有第二条 改钱，另四条分别动位置 / 状态 / 牌）；
+  #           成立的局面是「有人现金堆在手上」。
+  rule:
+    verbs: [改钱]
+    timing: W4
+    axes: [B, A, A]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 一名对手
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 触发方式
+  refs:
+    - target: 改钱
+      mod: 6
+  canon:
+    带: 市镇带
+    bio: 查的人只看口袋，不看脸。
+    name_reason: 〔条款名〕槽：搜检＋单，一张能被「一张」量的搜查凭据。
+  charm:
+    table: 被点的人先把牌扣过来，才去掏口袋。
+    story: 单子上写着「随查」，没写查到哪一步为止。
+    play: 挑一名对手：从他的现金里搜一笔，挑谁就搜谁。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：市镇带街口的随查。
+    status: draft
+
+- id: shift-post
+  kind: random
+  slot: random/T2/2
+  name: 换岗
+  tier: T2
+  tags: [棋盘]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：四邻格上的角色顺时针轮转一圈（按 K3 空间序）。
+  # 同档差异：首个动词 改位置，目标是 四邻格（本档唯一一条不碰账本也不挂状态的），
+  #           成立的局面是「四邻都有人、且都占着别人的去处」。
+  rule:
+    verbs: [改位置]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 改位置
+        window: W4
+        target: 四邻格
+        amount: 全部
+        duration: 立即
+        mod: 频次
+  refs:
+    - target: 四邻轮转
+      mod: 7
+  canon:
+    带: 机械带
+    bio: 岗上的人按顺时针换了个遍。
+    name_reason: 〔条款名〕槽：换＋岗，市井的班次说法，两字直读。
+  charm:
+    table: 四个人同时起身，绕一圈坐下，谁也不说话。
+    story: 岗是为路设的，路不认识岗上的人。
+    play: 只领结果：四邻各挪一格，谁都躲不开。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：机械带换班的那一分钟。
+    status: draft
+
+- id: advance-note
+  kind: random
+  slot: random/T2/3
+  name: 垫付契
+  tier: T2
+  tags: [账本, 身体]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（身上挂一条状态，之后每回合到账）。
+  # 同档差异：首个动词 改状态（本档唯一一条延迟），另四条当场结清；成立局面是「现金流断在交租前」。
+  # 延迟：绑 status/subsidy「贴补」的「状态剩余」＝ 剩余天数；W5 每回合结算时到账一笔，
+  #       剩余天数走到 0 停止。
+  rule:
+    verbs: [改状态]
+    timing: W4
+    axes: [A, B, B]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改状态·加
+      mod: 8
+  relations: [status/subsidy]
+  canon:
+    带: 潮汐带
+    bio: 契上只有一个印，钱按月来。
+    name_reason: 〔条款名〕槽：垫付＋契，一张能被「一张」量的契书。
+  charm:
+    table: 有人把契上的天数当场数出来，压在牌堆边。
+    story: 垫钱的人不急，急的是拿钱的人。
+    play: 只领结果：契挂在自己身上，剩余天数看得见。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：潮汐带柜台上的垫付契。
+    status: draft
+
+- id: hand-over-card
+  kind: random
+  slot: random/T2/4
+  name: 缴牌
+  tier: T2
+  tags: [手牌]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：被点名的对手（手牌 → 弃牌堆）。
+  # 同档差异：首个动词 弃卡（本档唯一一条动牌堆的），成立的局面是「有人攒着连招等下一回合」。
+  rule:
+    verbs: [弃卡]
+    timing: W4
+    axes: [B, A, A]
+    effects:
+      - verb: 弃卡
+        window: W4
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 弃卡
+      mod: 9
+  canon:
+    带: 市镇带
+    bio: 路过的人被拦下，掏出一样东西才放行。
+    name_reason: 〔条款名〕槽：缴＋牌，一张能被「一张」量的缴牌凭据。
+  charm:
+    table: 被点的人把牌摊开，挑最不心疼的那张。
+    story: 收了牌的人不看牌，只看你舍不舍得。
+    play: 挑一名对手，他当场弃一张——弃哪张由他挑。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：市镇带路卡的临检。
+    status: draft
+
+- id: draw-booth
+  kind: random
+  slot: random/T2/5
+  name: 抽签摊
+  tier: T2
+  tags: [手牌]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（牌堆与手牌各动一次）。
+  # 同档差异：首个动词 抽卡（本档唯一一条从牌堆起手的），成立的局面是「手牌打空、还想要一张」。
+  rule:
+    verbs: [抽卡, 弃卡]
+    timing: W4
+    axes: [A, A, B]
+    effects:
+      - verb: 抽卡
+        window: W4
+        target: 自己
+        amount: 一张
+        duration: 立即
+      - verb: 弃卡
+        window: W4
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 频次
+        refs:
+          - to: "#e1"
+            rel: 组件
+  refs:
+    - target: 抽卡·弃
+      mod: 10
+  canon:
+    带: 潮汐带
+    bio: 摊上一只竹筒，抽完就把签还回去。
+    name_reason: 〔机构名〕槽：功能 抽签＋体 摊，三个字，一格一摊。
+  charm:
+    table: 有人抽完先把牌面扣住，才肯把签放回筒里。
+    story: 筒里的签是别人写好的，你只负责抽。
+    play: 只领结果：抽一张、弃一张，抽到什么当场算。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：潮汐带夜市口的竹筒摊。
+    status: draft
+
+# ── T3 热斗（5 条；轴 1 极 B ≥2、轴 3 极 A ≥2）─────────────────────────────────
+
+- id: street-auction
+  kind: random
+  slot: random/T3/1
+  name: 拍卖落槌
+  tier: T3
+  tags: [棋盘, 账本]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（一块无主格当场登记归你）。
+  # 同档差异：首个动词 登记（本档唯一一条改归属的），成立的局面是「盘上还有没人登记的格」。
+  rule:
+    verbs: [登记]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 登记
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改归属
+      mod: 11
+  canon:
+    带: 原点带
+    bio: 槌子在街心敲一下，谁应声地就归谁。
+    name_reason: 〔条款名〕槽：拍卖＋落槌，街上听得见的那一声，四字。
+  charm:
+    table: 有人抢在槌子落下前把手指按在自己的格上。
+    story: 槌子敲的是地，不是价。
+    play: 挑一块无主格：落槌之前点哪一块，哪一块就登记归你。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：原点带街心那场临时拍卖。
+    status: draft
+
+- id: toll-post
+  kind: random
+  slot: random/T3/2
+  name: 设卡
+  tier: T3
+  tags: [账本]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（自己一块路面块的过路费倍率被挂上），
+  #         之后踩进去的每个人都付乘过的价。
+  # 同档差异：首个动词 改动量，locus 是 过路费（本档唯一一条动收费乘数的），成立的局面是
+  #           「你有一块别人绕不开的路面块」。
+  rule:
+    verbs: [改动量]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - target: 过路费倍率
+      mod: 12
+  canon:
+    带: 市镇带
+    bio: 一块木牌立在路当中，钱箱挂在牌背上。
+    name_reason: 〔条款名〕槽：设＋卡，市井里立卡收钱的说法，两字直读。
+  charm:
+    table: 有人摸到牌前才想起这条路是谁的。
+    story: 牌子是新的，路是旧的。
+    play: 只领结果：过路费乘数挂在你的路面上，之后谁踩谁付。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：市镇带那条绕不开的窄路。
+    status: draft
+
+- id: ankle-stone
+  kind: random
+  slot: random/T3/3
+  name: 压脚石
+  tier: T3
+  tags: [身体]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（身上挂一条状态，之后每回合少一步）。
+  # 同档差异：首个动词 改状态，绑的是「每回合少走一步」（本档唯一一条延迟），成立局面是
+  #           「你正要靠步数甩开人」。
+  # 延迟：绑 status/sluggish「迟滞」的「状态剩余」＝ 剩余天数；W5 每回合结算时动量 −1，
+  #       天数走到 0 才解。
+  rule:
+    verbs: [改状态]
+    timing: W4
+    axes: [A, B, B]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改状态·加
+      mod: 13
+  relations: [status/sluggish]
+  canon:
+    带: 机械带
+    bio: 石缝里卡着别人的旧鞋底。
+    name_reason: 〔物件名〕槽：压脚＋石，一块能被「一块」量的石头，三字。
+  charm:
+    table: 有人每回合先数一遍自己还剩几天。
+    story: 石头是谁踢到路中间的，没人认。
+    play: 只领结果：石头挂在自己身上，剩余天数摆在桌上。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：机械带那条没修完的路。
+    status: draft
+
+- id: flip-ledger
+  kind: random
+  slot: random/T3/4
+  name: 翻账
+  tier: T3
+  tags: [手牌]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：被点名的对手（他手牌里的一张写进你的已知牌集）。
+  # 同档差异：首个动词 查看（本档唯一一条只改谁知道什么、不改任何量的），成立局面是
+  #           「有人手牌攥得比现金还紧」。
+  rule:
+    verbs: [查看]
+    timing: W4
+    axes: [B, A, A]
+    effects:
+      - verb: 查看
+        window: W4
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 查看
+      mod: 14
+  canon:
+    带: 潮汐带
+    bio: 账本翻到背面，记的是人名不是数。
+    name_reason: 〔条款名〕槽：翻＋账，一个能被「一遍」量的动作，两字直读。
+  charm:
+    table: 被点的人把牌往袖口里塞，塞到一半停住。
+    story: 翻账的人不带走账，带走的是记性。
+    play: 挑一名对手：他手里的一张写进你的已知牌集。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：潮汐带柜台后那本翻开的账。
+    status: draft
+
+- id: dice-cup
+  kind: random
+  slot: random/T3/5
+  name: 骰盅
+  tier: T3
+  tags: [账本]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（现金按掷骰结果增减）。
+  # 同档差异：首个动词 改钱，op 是 加（本档没有第二条 改钱，另四条是 登记 / 改动量 / 改状态 / 查看），
+  #           成立局面是「手上现金见底、赌一把比等着强」；赔率在掷骰前公开（content/events.md 测试 4）。
+  rule:
+    verbs: [改钱]
+    timing: W4
+    axes: [A, A, B]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 自己
+        op: 加
+        locus: 现金
+        amount: 价格带/T4
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 改钱·押注
+      mod: 15
+  canon:
+    带: 潮汐带
+    bio: 盅往桌上一扣，赔率先写到木板上。
+    name_reason: 〔物件名〕槽：骰＋盅，一件能被「一只」量的器皿，两字直读。
+  charm:
+    table: 有人先看木板上的赔率，才把手按到盅上。
+    story: 盅是摊主的，手气是你自己的。
+    play: 只领结果：赔率摆在眼前，掷完当场收付。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：潮汐带夜市的骰摊。
+    status: draft
+
+# ── T4 大师（5 条；轴 1 极 B ≥2、轴 3 极 A ≥2）─────────────────────────────────
+
+- id: demolition-order
+  kind: random
+  slot: random/T4/1
+  name: 拆房令
+  tier: T4
+  tags: [棋盘]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：被点名的那栋楼（整栋拆到底，块与地面归最后一个房主）。
+  # 同档差异：首个动词 拆房（本档唯一一条整栋拆的），成立的局面是「有人一栋楼压住一片四邻」。
+  rule:
+    verbs: [拆房]
+    timing: W4
+    axes: [B, A, A]
+    effects:
+      - verb: 拆房
+        window: W4
+        target: 一块目标格
+        amount: 全部
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 拆房
+      mod: 16
+  canon:
+    带: 市镇带
+    bio: 令贴在门上，纸干之前人就得搬走。
+    name_reason: 〔条款名〕槽：拆房＋令，一张能被「一张」量的强制令。
+  charm:
+    table: 房东把地契摊在桌上算，算了三遍才认。
+    story: 令上盖的章，比楼还旧。
+    play: 挑一栋楼：点哪一栋，哪一栋整栋拆到底。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：市镇带街角那栋挡了路的旧楼。
+    status: draft
+
+- id: trip-wire
+  kind: random
+  slot: random/T4/2
+  name: 绊马索
+  tier: T4
+  tags: [身体]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：被点名的对手（身上挂一条状态，之后每回合少一步）。
+  # 同档差异：首个动词 改状态，目标 一名对手（同档另一条 改状态 的 闸刀 只打自己），
+  #           成立局面是「有人正靠步数抢先」。
+  # 延迟：绑 status/backflow「逆行」的「状态剩余」＝ 剩余天数；W5 每回合结算时动量 −1，
+  #       天数走到 0 才解。
+  rule:
+    verbs: [改状态]
+    timing: W4
+    axes: [B, B, A]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 一名对手
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 触发方式
+  refs:
+    - target: 改状态·加
+      mod: 17
+  relations: [status/backflow]
+  canon:
+    带: 机械带
+    bio: 一根绳横在膝高处，绳头系在卸货的钩上。
+    name_reason: 〔物件名〕槽：绊马＋索，一件能被「一条」量的旧物，三字。
+  charm:
+    table: 被点的人当场把绳子解开，天数还是挂上了。
+    story: 绳子是卸货留下的，收的人不认。
+    play: 挑一名对手：把这条绳系到谁身上，由你点。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：机械带卸货口的旧绳。
+    status: draft
+
+- id: cave-in
+  kind: random
+  slot: random/T4/3
+  name: 塌方
+  tier: T4
+  tags: [棋盘]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人所在这一格（本格的路面变回虚空）；
+  #         要经过这一格的人一起绕路。
+  # 同档差异：首个动词 换块（本档唯一一条改块种类的），成立的局面是「你脚下正是别人的必经口」。
+  rule:
+    verbs: [换块]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 换块
+        window: W4
+        target: 本格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 换块
+      mod: 18
+  canon:
+    带: 机械带
+    bio: 支撑木抽走以后，路面塌成一格空的。
+    name_reason: 〔地名〕槽：形貌 塌＋后缀 方，两个字的地形词。
+  charm:
+    table: 有人低头看脚下那格，再抬头看别人的表情。
+    story: 支撑木是谁抽走的，工坊说是风。
+    play: 只领结果：脚下这一格变回虚空，你自己站在原地。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：机械带那段抽了支撑木的路。
+    status: draft
+
+- id: breaker-knife
+  kind: random
+  slot: random/T4/4
+  name: 闸刀
+  tier: T4
+  tags: [全局, 身体]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（身上挂一条状态，之后每回合少一颗骰子）。
+  # 同档差异：首个动词 改状态，目标 本次触发者（同档另一条 改状态 的 绊马索 点的是对手），
+  #           成立的局面是「你正要靠一次大点数冲刺」。
+  # 延迟：绑 status/misfire「哑火」的「状态剩余」＝ 剩余天数；W5 每回合结算时骰子数 −1，
+  #       天数走到 0 才恢复。
+  rule:
+    verbs: [改状态]
+    timing: W4
+    axes: [A, B, B]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改状态·加
+      mod: 19
+  relations: [status/misfire]
+  canon:
+    带: 机械带
+    bio: 闸刀落下来不切东西，只把表针按停。
+    name_reason: 〔物件名〕槽：闸＋刀，一件能被「一把」量的旧机件，两字直读。
+  charm:
+    table: 有人下一回合掷骰前先问还剩几天。
+    story: 刀口是钝的，管的是表不是铁。
+    play: 只领结果：骰子少一颗，剩余天数摆在桌上。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：机械带停摆的那台旧闸。
+    status: draft
+
+- id: bet-slip
+  kind: random
+  slot: random/T4/5
+  name: 押注单
+  tier: T4
+  tags: [账本]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（现金按押中与否增减）。
+  # 同档差异：首个动词 改钱，op 加、amount 取最高价格带（本档没有第二条 改钱，另四条是拆房 / 换块 / 两条改状态），
+  #           成立局面是「现金少、赔率公开、输了也还得走」；赔率在掷骰前公开（测试 4）。
+  rule:
+    verbs: [改钱]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 自己
+        op: 加
+        locus: 现金
+        amount: 价格带/T4
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 改钱·押注
+      mod: 20
+  canon:
+    带: 潮汐带
+    bio: 单子一式两份，一份押你，一份押他。
+    name_reason: 〔条款名〕槽：押注＋单，一张能被「一张」量的赌据。
+  charm:
+    table: 有人把单子折成两半，押哪一门想了一分钟。
+    story: 两张单子上的名字，是同一个人写的。
+    play: 挑押哪一门：赔率先公开，掷完只领结果。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：潮汐带交易所角落的私押。
+    status: draft
+
+# ── T5 终末（5 条；轴 1 极 B ≥2、轴 3 极 A ≥2）─────────────────────────────────
+
+- id: price-order
+  kind: random
+  slot: random/T5/1
+  name: 物价令
+  tier: T5
+  tags: [全局, 账本]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：全体座位（全场金额乘数改写，之后每一笔都按新乘数算）。
+  # 同档差异：首个动词 改动量，locus 是 物价（本档另一条 改动量 动 证券市值），
+  #           成立局面是「全桌资产都压在现金与地产上」。
+  rule:
+    verbs: [改动量]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 全体座位
+        op: 乘
+        locus: 物价
+        amount: 强度带/T1
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 物价
+      mod: 21
+  canon:
+    带: 边缘带
+    bio: 一张价目表贴到墙上，旧的那张还压在上面。
+    name_reason: 〔条款名〕槽：物价＋令，一张能被「一张」量的告示。
+  charm:
+    table: 四个人各自心算一遍家底，算得最久的先放下牌。
+    story: 贴告示的人不留名，落款是一个印。
+    play: 只领结果：全场乘数改写，之后每一笔都按新的算。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：边缘带补给站门口那张价目表。
+    status: draft
+
+- id: closing-bell
+  kind: random
+  slot: random/T5/2
+  name: 收盘钟
+  tier: T5
+  tags: [账本, 全局]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：全体座位（证券市值乘数改写，现金与地产不动）。
+  # 同档差异：首个动词 改动量，locus 是 证券市值，op 乘 取负向（同档另一条 改动量 动 物价），
+  #           成立局面是「有人把身家换成票」。
+  rule:
+    verbs: [改动量]
+    timing: W4
+    axes: [B, A, B]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 全体座位
+        op: 乘
+        locus: 证券市值
+        amount: 强度带/T1
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 证券市值
+      mod: 22
+  canon:
+    带: 潮汐带
+    bio: 钟敲一下，牌价板上所有数字一起往下走。
+    name_reason: 〔物件名〕槽：收盘＋钟，一件能被「一口」量的旧钟，三字。
+  charm:
+    table: 有人当场把票面数了一遍，数完把牌盖住。
+    story: 钟是按点敲的，点数归谁定没人问。
+    play: 只领结果：全桌票面一起变，现金与地产不动。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：潮汐带交易所的收盘钟。
+    status: draft
+
+- id: god-invite
+  kind: random
+  slot: random/T5/3
+  name: 请神帖
+  tier: T5
+  tags: [全局]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：被点名的对手（他人物槽里的神被换掉）。
+  # 同档差异：首个动词 神降（本档唯一一条动人物槽的），成立局面是「对手正靠一位神的持续效果撑着」。
+  rule:
+    verbs: [神降]
+    timing: W4
+    axes: [B, A, A]
+    effects:
+      - verb: 神降
+        window: W4
+        target: 一名对手
+        amount: 一名
+        duration: 时长带/T2
+        mod: 范围
+  refs:
+    - target: 换神
+      mod: 23
+  canon:
+    带: 潮汐带
+    bio: 帖子递到门口，收帖的人得替对面那位神让位。
+    name_reason: 〔物件名〕槽：请神＋帖，一张能被「一张」量的帖子。
+  charm:
+    table: 被递帖的人把神像翻过来看背面有没有字。
+    story: 递帖的人只说了一句：这位更灵。
+    play: 挑一名对手：他槽里的神换成你点的那位。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：潮汐带神庙门口递出的帖子。
+    status: draft
+
+- id: deadline-note
+  kind: random
+  slot: random/T5/4
+  name: 催命帖
+  tier: T5
+  tags: [身体]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（身上挂一条状态，之后每回合压短别的状态的剩余）。
+  # 同档差异：首个动词 改状态，后果落在「别人挂给你的那些状态的剩余天数」上（本档唯一一条改状态的），
+  #           成立局面是「你身上正好挂着一条还没到期的东西」。
+  # 延迟：绑 status/hasten「催命」的「状态剩余」＝ 剩余天数；每回合读它时，身上其他状态的
+  #       『状态剩余』被额外压短，这条自己的剩余天数走到 0 才停。
+  rule:
+    verbs: [改状态]
+    timing: W4
+    axes: [A, B, B]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改状态·加
+      mod: 24
+  relations: [status/hasten]
+  canon:
+    带: 边缘带
+    bio: 帖上没写日期，只写「按时」两个字。
+    name_reason: 〔物件名〕槽：催命＋帖，一张能被「一张」量的帖子。
+  charm:
+    table: 有人把自己身上所有状态签翻出来，一根根数。
+    story: 写帖的人不署名，字迹和上一张一样。
+    play: 只领结果：自己身上那条状态的天数被按快。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：边缘带驿站墙上贴的那张。
+    status: draft
+
+- id: move-order
+  kind: random
+  slot: random/T5/5
+  name: 迁楼单
+  tier: T5
+  tags: [棋盘]
+  # 触发：W4 移动结束时按带抽一张结算。受影响：停下的本人（自己一处图纸形状上的楼被收进手，再放到一处空地）。
+  # 同档差异：首个动词 搬家（本档唯一一条搬已有建筑的），成立局面是「你的楼正压在别人的必经口上」。
+  rule:
+    verbs: [搬家]
+    timing: W4
+    axes: [A, A, A]
+    effects:
+      - verb: 搬家
+        window: W4
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 搬家
+      mod: 25
+  canon:
+    带: 机械带
+    bio: 单子上写着楼的新地址，旧地址留空。
+    name_reason: 〔条款名〕槽：迁楼＋单，一张能被「一张」量的迁移凭据。
+  charm:
+    table: 有人先量了新旧两处到街口的步数，才动手。
+    story: 单子只批一次，第二次要重排。
+    play: 挑自己一处图纸形状上的楼：收起来，再放到你点的一处空地。
+  provenance:
+    origin: 从「停下时抽到的一张」生成：机械带搬家队开出的单子。
+    status: draft

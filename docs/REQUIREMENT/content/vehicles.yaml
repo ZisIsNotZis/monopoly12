@@ -1,0 +1,306 @@
+# 载具：`vehicle/T<n>/<k>` 的 L2 记录（席位 / 字段 / 键 = content-rules.md §3.2「载具」行、§4.1）。
+#
+# ## 本文件是什么
+#
+# 一辆车只回答两件事：**这一局你每回合能走多少，撞墙时动量怎么写**（content/vehicles.md）。
+# 全文 5 条，每档 1 席（content-rules.md §4.1 载具行：1/1/1/1/1，总席位 5 = 库存目标 5）。
+# 同档没有第二条可比，所以 5 席就是 5 个刻度：相邻两席至少跨过一个轴极，且读得出跨的是哪一极。
+#
+# ## 每条的三个走法槽落点（两个走法槽 + 价格）
+#
+#   `rule.effects` 至多两条（content/vehicles.md「槽位与数量」），本文件每条正好两条：
+#     ① 骰子基数 —— `改动量` / `locus: 骰子数` / `window: T4`（engine §4.1：骰子数在 T4 确定）
+#        载具给的是**基数**，engine §4.1 明说「不是加成」；本库的字面量只收带引用与离散计数
+#        （content-rules.md §8.2），所以基数写成相对「步行 2 骰」的 `加/减 一级`：
+#        `减 一级` = 1 骰，`加 一级` = 3 骰。`op` 的两侧由 `mod: 方向` 承载，与 effects.yaml
+#        的 `骰子数` 组同形。
+#     ② 撞墙响应 —— `window: W3`（engine §5.1：W3 = 载具撞墙响应），`target: 本次触发者`。
+#        五条各用五种形状之一，无一条重复（content/vehicles.md「五种形状」）：
+#        T1 动量反而增加 / T2 换块后动量原样 / T3 动量归零 / T4 动量按比例缩小并向下取整 /
+#        T5 动量削掉一截后留下。增加型只写一次，一回合只结算一次由 engine §4.4 兜住
+#        （条目里不出现「每次」）。T2 的「原样」不另写一条效果：W3 结算完没有 `改动量`，
+#        动量就照旧（engine §4.4 第 4–5 步），多写一条零改动反而是同一事实两个家。
+#     ③ 价格 —— `balance.cost` 只写价格带引用（balance.md §1.2），本文件没有裸数字。
+#        维护费（载具价 × 1% / 回合，balance.md §2.10）由价格带派生，不在这里重写。
+#
+# ## `rule.timing` 与两个窗口
+#
+# 每条写 `W3`：载具在本局里唯一自己发言的时机就是撞墙响应（engine §5.1）。骰子基数槽的
+# `window: T4` 是「这个数在 T4 被引擎读走」的写入点，不是第二个时机——一条料的两个槽本来
+# 就落在两个窗口，不是两套时机。
+#
+# ## `rule.axes`（项序 = content/vehicles.md 的设计轴序）
+#
+#   轴1 一回合的步数预算：A 落点可数（1 骰，1–6 步）/ B 落点不可数（3 骰，3–18 步，跨整段路面）
+#   轴2 撞墙后动量的去向：A 全部没收 / B 至少留下
+#   轴3 撞墙响应的判断层数：A 零层（照抄一个动作）/ B 一层（先判一个条件或做一次取整）
+#
+#   T1 A B A · T2 A B B · T3 B A A · T4 B B B · T5 B B A
+#   5 席在两三条轴上的落点两两不同；4 组相邻对依次跨 轴3 / 轴1+轴2 / 轴2+轴3 / 轴3。
+#   撞墙响应形状逐席不同，所以没有一对是「只差数值」。
+#
+# ## `refs[].mod`（z 坐标）
+#
+# 记录级效果组命中表（content-rules.md §3.1.2）。同一 `(kind, 组)` 竖线上两条记录取同一 z，
+# `tools/distance.py` 即判距离 0 并报 ERROR，所以每个组在本文件内按席序错开：
+#   `骰子数` 1–5、`改动量·动量` T1=1 / T3=2 / T4=3 / T5=4、`换块` T2=1。
+
+- id: push-wheel
+  kind: vehicle
+  slot: vehicle/T1/1
+  name: 顶轮
+  tier: T1
+  canon:
+    带: 原点带
+    name_reason: 〔走法隐喻〕顶 + 〔物件〕轮——顶住墙头还能退回半步的小轮。
+  rule:
+    verbs: [改动量]
+    timing: W3
+    axes: [A, B, A]
+    effects:
+      - verb: 改动量
+        window: T4
+        target: 自己
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 永久
+        mod: 方向
+      - verb: 改动量
+        window: W3
+        target: 本次触发者
+        op: 加
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 1
+    - target: 改动量·动量
+      mod: 1
+  presentation:
+    silhouette: veh-push-wheel
+    palette: warm-paper-wood
+    icon: ico-push-wheel
+    lines: 顶住墙，它还欠我半步。
+  charm:
+    play: 撞墙不再是回合的终点——要不要拿剩下的动量去顶第二下，由你算。
+  balance:
+    cost: 价格带/T1
+  provenance:
+    origin: >-
+      设计：一回合只掷 1 骰，落点永远在自己数得清的几步之内；撞墙那一下动量反而加一点，
+      所以「撞了」只亏一半。与 T2 的差：同为窄预算，T2 把墙直接换成路、动量一分不动，
+      本条不碰棋盘，只往回补一点动量——一个是改盘面，一个是改步数。
+    references: [原点带/地契行会/一顶就回半步的车]
+    author: worker
+    status: draft
+
+- id: plank-deck
+  kind: vehicle
+  slot: vehicle/T2/1
+  name: 搭板
+  tier: T2
+  canon:
+    带: 机械带
+    name_reason: 〔走法隐喻〕搭 + 〔物件〕板——撞上墙就把一块板搭过去的小车。
+  rule:
+    verbs: [改动量, 换块]
+    timing: W3
+    axes: [A, B, B]
+    effects:
+      - verb: 改动量
+        window: T4
+        target: 自己
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 永久
+        mod: 方向
+      - verb: 换块
+        window: W3
+        target: 前方格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+  refs:
+    - target: 骰子数
+      mod: 2
+    - target: 换块
+      mod: 1
+  presentation:
+    silhouette: veh-plank-deck
+    palette: steel-ice
+    icon: ico-plank-deck
+    lines: 挡路的墙，也是能挪的板。
+  charm:
+    play: 撞墙时先决定把正前方换成哪一种块——换路就能接着走，换别的就是替下一回合布子。
+  balance:
+    cost: 价格带/T2
+  provenance:
+    origin: >-
+      设计：一回合 1 骰，撞墙时把正前方那一块换成棋盘承认的另一种块（换成路面就接着走），
+      动量原样保留——先看前方是什么、再决定换成什么，这一层判断就是它的全部走法。
+      与 T1 的差：T1 用动量补自己，本条改棋盘本身；与 T3 的差：T3 用 3 骰换距离、撞了清零，
+      本条用 1 骰换「墙可以不是墙」。
+    references: [机械带/工坊/把墙换成路的垫板]
+    author: worker
+    status: draft
+
+- id: ram-cart
+  kind: vehicle
+  slot: vehicle/T3/1
+  name: 冲车
+  tier: T3
+  canon:
+    带: 市镇带
+    name_reason: 〔走法隐喻〕冲 + 〔物件〕车——只管往前冲、撞上就停的车。
+  rule:
+    verbs: [改动量]
+    timing: W3
+    axes: [B, A, A]
+    effects:
+      - verb: 改动量
+        window: T4
+        target: 自己
+        op: 加
+        locus: 骰子数
+        amount: 一级
+        duration: 永久
+        mod: 方向
+      - verb: 改动量
+        window: W3
+        target: 本次触发者
+        op: 减
+        locus: 动量
+        amount: 全部
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 3
+    - target: 改动量·动量
+      mod: 2
+  presentation:
+    silhouette: veh-ram-cart
+    palette: enamel-brick
+    icon: ico-ram-cart
+    lines: 冲起来的路，不认墙。
+  charm:
+    play: 长腿和停步绑在一起——越是想连吃一串结算，越要提前把撞墙那一步算进去。
+  balance:
+    cost: 价格带/T2
+  provenance:
+    origin: >-
+      设计：一回合 3 骰，预算跨得过一整段路面，能吃下一串进入结算；撞墙即把动量全部没收，
+      本回合到此为止——距离是买来的，刹车也是。与 T2 的差：T2 窄而改盘面，本条宽而认墙；
+      与 T4 的差：同为宽预算，T4 撞了还按比例留一截，本条一点都不留。
+    references: [市镇带/道路局/一路冲到底的车]
+    author: worker
+    status: draft
+
+- id: brake-wheel
+  kind: vehicle
+  slot: vehicle/T4/1
+  name: 刹轮
+  tier: T4
+  canon:
+    带: 潮汐带
+    name_reason: 〔走法隐喻〕刹 + 〔物件〕轮——撞一次就按比例刹掉一截的轮。
+  rule:
+    verbs: [改动量]
+    timing: W3
+    axes: [B, B, B]
+    effects:
+      - verb: 改动量
+        window: T4
+        target: 自己
+        op: 加
+        locus: 骰子数
+        amount: 一级
+        duration: 永久
+        mod: 方向
+      - verb: 改动量
+        window: W3
+        target: 本次触发者
+        op: 乘
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 4
+    - target: 改动量·动量
+      mod: 3
+  presentation:
+    silhouette: veh-brake-wheel
+    palette: glass-water
+    icon: ico-brake-wheel
+    lines: 撞得越狠，账砍得越狠。
+  charm:
+    play: 动量越长，撞墙时赔得越多——要不要在半路先改方向绕开墙，是一笔当场要算的账。
+  balance:
+    cost: 价格带/T3
+  provenance:
+    origin: >-
+      设计：一回合 3 骰，撞墙时把动量按比例缩小并向下取整，剩下的还能用来选方向接着走；
+      赔多少跟着动量走，冲得越远那一下越疼。与 T3 的差：T3 撞了清零、一条路走到底，本条
+      撞了仍留一截、还能拐；与 T5 的差：同是留一截，T5 是照抄一个定量、不先算比例，本条
+      要先按动量算一次再写下余额。
+    references: [潮汐带/账房/撞一次按比例结掉一截的车]
+    author: worker
+    status: draft
+
+- id: glide-sled
+  kind: vehicle
+  slot: vehicle/T5/1
+  name: 滑橇
+  tier: T5
+  canon:
+    带: 边缘带
+    name_reason: 〔走法隐喻〕滑 + 〔物件〕橇——撞了墙削掉一截，还接着滑的橇。
+  rule:
+    verbs: [改动量]
+    timing: W3
+    axes: [B, B, A]
+    effects:
+      - verb: 改动量
+        window: T4
+        target: 自己
+        op: 加
+        locus: 骰子数
+        amount: 一级
+        duration: 永久
+        mod: 方向
+      - verb: 改动量
+        window: W3
+        target: 本次触发者
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 5
+    - target: 改动量·动量
+      mod: 4
+  presentation:
+    silhouette: veh-glide-sled
+    palette: obsidian-ember
+    icon: ico-glide-sled
+    lines: 滑到头，剩下几步还算我的。
+  charm:
+    play: 撞一次只短一截，剩下的动量还够换方向——继续滑还是就此收，由你当场定。
+  balance:
+    cost: 价格带/T3
+  provenance:
+    origin: >-
+      设计：一回合 3 骰，撞墙时动量削掉一截固定的量、余下的原样留着，接着选方向继续走；
+      不先算比例，照抄一个减法，所以门槛低但赔得比 T4 死。与 T4 的差：T4 要按动量算比例，
+      本条只扣一截；与 T3 的差：T3 撞了清零，本条撞了还滑。
+    references: [边缘带/边陲拓荒者/削掉一截还接着滑的车]
+    author: worker
+    status: draft
