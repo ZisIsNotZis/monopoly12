@@ -4,6 +4,37 @@
 >
 > 旧设计文档全部在 `docs/migrating/`，是待消费的旧笔记，不是规范，也不是迁移系统。设计时按正常波次读它、重写它、消费它；源文件空了才删。
 
+## 信息审计（当前）
+
+- 旧 meta 全文已全部嵌入本文件，逐字校验通过：
+  - `migrating/INDEX.md` 114 行
+  - `migrating/CHECKLIST.md` 263 行
+  - `migrating/ROADMAP.md` 167 行
+  - `migrating/AGENTS.md` 64 行
+  - `migrating/REQUIREMENT/content.md` 350 行
+- 旧设计文档 57 个文件全部在 `docs/migrating/`；没有删除任何一个。
+- `docs/migrating/STAGING.md` 是空收件箱，没有内容可丢。
+
+**当前问题不是“旧信息缺失”，是“meta 还不是 SSOT”：**
+
+- 本文件同时有摘要和旧全文，内容重复；尚未去重。
+- 旧全文里的路径仍写成 `docs/REQUIREMENT/...`、`docs/INDEX.md` 等，实际已移到 `docs/migrating/...`。
+- canonical 还没有建立：`REQUIREMENT/balance.md`、`IMPLEMENTATION.md`、`README.md`、canonical content 都未写。
+- 没有开始 W0，也没有迁移任何内容。
+
+## 旧路径映射
+
+- `docs/INDEX.md` → `docs/migrating/INDEX.md`
+- `docs/CHECKLIST.md` → `docs/migrating/CHECKLIST.md`
+- `docs/ROADMAP.md` → `docs/migrating/ROADMAP.md`
+- `docs/STAGING.md` → `docs/migrating/STAGING.md`
+- `docs/PROBLEM.md` → `docs/migrating/PROBLEM.md`
+- `docs/GOAL.md` → `docs/migrating/GOAL.md`
+- `docs/USECASE.md` → `docs/migrating/USECASE.md`
+- `docs/PRODUCT.md` → `docs/migrating/PRODUCT.md`
+- `docs/REQUIREMENT/*` → `docs/migrating/REQUIREMENT/*`
+- 本地 `AGENTS.md` → `docs/migrating/AGENTS.md`（规则已并入本文件）
+
 ## 状态
 
 - 当前阶段：**全量设计**。不写代码、不建原型、不做实现、不切 v1/vN。
