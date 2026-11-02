@@ -7,6 +7,8 @@
 > INFERRED — 五个裁定的取舍由本文决定：记录级 `refs[].mod` 用整数 z 坐标（§3.1.2）、地行把 `canon.bio` 收进可填列（§3.2）、`建造` 归 `engine.md` §3.2 的动词行而地类写 `T3`（§3.6）、`tags` 取五个系统桶（§3.4）、轴坐标用 `A`/`B`/`M` 代码（§3.5）；各自的落选分支在 §3.7。
 > EXPLICIT — W3i 派单：判重键的键空间必须随内容量增长（卡每档 20+ 要放得下，旧键只有 12 个坐标格）；`rule.axes` 必填与 `A`/`B`/`M` 取值域保留；角色按实体签名的特例保留。
 > INFERRED — 新判重键 = `(rule.axes 元组, refs 组类)`，带版本种类在实体层取 `(版本序列, 组类)`；由本文 §3.5 决定，落选分支在 §3.5 末段。
+> EXPLICIT — W3j 派单点名三个已暴露的缺口：事件用了 `canon.faction` 而 §3.2 事件行没点它；卡的 `charm.*` / `presentation.*` / `tags` 该必填还是可填（首批 20 张没填就过了检查）；窗口域还写 `W1`–`W7` 而 `engine.md` §5.1 已有 W0。三处都落在本文。
+> INFERRED — 三处的裁定由本文决定，落选分支在 §3.8：`canon.faction` 进事件的可填列且分工写进 §3.1 的字段行（R6）；卡的三组字段按整组必填、带一条有界的过渡条款（R7）；窗口域改成指向 `engine.md` §5.1 的清单，本文不重抄窗口表（R8）。
 >
 > 本文回答「一条料是什么、它的名字怎么不撞、它住哪个席位、它必须填什么」。**它不回答**：卡怎么打（`cards-rules.md`）、效果怎么写（§8）、数值多强（`balance.md`）、引擎有哪些动词（`engine.md`）、名字像不像这个世界（`world.md` §4.3）、重复检测的距离怎么算（`MILESTONE.md` 的 3D，本文只引不抄）、内容怎么设计（`content/<kind>.md` 的六节，见 `design.md` §2）。
 
@@ -85,7 +87,7 @@
 | `tier` | A4 | 共用（不分档两类禁填） | T1–T5 |
 | `tags` | A4 | 条件 | 封闭词表，取值只能来自 §3.4 的五个系统桶；域外 = 不合格，新词先登词表再填 |
 | `rule.verbs` | A1 | 共用 | `engine.md` 动词表，不许新词 |
-| `rule.timing` | A1 | 共用 | 取值域与 `建造` 的裁定见 §3.6（`engine.md` §5.1 的 W1–W7 或 §3.2 时机列的 T3–T7，逐字） |
+| `rule.timing` | A1 | 共用 | 取值域与 `建造` 的裁定见 §3.6（`engine.md` §5.1 的 W0–W7 或 §3.2 时机列的 T3–T7，逐字） |
 | `rule.effects` | A1 | 共用（可为空数组） | 效果引用，语法在 §8 |
 | `refs` | A4 · D2（引用侧） | 共用（必填，可为空数组） | 记录级效果组命中表；与 `rule.effects` 同进同出（同时为空 / 同时非空），语义见 §3.1.2 |
 | `refs[].target` | D2 | `refs` 有项时必填 | `content/effects.yaml` 的组名，逐字命中；解不到 = 悬空 = FAIL |
@@ -93,8 +95,8 @@
 | `rule.axes` | A4（设计差索引，住在 `rule` 组下） | 条件（#14 占卜条件禁填，其余 13 类必填） | 轴坐标：2–4 项，每项 ∈ `A`/`B`/`M`，项序 = guideline 的轴序；见 §3.5 |
 | `rule.constraints` | A1 | 条件 | 文本或引用；占卜条件用它绑一个可被检查的属性 |
 | `rule.hidden` | A1 + A3 | 条件 | 隐藏四件套之一，见 §3.3 |
-| `canon.带` | A3 | 条件 | `world.md` §2.1 的五带枚举，一格只属一带 |
-| `canon.faction` | A3 | 条件 | `world.md` §3.2 的九势力轴值 |
+| `canon.带` | A3 | 条件 | `world.md` §2.1 的五带枚举，一格只属一带。**空间的带**：这条料落在棋盘哪一带 |
+| `canon.faction` | A3 | 条件 | `world.md` §3.2 的九势力轴值。**社会归属**：这件事由谁办。与 `canon.带` 正交、互不代替：同一带可有多家势力，同一家势力跨带出现——带回答「在哪」，势力回答「谁」，一个字段承载不了另一个的取值域 |
 | `canon.bio` | A3 | 条件 | 来历的句子；长度按 `world.md` §4.5 |
 | `canon.name_reason` | A3 | 共用 | 一句话，能用 `world.md` §4.2 的槽位复现这个名字 |
 | `board.*` | A1（另有 B7 · D2 子键，逐键见 §3.1.1） | 条件（只对地图，§3.2） | 世界层几何组，11 个子键；每个子键的面 / 取值域 / 必填见 §3.1.1。其余 13 类禁填 |
@@ -165,13 +167,13 @@
 | 种类 | 必填增量 | 可填（非必填） | 禁填（出现即不合格，空值也算出现） |
 |---|---|---|---|
 | 角色 | `version`、`canon.带`、`canon.bio`、`charm.play`、`charm.story`、`mastery.complexity`、`provenance.references`（含主题卡） | `canon.faction`、`relations`、`presentation.*`、`charm.surface/table/collection/identity`、`balance.power/counters/combos/niche`、`mastery.depth/learning_gate`、`rule.constraints`、`tags`、隐藏四件套 | `balance.cost` |
-| 卡 | `balance.cost`、`charm.surface`、`charm.play`、`presentation.*` | 其余条件字段（禁填列除外） | `canon.带`、`version`、`mastery.*` |
+| 卡 | `balance.cost`、`charm.*`（六格整组）、`presentation.*`（五键整组）、`tags`（≥1 桶）——整组必填的理由与机检见本表下方「卡的 B6 / B7 是 B 格」段 | 其余条件字段（禁填列除外） | `canon.带`、`version`、`mastery.*` |
 | 地图 | `canon.带`、`canon.bio`、`presentation.silhouette`、`presentation.palette`、`charm.story`、`provenance.references`（含主题卡）、`board.*`（§3.1.1 全 11 键） | `canon.faction`、`relations`、`charm.*` 其余、`mastery.learning_gate`、`tags` | `balance.cost`、`version` |
 | 建筑 | `canon.带`、`canon.faction`、`canon.bio`、`balance.cost`、`presentation.*`、`charm.play`、`provenance.references`（含主题卡） | `relations`、`charm.*` 其余、`balance.power/counters/combos/niche`、`mastery.*`、`tags`、隐藏四件套 | `version` |
 | 路 | `canon.带`、`presentation.icon`、`provenance.references` | `presentation.*` 其余、`relations`、`rule.constraints`、`balance.power/niche`、`tags`、隐藏四件套 | `charm.*`、`balance.cost`、`canon.faction`、`version` |
 | 地 | `canon.带`、`balance.cost`、`presentation.icon` | `canon.bio`、`presentation.*` 其余、`relations`、`balance.power/niche`、`tags`、隐藏四件套 | `charm.*`、`canon.faction`、`version` |
 | 地点 | `canon.带`、`canon.faction`、`balance.cost`、`presentation.icon` | `relations`、`balance.power/niche`、`tags`、`rule.constraints` | `charm.*`、`version` |
-| 事件 | `canon.带`、`canon.bio`、`charm.table`、`charm.story`、`provenance.references`（含主题卡） | `relations`、`presentation.icon`、`charm.*` 其余、`balance.power/niche`、`tags`、隐藏四件套 | `balance.cost`、`version` |
+| 事件 | `canon.带`、`canon.bio`、`charm.table`、`charm.story`、`provenance.references`（含主题卡） | `canon.faction`、`relations`、`presentation.icon`、`charm.*` 其余、`balance.power/niche`、`tags`、隐藏四件套 | `balance.cost`、`version` |
 | 随机事件 | `canon.带`、`canon.bio`、`charm.table` | `relations`、`presentation.icon`、`charm.*` 其余、`tags` | `balance.cost`、`version`、`provenance.references`（无主题卡——随机事件按带抽，不按母题写） |
 | 占卜效果 | `canon.bio`、`charm.story`、`provenance.references`（含主题卡） | `canon.带`、`relations`、`presentation.icon`、`charm.*` 其余、`balance.power/niche`、`mastery.learning_gate` | `balance.cost`、`version` |
 | 神仙 | `canon.带`、`canon.faction`、`canon.bio`、`presentation.*`、`charm.story`、`provenance.references`（含主题卡） | `relations`、`charm.*` 其余、`balance.power/counters`、`mastery.learning_gate`、`tags`、隐藏四件套 | `balance.cost`、`version` |
@@ -182,6 +184,24 @@
 **`board.*` 只对地图开放**：其余 13 类禁填——`board` 无论是空映射、空值还是缺省，出现即不合格。本条只写一次，各行禁填列不重复登记（同一规则两个家即违规）。
 
 **`rule.axes` 的全局一行（不在各行里重复 13 次）**：除 #14 占卜条件（无 L1、无设计轴，禁填）外 13 类**必填**，形状与取值域见 §3.5。它不进上表的「必填增量」单元格，因为它对 13 类同形且不增不减，写 13 遍即同一事实 13 个家；生成 schema 时把它当作一张全局条件行跟共用核、必填增量、可填一起并。
+
+**卡的 B6 / B7 是 B 格，所以卡的这三组字段整组必填**：`META.md` 面表里「料」这一列 **B6 审美 = B、B7 魅力 = B**——`B` 是「必须本地决定」，只有 `－` 才是 N/A，卡是料，所以这两面**不能空**；`tags` 是 A4 的**派生**字段（面表：料 × A4 = D），值由本条料的效果碰到哪几个系统推出（§3.4 词表 × `rule.effects`），而 §3.4 唯一的豁免是「空效果、纯登记条」——卡没有这一类（`cards-rules.md` §2.1 的三种来源都靠 `rule.effects` 说话），派生结果恒非空。故：
+
+- `charm` **六格**（`surface` / `play` / `story` / `table` / `collection` / `identity`）、`presentation` **五键**（`silhouette` / `palette` / `icon` / `lines` / `motion`）、`tags` **≥1 桶**（桶见 §3.4）——三者对卡一律必填。
+- 本段只裁卡行；其余种类的同类判断各归各行，不在此处顺延。
+
+**三条机检（生成 schema 时逐条落成断言）**：
+
+1. **出现即全填**：`charm` 出现任意一格，六格就得全在；`presentation` 出现任意一键，五键就得全在。差一格 = FAIL，报缺的键名。
+2. **空值算出现**：空串、`null`、空数组都读作「出现了但没填」= FAIL——与禁填列「空值也算出现」同一口径。
+3. **整组不出现 = 覆盖率缺口，不判 FAIL**；这条豁免**只对 `provenance.origin` 以 `W8-k1` 开头的记录**（首批 20 张，见下段）成立，其余卡整组缺失 = FAIL。
+
+**首批 20 张怎么补（数据不在本文改）**：`content/cards.yaml` 的 20 条（`provenance.origin` = `W8-k1 首批`）三组全空，机检按上条第 3 项记缺口。补法是一批数据活，本文只登记规则：
+
+- `charm` 六格 = B7 的六问各一句，读 `content/cards.md` 的 B7 口径与 `world.md` §4.5 的句长；一格一句，不许「可爱 / 好玩」这类无判据词（§3.1 字典已写）。
+- `presentation` 五键 = B6：`silhouette` / `palette` / `icon` 取素材 id（剪影要能画成 SVG），`lines` 是卡面上的世界内说法（句长按 `world.md` §4.5），`motion` 取 `PRODUCT.md` §0 的动效档。
+- `tags` = 该卡 `rule.effects` 碰到的系统桶（§3.4 五桶），至少一个。
+- **一次补完 20 条、一把过机检**：缺口计数按组记，今天 = 20 条 × 3 组 = **60 处**，补完即 0；要么 60 要么 0，中间态没有意义（同 §3.5 的缺填口径：过渡期只记缺口，补齐后同一条检查即变必填）。补课落地前的状态写在 `content/cards.yaml` 的头注里（数据侧的家），本文不复制每条卡的文案。
 
 **`refs` 为什么在共用核**：14 类都可能有效果组，且它与 `rule.effects` 同进同出（§3.1.2）；放进共用核，空值用空数组表达（地图的纯几何条即是），不靠「不写这个键」。
 
@@ -252,14 +272,15 @@
 
 ### 3.6 `rule.timing` 的取值域（`建造` 的裁定）
 
-- 取值只有两种形态，逐字、不许别名：`engine.md` §5.1 的窗口 `W1`–`W7`，或 `engine.md` §3.2 时机列的阶段 `T3`–`T7`（子阶段照该表写法，如 `T6.②`）。
+- 取值只有两种形态，逐字、不许别名：`engine.md` §5.1 的窗口 `W0`–`W7`（窗口的名字、在哪开、结算什么、询问点全归那一节，本节只引用名字，不重抄那张表），或 `engine.md` §3.2 时机列的阶段 `T3`–`T7`（子阶段照该表写法，如 `T6.②`）。
 - **`建造` 不是时机值，也不是窗口**。它是 `engine.md` §3.2 的一个**动词行**（时机 `T3`；`T6.②` 自己的空地面）；「建造时」效果的触发绑定住在那一行的结算顺序里（「… → 触发特殊地面的『建造时』效果一次」）与 `搬家`「放」那一行。所以：
   - 地类（及一切「建造时」效果）的 `rule.timing` 写 **`T3`**；
-  - 效果字面量的 `window` 也写 **`T3`**（§8.2 已允许 W1–W7 与 T3–T7）；
+  - 效果字面量的 `window` 也写 **`T3`**（§8.2 已允许 W0–W7 与 T3–T7）；
   - `T6.②` 那一支不另写：绑定跟着动词行，不跟着记录字段；
   - 本文不开 `建造` 这个值，也不在此重述「建造时」的触发规则——那是 `engine.md` 的家，本节只做「不许写表外的值」这一件事。
 - 本类的取值已被其它节钉死的：路面块只有 `W1`（`content/roads.md`「槽位与数量」3）；地点只有 `W1`（`content/places.md`）。
 - 迁移：现存 13 条地写 `建造`，下一批填充改 `T3`。
+- **债（W3j 只写文档，没动工具）**：`tools/check_effects.py` 的 `WINDOWS` 常量还停在 `W1`–`W7`。`W0` 第一次落进数据之前，同批把 `W0` 加进那个常量——窗口清单的家仍是 `engine.md` §5.1，本节与那个常量都是读者。
 - 同一个判据在库里的第二个受害者（不属于本轮五个缺口，只点名）：`content/maps.yaml` 的静态图写 `rule.timing: 开局`。它也不是时机值——开局摆盘住在 `engine.md` §2.3，时机表里没有这个值；合法写法的前提是 `engine.md` 的时机表加一行，那不属于本文；在那之前 maps 的 `开局` 与本节的 `建造` 同属「表外的值」，不得当先例引用。
 
 ### 3.7 本轮五个裁定（决定 / 落选 / 为什么这么定）
@@ -271,6 +292,14 @@
 | R3 | `rule.timing: 建造` | `建造` 不是时机值，地类写 `T3`（§3.6）；触发绑定留在 `engine.md` §3.2 的建造 / 搬家行 | 落选：把它当触发窗口并补一个 `W8`——窗口表的家是 `engine.md` §5.1，本文无权加；落选：两边各留一套——同一事实两个家 |
 | R4 | `tags` 没有词表 | 本文给封闭词表：5 个系统桶（§3.4），域外 = 不合格 | 落选：把 `tags` 改成必填——现存 55 条一条都没填，必填等于先把它们全判不合格，而词表还没被用过；落选：按 G01–G15 打标签——G 的归属是 `design.md` §1 的家，逐条打 G 会造出第二份判据归属 |
 | R5 | 轴坐标（轴1/2/3）只能写在注释里 | 加 `rule.axes`（§3.5），取值 `A`/`B`/`M`；判重按记录形状分口径——扁平记录比内容坐标（轴坐标 + `refs` 组类），带版本种类按实体比版本序列 + 组类（§3.5 判定顺序） | 落选：由 `refs` + `target` 推导——轴是设计判定，不是效果的函数（§3.5 末段给了反例） |
+
+### 3.8 W3j 三处对齐的裁定
+
+| # | 问题 | 决定 | 落选分支与理由 |
+|---|---|---|---|
+| R6 | 事件用了 `canon.faction`，而 §3.2 事件行没点它 | 进「事件」的**可填**列（§3.2）；分工写进 §3.1 的两行字段字典（带 = 空间，势力 = 社会，正交） | 落选：改必填——随机事件与占卜效果按带写、不绑势力（§3.2 各行即如此），事件单独必填会把「按带抽」的同类规则撕成两半；落选：让事件改用 `canon.带` 承载势力——一个字段两个取值域，`world.md` §3.2 的九势力装不进五带 |
+| R7 | 卡的 `charm.*` / `presentation.*` / `tags` 必填还是可选 | **必填**，且按整组判（`charm` 六格、`presentation` 五键、`tags` ≥1 桶），机检三条写在 §3.2 | 落选：保持「可填」——首批 20 张就是这样一路过检查的，而面表里料 × B6 / B7 是 `B`（必须本地决定），不是 `－`（N/A），空着就是这一面没答；落选：必填但不给过渡条款——20 条现存记录当场全判不合格，检查变噪声，且与 §3.5「缺填先记缺口、补齐后转必填」两种口径打架。**与 §3.7 R4 不冲突**：R4 否掉的是 `tags` 的**全局**必填（当时 55 条一条没填、词表还没用过），R7 只裁卡行且带一条有界的过渡条款 |
+| R8 | `rule.timing` / 效果 `window` 的域写 `W1`–`W7`，而 `engine.md` §5.1 已有 W0 | 三处窗口语（§3.1 字典行、§3.6、§8.2）都指向 `engine.md` §5.1 的清单（W0–W7），本文只引名字；卡的用法归 `cards-rules.md` §4.2（W0 只收针对 T3 主动卡的反制） | 落选：本文另抄一张窗口表——窗口表的家是 `engine.md` §5.1，两处必有一处过期；落选：给卡单开一个「反制窗口」名——与 engine 的封闭清单冲突（§3.6 否掉 `W8` 用的是同一条理由） |
 
 ## 4 槽位表（骨架：表头 + 填空规则）
 
@@ -412,7 +441,7 @@
 | 字段 | 必填 | 取值域 | 判定（机械） |
 |---|---|---|---|
 | `verb` | 是 | `engine.md` 已登记的动词名，逐字相等；该类已有封闭子集的（路面块 = §3.4）取子集 | 不在域内 = 非法（§8.5） |
-| `window` | 是 | `engine.md` §5.1 的 W1–W7，或 §3.2 时机列的 T3–T7 | 域外、`任意`、`随时` = 非法 |
+| `window` | 是 | `engine.md` §5.1 的 W0–W7，或 §3.2 时机列的 T3–T7 | 域外、`任意`、`随时` = 非法 |
 | `target` | 是 | 封闭枚举：`自己` / `本次触发者` / `本格` / `前方格` / `四邻格` / `一块目标格` / `图纸形状` / `地块群` / `街道` / `一名对手` / `全体座位` / `区域<n×n>` / `无` | 域外 = 非法；`无` 只在动词本身不需要目标时合法 |
 | `op` | 参数类必填 | `加` / `减` / `设为` / `乘` | 域外 = 非法 |
 | `locus` | 参数类必填 | 被改的那个量：`现金` / `存款` / `动量` / `朝向` / `骰子数` / `手牌上限` / `租金` / `过路费` / `物价` / `证券市值` / `等级` / `状态剩余` / `次数` | 域外 = 非法；加一行 = 结构变更（§6.3） |
@@ -537,7 +566,7 @@
 ### 8.8 一条效果写完后逐项自检（8 条，逐条 yes / no）
 
 1. `verb` 与动词表首列逐字命中；该类有封闭子集时落在子集内。
-2. `window` 在 W1–W7 / T3–T7 内，且与该动词的时机列相容。
+2. `window` 在 W0–W7 / T3–T7 内，且与该动词的时机列相容。
 3. `target` 在 §8.2 的枚举内；`无` 只给了不需要目标的动词。
 4. `amount` 与 `duration` 都是带引用或离散枚举——没有裸数字，没有「若干 / 约 / 通常」。
 5. `refs` 每条的 `to` 形如 `#e<n>`、`n ≤ len(rule.effects)`、`n ≠ 自己`、无记录键前缀。

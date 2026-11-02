@@ -1,0 +1,730 @@
+# 神仙（kind=deity，L2 记录）：首批 13 条
+#
+# ## 本批范围
+#
+# 席位名式 `deity/T<n>/<k>`（content-rules.md §4.1 神仙行）。库存目标 25、每档 5 席；
+# 本批 13 条：T1 3 / T2 3 / T3 3 / T4 2 / T5 2。剩下的 12 席是缺口（§4.2 规则 4），
+# **不是**给本批条目留的位置：空席就是空席，本文件不写草案名、不预留。
+# 设计口径（三条轴怎么区分同档、什么叫好、边界六条、常见失败 F1–F7）住
+# `docs/REQUIREMENT/content/gods.md`，本文件不重抄。
+#
+# ## 降临与离去（全 13 条共用，只写一次）
+#
+# - **降临**：只在 `神降` 的结算内进人物槽——窗口是事件 / 占卜 / 供奉的结算中
+#   （`../engine.md` §3.2 神降那一行）。抽到哪一位、概率、档位以下取子集，是占卜与供奉
+#   的活（`./divination.md`、`./events.md`）；本条目不写抽表、不写概率、不写「可主动求」。
+# - **离去**：只有两条路——① `神降` 那一行的 `duration`（库内 `换神` 组 = `时长带/T2`）
+#   到期；② 同槽被新神顶替（结算序「旧神离场 → 新神入场」，`../engine.md` §3.2）。
+#   离场时刻与离场后的行程（`落脚` / `跑动`）归引擎，**条目不写**（gods.md F7）。
+# - 因此每条记录只写「在槽里发生什么」；本条自己挂的状态天数写在效果的 `amount`
+#   （`改状态` 系）或 `duration`（倍率系）里，不另立字段。
+#
+# ## 三堆怎么落在条目里（window ↔ 堆的对照，本条文件自己的一份约定）
+#
+# 三堆按 `rule.timing` 分（gods.md「槽位与数量」）：入座（`神降` 结算内）、在座、
+# 收尾（移动结束或离座前）。window 一律取库内字面量已有的窗口：
+#
+#   入座堆 = `W4`（`神降` 那一行的窗口，库内 `换神` 组）
+#   在座堆 = `W1`（每次进入一次）/ `W4`（移动结束）/ `W5`（回合结束）
+#   收尾堆 = `W4`
+#
+# `rule.timing` 写**主堆**的窗口——主堆决定这条神仙在桌上被记多久（轴1）。每条记录的
+# 注释块第一行写明三堆分别是哪条效果；带限次的条目把限次写进 `rule.constraints`。
+# 名字、效果、命名的规则不在本文件：`../world.md` §4.2–4.3 与 `../content-rules.md` §8。
+#
+# ## 「同档差异」那一行住哪（没有字段，故住注释）
+#
+# 一档之内两条靠轴1（哪一堆）、轴2（碰谁）、轴3（有没有你选）区分。可机读的一半是
+# `rule.axes`（§3.5，`A` / `B` 按 gods.md 四条轴的书写顺序）；人读的一句「同档差异」
+# **没有字段**——§3.1 写明「不在表内的字段一律不存在」，为它开一个字段就是结构变更。
+# 所以它住在每条记录上方的 `# 同档差异：` 一行，服务审稿，不参与任何检查。
+#
+# ## `rule.axes` 的四项（项序 = gods.md 的轴序）
+#
+#   轴1 承兑节奏：`A` = 入座那一刻一次结清 ／ `B` = 座期间逐回合重演
+#   轴2 落点尺度：`A` = 只碰自己的东西 ／ `B` = 碰别人或整桌
+#   轴3 决定权：  `A` = 窗口打开后由你在候选里选 ／ `B` = 到点就结算
+#   轴4 代价方向：`A` = 只朝一个方向 ／ `B` = 同一效果两头都扎（含扎到自己）
+#
+# 同档内 `(axes 元组, refs 组类)` 不重复（§3.5 内容坐标，`tools/check_effects.py` 判）。
+#
+# ## `refs`：记录级效果组命中表（§3.1.2）
+#
+# `target` = `effects.yaml` 的组名，逐字；`mod` = 3D 第三轴的 z 坐标，整数 0–99，
+# 0 = 与同组基线无差。本批每组只用一次（`塌滩` 用两组），故 z 取各不相同的非零值：
+# 同组的两条记录才会被迫取不同 z，本批没有同组两条，z 只用来标明「这不是基线」。
+#
+# ## 本批留下的缺口与待裁（不静默）
+#
+# 1. **主题卡编号没有发号器**：`provenance.references` 按 `world.md` §5.1 记
+#    〔母题 × 带 × 势力〕三元组，写法取 `带/势力/母题`（与 `roads.yaml` 同形，
+#    `events.yaml` 的 `主题卡：<母题>` 是同一件事的另一种写法——两处形状不一致，是
+#    跨 kind 的债，本轮只读不动它）。本批 13 条的三元组两两不同（§5.1 闸 3）。
+# 2. **`rule.constraints` 不在神仙的白名单**（§3.2 神仙可填列没有它），而 gods.md
+#    「槽位与数量」要求限次写在这里、F6 的静态检查也读这里。本文件按 gods.md 写
+#    `rule.constraints`（`井更` / `塌滩` / `时门`），**记一条缺陷**：白名单需把该字段
+#    补进神仙的「可填」列，补之前这两个家打架，本轮以 gods.md 为准。
+# 3. **T1 的轴3 极A 只有 2 席**：`gods.md` 测试 1 要求每档 5 条里 ≥3 条有真决策点。
+#    本批 T1 只写了 3 条（`土巷` `财渡` 是极A、`缺秤` 是极B），占 2/3；档满 5 席时
+#    后 2 席必须补轴3 极A，否则阈值不过。这是缺口，不是已达成的状态。
+# 4. **`时长带` 在 `balance.md` 只有指针、没有带表**（§1.2 只定了 `价格带`）。
+#    本批 6 条用到 `时长带/T<n>`，带号按档取（T1→/T1 … T5→/T5），`balance.md` 落表后
+#    若有出入，改这 6 条的 `amount` / `duration` 即可（`grep '时长带'`）。
+
+# ── T1 萌新：一次性、小额、不做乘除 ─────────────────────────────────────────────
+
+# 三堆：入座 无 ／ 在座 #e1（W1，每次进入）／ 收尾 无
+# 同档差异：同档唯一「只碰自己的朝向，且方向由你亲手定」——`缺秤` 换的是手牌，
+#           `财渡` 换的是你能看到的东西。
+- id: tu-xiang
+  kind: deity
+  slot: deity/T1/1
+  name: 土巷
+  tier: T1
+  tags: [棋盘]
+  rule:
+    axes: [B, A, A, A]
+    timing: W1
+    verbs: [改朝向]
+    effects:
+      - verb: 改朝向
+        window: W1
+        target: 本次触发者
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 立即
+        mod: 选择权
+  refs:
+    - target: 改朝向
+      mod: 2
+  canon:
+    带: 原点带
+    faction: 神庙
+    bio: 一条巷子的土地神。它记不住住过谁，只记得巷口朝哪。
+    name_reason: 神格「土」+ 地域「巷」，2 字；过 §4.3 七条（N1 字数、N5 有神格词、N7 不自封）。
+  presentation:
+    silhouette: dty-tu-xiang
+    palette: warm-paper-wood
+    icon: ico-tu-xiang
+    lines: 往哪走都行，就是别背对着巷口。
+  charm:
+    surface: 一块被香火熏黑的砖龛，龛口朝着巷子深处。
+    play: 每次落地，你亲手把朝向摆到四个方向之一。
+    story: 巷子改过一次走向，神就只认新的那一头。
+    table: 有人把棋子转了半圈，说这样总算顺路。
+  balance:
+    power: 强度带/T1
+    counters: 朝向只改你下一步，别人绕到你前面时它不管。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一个只管一条街的小神」，灵验范围比香火范围小。
+    references: [原点带/神庙/记不住人只记得巷口朝哪]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1+#e2（W1，每次进入，抽一张再弃一张，两条是一组）／ 收尾 无
+# 同档差异：同档唯一「手里进一张也出一张」（轴4 极B）——收益与代价在同一条效果里同时兑现。
+- id: que-cheng
+  kind: deity
+  slot: deity/T1/2
+  name: 缺秤
+  tier: T1
+  tags: [手牌]
+  rule:
+    axes: [B, A, B, B]
+    timing: W1
+    verbs: [抽卡, 弃卡]
+    effects:
+      - verb: 抽卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+      - verb: 弃卡
+        window: W1
+        target: 自己
+        amount: 一张
+        duration: 立即
+        mod: 频次
+        refs: [{to: '#e1', rel: 组件}]
+  refs:
+    - target: 抽卡·弃
+      mod: 4
+  canon:
+    带: 市镇带
+    faction: 黑市
+    bio: 集市口那把秤的魂。它称手牌，每次都说少一张。
+    name_reason: 神格「缺」+ 职务「秤」，2 字（§4.2 神仙构件：神格 ≤2 字 + 职务）。
+  presentation:
+    silhouette: dty-que-cheng
+    palette: enamel-brick
+    icon: ico-que-cheng
+    lines: 短一两是行情，短一张是规矩。
+  charm:
+    surface: 秤杆上缠着红绳，秤星缺了一颗。
+    play: 每次落地自动换一张：牌堆进一张，手牌出弃牌堆一张，你没得挑。
+    story: 摊子收了三十年，秤没过过一年。
+    table: 有人摊开手牌数了两遍，说少的那张不是他的。
+  balance:
+    power: 强度带/T1
+    counters: 手牌薄的座位换不出一张能用的，弃掉的那张还得自己认。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一把总短一两的秤」，行话生幽默，不是随机破坏。
+    references: [市镇带/黑市/一把总短一两的秤]
+    author: worker
+    status: draft
+
+# 三堆：入座 #e1（W4，`神降` 结算内，一次性）／ 在座 无 ／ 收尾 无
+# 同档差异：同档唯一「只在入座那一刻结算一次」（轴1 极A），落点却是别人的手牌（轴2 极B）。
+- id: cai-du
+  kind: deity
+  slot: deity/T1/3
+  name: 财渡
+  tier: T1
+  tags: [手牌]
+  rule:
+    axes: [A, B, A, A]
+    timing: W4
+    verbs: [查看]
+    effects:
+      - verb: 查看
+        window: W4
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 查看
+      mod: 6
+  canon:
+    带: 潮汐带
+    faction: 道路局
+    bio: 渡口的记账神。船开之前，它替你把船钱翻一遍。
+    name_reason: 神格「财」+ 地域「渡」，2 字；一地之神，名字就是它管的范围。
+  presentation:
+    silhouette: dty-cai-du
+    palette: glass-water
+    icon: ico-cai-du
+    lines: 先看他的底，再上他的船。
+  charm:
+    surface: 渡桩上钉着一块木牌，牌上的字被水汽泡花了。
+    play: 附身当场，你挑一名对手，看它手里的一张牌。只看这一次。
+    story: 摆渡的收两份钱：一份给船，一份给看账的。
+    table: 有人被翻了一次牌，从此过河都背对着渡口。
+  balance:
+    power: 强度带/T1
+    counters: 只看一张，看完也不能拿走；对手手上那张没变。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一个只管一条渡口的小神」，灵验范围比香火范围小。
+    references: [潮汐带/道路局/摆渡的收两份钱一份给船一份给看账的]
+    author: worker
+    status: draft
+
+# ── T2 标准：开始碰到别人的东西，仍不做乘除 ─────────────────────────────────────
+
+# 三堆：入座 无 ／ 在座 #e1（W4，移动结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「碰一片区域且由你圈」（轴2 极B + 轴3 极A）——`星栈` 落点同样整片，
+#           但四邻全转不由你挑；`井更` 只换你自己那一格。
+- id: shi-men
+  kind: deity
+  slot: deity/T2/1
+  name: 时门
+  tier: T2
+  tags: [身体]
+  rule:
+    axes: [B, B, A, A]
+    timing: W4
+    verbs: [改状态]
+    constraints: 每回合一次；圈里不含自己所在的格——这一笔只记在门口的人身上。
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 区域<n×n>
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 改状态·加·区域
+      mod: 8
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 管关门时辰的神。门一合，门口那一圈人就被记上一笔。
+    name_reason: 神格「时」+ 地域「门」，2 字；管的是门口而不是门本身。
+  presentation:
+    silhouette: dty-shi-men
+    palette: enamel-brick
+    icon: ico-shi-men
+    lines: 门到点就合，合上算你的。
+  charm:
+    surface: 门框上挂着一块掉了漆的时辰板，板上的刻痕被人摸圆了。
+    play: 每次移动结束，你圈一片两格见方，圈里每个人各多挂一段状态。
+    story: 门换过三次，时辰板没换；神认板不认门。
+    table: 有人被圈了一次，回头把自己门口那格数了三遍。
+  balance:
+    power: 强度带/T2
+    counters: 只能圈别人，圈不到自己；这一段的长度按档收紧，热斗档比标准档短。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一个按点关门的小神」，灵验范围只在门口那一圈。
+    references: [市镇带/地契行会/门到点就合合上算你的]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W4，移动结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「落点整片、且完全不经你手」（轴2 极B + 轴3 极B）——一步就把四邻
+#           的次序整体挪开，没有窗口可挑。
+- id: xing-zhan
+  kind: deity
+  slot: deity/T2/2
+  name: 星栈
+  tier: T2
+  tags: [棋盘]
+  rule:
+    axes: [B, B, B, A]
+    timing: W4
+    verbs: [改位置]
+    effects:
+      - verb: 改位置
+        window: W4
+        target: 四邻格
+        amount: 全部
+        duration: 立即
+        mod: 频次
+  refs:
+    - target: 四邻轮转
+      mod: 10
+  canon:
+    带: 机械带
+    faction: 新闻社
+    bio: 货栈顶上架着一面小镜的神。它不管货，只管四邻谁先谁后。
+    name_reason: 神格「星」+ 地域「栈」，2 字；报星的是镜，住在栈上。
+  presentation:
+    silhouette: dty-xing-zhan
+    palette: steel-ice
+    icon: ico-xing-zhan
+    lines: 排班不归你，归镜。
+  charm:
+    surface: 栈顶一面歪着的小镜，镜面上有一道没补好的裂纹。
+    play: 每次移动结束，四邻的东西自动轮一格，你没得选。
+    story: 报星的镜是上一盘捡来的，谁也没修好过。
+    table: 有人回头找自己的楼，发现它挪到了隔壁。
+  balance:
+    power: 强度带/T2
+    counters: 轮转不带结算，四邻本身不受伤；你转身走开它也照转。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一个替人排班的旧货栈神」，把顺序当成可卖的东西。
+    references: [机械带/新闻社/排班不归你归镜]
+    author: worker
+    status: draft
+
+# 三堆：入座 #e1（W2，`神降` 结算内，一次性）／ 在座 无 ／ 收尾 无
+# 同档差异：同档唯一「位移由你挑格、且只在入座那一刻」（轴1 极A + 轴3 极A）——
+#           `时门` 动的是状态，`星栈` 不由你挑。
+- id: jing-geng
+  kind: deity
+  slot: deity/T2/3
+  name: 井更
+  tier: T2
+  tags: [棋盘]
+  rule:
+    axes: [A, B, A, A]
+    timing: W2
+    verbs: [改位置]
+    constraints: >-
+      每回合一次；本条只在 `神降` 的结算内兑现一次，故全附身期只结算一次（换位会让引擎
+      按「被移走」重开移动循环，限次必须写在这里而不是效果文本里）。两格互换、不花动量、
+      落点不结算。
+    effects:
+      - verb: 改位置
+        window: W2
+        target: 一块目标格
+        amount: 一格
+        duration: 立即
+  refs:
+    - target: 换位
+      mod: 12
+  canon:
+    带: 机械带
+    faction: 神庙
+    bio: 井绳上的神。你打一次更，它把你从井这头挪到井那头。
+    name_reason: 神格「井」+ 职务「更」，2 字；井是它的地盘，打更是它干的活。
+  presentation:
+    silhouette: dty-jing-geng
+    palette: steel-ice
+    icon: ico-jing-geng
+    lines: 井有两头，你别站错。
+  charm:
+    surface: 井沿上搁着一只没人收的木梆，梆子上缠着湿绳。
+    play: 附身当场，你挑棋盘上一格，和那一格换位置；落点不结算。
+    story: 井比巷子老；打更的人换了一茬，井绳没换。
+    table: 有人被挪到井另一头，发现自己的牌落在原地。
+  balance:
+    power: 强度带/T2
+    counters: 换完之后你站的那一格不结算，下一回合按新位置走。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一口井两头通」，位移走现成的 `换位` 动词，不开新动词。
+    references: [机械带/神庙/一口井两头通换了位置东西不跟着走]
+    author: worker
+    status: draft
+
+# ── T3 热斗：乘除、成组、整片开始出现 ───────────────────────────────────────────
+
+# 三堆：入座 无 ／ 在座 #e1（W1，每次进入，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「只碰自己身上、且完全不经你手」（轴2 极A + 轴3 极B）——
+#           `桥钉` 要你指一块地，`灰关` 落点整片。
+- id: chao-qian
+  kind: deity
+  slot: deity/T3/1
+  name: 潮签
+  tier: T3
+  tags: [身体]
+  rule:
+    axes: [B, A, B, A]
+    timing: W1
+    verbs: [改状态]
+    constraints: 每回合一次（每次进入窗口最多结算一次）。
+    effects:
+      - verb: 改状态
+        window: W1
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T3
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改状态·加
+      mod: 14
+  canon:
+    带: 潮汐带
+    faction: 神庙
+    bio: 滩头签筒里的神。潮水到一次，它给你续一签。
+    name_reason: 神格「潮」+ 职务「签」，2 字；潮是它的节奏，签是它出的东西。
+  presentation:
+    silhouette: dty-chao-qian
+    palette: glass-water
+    icon: ico-chao-qian
+    lines: 潮涨一次，你的签还有效。
+  charm:
+    surface: 滩头插着一只缺口的签筒，筒里的签早被水泡软了。
+    play: 每次落地自动续一段状态，抽到哪一条不由你挑。
+    story: 签筒是别人还愿落下的，神没打算还。
+    table: 有人数自己身上的状态，数出两条一样的。
+  balance:
+    power: 强度带/T2
+    counters: 续的是哪一种状态由状态位决定，神不挑；坏的那种也照样续。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一个只管一条滩的签神」，灵验与潮水的窗口绑在一起。
+    references: [潮汐带/神庙/潮涨一次你的签还有效]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W4，移动结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「同一笔在两头都扎」（轴4 极B）：租是双份，付也是双份。
+- id: qiao-ding
+  kind: deity
+  slot: deity/T3/2
+  name: 桥钉
+  tier: T3
+  tags: [账本]
+  rule:
+    axes: [B, B, A, B]
+    timing: W4
+    verbs: [改动量]
+    constraints: 每回合一次；同一块地一局内只被指一次（指过的不再重指，效果自己到期）。
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 租金
+        amount: 强度带/T1
+        duration: 时长带/T3
+        mod: 方向
+  refs:
+    - target: 租金倍率
+      mod: 16
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 桥头那颗钉子的神。它钉住的不是桥，是一块地的租。
+    name_reason: 神格「桥」+ 职务「钉」，2 字；桥是它凝出来的地方，钉是它干的活。
+  presentation:
+    silhouette: dty-qiao-ding
+    palette: enamel-brick
+    icon: ico-qiao-ding
+    lines: 这块地的租，两头算。
+  charm:
+    surface: 桥头一颗没钉到底的铁钉，钉帽被踩得发亮。
+    play: 每次移动结束，你指一块地：它这一阵按两份收租，你自己走过也按两份付。
+    story: 桥修好那年，收租的换了三拨人，钉子没换。
+    table: 有人被指了一次，回头算自己的过路账。
+  balance:
+    power: 强度带/T3
+    counters: 你指的那块地别人也能过；双份租落在谁头上，看谁先走过。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一颗钉住两头的钉子」，收益与代价在同一条效果里。
+    references: [市镇带/地契行会/这块地的租两头算]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W1，每次进入）／ 收尾 无
+# 同档差异：同档唯一「落点整片、节奏是每次进入、且全自动」（轴1 极B + 轴2 极B + 轴3 极B）。
+- id: hui-guan
+  kind: deity
+  slot: deity/T3/3
+  name: 灰关
+  tier: T3
+  tags: [身体]
+  rule:
+    axes: [B, B, B, A]
+    timing: W1
+    verbs: [改状态]
+    constraints: 每回合一次（每次进入窗口最多结算一次）。
+    effects:
+      - verb: 改状态
+        window: W1
+        target: 四邻格
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T3
+        duration: 立即
+        mod: 范围
+  refs:
+    - target: 改状态·加·四邻
+      mod: 18
+  canon:
+    带: 机械带
+    faction: 道路局
+    bio: 关卡上管排队的神。你过关，四邻跟着排队。
+    name_reason: 神格「灰」+ 地域「关」，2 字；灰是关口积下来的，关是它的范围。
+  presentation:
+    silhouette: dty-hui-guan
+    palette: steel-ice
+    icon: ico-hui-guan
+    lines: 一个一个来，谁也别抢。
+  charm:
+    surface: 关口的栏杆上落着厚灰，灰里能看出别人按过的指印。
+    play: 每次落地，四邻各多挂一段状态，你没得挑。
+    story: 关卡的章程换过九版，排队这条一直留着。
+    table: 四个人同时翻自己的状态，谁也不肯先念。
+  balance:
+    power: 强度带/T3
+    counters: 四邻里包括刚跟你换过位的人；你自己不在四邻里，这笔扎不到你身上。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一个管排队的神」，把官僚礼貌摆在最不讲理的地方。
+    references: [机械带/道路局/一个一个来谁也别抢]
+    author: worker
+    status: draft
+
+# ── T4 大师：乘除 + 长时限，一次决定撑一整段 ─────────────────────────────────────
+
+# 三堆：入座 #e1（W4，`神降` 结算内，一次性指定）／ 在座 无 ／ 收尾 无
+# 同档差异：同档唯一「一次指定、之后不再动」（轴1 极A）——`穷埠` 每回合都把神往外推。
+- id: hutu-zhang
+  kind: deity
+  slot: deity/T4/1
+  name: 糊涂账
+  tier: T4
+  tags: [账本]
+  rule:
+    axes: [A, B, A, A]
+    timing: W4
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T2
+        duration: 时长带/T4
+        mod: 方向
+  refs:
+    - target: 过路费倍率
+      mod: 20
+  canon:
+    带: 原点带
+    faction: 账房
+    bio: 算总账的神。它把一笔过路费算成两笔，然后记在别人的门口。
+    name_reason: 神格「糊涂」+ 职务「账」，3 字；构词式给了 2–3 字，两个字的糊涂照样是神格。
+  presentation:
+    silhouette: dty-hutu-zhang
+    palette: warm-paper-wood
+    icon: ico-hutu-zhang
+    lines: 两笔对不上，就都算你的。
+  charm:
+    surface: 一张摊在柜台上的旧账页，两列的数目从来没对上过。
+    play: 附身当场你指一块格，那块格的过路费这阵子翻一倍；指定一次，之后不再动。
+    story: 账房换了新的算盘，旧的那把成了神。
+    table: 有人过一次路付了两回，回头问章程改没改。
+  balance:
+    power: 强度带/T4
+    counters: 指到自己必经的那条路上就是替别人涨价；到期前撤不掉。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一个把账算糊的神」，糊到最后谁都得按它的账走。
+    references: [原点带/账房/两笔对不上就都算你的]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W4，移动结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「神会换人」（轴2 极B，落点是对手的人物槽而不是棋盘）——
+#           `糊涂账` 换的是一块格的价格。
+- id: qiong-bu
+  kind: deity
+  slot: deity/T4/2
+  name: 穷埠
+  tier: T4
+  tags: [全局]
+  rule:
+    axes: [B, B, A, A]
+    timing: W4
+    verbs: [神降]
+    constraints: >-
+      每回合一次；兑现后本条自己就离场（`神降` 的结算序「旧神离场 → 新神入场」归引擎，
+      条目里不写离场时刻，也不写离场后的行程）。
+    effects:
+      - verb: 神降
+        window: W4
+        target: 一名对手
+        amount: 一名
+        duration: 时长带/T4
+        mod: 范围
+  refs:
+    - target: 换神
+      mod: 22
+  canon:
+    带: 边缘带
+    faction: 黑市
+    bio: 边陲破关口的旧神。它不挑人，只换人：谁磕头，它就跟谁。
+    name_reason: 神格「穷」+ 地域「埠」，2 字；穷到没人供奉，才只剩换人这一条路。
+  presentation:
+    silhouette: dty-qiong-bu
+    palette: obsidian-ember
+    icon: ico-qiong-bu
+    lines: 香火断了不要紧，人还在就行。
+  charm:
+    surface: 废埠口的石台上压着一块没刻完的牌位，牌位上的字换过好几遍。
+    play: 每次移动结束，你可以把这尊神直接按到一名对手身上，它就从你的槽里搬走。
+    story: 关口废了以后，它开始改自己的名字，一年改一次。
+    table: 有人被按了一尊神，下一回合就开始磕头。
+  balance:
+    power: 强度带/T4
+    counters: 按出去之后你这一档空了，对手接的是同一尊神、同一段天数。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一个正在被替换的旧神」，新路修好后就没人经过它。
+    references: [边缘带/黑市/没人的关口神开始改自己的名字]
+    author: worker
+    status: draft
+
+# ── T5 终末：改写棋盘本身，两头一起扎 ────────────────────────────────────────────
+
+# 三堆：入座 #e1（W4，`神降` 结算内）／ 在座 #e2（W4，移动结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「改的是棋盘的内容、改到自己头上也算」（轴2 极B + 轴4 极B）——
+#           `赌台` 只碰你身上的倒计时。
+- id: ta-tan
+  kind: deity
+  slot: deity/T5/1
+  name: 塌滩
+  tier: T5
+  tags: [棋盘]
+  rule:
+    axes: [B, B, A, B]
+    timing: W4
+    verbs: [挖, 换块]
+    constraints: 在座那一堆（#e2）每回合一次；两堆都不改「这一格通不通」——可通行性只归路面块与 K1。
+    effects:
+      # 库内 `挖` 的字面量是 T3（一次主动的挖）。本条把它挂在 `神降` 的 W4 结算内，
+      # 故 window 写 W4：动词、目标、量、时限都不动，只换时机（§8.2 的 window 域内）。
+      - verb: 挖
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+      - verb: 换块
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+  refs:
+    - target: 挖
+      mod: 24
+    - target: 换块
+      mod: 26
+  canon:
+    带: 边缘带
+    faction: 边陲拓荒者
+    bio: 滩上正在塌的那位。它先替你写出一格，再一格一格把别的写掉。
+    name_reason: 神格「塌」+ 地域「滩」，2 字；它的脾气就是这块滩的地质。
+  presentation:
+    silhouette: dty-ta-tan
+    palette: obsidian-ember
+    icon: ico-ta-tan
+    lines: 写出来的和写掉的一样多，账面上不亏。
+  charm:
+    surface: 滩上一块半埋的路面，砖缝里全是黑砂。
+    play: 附身当场你挖一格；之后每次移动结束你指一格换掉它的内容，指到自己的也照换。
+    story: 滩一年往北退三格，神跟着退，账面上还在原地。
+    table: 有人数棋盘上剩几格能走，数到第三遍就不数了。
+  balance:
+    power: 强度带/T5
+    counters: 换掉的建筑不赔；指到自己脚下那一格，就先赔自己。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一个正在塌的滩」，改的是内容不是通行规则（gods.md 边界第四条）。
+    references: [边缘带/边陲拓荒者/写出来的和写掉的一样多]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W5，回合结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「只碰自己身上的倒计时，却两个方向一起推」（轴2 极A + 轴4 极B）——
+#           `塌滩` 推的是棋盘，`潮签` 只续不加方向。
+- id: du-tai
+  kind: deity
+  slot: deity/T5/2
+  name: 赌台
+  tier: T5
+  tags: [身体]
+  rule:
+    axes: [B, A, B, B]
+    timing: W5
+    verbs: [改动量]
+    constraints: 每回合一次；同一条状态在一局里可以被续多次，天数上限按 `./status.md` 那一行。
+    effects:
+      - verb: 改动量
+        window: W5
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T5
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 状态剩余
+      mod: 28
+  canon:
+    带: 潮汐带
+    faction: 黑市
+    bio: 赌台上的庄家神。你身上还没到期的东西，到期时间一直往后推。
+    name_reason: 神格「赌」+ 地域「台」，2 字；赌是它的行当，台是它没搬走过的那张桌子。
+  presentation:
+    silhouette: dty-du-tai
+    palette: glass-water
+    icon: ico-du-tai
+    lines: 再押一注，时辰可以往后挪。
+  charm:
+    surface: 一张被手汗磨白的台面，台沿刻着一排不在章程里的记号。
+    play: 每回合结束，你身上每一条状态的到期时间被往后推一段；好状态坏状态一起推。
+    story: 赌坊搬过四次，这张台没搬动过。
+    table: 有人数自己的状态天数，越数越多，脸色越来越差。
+  balance:
+    power: 强度带/T5
+    counters: 续的是天数不是效果，坏状态被续的时候你也在赌；解除要走 `./status.md` 已有的解除。
+  provenance:
+    origin: W8-g1 首批神仙；母题「一个庄家神」，押上的东西到期了还能再押一注。
+    references: [潮汐带/黑市/押上的东西到期了还能再押一注]
+    author: worker
+    status: draft
