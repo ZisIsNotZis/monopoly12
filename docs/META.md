@@ -1,223 +1,215 @@
 # META
 
-> 唯一 meta 文件。只放事实、信息类型清单、每类信息应该写到哪。
+> 唯一 meta 文件。只放四件事：事实、生命周期里的要素清单、每种要素要回答的面、每个答案写进哪个文件。
 >
-> 工作树/进度/依赖/并行/manager/worker 在 `docs/MILESTONE.md`。
+> 工作树 / 依赖 / 并行 / 唯一性检测 / 迁移 consume 在 `docs/MILESTONE.md`。
 >
-> 旧设计全部在 `docs/migrating/`。
+> 旧设计在 `docs/migrating/`，只作迁移源：consume 完就删，删空就删文件。
 
 ## 事实
 
 - 当前阶段：全量设计；不写代码、不建原型、不做实现、不切 v1/vN。
 - 项目：fan、非商业、LGPL、单页浏览器、本地多人、SVG、极简但不少声音。
-- 触达：只有 GitHub + Bilibili。
-- 内容库存不固定；META 只列信息类型。具体枚举在 `migrating/`，由枚举节点按小批 spawn，不在这里列名字/数量。
-- Out：商业发行/商店/广告/在线/后端/账号/年龄分级/团队/DLC/客服等。
-- Production-deferred：3D/完整 OST/全语音/本地化/完整 WCAG/移动端/性能/构建/发布/v1 切片。
+- 触达：只有 GitHub + Bilibili（本文件唯二例外，见「不做」）。
+- 内容库存不固定；本文件只列要素与面，不列名字与数量。具体枚举在 `migrating/`，由枚举节点按小批 spawn。
+- 结构：**生命周期（6 段）× 要素种类（7 种）× 面（21 个，5 组）**。要素是"有什么"，种类是"它是什么形态"，面是"它必须回答什么"；三者相乘，每格有结论，空格即漏洞。
+- 完备性不靠回忆，靠分区：6 段切时间，7 种切形态，21 面切问题。任何东西只可能落在某一段的某种形态里。
 
-## 基础信息类型与家
+## 不做（写死，谁提指着这行）
 
-- T1 问题/受众/承诺/动机 → `PROBLEM.md`
-- T2 产品形状/优先级/边界/Out → `GOAL.md` + `META.md`
-- T3 规则：状态机/动词/时机/结算 → `REQUIREMENT/engine.md`
-- T4 设计方法/判据/档位/决策日志 → `REQUIREMENT/design.md`
-- T5 世界/历史/五带/势力/语气/命名 → `REQUIREMENT/world.md`
-- T6 内容类型/字段/放置/唯一性/覆盖 → `REQUIREMENT/content-rules.md`
-- T7 经济/力量带/费用/克制/公平 → `REQUIREMENT/balance.md`
-- T8 卡牌系统/合成/响应 → `REQUIREMENT/cards-rules.md`
-- T9 角色数据 → `REQUIREMENT/content/characters.yaml`
-- T10 卡数据 → `REQUIREMENT/content/cards.yaml`
-- T11 地图数据 → `REQUIREMENT/content/maps.yaml`
-- T12 建筑/路面/设施/地面数据 → `REQUIREMENT/content/{buildings,roads,places,grounds}.yaml`
-- T13 事件/随机/占卜/神仙/状态/载具数据 → `REQUIREMENT/content/{events,random-events,divination-*,gods,status,vehicles}.yaml`
-- T14 效果库/列表权重 → `REQUIREMENT/content/{effects,lists}.yaml`
-## 内容类型与家
+- **宿主环境**：tab 可见性策略、内存 / FPS、浏览器兼容清单、多标签冲突、PWA、构建细节、离线的工程实现。
+- **平台**：移动端、本地化 / 多语言版本、账号 / 在线 / 后端 / 云存档 / 排行榜 / 遥测。
+- **商业**：商店 / 广告 / 定价 / 发行 / 分级 / 团队 / 排期 / 预算。
+- **表现升级**：3D / 立绘 / 全语音 / 完整 OST / 动态音乐分层。
+- **只保留 4 条期内硬断言**：单文件离线可开、刷新 / 崩溃不丢档、音频被浏览器拦仍可玩、任一屏可用键盘走完。
+- **唯一例外**：发布渠道固定为 GitHub + Bilibili，各一行，不进生命周期。
 
-- K1 世界/时代/阵营 → `REQUIREMENT/content/world.yaml` 或 `world.md`
-- K2 角色 → `REQUIREMENT/content/characters.yaml`
-- K3 卡 → `REQUIREMENT/content/cards.yaml`
-- K4 地图 → `REQUIREMENT/content/maps.yaml`
-- K5 建筑 → `REQUIREMENT/content/buildings.yaml`
-- K6 路面 → `REQUIREMENT/content/roads.yaml`
-- K7 设施/地点 → `REQUIREMENT/content/places.yaml`
-- K8 地面 → `REQUIREMENT/content/grounds.yaml`
-- K9 事件 → `REQUIREMENT/content/events.yaml`
-- K10 随机事件 → `REQUIREMENT/content/random-events.yaml`
-- K11 占卜效果 + 条件 → `REQUIREMENT/content/divination-*.yaml`
-- K12 神仙 → `REQUIREMENT/content/gods.yaml`
-- K13 载具 → `REQUIREMENT/content/vehicles.yaml`
-- K14 状态 → `REQUIREMENT/content/status.yaml`
-- K15 NPC → `events.yaml`
-- K16 技能/羁绊/效果库/列表的归约规则 → `content-rules.md`
-- K17 关系/羁绊 → 角色 `canon.relations`
-- K18 UI 内容 → `PRODUCT.md`
-- K19 音频内容 → `PRODUCT.md`
-- K20 叙事内容 → `PRODUCT.md`/`world.md`
-- K21 教学/帮助内容 → `PRODUCT.md`/`USECASE.md`
-- K22 成就/解锁/挑战内容 → `PRODUCT.md`/`USECASE.md`
-- K23 编辑器/Mod 内容 → `PRODUCT.md`/`IMPLEMENTATION.md`
-- K24 覆盖审计 → `META.md`
-## 生命周期信息与家
+## 生命周期：6 段
 
-- A1 URL/首帧 → `PRODUCT.md`/`USECASE.md`
-- A2 资源加载：SVG/音频/字体、失败回退、无外部请求 → `PRODUCT.md`
-- A3 音频解锁：手势后解锁、静音可玩 → `PRODUCT.md`
-- A4 首启/存档检测：新局/继续/损坏、localStorage 降级 → `USECASE.md`
-- A5 错误/不支持浏览器 → `PRODUCT.md`
-- A6 标题/Logo/fan 声明 → `PRODUCT.md`/`README`
-- B1 标题画面 → `PRODUCT.md`
-- B2 主菜单 → `PRODUCT.md`/`USECASE.md`
-- B3 玩家/座位入口 → `USECASE.md`
-- B4 设置：音频/画面/操作/无障碍/数据/语言 → `PRODUCT.md`
-- B5 帮助/规则/词汇/Codex → `PRODUCT.md`
-- B6 制作名单/许可/fan 声明 → `README`/`PRODUCT.md`
-- B7 退出/返回/保存确认 → `USECASE.md`
-- B8 语言/本地化占位 → `PRODUCT.md`
-- B9 首次启动引导 → `USECASE.md`
-- C1 模式选择 → `USECASE.md`/`PRODUCT.md`
-- C2 人数/队伍/座位 → `USECASE.md`
-- C3 AI 配置：性格/深度/观战 → `PRODUCT.md`
-- C4 角色选择：版本/技能/魅力/解锁 → `USECASE.md`/`PRODUCT.md`
-- C5 地图选择：五带/缩略图/签名/第一圈 → `USECASE.md`/`PRODUCT.md`
-- C6 档位/难度/规则：公开/秘密、短/长局 → `USECASE.md`/`PRODUCT.md`
-- C7 种子：随机/手输/分享码/复现 → `USECASE.md`
-- C8 房规/自定规则 → `PRODUCT.md`/`USECASE.md`
-- C9 开始/返回/摘要 → `USECASE.md`
-- C10 继续/读档/自动存档 → `USECASE.md`
-- D1 本地热座 → `USECASE.md`/`PRODUCT.md`
-- D2 单人对 AI → `USECASE.md`
-- D3 战役/剧情 → `PRODUCT.md`/`USECASE.md`
-- D4 挑战/剧本 → `PRODUCT.md`/`USECASE.md`
-- D5 每日挑战 → `PRODUCT.md`/`USECASE.md`
-- D6 种子局 → `PRODUCT.md`/`USECASE.md`
-- D7 练习/教学 → `PRODUCT.md`/`USECASE.md`
-- D8 沙盒/自由局 → `PRODUCT.md`/`USECASE.md`
-- D9 长局/无尽 → `PRODUCT.md`/`USECASE.md`
-- D10 房规模式入口 → `PRODUCT.md`/`USECASE.md`
-- D11 观战/回放 → `USECASE.md`/`IMPLEMENTATION.md`
-- D12 本地合作/团队 → `USECASE.md`/`PRODUCT.md`
-- D13 本地加入/离开 → `USECASE.md`/`PRODUCT.md`
-- E1 Prologue/开场视频 → `PRODUCT.md`/`world.md`
-- E2 标题演出/Attract mode → `PRODUCT.md`
-- E3 角色介绍 → `PRODUCT.md`/`USECASE.md`
-- E4 地图开场 → `PRODUCT.md`/`world.md`
-- E5 教学/教练标记 → `PRODUCT.md`/`USECASE.md`
-- E6 对话/过场 → `PRODUCT.md`/`world.md`
-- E7 加载提示/Lore → `PRODUCT.md`/`world.md`
-- E8 跳过/回看/字幕 → `PRODUCT.md`
-- E9 战役 briefing/目标 → `PRODUCT.md`/`USECASE.md`
-- E10 结局/Epilogue → `PRODUCT.md`/`world.md`
-- F1 棋盘/UI → `PRODUCT.md`
-- F2 回合/阶段 → `REQUIREMENT/engine.md`/`USECASE.md`
-- F3 骰子/移动/方向 → `engine.md`/`USECASE.md`
-- F4 买地/建造/升级/合成 → `engine.md`/`USECASE.md`
-- F5 卡/手牌/响应/合成 → `USECASE.md`
-- F6 状态/神仙/NPC → `USECASE.md`
-- F7 银行/股票/乐透/物价 → `USECASE.md`
-- F8 地图机制 → `PRODUCT.md`/`USECASE.md`
-- F9 AI 回合 → `PRODUCT.md`
-- F10 暂停/菜单/恢复 → `PRODUCT.md`/`USECASE.md`
-- F11 局内存档/读档/检查点 → `USECASE.md`/`IMPLEMENTATION.md`
-- F12 局内设置/无障碍 → `PRODUCT.md`
-- F13 错误恢复 → `IMPLEMENTATION.md`
-- F14 热座交接/隐私 → `PRODUCT.md`/`USECASE.md`
-- F15 观战 → `USECASE.md`/`PRODUCT.md`
-- F16 回放/复盘 → `IMPLEMENTATION.md`
-- F17 历史/“为什么”日志 → `PRODUCT.md`
-- F18 提示/图鉴链接 → `PRODUCT.md`
-- F19 回合节奏/计时 → `PRODUCT.md`
-- F20 速度/自动播放/跳过 → `PRODUCT.md`
-- G1 结果/赢家 → `USECASE.md`/`PRODUCT.md`
-- G2 统计/复盘 → `PRODUCT.md`/`USECASE.md`
-- G3 奖励/解锁 → `PRODUCT.md`/`USECASE.md`
-- G4 成就 → `PRODUCT.md`/`USECASE.md`
-- G5 画廊/图鉴解锁 → `PRODUCT.md`/`USECASE.md`
-- G6 再来一局 → `USECASE.md`/`PRODUCT.md`
-- G7 制作名单 → `README`/`PRODUCT.md`
-- G8 结局/Epilogue → `PRODUCT.md`/`world.md`
-- G9 分享/导出 → `IMPLEMENTATION.md`
-- G10 继续战役 → `USECASE.md`
-- H1 成就 → `PRODUCT.md`/`USECASE.md`
-- H2 解锁树 → `PRODUCT.md`/`USECASE.md`
-- H3 收藏 → `PRODUCT.md`
-- H4 画廊 → `PRODUCT.md`
-- H5 Codex/图鉴 → `PRODUCT.md`/`world.md`
-- H6 档案/统计 → `PRODUCT.md`
-- H7 战役进度 → `PRODUCT.md`/`USECASE.md`
-- H8 每日/种子历史 → `PRODUCT.md`/`USECASE.md`
-- H9 挑战列表 → `PRODUCT.md`/`USECASE.md`
-- H10 本地排行榜/记录 → `PRODUCT.md`
-- H11 回放库 → `IMPLEMENTATION.md`
-- H12 New Game+ → `PRODUCT.md`
-- H13 存档槽 → `USECASE.md`/`IMPLEMENTATION.md`
-- H14 设置/档案持久化 → `IMPLEMENTATION.md`
-- I1 地图编辑器 → `PRODUCT.md`/`IMPLEMENTATION.md`
-- I2 剧本/规则编辑器 → `PRODUCT.md`/`IMPLEMENTATION.md`
-- I3 AI 脚本/自定义 AI → `PRODUCT.md`/`IMPLEMENTATION.md`
-- I4 本地 mod 导入/导出 → `IMPLEMENTATION.md`
-- I5 自定义内容 → `REQUIREMENT/content-rules.md`/`IMPLEMENTATION.md`
-- I6 分享码/导入码 → `IMPLEMENTATION.md`
-- I7 验证/错误处理 → `IMPLEMENTATION.md`
-- I8 编辑器教学/帮助 → `PRODUCT.md`
-- I9 内容浏览器 → `PRODUCT.md`/`IMPLEMENTATION.md`
-- I10 本地 mod 加载 → `IMPLEMENTATION.md`
-- J1 存档/自动存档/多槽 → `IMPLEMENTATION.md`
-- J2 继续/刷新/关闭 → `USECASE.md`/`IMPLEMENTATION.md`
-- J3 设置持久化 → `IMPLEMENTATION.md`
-- J4 输入：鼠标/键盘/触摸/手柄 → `PRODUCT.md`/`IMPLEMENTATION.md`
-- J5 音频系统：解锁/混音/静音/duck/字幕 → `PRODUCT.md`/`IMPLEMENTATION.md`
-- J6 无障碍：色盲/减少动态/字幕/字号/屏幕阅读/认知 → `PRODUCT.md`/`IMPLEMENTATION.md`
-- J7 性能：首帧/加载/FPS/内存/SVG/长局 → `IMPLEMENTATION.md`
-- J8 浏览器生命周期：tab 隐藏/恢复/resize/全屏/后退/关闭 → `IMPLEMENTATION.md`
-- J9 多标签/存储冲突 → `IMPLEMENTATION.md`
-- J10 存储配额/损坏/导入导出 → `IMPLEMENTATION.md`
-- J11 兼容性 → `IMPLEMENTATION.md`
-- J12 本地诊断/错误日志 → `IMPLEMENTATION.md`
-- J13 隐私/安全 → `README`/`PRODUCT.md`
-- L1 单文件/静态构建 → `IMPLEMENTATION.md`
-- L2 GitHub → `README`
-- L3 Bilibili 视频 → `README`/`META.md`
-- L4 Bilibili 静态站 → `IMPLEMENTATION.md`
-- L5 README 首屏 → `README`
-- L6 离线/无外部请求 → `IMPLEMENTATION.md`
-- L7 PWA/安装 → `IMPLEMENTATION.md`
-## 每条内容的字段
+段的边界是会话，不是回忆：打开标签 → 关闭标签 → 下次打开。每段的出口必须是下一段的入口。
 
-- rule：它能做什么
-- canon：为什么存在、来历、关系、秘密、线索
-- presentation：外形、配色、声线、台词、动效、卡框
-- charm：为什么被选
-  - surface：形/名/声/幽默
-  - play：独特动词/连招/风险
-  - story：故事的钩子/悬念/关系张力
-  - table：打出时的桌面反应
-  - collection：套装/稀有/发现
-  - identity：我是哪种玩家
-- balance：费用、力量、克制、连招、niche
-- mastery：复杂度、深度、learning gate
-- provenance：来源、参考、作者、状态
+### P0 进入 — 打开标签 → 首帧 → 可交互
 
-## 页面内体验的 13 个面
+| 要素 | 种类 | 家 |
+|---|---|---|
+| 打开标签 / URL / 首帧 | 流 | `PRODUCT.md` |
+| 资源加载：SVG / 音频 / 字体；缺失回退 | 流 | `PRODUCT.md` |
+| 音频解锁（首个手势之前一律静音） | 声 | `PRODUCT.md` |
+| 首启检测：新局 / 继续 / 损坏 → 分流 | 流 | `USECASE.md` |
+| 浏览器不支持 / JS 关闭 / 首帧失败 | 屏 | `PRODUCT.md` |
 
-- 房间/共享注意力
-- 决策/核心循环
-- 世界/叙事
-- 魅力/依恋（所有可挑选内容）
-- 审美/感官
-- 身份/自我表达
-- 页面/单页 UX
-- 掌握/学习/额外空间
-- 权力/平衡/公平
-- 工艺/稳定
-- 感受/情绪
-- 设计/一致性/极简
-- 触达/包装
+### P1 外壳 — 还没开局
 
-## charm 的完整问题
+| 要素 | 种类 | 家 |
+|---|---|---|
+| 标题画面（含演出 / attract） | 屏 | `PRODUCT.md` |
+| 标题 / Logo / fan 声明（首屏） | 屏 | `PRODUCT.md` + `README.md` |
+| 主菜单 | 屏 | `PRODUCT.md` + `USECASE.md` |
+| 设置：音频 / 画面 / 操作 / 无障碍 / 数据 / 语言 | 屏 | `PRODUCT.md` |
+| 音频系统：解锁 / 混音 / 静音 / duck / 字幕 | 声 | `PRODUCT.md` + `IMPLEMENTATION.md` |
+| 帮助 / 规则 / 词汇 / Codex 入口 | 屏 | `PRODUCT.md` |
+| 制作名单 / 许可 / fan 声明 | 屏 | `README.md` + `PRODUCT.md` |
+| 档案 / 解锁总览入口 | 屏 | `PRODUCT.md` |
+| 退出 / 返回 / 保存确认 | 流 | `USECASE.md` |
+| 语言占位（不做多语言，只留结构） | 屏 | `PRODUCT.md` |
 
-- 为什么第一眼想选它：surface
-- 为什么用了还想用：play
-- 为什么想知道更多：story
-- 为什么桌上会笑/会骂：table
-- 为什么想集齐/挖完：collection
-- 为什么觉得“这是我”：identity
+### P2 开局 — 决定这一局是什么
+
+| 要素 | 种类 | 家 |
+|---|---|---|
+| 模式选择 | 屏 | `USECASE.md` + `PRODUCT.md` |
+| 模式定义：每个模式是一张规则增量包（热座 / 单人 AI / 战役 / 挑战 / 每日 / 种子 / 练习 / 沙盒 / 长局 / 观战） | 流 | `REQUIREMENT/engine.md` + `USECASE.md` |
+| 人数 / 队伍 / 座位 | 屏 | `USECASE.md` |
+| AI 配置：性格 / 深度 / 观战 | 屏 | `PRODUCT.md` |
+| 角色选择：版本 / 技能 / 魅力 / 解锁 | 屏 | `USECASE.md` + `PRODUCT.md` |
+| 地图选择：五带 / 缩略图 / 签名 / 第一圈 | 屏 | `USECASE.md` + `PRODUCT.md` |
+| 档位 / 难度 / 公开秘密 / 局长 | 屏 | `USECASE.md` + `PRODUCT.md` |
+| 种子：随机 / 手输 / 分享码 / 复现 | 屏 + 流 | `USECASE.md` |
+| 房规 / 自定规则 | 屏 + 流 | `PRODUCT.md` + `USECASE.md` |
+| 开局摘要与确认 | 屏 | `USECASE.md` |
+| 开局失败 / 取消 / 返回 | 流 | `USECASE.md` |
+| 继续 / 读档入口 | 屏 | `USECASE.md` |
+
+### P3 对局 — 回合循环与局内一切
+
+| 要素 | 种类 | 家 |
+|---|---|---|
+| 棋盘 / HUD | 屏 | `PRODUCT.md` |
+| 回合 / 阶段状态机 | 流 | `REQUIREMENT/engine.md` + `USECASE.md` |
+| 骰子 / 移动 / 方向 | 流 | `engine.md` + `USECASE.md` |
+| 买地 / 建造 / 升级 / 合成 | 流 | `engine.md` + `USECASE.md` |
+| 卡 / 手牌 / 响应 / 合成 | 流 | `REQUIREMENT/cards-rules.md` + `USECASE.md` |
+| 状态 / 神仙 / NPC | 物 | `USECASE.md` |
+| 银行 / 股票 / 乐透 / 物价 | 流 | `engine.md` + `balance.md` |
+| 地图机制 | 流 | `PRODUCT.md` + `USECASE.md` |
+| AI 回合 | 流 | `PRODUCT.md` |
+| 暂停 / 局内菜单 / 恢复 | 流 | `PRODUCT.md` + `USECASE.md` |
+| 局内存档 / 检查点 | 档 | `USECASE.md` + `IMPLEMENTATION.md` |
+| 局内设置 / 无障碍 | 屏 | `PRODUCT.md` |
+| 错误恢复 | 流 | `IMPLEMENTATION.md` |
+| 热座交接 / 隐私 | 流 | `PRODUCT.md` + `USECASE.md` |
+| 观战 / 回放 | 流 | `USECASE.md` + `IMPLEMENTATION.md` |
+| 历史 / "为什么"日志 | 屏 | `PRODUCT.md` |
+| 提示 / 图鉴链接 | 屏 | `PRODUCT.md` |
+| 回合节奏 / 计时 | 流 | `PRODUCT.md` |
+| 速度 / 自动播放 / 跳过 | 控 | `PRODUCT.md` |
+| 淘汰 / 投降 / 超时 | 流 | `engine.md` + `USECASE.md` |
+| 中途离开座位 / 中途加入 | 流 | `USECASE.md` |
+
+### P4 收束 — 这一局结束
+
+| 要素 | 种类 | 家 |
+|---|---|---|
+| 结果 / 赢家 / 平局 / 超时 | 屏 | `USECASE.md` + `PRODUCT.md` |
+| 统计 / 复盘 | 屏 | `PRODUCT.md` + `USECASE.md` |
+| 奖励 / 解锁 | 档 | `PRODUCT.md` + `USECASE.md` |
+| 成就判定 | 档 | `PRODUCT.md` + `USECASE.md` |
+| 图鉴解锁 | 档 | `PRODUCT.md` + `USECASE.md` |
+| 结局 / Epilogue | 屏 | `PRODUCT.md` + `REQUIREMENT/world.md` |
+| 再来一局 / 继续战役 | 屏 | `USECASE.md` |
+| 分享 / 导出 | 档 | `IMPLEMENTATION.md` |
+| 中途放弃 / 退出 | 流 | `USECASE.md` |
+
+### P5 跨局 — 到下一次开始为止
+
+| 要素 | 种类 | 家 |
+|---|---|---|
+| 存档槽 / 自动存档 / 导入导出 / 版本迁移 | 档 | `IMPLEMENTATION.md` + `USECASE.md` |
+| 刷新 / 关闭 / 恢复 | 流 | `USECASE.md` + `IMPLEMENTATION.md` |
+| 设置持久化 | 档 | `IMPLEMENTATION.md` |
+| 成就 / 解锁树 | 档 | `PRODUCT.md` + `USECASE.md` |
+| 收藏 / 画廊 / 图鉴 / Codex | 屏 | `PRODUCT.md` + `REQUIREMENT/world.md` |
+| 档案 / 统计 | 屏 | `PRODUCT.md` |
+| 战役进度 / 每日与种子历史 / 挑战列表 / 本地记录 | 档 | `PRODUCT.md` + `USECASE.md` |
+| 回放库 | 档 | `IMPLEMENTATION.md` |
+| New Game+ | 流 | `PRODUCT.md` |
+| 编辑器：地图 / 剧本 / AI 脚本 | 屏 + 流 | `PRODUCT.md` + `IMPLEMENTATION.md` |
+| 自定义内容 / mod 导入导出 / 分享码 / 验证 | 档 | `REQUIREMENT/content-rules.md` + `IMPLEMENTATION.md` |
+
+## 要素种类：7 种
+
+| 种类 | 是什么 | 例子 |
+|---|---|---|
+| 屏 screen | 玩家看到的一整块可停留界面 | 标题、设置、棋盘、结算、图鉴页 |
+| 控 control | 一次操作的载体 | 按钮、开关、拖拽地格、掷骰手势、卡牌拖出 |
+| 物 object | 被规则操作的东西 | 玩家、地格、卡、状态、神仙、NPC、股票、载具 |
+| 流 flow | 有顺序、可中断的过程 | 一个回合、一次结算、一次读档、热座交接、开局 |
+| 档 record | 跨会话留下的数据 | 存档、设置档、成就、回放、分享码、解锁位 |
+| 料 entry | 内容库存里的一条数据 | 一张卡、一个地格、一个角色、一条占卜、一段文案 |
+| 声 audio | 会被听到的东西 | BGM、骰子、结算、卡打出、静音开关 |
+
+一个东西常常同时是两种：一张卡用起来是「物」，库存里是「料」。两种都要答，不冲突。
+
+## 面：5 组 21 个
+
+每个面 = 一个名字 + 3–6 条具体问题 + 适用种类。抽象名只是分组，可查的是这些名字本身。
+
+● = 有实质设计　○ = 一句话带过　－ = N/A（写理由）
+
+| 组 | 面 | 具体问题 | 屏 | 控 | 物 | 流 | 档 | 料 | 声 |
+|---|---|---|---|---|---|---|---|---|---|
+| **A 它是什么** | A1 规则内核 | 能做什么 / 不能 / 时机 / 结算顺序 / 优先级 / 叠加 | － | － | ● | ● | ○ | ● | － |
+| | A2 数值与平衡 | **费用**、收益、强度档、克制、连招、稀有度、通胀 | － | － | ● | ● | － | ● | － |
+| | A3 设定与叙事 | 来历、关系、秘密、线索、语气、命名 | ○ | － | ● | ○ | － | ● | ○ |
+| | A4 库存与字段 | 字段、枚举、密度、唯一性、覆盖、schema | － | － | ○ | － | ○ | ● | ○ |
+| | A5 界面结构 | 信息层级、布局、分组、可见 / 隐藏、返回栈 | ● | ● | － | ○ | ○ | ○ | － |
+| | A6 流程结构 | 步骤、分支、状态机、可中断点 | ○ | ○ | － | ● | ○ | － | － |
+| **B 怎么碰到它** | B1 入口与解锁 | 从哪进、前置、解锁条件、失败退回、空入口 | ● | ○ | ● | ● | ● | ● | － |
+| | B2 可读性与文案 | 第一眼看到什么、关键词、词汇表、长度、字体、字幕 | ● | ● | ● | ○ | ● | ● | ○ |
+| | B3 操作与输入 | 动词、鼠标 / 键 / 触 / 柄、焦点顺序、误触、禁用、IME | ● | ● | － | ● | ○ | － | － |
+| | B4 反馈与动效 | 确认感、动效、音效、数值跳动、失败提示 | ● | ● | ● | ● | ○ | ○ | ● |
+| | B5 手感与节奏 | 等待、可跳过、速度档、交接、重复操作疲劳 | ● | ● | － | ● | － | － | ● |
+| | B6 审美 | 形、色、排版、声音质感、极简一致性 | ● | ● | ● | － | ○ | ● | ● |
+| | **B7 魅力** | **想选（形 / 名 / 声 / 幽默）、想再用（独特动词 / 连招 / 风险）、想知道更多（钩子 / 悬念 / 关系）、桌上会笑会骂、想集齐（套装 / 稀有 / 发现）、这是我（身份）** | ○ | － | ● | － | － | ● | － |
+| | B8 共享注意力 | 热座隐私、传递、谁在看哪、同时操作、遮挡 | ● | ● | － | ● | ○ | － | － |
+| **C 怎么坏** | C1 状态集 | 空 / 满 / 错 / 慢 / 极值 / 中断 / 重复进入 | ● | ● | ● | ● | ● | ● | ● |
+| | C2 失败与恢复 | 回退、重试、降级、错误文案、不丢档 | ● | ● | ○ | ● | ● | ○ | ○ |
+| | C3 无障碍 | 色盲、字号、减少动态、字幕、键盘全通、认知负荷 | ● | ● | ○ | ● | ○ | ○ | ● |
+| **D 活到下次** | D1 持久 | 存什么、何时存、恢复、版本迁移、多标签 | ○ | － | ○ | ● | ● | ○ | ○ |
+| | D2 关系与顺序 | 依赖谁、互斥、先后、冲突检测、与其他要素的引用 | ● | ● | ● | ● | ● | ● | ● |
+| | D3 成本 | 美术量、内容量、实现量、性能预算 | ● | ● | ● | ● | ● | ● | ● |
+| **E 验收** | E1 判据 | 可测 AC / 只能品味 → `need_user_review` | ● | ● | ● | ● | ● | ● | ● |
+
+**费用只出现在 A2，A2 只对 物 / 流 / 料 成立。魅力只出现在 B7，只对 料 / 物（外加标题、地图的第一眼）。** 这是旧清单「每条内容都有费用」错误的修正点。
+
+旧字段表 → 面的对应：`rule`→A1、`canon`→A3、`presentation`→B6、`charm`→B7、`balance`→A2、`mastery`→A2 + B5、`provenance`→D3。那张表只是 料 / 物 的面，不是所有要素的面。
+
+## 三个填满的格子
+
+| 面 | 一张卡（料 / 物） | 设置页（屏） | 热座交接（流） |
+|---|---|---|---|
+| A1 规则内核 | 打出时机、目标、结算顺序、叠加 | — | 触发点、谁来点、错过怎么办 |
+| A2 数值与平衡 | **费用**、强度档、克制、稀有度 | **N/A：屏没有费用** | — |
+| A3 设定与叙事 | 来历、牵涉的角色与地格、线索 | — | — |
+| B1 入口 | 卡池渠道、解锁、卡位 | 菜单路径、返回栈 | 回合交接阶段自动进入 |
+| B2 可读性 | 卡面：名 / 图 / 费用 / 效果 / 关键词，两行读完 | 分组标题、当前值、一句说明 | "交给下一位" + 玩家名 / 颜色 |
+| B3 操作 | 拖出、选目标、取消 | 开关 / 滑杆、Tab 顺序、触屏尺寸 | 一个"我准备好了"，键触皆可 |
+| B4 反馈 | 结算动效、数值跳动、声音 | 立即生效、试听、无需确认 | 遮罩动画、确认音 |
+| B5 手感 | 打出到结算的时长 | 改完立即返回，不重开页面 | 停留时长、可否跳过 |
+| B6 审美 | 卡框、配色、稀有度标识 | 极简排版、留白、字号 | 遮罩的克制、颜色对应玩家 |
+| B7 魅力 | 想选 / 想再用 / 想知道更多 / 桌上反应 / 想集齐 / 这是我 | — | — |
+| B8 共享注意力 | — | — | **核心**：遮住上一位的手牌与金钱 |
+| C1 状态集 | 手牌满、费用不足、无可选目标、重复打出 | 值越界、无音频设备、缺语言项 | 有人离开、中途加入、无人确认 |
+| C2 失败恢复 | 结算中断可回滚 | 写设置失败仍可玩 | 交接中刷新 → 回到该玩家回合前 |
+| D1 持久 | 图鉴解锁、收藏位 | 写入设置档 | 存档记"轮到谁" |
+| E1 判据 | 数值 AC + 品味（review） | 可用性 AC（可测） | 隐私与恢复（可测） |
+
+## 完备性判据
+
+1. 每段有入口和出口，出口 = 下一段入口；P5 出口接 P0 入口。
+2. 每个要素属于某一段的某个种类；每种要素在 21 个面上**每格有结论**，写 `－` 必须写理由。
+3. 每个面在适用种类下至少 1 条具体问题；写不出具体问题 → 说明它不适用，改 `－`。
+4. 每个 C1 至少覆盖空 / 满 / 错 / 慢 / 中断。
+5. 每个 E1 要么能写成 AC，要么标 `need_user_review`。
+6. 内容条目（料）除以外面，还要过 D2 的重复检测（见 `MILESTONE.md` 的 3D 距离）。
+
+## 旧清单去向
+
+旧 T / K / A–L 三张表全部并入上面的段表与面表，不再单独存在。
+
+- `T1–T2` → 不在本表：它们是目的（`PROBLEM.md` / `GOAL.md`），不是要素。
+- `T3–T8` → 面 A1 / A2 / A3 / A4 / E1，家按文件归位：`engine.md`、`balance.md`、`world.md`、`content-rules.md`、`cards-rules.md`、`design.md`。
+- `T9–T14`、`K1–K17` → 「料」的各子类，家仍是 `REQUIREMENT/content/*.yaml`。
+- `K18–K23` → 溶解：UI 内容→屏 / 控 的 B2；音频内容→声；叙事内容→物 / 料 的 A3；教学→屏 + 流；成就内容→档；编辑器内容→档 + 屏。
+- `K24 覆盖审计` → 不是要素，是 E1 的检查动作，在 `MILESTONE.md`。
+- `A–L` → 逐条落进 P0–P5。合并掉的重复：`E10`+`G8`→结局（P4）；`B6`+`G7`→制作名单（P1）；`A6`+`B1`→标题（P1）；`D11`+`F15`+`F16`+`H11`→观战 / 回放（P3）+ 回放库（P5）；`H1`+`G4`+`K22`→成就（P4 判定 / P5 展示）；`C10`+`J1`+`J2`+`H13`→存档与继续（P5）；`T9`+`K2`、`T12`+`K5–K8` 同理。
