@@ -1,4 +1,4 @@
-> 生成物，可复用。给每个 `docs/3_REQUIREMENT/` 文档派一个独立审查员时使用。
+> 生成物，可复用。给每个 `docs/REQUIREMENT/` 文档派一个独立审查员时使用。
 > `design.md`、`engine.md` 或审查口径改了，先改这一份，不要让每个审查员各自带一套。
 
 # Monopoly 12 设计审查简报
@@ -8,10 +8,10 @@
 你是独立审查员，只负责一个逻辑文档。工作目录是项目根目录。按顺序读：
 
 1. 这份简报。
-2. `docs/3_REQUIREMENT/design.md`（设计原则，方法）。
-3. `docs/3_REQUIREMENT/engine.md`（引擎，规则）。
+2. `docs/REQUIREMENT/design.md`（设计原则，方法）。
+3. `docs/REQUIREMENT/engine.md`（引擎，规则）。
 4. 你负责的文件。
-5. 需要交叉核对时，再读相邻的枚举文件和 `docs/3_REQUIREMENT/effects.yaml`。
+5. 需要交叉核对时，再读相邻的枚举文件和 `docs/REQUIREMENT/effects.yaml`。
 
 你负责的文件以派单为准。一个枚举列表的逻辑文档通常是一对：`<stem>.yaml`（数据和效果）和 `<stem>.md`（设计说明）。两个都归你，数据进 YAML，人话进 MD。
 

@@ -105,6 +105,11 @@ balance:              # 平衡面：平衡文档读这里
   combos: [...]
   niche: [...]
 
+mastery:              # 掌握面：学习曲线/额外空间读这里
+  complexity: ...     # C0–C2，理解成本
+  depth: ...          # 学会后的决策空间
+  learning_gate: ...  # 什么时候引入、先教什么
+
 provenance:           # 来源面
   origin: ...
   references: [...]
@@ -156,19 +161,19 @@ provenance:           # 来源面
 
 | 面 | 它回答 | 事实的家 | 体验/呈现的家 | 视图/验收 |
 |---|---|---|---|---|
-| **房间/共享注意力** | 一桌人是否都在看、在说、在等 | `design.md` 的派对约束；`4_USECASE.md` 的派对流程（待补） | `5_PRODUCT.md` 的派对手感（待补） | 4 人局单回合时长、闲置回合、table talk 记录 |
-| **决策/核心循环** | 每回合在选什么、代价是什么 | `design.md` 的判据；`engine.md` 的状态机 | `4_USECASE.md` 的回合；`5_PRODUCT.md` 的交互 | 选择数、支配策略、翻盘窗口 |
-| **世界/叙事** | 这是谁、为什么存在、故事怎么被遇到 | 世界设定（待建）；实体 `canon` | `5_PRODUCT.md` 的叙事交付（待补）；`4_USECASE.md` 的开场/图鉴（待补） | 角色条目、地图开场、事件文本、发现路径 |
-| **魅力/依恋（所有可挑选内容）** | 我为什么想选它，哪怕它不强 | 实体 `charm`；`content` 的魅力字段 | `5_PRODUCT.md` 的魅力/身份节（待补） | 角色/卡/地图/羁绊的魅力清单；“我 main 它”的理由 |
-| **审美/感官/风格** | 好不好看、好不好听、有没有味道 | `5_PRODUCT.md` 的视觉/音频/动效 | `5_PRODUCT.md` 本身；资产在实体 `presentation` | SVG 风格页、动效表、SFX 清单 |
-| **身份/自我表达** | 玩家在说自己是什么样的人 | 实体 `charm.identity`；`design.md` 的玩家幻想 | `5_PRODUCT.md` 的身份节（待补）；`4_USECASE.md` 的选角 | 选角理由、打法标签、复玩动机 |
-| **页面/单页 UX** | 一个页面能不能看懂、点到、恢复 | `5_PRODUCT.md` 的信息架构/交互 | `5_PRODUCT.md`；`9_IMPLEMENTATION`（待建） | 30 秒开局、刷新恢复、键鼠/触摸 |
-| **掌握/学习/额外空间** | 怎么学会、学完还有什么 | `design.md` 的档位/复杂度；实体 `mastery` | `4_USECASE.md` 的旅程；`5_PRODUCT.md` 的教学 | 学习顺序、解锁表、高手路线 |
-| **权力/平衡/公平** | 什么强、什么被克制、输得服不服 | 平衡文档（待建）；实体 `balance` | `5_PRODUCT.md` 的公平/可读性（待补） | 力量带、克制矩阵、模拟胜率 |
-| **工艺/稳定** | 会不会崩、能不能复现、能不能维护 | `9_IMPLEMENTATION`（待建）；工具/测试 | `0_ROADMAP.md` 的质量门 | 单测、重放、模拟、边界用例 |
-| **感受/情绪** | 什么时候紧张、笑、后悔、想再来 | `design.md` 的“好玩”判据 | `5_PRODUCT.md` 的反馈/动效；`4_USECASE.md` 的瞬间 | 一局后的复述、再来一局意愿 |
-| **设计/一致性/极简** | 这些东西是不是一个游戏 | `design.md` 的公理/极简/决策日志 | `5_PRODUCT.md` 的一致性；`content.md` | 每个元素是否创造决策/故事/身份 |
-| **触达/包装** | 陌生人能不能打开、看懂、开始 | `0_ROADMAP.md` 的触达预算 | README；`9_IMPLEMENTATION` 的单文件构建 | GitHub 2 分钟跑起来；Bilibili 60 秒看懂 |
+| **房间/共享注意力** | 一桌人是否都在看、在说、在等 | `design.md` 的派对约束；`USECASE.md` 的派对流程（待补） | `PRODUCT.md` 的派对手感（待补） | 4 人局单回合时长、闲置回合、table talk 记录 |
+| **决策/核心循环** | 每回合在选什么、代价是什么 | `design.md` 的判据；`engine.md` 的状态机 | `USECASE.md` 的回合；`PRODUCT.md` 的交互 | 选择数、支配策略、翻盘窗口 |
+| **世界/叙事** | 这是谁、为什么存在、故事怎么被遇到 | 世界设定（待建）；实体 `canon` | `PRODUCT.md` 的叙事交付（待补）；`USECASE.md` 的开场/图鉴（待补） | 角色条目、地图开场、事件文本、发现路径 |
+| **魅力/依恋（所有可挑选内容）** | 我为什么想选它，哪怕它不强 | 实体 `charm`；`content` 的魅力字段 | `PRODUCT.md` 的魅力/身份节（待补） | 角色/卡/地图/羁绊的魅力清单；“我 main 它”的理由 |
+| **审美/感官/风格** | 好不好看、好不好听、有没有味道 | `PRODUCT.md` 的视觉/音频/动效 | `PRODUCT.md` 本身；资产在实体 `presentation` | SVG 风格页、动效表、SFX 清单 |
+| **身份/自我表达** | 玩家在说自己是什么样的人 | 实体 `charm.identity`；`design.md` 的玩家幻想 | `PRODUCT.md` 的身份节（待补）；`USECASE.md` 的选角 | 选角理由、打法标签、复玩动机 |
+| **页面/单页 UX** | 一个页面能不能看懂、点到、恢复 | `PRODUCT.md` 的信息架构/交互 | `PRODUCT.md`；`IMPLEMENTATION`（待建） | 30 秒开局、刷新恢复、键鼠/触摸 |
+| **掌握/学习/额外空间** | 怎么学会、学完还有什么 | `design.md` 的档位/复杂度；实体 `mastery` | `USECASE.md` 的旅程；`PRODUCT.md` 的教学 | 学习顺序、解锁表、高手路线 |
+| **权力/平衡/公平** | 什么强、什么被克制、输得服不服 | 平衡文档（待建）；实体 `balance` | `PRODUCT.md` 的公平/可读性（待补） | 力量带、克制矩阵、模拟胜率 |
+| **工艺/稳定** | 会不会崩、能不能复现、能不能维护 | `IMPLEMENTATION`（待建）；工具/测试 | `ROADMAP.md` 的质量门 | 单测、重放、模拟、边界用例 |
+| **感受/情绪** | 什么时候紧张、笑、后悔、想再来 | `design.md` 的“好玩”判据 | `PRODUCT.md` 的反馈/动效；`USECASE.md` 的瞬间 | 一局后的复述、再来一局意愿 |
+| **设计/一致性/极简** | 这些东西是不是一个游戏 | `design.md` 的公理/极简/决策日志 | `PRODUCT.md` 的一致性；`content.md` | 每个元素是否创造决策/故事/身份 |
+| **触达/包装** | 陌生人能不能打开、看懂、开始 | `ROADMAP.md` 的触达预算 | README；`IMPLEMENTATION` 的单文件构建 | GitHub 2 分钟跑起来；Bilibili 60 秒看懂 |
 
 注意：
 
@@ -245,10 +250,10 @@ provenance:           # 来源面
 
 ```text
 docs/
-  0_STAGING.md
-  1_PROBLEM.md            # 为什么做、谁痛、为什么现在
-  2_GOAL.md               # 产品是什么、优先级、边界
-  3_REQUIREMENT/
+  STAGING.md
+  PROBLEM.md            # 为什么做、谁痛、为什么现在
+  GOAL.md               # 产品是什么、优先级、边界
+  REQUIREMENT/
     engine.md             # 规则：动词、时机、状态机
     design.md             # 设计公理、档位、深度、决策日志
     cards-rules.md        # 卡牌系统
@@ -257,10 +262,10 @@ docs/
     world.md              # 世界 doctrine：时代、阵营、地理、命名
     content/              # 实体记录（YAML；现有 *.yaml 是它的第一版）
     world/                # 长 bio/地点志（可选；短 bio 留在实体记录）
-  4_USECASE.md            # 玩家旅程：开局、回合、教学、掌握
-  5_PRODUCT.md            # 体验：界面、动效、声线、魅力、地图体验
-  9_IMPLEMENTATION.md     # 架构、数据流、性能、素材预算
-  0_ROADMAP.md            # 路线、里程碑、预算、发布
+  USECASE.md            # 玩家旅程：开局、回合、教学、掌握
+  PRODUCT.md            # 体验：界面、动效、声线、魅力、地图体验
+  IMPLEMENTATION.md     # 架构、数据流、性能、素材预算
+  ROADMAP.md            # 路线、里程碑、预算、发布
   README.md               # 公开首屏
 ```
 

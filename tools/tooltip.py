@@ -3,7 +3,7 @@
 import sys
 import yaml
 
-R = "docs/3_REQUIREMENT/"
+R = "docs/REQUIREMENT/"
 EFF = {e["name"]: e for e in yaml.safe_load(open(R + "effects.yaml", encoding="utf-8"))}
 CARDS = {c["name"]: c for c in yaml.safe_load(open(R + "cards.yaml", encoding="utf-8"))}
 

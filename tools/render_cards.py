@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Render docs/3_REQUIREMENT/generated/cards.md from cards.yaml."""
+"""Render docs/REQUIREMENT/generated/cards.md from cards.yaml."""
 import yaml
 
-SRC = "docs/3_REQUIREMENT/cards.yaml"
-OUT = "docs/3_REQUIREMENT/generated/cards.md"
+SRC = "docs/REQUIREMENT/cards.yaml"
+OUT = "docs/REQUIREMENT/generated/cards.md"
 ORDER = ["萌新", "标准", "热斗", "大师", "终末"]
 INTRO = {
     "萌新": "第一次玩。只有常数的加减，没有大起大落。",
