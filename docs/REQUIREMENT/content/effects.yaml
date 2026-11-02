@@ -1,0 +1,578 @@
+# 效果库：`rule.effects` 的字面量库（语法 = content-rules.md §8；动词 = engine.md §3.2/§3.4）。
+#
+# ## 它是什么
+#
+# 效果**不是**第 15 个种类（content-rules §8.1、§0、§2 的不登记清单）：一条效果没有
+# `kind`、没有 `slot`、不占席位、不发唯一键、没有 `provenance`。它是某条料的
+# `rule.effects` 数组里的一个对象字面量。所以本文件不是一份种类清单，是**效果组的库**：
+# 一个组 = 一段可能出现在同一条料的 `rule.effects` 里的效果集合。
+#
+# ## 地址是派生的
+#
+# 一条效果的坐标是 `<kind>/<id>#e<n>`，由**宿主记录**派生（§8.1）：`<n>` 是该效果在宿主
+# `rule.effects` 里的下标、从 1 起、只许尾部追加。本文件组内的 `#e1…` 是**示范下标**，
+# 只为让 §8.3 的边语法可读；宿主复制时按复制后的下标重编，不登记、不回收、不复用。
+# 组内 `id`（ASCII slug）是库内的检索键，不是效果身份，也不是料键。
+#
+# ## 字面量的字段（§8.2 的封闭表）
+#
+# `verb` / `window` / `target` 必填；参数类再加 `op` / `locus`；`amount` / `duration` 必填；
+# `cond` / `mod` / `refs` 可缺省。逐字段的取值域只有下面这些来源，本文件不新增任何取值：
+#
+#   verb     engine.md §3.2 的 26 个动词名（逐字）；内容侧取 §3.4 的封闭子集
+#            §3.4（七行、九个名字）= 改动量 / 改朝向 / 改位置 / 改钱 / 改状态 /
+#                                      抽卡 / 弃卡 / 买牌 / 换块
+#            §3.2 = 登记 / 升级 / 拆房 / 搬家 / 挖 / 神降 / 收租 / 过路费 / …
+#   window   engine.md §5.1 的八个窗口 W0–W7，或 §3.2 时机列的 T3
+#            本库不声明 W0：W0 只由 T3 的一次主动 `出牌` 打开（§5.1、§3.3），收的是
+#            针对那张牌的响应卡，不是一个可以独立写进效果里的窗口。
+#   target   §8.2 的封闭枚举
+#   op       §8.2：加 / 减 / 设为 / 乘
+#   locus    §8.2 的封闭枚举（加一行 = 结构变更）
+#   duration §8.2：立即 / 本次窗口 / 本回合 / 永久 / <时长带引用>
+#   mod      §8.4 的封闭十项，只说修饰**哪一种**性质，不说差多少
+#
+# ## `amount`：带引用与离散计数
+#
+# `amount` 只写带引用或离散计数，不写裸数字（§8.2、design.md §1.6：强度住在价格）。
+#
+#   带引用    `价格带/T<n>` / `强度带/T<n>` / `时长带/T<n>`——指向 `balance.md` 同档的带，
+#             `<n>` = T1–T5，与 content-rules §3.1 的 `tier` 同值域。`balance.md` 还没落定
+#             （W7），所以带引用现在解不到；band 定名后改这一处即可（`grep '带/T'`）。
+#             这是本文件唯一的悬空类，不是笔误。
+#   离散计数  一张 / 一格 / 一块 / 一名 / 一层 / 一条 / 一级 / 一个 / 全部 / 每层
+#             （本文件固定这一串，只许从这里取）。
+#
+# ## 边（§8.3）
+#
+# `refs: [{to: "#e<n>", rel: 变种|组件|触发}]` **只在本组内闭合**，`to` 不带记录键前缀。
+#   - `变种`：两端 `(verb, window, target, op, locus, amount, duration)` 逐字段相等、`mod`
+#     不相等。对称关系，只写一次、方向指向下标小的那条（本库是 #e2→#e1）；下标小的那条
+#     不带这条边，不是漏写。同组内漏连 = 一条待裁项（§8.6 判定三-1）。
+#   - `组件`：本条由目标效果组合而成；结算顺序仍归 K1–K5，边不表达先后。
+#   - `触发`：本条结算时把目标效果入队一次；唯一参与运行的边。
+#   - `组件` / `触发` 不许成环（拓扑可排）。本库这两种边只出现在 card-draw-discard 一组，
+#     边数 1、方向 #e2→#e1，无环。
+#   - **本库没有 `触发` 边**：旧库里的「先埋后爆」拆开后，爆的那一半是块自己的进入效果
+#     （在块的记录里），而「手动引爆」本身是机制缺口（见下）——所以没有可诚实连的触发边。
+#
+# ## 机制缺口（改不成表内动词的，按 §8.5 第 2 步停在这里，不写进 `rule.effects`）
+#
+# 五条，各附「engine.md §3.2 加哪一行」。覆盖旧库 7 条（查看 / 查看·一张 / 查看·全部 /
+# 删块 / 领域 / 回响 / 触发）。加行之后回来补写这些效果。
+#
+#   1. 查看   §3.2 加「查看」：时机 窗口；目标 一名对手的手牌 / 牌堆顶；结算 只写可见性，
+#             不移动牌。旧库的 查看·一张 / 查看·全部 是同一个动词的 amount 两档，不另立。
+#   2. 填平   §3.2 加「填平」：时机 T3；目标 一块路面 / 一块地面；结算 先移除其上的设施与
+#             归属，再把块换成虚空。`挖` 只管 虚空 → 路，反向没有动词，旧库 删块 由此悬空。
+#   3. 划区   §3.2 加「划区」：时机 窗口；目标 区域<n×n>；duration 永久；结算 在区域内挂一条
+#             `rule.constraints`。`改动量` 只改一个量，挂不住「区域规则」。
+#   4. 回响   §3.2 加「回响」：时机 窗口；目标 无；结算 把下一条 `出牌` 的结算条目复制一次，
+#             受 §6.3-4 的入队上限 Q 收口。这是 K1 的规则修正层，不是某个量的加减。
+#   5. 引爆   §3.2 加「引爆」：时机 窗口；目标 一块目标格；结算 把目标块的进入效果入队一次。
+#             `refs` 的 `触发` 只表达「本条结算时入队目标」，表达不了「现在去引爆别人」。
+#
+# ## 两处待上游修（不是缺口，是口径）
+#
+# 1. §3.4 的九个内容侧动词名（改动量 / 改朝向 / 改位置 / 改钱 / 改状态 / 抽卡 / 弃卡 /
+#    买牌 / 换块）里，只有 `买牌` 在 §3.2 有同名行，其余八个没有；而 §3.1 说「动词名
+#    全文唯一」、§3.4 自称是 §3.2 的「更窄子集」。本文件按 §8.2 的「该类已有封闭子集的
+#    取子集」用了这八个名字。建议在 §3.2 用一行登记它们（或写明「§3.4 的名字 = 下表的
+#    **内容侧名**，与 §3.2 的动词行一一对应」），否则「别名也算新动词」（§8.5）会把 §3.4
+#    自己判成非法。
+# 2. §8.2 的 `target` 枚举是棋盘中心的（格、图纸、街道、区域、座位、对手），没有
+#    「一张牌」。抽牌 / 弃卡 / 买牌 只能把 `自己` 写进 target（写的是持有者那一侧），
+#    买牌 真正要指的那张被点名的牌没有位置。建议 `target` 加 `一张牌`（或 `一张点名牌`）。
+#    在这之前，旧库的「回收（付费取回）」不另立 `买牌` 效果——它落在这里的 card-draw
+#    上（免费取回）；付费那一半等枚举补齐后再补一条。
+#
+# ## 本文件不含内容
+#
+# 没有卡、建筑、角色、神仙的名字；没有状态名、块种类名、数值。效果是库，不是内容：
+# 「哪一个状态」「换成哪种块」「哪一栋建筑」由宿主记录在复制字面量时绑定（§8.2 的字段表是
+# 封闭的，效果自己不带内容 id）。本文件里 `why` 是库的注，复制进宿主记录时删掉——
+# 字面量本身只有 §8.2 的字段。
+
+# ── 钱 ────────────────────────────────────────────────────────────────────────
+
+- id: money
+  name: 改钱
+  effects:
+    - verb: 改钱
+      window: W1
+      target: 本次触发者
+      op: 减
+      locus: 现金
+      amount: 价格带/T2
+      duration: 立即
+      mod: 幅度
+      why: >-
+        修饰 amount 的带：同一笔钱只在强度上分档，动词与目标不变；旧库的小额 / 中额 /
+        大额三条在这里合并（只差带，不差效果），档由宿主按 tier 取。不是变种——库内另一条
+        改钱（押注）在 window 与 target 上都不同，§8.3 第 5 条要的逐字段相等不成立。
+
+- id: money-bet
+  name: 改钱·押注
+  effects:
+    - verb: 改钱
+      window: T3
+      target: 自己
+      op: 加
+      locus: 现金
+      amount: 价格带/T4
+      duration: 立即
+      mod: 方向
+      why: >-
+        修饰 op 的正负：押注的结果由局面定赢或输，字面量只写赢的一侧，输是同一效果的
+        另一向。不是变种——与 改钱 的 window（T3 vs W1）不同，逐字段相等不成立。
+
+# ── 状态 ──────────────────────────────────────────────────────────────────────
+
+- id: status-add
+  name: 改状态·加
+  effects:
+    - verb: 改状态
+      window: W1
+      target: 本次触发者
+      op: 加
+      locus: 状态剩余
+      amount: 时长带/T2
+      duration: 立即
+      mod: 幅度
+      why: >-
+        修饰 amount 的时长带：长 / 短只换取几天，不换动词。不是变种——旧库按状态名分出的
+        几条（短、长、以及旧库自注「同效、主题不同」的那条）在这里合并成一条，被绑定的
+        状态由宿主给；与 status-add-area 差在 target 的宽度，逐字段相等不成立。
+
+- id: status-add-area
+  name: 改状态·加·区域
+  effects:
+    - verb: 改状态
+      window: W4
+      target: 区域<n×n>
+      op: 加
+      locus: 状态剩余
+      amount: 时长带/T1
+      duration: 立即
+      mod: 范围
+      why: >-
+        修饰 target 的宽度：一个格 → 一片区域（区域内每个角色各结算一次，按 K3 走空间序）。
+        不是变种——与 status-add 的 target 不同，§8.3 第 5 条不成立。
+
+- id: status-skip
+  name: 改状态·跳过
+  effects:
+    - verb: 改状态
+      window: W1
+      target: 本次触发者
+      op: 加
+      locus: 状态剩余
+      amount: 时长带/T1
+      duration: 本回合
+      mod: 时限
+      why: >-
+        修饰 duration：只到本回合（跳过 T3–T6，T1 收入照拿），不是按天。不是变种——
+        与 status-add 的 duration 与 amount 都不同。
+
+- id: status-remove
+  name: 改状态·解除
+  effects:
+    - verb: 改状态
+      window: T3
+      target: 自己
+      op: 减
+      locus: 状态剩余
+      amount: 全部
+      duration: 立即
+      mod: 方向
+      why: >-
+        修饰 op 的正负：施加是加，解除是减到底（`全部`），所以它和施加是同一动词的两向。
+        不是变种——op 与 amount 都与 status-add 不同。
+
+- id: status-ward
+  name: 改状态·护身
+  effects:
+    - verb: 改状态
+      window: T3
+      target: 自己
+      op: 加
+      locus: 状态剩余
+      amount: 时长带/T2
+      duration: 时长带/T2
+      mod: 触发方式
+      why: >-
+        修饰触发方式：主动结算 → 被负面命中时被动结算一次（预防，不是事后解除）。
+        不是变种——与 status-add 的 target 与 duration 都不同。
+
+# ── 归属 / 建筑 ───────────────────────────────────────────────────────────────
+
+- id: claim
+  name: 改归属
+  effects:
+    - verb: 登记
+      window: T3
+      target: 一块目标格
+      amount: 一格
+      duration: 永久
+      mod: 范围
+      why: >-
+        修饰 target 的宽度：一格 → 街道 → 图纸形状（旧库的单栋 / 整片只差这一格，已合并）。
+        不是变种——库里没有第二条登记，且两条旧条目合并后 target 只剩一条可写。
+
+- id: upgrade
+  name: 升级
+  effects:
+    - verb: 升级
+      window: T3
+      target: 一块目标格
+      amount: 一级
+      duration: 永久
+      mod: 幅度
+      why: >-
+        修饰 amount：一次一级，费用按带（§3.2 升级 是有前置与付价的动词，不是纯改量）。
+        不是变种——与 downgrade 的动词不同。
+
+- id: downgrade
+  name: 降级
+  effects:
+    - verb: 改动量
+      window: T3
+      target: 一块目标格
+      op: 减
+      locus: 等级
+      amount: 一级
+      duration: 永久
+      mod: 方向
+      why: >-
+        修饰 op 的负向：只掉级、不换主人、不掉到 0（掉到 0 是 拆房 的事）。不是变种——
+        引擎没有「降级」动词，这条只能走 改动量，与 升级 的 verb 不同。
+
+- id: demolish
+  name: 拆房
+  effects:
+    - verb: 拆房
+      window: T3
+      target: 一块目标格
+      amount: 全部
+      duration: 永久
+      mod: 幅度
+      why: >-
+        修饰 amount：整栋（每层都拆到底，块消失、地面归最后一个房主），不是一级一级。
+        不是变种——与 downgrade 的 verb 不同（拆房 是引擎动词，有付价与前置）。
+
+- id: relocate-building
+  name: 搬家
+  effects:
+    - verb: 搬家
+      window: T3
+      target: 图纸形状
+      amount: 全部
+      duration: 永久
+      mod: 范围
+      why: >-
+        修饰 target：收与放是两次独立结算（收：建筑进手；放：同形状的空地变同一栋），
+        合起来覆盖一个图纸形状。不是变种——与 换块 的 verb 不同：搬家搬已有的建筑，
+        换块改块的种类。
+
+# ── 块 ────────────────────────────────────────────────────────────────────────
+
+- id: block-swap
+  name: 换块
+  effects:
+    - verb: 换块
+      window: T3
+      target: 一块目标格
+      amount: 一格
+      duration: 永久
+      mod: 作用层
+      why: >-
+        修饰 K1 的层：换块落在规则修正层（改块种类 = 改可通行与进入效果），不是强制层。
+        不是变种——旧库按「换成哪种块」分出的几条在这里合并：块的身份由宿主绑定，效果
+        相同；旧库「生成一个单位或块」也归到这里（单位就是一块，§1.1）。
+
+- id: excavate
+  name: 挖
+  effects:
+    - verb: 挖
+      window: T3
+      target: 一块目标格
+      amount: 一格
+      duration: 永久
+      mod: 作用层
+      why: >-
+        修饰 K1 的层：改棋盘（虚空 → 路 / 地面），不是位移，也不是换一块已有的块。
+        不是变种——库里没有第二条挖。
+
+# ── 位置 ──────────────────────────────────────────────────────────────────────
+
+- id: teleport
+  name: 换位
+  effects:
+    - verb: 改位置
+      window: W2
+      target: 一块目标格
+      amount: 一格
+      duration: 立即
+      why: >-
+        基线节点（mod 缺省 = 与同动词同窗口同目标的基线没有差异）：自选一格。旧库的
+        换位、换位·自选两条落在这里。
+
+    - verb: 改位置
+      window: W2
+      target: 一块目标格
+      amount: 一格
+      duration: 立即
+      mod: 选择权
+      refs:
+        - to: "#e1"
+          rel: 变种
+      why: >-
+        修饰选择权：随机 ↔ 自选。与 #e1 逐字段相等、只差 mod，所以按 §8.3 第 5 条连了
+        变种边（同组内的变种对必须显式连，§8.4）。
+
+    - verb: 改位置
+      window: W2
+      target: 一名对手
+      amount: 一格
+      duration: 立即
+      mod: 范围
+      why: >-
+        修饰 target 的宽度：换的是格 → 换的是人（两个角色块互换，双方都不「进入」）。
+        不是变种——与 #e1 的 target 不同，逐字段相等不成立。
+
+- id: four-neighbor-rotate
+  name: 四邻轮转
+  effects:
+    - verb: 改位置
+      window: W4
+      target: 四邻格
+      amount: 全部
+      duration: 立即
+      mod: 频次
+      why: >-
+        修饰次数：一次结算里对四邻各换一次位（顺时针轮转一圈），不是把一条换位抄四遍。
+        不是变种——target 是 四邻格，与 teleport 的 一块目标格 不同。
+
+# ── 动量 / 朝向 ───────────────────────────────────────────────────────────────
+
+- id: momentum
+  name: 改动量·动量
+  effects:
+    - verb: 改动量
+      window: W1
+      target: 本次触发者
+      op: 加
+      locus: 动量
+      amount: 强度带/T1
+      duration: 立即
+      mod: 方向
+      why: >-
+        修饰 op 的正负：加 / 减由宿主取一侧（负向就是扣步）。不是变种——库里没有第二条
+        同 (verb, window, target) 的动量条目；旧库的「改状态·动量」与「改动量·动量」只差
+        带，已合并。
+
+- id: heading
+  name: 改朝向
+  effects:
+    - verb: 改朝向
+      window: W1
+      target: 本次触发者
+      op: 设为
+      locus: 朝向
+      amount: 一个
+      duration: 立即
+      mod: 选择权
+      why: >-
+        修饰选择权：设为某向 / 反向 / 随机（随机那一档由谁选就变成了掷）。不是变种——
+        库里没有第二条改朝向。
+
+# ── 持续量：租金 / 过路费 / 状态剩余 / 骰子数 / 手牌上限 / 物价 / 证券市值 ──────
+
+- id: rent-scale
+  name: 租金倍率
+  effects:
+    - verb: 改动量
+      window: W4
+      target: 一块目标格
+      op: 乘
+      locus: 租金
+      amount: 强度带/T1
+      duration: 时长带/T2
+      mod: 方向
+      why: >-
+        修饰 op 的正负向：乘数 >1 抬价、<1 压价，压到下界即停收（旧库的涨价 / 停业
+        是同一条的两端，已合并）。不是变种——与 toll-scale 差在 locus。
+
+- id: toll-scale
+  name: 过路费倍率
+  effects:
+    - verb: 改动量
+      window: W4
+      target: 一块目标格
+      op: 乘
+      locus: 过路费
+      amount: 强度带/T1
+      duration: 时长带/T2
+      mod: 方向
+      why: >-
+        同 rent-scale，作用在过路费上：只改收费、不改租金，等于让别人替你养路。
+        不是变种——与 rent-scale 同 (verb, window, target, mod)、只差 locus，
+        §8.3 第 5 条的逐字段相等不成立；但 §8 的 3D 轴（x 动词 / y 目标×窗口 / z mod）
+        看不见 locus，这一对在 3D 下同键，记为待裁（建议 y 轴加 locus）。
+
+- id: status-clock
+  name: 状态剩余
+  effects:
+    - verb: 改动量
+      window: W5
+      target: 本次触发者
+      op: 加
+      locus: 状态剩余
+      amount: 时长带/T1
+      duration: 立即
+      mod: 幅度
+      why: >-
+        修饰 amount 的时长带：给已在身上的状态加减剩余天数（在 T7.① 的倒计时窗口里结算），
+        不改状态本身。不是变种——verb 与 window 都与 status-add 不同。
+
+- id: dice-count
+  name: 骰子数
+  effects:
+    - verb: 改动量
+      window: T3
+      target: 自己
+      op: 减
+      locus: 骰子数
+      amount: 一级
+      duration: 时长带/T2
+      mod: 方向
+      why: >-
+        修饰 op 的正负：改的是「每回合掷几颗」（T4.① 的基数与全局加减），不是单颗点数。
+        不是变种——与 momentum 同动词但 window 与 locus 都不同；旧库那条「骰子 −1」
+        就是这条的负向，已合并。
+
+- id: hand-limit
+  name: 手牌上限
+  effects:
+    - verb: 改动量
+      window: T3
+      target: 自己
+      op: 加
+      locus: 手牌上限
+      amount: 一张
+      duration: 永久
+      mod: 方向
+      why: >-
+        修饰 op 的正负：改容量，不改抽牌与弃牌的动作（生效点是 T1.③ 与一次 `抽牌`
+        条目的开头）。不是变种——与 dice-count 差 locus 与 duration。
+
+- id: price-index
+  name: 物价
+  effects:
+    - verb: 改动量
+      window: W6
+      target: 全体座位
+      op: 乘
+      locus: 物价
+      amount: 强度带/T1
+      duration: 永久
+      mod: 幅度
+      why: >-
+        修饰 amount 的强度带：改的是全场金额的乘数，只在天界结算（W6）时生效。
+        不是变种——与 stock-value 差 locus、op 与 target。
+
+- id: stock-value
+  name: 证券市值
+  effects:
+    - verb: 改动量
+      window: W6
+      target: 全体座位
+      op: 乘
+      locus: 证券市值
+      amount: 强度带/T1
+      duration: 永久
+      mod: 方向
+      why: >-
+        修饰 op 的正负向：只动证券市值，不动现金（资产比较时才看得出来）。不是变种——
+        与 price-index 差 locus 与 op。
+
+# ── 神 ────────────────────────────────────────────────────────────────────────
+
+- id: deity-swap
+  name: 换神
+  effects:
+    - verb: 神降
+      window: W4
+      target: 一名对手
+      amount: 一名
+      duration: 时长带/T2
+      mod: 范围
+      why: >-
+        修饰槽位的范围：自己的人物槽 / 对手的人物槽 / 一次转移的两端（旧库的附身、
+        送走、转移是同一条的三个 target，已合并）。不是变种——库里没有第二条神降；
+        同类不叠加取最高一条由 §3.2 的前置管，不在这里。
+
+# ── 牌 ────────────────────────────────────────────────────────────────────────
+
+- id: card-draw
+  name: 抽卡
+  effects:
+    - verb: 抽卡
+      window: W1
+      target: 自己
+      amount: 一张
+      duration: 立即
+      why: >-
+        基线节点（mod 缺省）：从牌堆顶按序取。牌堆空 → 弃牌堆里**有入池资格**的牌洗回
+        后重试 → 仍空则本次取 0 张——这是 §3.2 抽牌 的降级路径，不在这里写。
+
+    - verb: 抽卡
+      window: W1
+      target: 自己
+      amount: 一张
+      duration: 立即
+      mod: 牌源去向
+      refs:
+        - to: "#e1"
+          rel: 变种
+      why: >-
+        修饰 source：牌堆 → 对手手牌 / 弃牌堆。这两个源只是同一修饰的两个取值，不拆成
+        两条（拆了就是两条只差取值、在 3D 下同键的副本）。与 #e1 只差 mod，故连变种边；
+        旧库的「拾取」「回收」都落在这条上。
+
+- id: card-discard
+  name: 弃卡
+  effects:
+    - verb: 弃卡
+      window: W1
+      target: 本次触发者
+      amount: 一张
+      duration: 立即
+      mod: 牌源去向
+      why: >-
+        修饰 sink：手牌 → 弃牌堆（不是移出游戏）。不是变种——与 card-draw 的 verb 不同。
+
+- id: card-draw-discard
+  name: 抽卡·弃
+  effects:
+    - verb: 抽卡
+      window: W1
+      target: 自己
+      amount: 一张
+      duration: 立即
+      why: >-
+        基线节点（mod 缺省）：本组的第一半——先抽。
+
+    - verb: 弃卡
+      window: W1
+      target: 自己
+      amount: 一张
+      duration: 立即
+      mod: 频次
+      refs:
+        - to: "#e1"
+          rel: 组件
+      why: >-
+        修饰频次：同一次窗口里做两次牌的动作（抽一次、弃一次），净手牌不变、换的是牌的
+        质量。本条由 #e1 组合而成，故连组件边（边不表达先后，先后归 K1–K5）。不是变种——
+        与 #e1 的 verb 不同；与同库 card-discard 只差 mod，但那是跨组，按 §8.3 不连边。
