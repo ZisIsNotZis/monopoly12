@@ -181,11 +181,11 @@ M1 → wave → 要素（一个要素 = 一次 dispatch）→ 面（该要素适
 
 ## NOW
 
-- Phase: W0
-- Current: W6a 地图骨架（W0–W5 已完成并验收：12 份 L1 guideline 已入库）
-- Next ready: W1（3 路并行：design / world 骨架 / PRODUCT §0）
-- Blocked: 无
-- Last done: W0.1 工具改指向 + W0.3 旧路线消费（已提交）
+- Phase: **M1 待用户验收**（W0–W13 全部完成）
+- Current: 全链交付；六个检查器（effects / schema / links / names / maps / distance）全绿
+- Next ready: M1 通过后的发布（`README.md` 首屏 + 仓库描述 + Bilibili 两条渠道）
+- Blocked: 用户判定
+- Last done: W1e world Lore 表、W2e engine 模式增量包与共享胜利、W3m 成就派生 + IMPLEMENTATION §6
 
 ## 路线修订
 
