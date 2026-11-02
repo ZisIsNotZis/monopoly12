@@ -45,7 +45,7 @@ README.md           # 公开首屏（待写）
 - **当前阶段：全量设计**；不切 v1/vN，不写代码；切片/实现见 `ROADMAP.md` 的 Deferred。
 - **新文档用语义名**，不加 `0_`、`3_`、`5_` 之类前缀。
 - **一条事实一个家**：实体事实在 `REQUIREMENT/` 的 YAML/条目；规则在 `REQUIREMENT/engine.md`；体验在 `PRODUCT.md`；流程在 `USECASE.md`；实现细节在 `IMPLEMENTATION.md`。
-- **明确不做的事写在 `ROADMAP.md` 的“明确不做”**，不要只在对话里说过。覆盖矩阵里标 `rejected` 的项必须能指到那段。
+- **明确不做的事写在 `ROADMAP.md` 的“Out”**，不要只在对话里说过。覆盖矩阵里标 `rejected` 的项必须能指到那段。
 - **待写文档/章节在 `INDEX.md` 标 `待补/待建`**，不写空模板；写的时候替换状态。
 - 移动文件时同步更新：文档内相对链接、`tools/` 里的 `docs/REQUIREMENT/` 路径、`tools/generated/review-brief.md`。
 - 这是 fan、非商业、LGPL、单页、本地派对项目：不引入发行/商店/广告/运营/在线后端/发布周期；3D/本地化/全语音/完整 OST 是 Deferred，不是 out；基础 SFX/氛围/角色 voice identity 是设计地板。触达只有 GitHub + Bilibili。
