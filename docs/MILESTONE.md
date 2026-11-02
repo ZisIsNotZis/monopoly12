@@ -12,7 +12,7 @@
 
 - 交付：`PROBLEM` / `GOAL` / `REQUIREMENT/*` / `USECASE` / `PRODUCT` / `IMPLEMENTATION` 可读完整。
 - 验收：用户通读一次，只在这个点看。M1 前不问、不报、不检查。
-- 之后：才谈 v1 / 实现 / 发布。
+- 之后：才谈 v1 / 实现 / 发布。发布时才写 `README.md` 首屏（从 META 事实 / GOAL / `IMPLEMENTATION` 取事实），并更新仓库描述与 Bilibili 两条渠道。
 
 ## 两道结构：拆分树与合并树
 
