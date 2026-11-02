@@ -1,0 +1,169 @@
+# 地图（`kind: map`）记录清单；本轮 W6a 只写骨架 3 条（W6b 分批补齐余下 12 席）。
+# schema 的家：`content-rules.md` §3.1（字段字典）/ §3.2（「地图」行白名单）；
+# 五带几何的家：`world.md` §2.1（切点与四条性质）；本类 guideline：`content/maps.md`。
+#
+# 字段清单（记录级键 → 家）：
+#   id / kind / slot / name / tier / tags / relations   → content-rules.md §3.1 各行；席位名式 §4.1「地图位」
+#   canon.带 / canon.faction / canon.bio / canon.name_reason
+#                                                      → §3.1 各行；取值域 world.md §2.1（五带）/ §3.2（九势力）/ §4.2（构词式）
+#   rule.verbs / rule.timing / rule.effects            → §3.1 各行；动词 engine.md §3.2 与 §3.4；效果字面量 content-rules.md §8.2
+#   refs                                               → `content/effects.yaml` 的组名（逐字命中，tools/check_effects.py 的输入）
+#   board.*                                            → 字段字典尚无此行，本类几何的唯一家（见下方「待上游裁决」①）；
+#                                                        其中 初始局面{起始格, 现金, 手牌, 载具, 朝向}
+#   presentation.* / charm.story / provenance.*        → §3.1 各行；charm 五格的形状见 world.md §5.1，地名见 §4.2–§4.3
+#
+# 数量计划：库存目标 15 = 每档 3 席 × 五档（content-rules.md §4.1「地图位」= design.md §1.7 的席位翻译）。
+#   已占 3 席（本轮）：map/T1/1 old-flat、map/T2/1 high-terrace、map/T5/1 broken-shoal。
+#   待补 12 席：T1 → map/T1/2、map/T1/3
+#               T2 → map/T2/2、map/T2/3
+#               T3 → map/T3/1、map/T3/2、map/T3/3
+#               T4 → map/T4/1、map/T4/2、map/T4/3
+#               T5 → map/T5/2、map/T5/3
+#   补齐由 W6b 分批派，一批 6–8 张。
+#
+# 待上游裁决：
+#   ① content-rules.md §3.1 的字段字典没有地图几何（尺寸 / 锚点 / max_r / 切点 / 带 / 带格数 /
+#      签名 / 签名档 / 首圈 / 预置 / 初始局面）这一组字段；`board:` 因此是地图条目唯一的几何家，
+#      等 §3.1 登记（tools/check_maps.py 现按「待登记字段组」校验它）。
+#   ② engine.md §5.1 的窗口是结算窗口，开局摆盘不是结算：静态图的 `rule.timing` 借用
+#      lists.yaml trigger 轴已登记的取值「开局」，等时机表加一行。
+#   ③ content/maps.md「初始局面槽」要的五件里，`起始格` 已进 schema（地图几何组的一部分），
+#      等 §3.1 登记。`锚点` 是几何上的「内」，起始位置是开局站位，两个事实不合并。
+
+- id: old-flat
+  kind: map
+  slot: map/T1/1
+  name: 旧原
+  tier: T1
+  canon:
+    带: 原点带
+    faction: 地契行会
+    bio: 开盘时有人把整片地摊平成一条不拐弯的长街，说这样谁也不会走错；于是这条街上每一块地都被人按门牌记住了。
+    name_reason: 「〔形貌〕旧 + 〔地形后缀〕原」——摊平过的老地，形貌只剩旧，后缀取原。
+  rule:
+    verbs: []
+    timing: 开局
+    effects: []
+  refs: []
+  board:
+    尺寸: {列: 7, 行: 7}
+    锚点: [3, 3]
+    max_r: 6
+    切点: []
+    带: [原点带]
+    带格数: [49]
+    签名: "初始局面：开局就把七格长街笔直摆好，街两头各留一片无主地，第一圈谁也绕不开同一条街。"
+    签名档: T1
+    首圈: 第一圈玩家会看到一条不拐弯的街和街尾两块无主地，方向几乎不用选。
+    预置:
+      - {kind: road, 块: 笔直长街, 数量: 4, 档: T1, 待绑定: true}
+      - {kind: ground, 块: 街边无主空地, 数量: 3, 档: T1, 待绑定: true}
+      - {kind: site, 块: 街口土地庙, 数量: 1, 档: T1, 待绑定: true}
+    初始局面: {起始格: [0, 3], 现金: 价格带/T1, 手牌: 2, 载具: 无, 朝向: 东}
+  presentation:
+    silhouette: map-old-flat-silhouette
+    palette: 暖纸
+  charm:
+    story: 这张图上一处都不会变；值得再看一眼的是，正因为它不变，街尾那两块地早晚被谁登记走这件事才变得可数。
+  provenance:
+    origin: 母题取自原点带「只要一直走，总能买到地」的信条；写法照 content/maps.md 的整图一带骨架与 world.md §2.2 的暖纸母题。
+    references: ["原点带/地契行会/一条没人收租的长街"]
+    status: draft
+
+- id: high-terrace
+  kind: map
+  slot: map/T2/1
+  name: 高台
+  tier: T2
+  canon:
+    带: 市镇带
+    faction: 账房
+    bio: 全镇架在一层台地上，上台只有一条道，道口那块地被账房连着台阶一起买下；从此每个人上楼都替房东付了一次钱。
+    name_reason: 「〔形貌〕高 + 〔地形后缀〕台」——整镇架在高出街面的一层台上，形貌取高，后缀取台。
+  rule:
+    verbs: [改动量]
+    timing: W6
+    effects:
+      - verb: 改动量
+        window: W6
+        target: 地块群
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T2
+        duration: 本回合
+        mod: 幅度
+  refs:
+    - {target: 过路费倍率, mod: 4}
+  board:
+    尺寸: {列: 8, 行: 6}
+    锚点: [3, 2]
+    max_r: 7
+    切点: []
+    带: [市镇带]
+    带格数: [48]
+    签名: "经济：每逢天界，全镇的过路费按同一片区的倍率重算一遍，被压到最低那一档的门口这一轮停收。"
+    签名档: T2
+    首圈: 第一圈玩家就会在上台道口付一次过路费，并在日志里看见这一轮的数目是按片区倍率重算过的。
+    预置:
+      - {kind: road, 块: 上台道, 数量: 3, 档: T2, 待绑定: true}
+      - {kind: ground, 块: 台口地基, 数量: 2, 档: T2, 待绑定: true}
+      - {kind: site, 块: 收费亭, 数量: 1, 档: T1, 待绑定: true}
+      - {kind: building, 块: 台边铺面, 数量: 2, 档: T1, 待绑定: true}
+    初始局面: {起始格: [3, 1], 现金: 价格带/T2, 手牌: 3, 载具: 无, 朝向: 南}
+  presentation:
+    silhouette: map-high-terrace-silhouette
+    palette: 珐琅
+  charm:
+    story: 值得再看一眼的是那块连着台阶一起卖掉的地——每次有人算完这条路的回报，都得先确认自己站在台阶哪一头。
+  provenance:
+    origin: 母题取自市镇带「它是否在赌别人必须经过我这里」的判定问句；倍率写法照 effects.yaml 的 toll-scale 组，节奏落在 W6 天界那一拍。
+    references: ["市镇带/账房/上台只有一条道"]
+    status: draft
+
+- id: broken-shoal
+  kind: map
+  slot: map/T5/1
+  name: 断滩
+  tier: T5
+  canon:
+    带: 边缘带
+    faction: 边陲拓荒者
+    bio: 内环还有水，外环已经被写成虚空，只剩两处过口；拓荒者把它们当道闸收摊位费，合起来时把站在闸上的人推到旁边的格上。
+    name_reason: 「〔形貌〕断 + 〔地形后缀〕滩」——水退之后断成两截的滩地，形貌取断，后缀取滩。
+  rule:
+    verbs: [换块]
+    timing: W6
+    effects:
+      - verb: 换块
+        window: W6
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 频次
+  refs:
+    - {target: 换块, mod: 6}
+  board:
+    尺寸: {列: 9, 行: 9}
+    锚点: [4, 4]
+    max_r: 8
+    切点: [4]
+    带: [潮汐带, 边缘带]
+    带格数: [25, 56]
+    签名: "时间：每逢天界，外环那两处过口在空路与虚空之间互换一格；换的那一刻格上若站着人，先送到最近的可通行格再换。"
+    签名档: T5
+    首圈: 第一圈玩家从内环往外走时就会看到过口被换掉一格，并且发现自己被送到旁边的格上。
+    预置:
+      - {kind: road, 块: 开合过口, 数量: 2, 档: T5, 待绑定: true}
+      - {kind: ground, 块: 残契空地, 数量: 3, 档: T4, 待绑定: true}
+      - {kind: site, 块: 边陲补给点, 数量: 1, 档: T3, 待绑定: true}
+      - {kind: event, 块: 遗迹塌陷, 数量: 1, 档: T4, 待绑定: true}
+    初始局面: {起始格: [2, 4], 现金: 价格带/T5, 手牌: 4, 载具: 无, 朝向: 西}
+  presentation:
+    silhouette: map-broken-shoal-silhouette
+    palette: 黑曜石
+  charm:
+    story: 值得再看一眼的是那两处过口——它们既是唯一的出口，也是每天都会消失一次的东西，抢先记住它的人下一轮依旧不敢押满。
+  provenance:
+    origin: 母题取自边缘带「越没人管越靠外」的落地规则与 §2.2 的黑曜石母题；周期改写挪到 W6 那一拍，处置出口照 content/maps.md F4 三件齐全。
+    references: ["边缘带/边陲拓荒者/过口每天开一半"]
+    status: draft
