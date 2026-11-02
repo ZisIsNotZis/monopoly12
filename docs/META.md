@@ -293,7 +293,22 @@
 - 没有重复/孤儿/悬空引用；
 - 才谈 v1 切片、实现、测试、发布。
 
-## 9. 并行规则
+## 9. 管理模型
+
+只有两类角色，**没有 reviewer，没有 review 流程**：
+
+- **Manager**：不做设计。负责拆 element、依赖、顺序、并行、分配、合并、契约验收、汇报。
+- **Worker**：只做一个 design element。不 batch、不兼类型、不兼管理、不评审别人的东西。
+
+规则：
+
+- 一个 worker 只做一个 element；一个 element 只由一个 worker 写。
+- Manager 可以管很多 element，但一个字都不写。
+- 没有一人多角色：manager 不设计，worker 不管理。
+- 没有独立 reviewer；manager 在收 element 时只做契约验收：home/字段/依赖/唯一性/是否只做了自己。这是合并工作，不是 review 阶段。
+- 同一个 canonical 文件同一时间只能一个 writer。
+
+## 10. 并行规则
 
 **可并行：**
 
@@ -308,24 +323,24 @@
 - T5 世界语气 与 T11 地图正文（地图依赖世界）。
 - T7 经济 band 与 T10/T12 费用（卡/建筑依赖经济）。
 - 未过 W0 骨架就写正文。
-- 一个 writer 同时改角色 + 卡 + 地图。
+- 一个 worker 同时改角色 + 卡 + 地图（worker 只做一个 element）。
 
 **规则：**
 
-- 一个类型一个 owner；一个文件一个 writer。
+- 一个 element 一个 worker；一个 canonical 文件同一时间一个 writer；manager 不写。
 - 跨类型只引用 ID，不复制事实。
 - 并行不是“多人同时写一个文档”，是“不同文档同时推进”。
 
-## 10. 旧信息怎么消费
+## 11. 旧信息怎么消费
 
 - `migrating/` 是旧笔记，不是规范，不是迁移系统。
 - 按 W0–W6 正常写 canonical；写到哪类，读对应旧文件。
 - 旧信息被吸收后，删掉旧文件里已消费的部分；未消费的留着。
 - 旧文件空了才删；git 历史保留。
 - 删除/丢弃必须有理由；不能静默丢。
-- 不建 `MIGRATION.md`、不建 YAML 台账、不设 dedicated worker。
+- 不建 `MIGRATION.md`、不建 YAML 台账、不设迁移专用 worker；只有 manager/worker 设计模型。
 
-## 11. 唯一性
+## 12. 唯一性
 
 - `type:id` 唯一；同类型 `name` 唯一。
 - 每个角色/地图/设施有 `role slot`，不能两个占同一个主角色位。
@@ -334,7 +349,7 @@
 - `charm profile` 不要求唯一，但主要角色/地图不能五层全撞。
 - 3D 距离只做 W5 机械复查，不替代设计判断。
 
-## 12. Out / Prod / Quality
+## 13. Out / Prod / Quality
 
 ### Out（不在游戏内）
 
