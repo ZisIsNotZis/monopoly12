@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate refs (targets, mod domains, axis coordinates) and print backlinks.
+"""Validate refs (targets, mod domains, axis coordinates), dedup keys, and print backlinks.
 
 Two shapes carry `rule.effects` (content-rules.md §1.2):
 
@@ -9,6 +9,10 @@ Two shapes carry `rule.effects` (content-rules.md §1.2):
 
 两种形状都遍历：`effect_units()` 把每个 `rule.effects` 容器摊成一个单元，取值域 /
 `refs` 图 / `mod` 越域逐单元跑，报错带地址与版本键。版本层因此不再漏检。
+
+判重键（`rule.axes`）走 §3.5 的**内容坐标**：`(轴坐标元组, refs 组类)`，带版本种类在
+实体层取 `(各版轴坐标按 version 升序的序列, 实体的 refs 组类)`。旧的「同档三元组唯一」
+已废：它的键空间是常数（≤ 3^n 个格子），卡每档 20+ 席永远装不下。
 """
 from collections import Counter
 
@@ -263,19 +267,21 @@ def cycle_errors(unit, j):
 def check_axes(units):
     """rule.axes 的形状、取值域与判重（§3.5）。
 
-    判重按记录形状分两种口径（§3.5 的判定顺序，先看 `versions` 再比）：
+    判重键 = §3.5 的**内容坐标**：`(轴坐标元组, refs 组类)`，组类 = `refs[].target`
+    去重排序后的元组（空 refs = 空元组）。按记录形状分两种口径：
 
-    - 扁平记录：同 kind 同 tier 的三元组不许重复；
-    - 带 `versions:` 的记录（§1.2 的角色）：比**版本坐标签名**——同 kind 同 tier 的
-      **不同实体**，其各版 `rule.axes` 按 version 升序拼成的序列不许完全相同；同一
-      实体的三版之间不比。
+    - 扁平记录：同 kind 同 tier 内内容坐标不许重复；
+    - 带 `versions:` 的记录（§1.2 的角色）：同 kind 同 tier 的**不同实体**，其
+      `(各版轴坐标按 version 升序的序列, 实体 refs 组类)` 不许完全相同；同一实体的
+      三版之间不比（差由 `content/characters.md` 的轴步进管）。
 
-    为什么角色不逐版比三元组：一档 5 实体 ×3 版 = 15 条版本记录，三轴 A/B 的三元组
-    只有 8 个，逐版判重数学上不可满足。
+    键空间为什么够用：轴坐标一侧 ≤ 3^n，组类一侧 ≤ 2^G（G = effects.yaml 的组数），
+    保守下界 3^n × (1+G) 随 G 线性增长；卡 T3 的 83 席在 27 × 34 = 918 之内。
+    旧口径「同档三元组唯一」的键空间是常数，卡写到第 13 张必撞，故废弃。
     """
     bad, missing = [], 0
-    flat_seen = {}      # (kind, tier, tuple(axes)) -> (addr, name)
-    versioned = {}      # id(row) -> {row, parts: [(version, axes)], valid}
+    flat_seen = {}      # (kind, tier, axes, 组类) -> {addr, name, axes, cls}
+    versioned = {}      # id(row) -> {row, parts: [(version, axes)], cls, valid}
     for unit in units:
         r, axes = unit["row"], unit["axes"]
         kind, tier = r.get("kind"), r.get("tier")
@@ -286,7 +292,7 @@ def check_axes(units):
         slot = None
         if r.get("versions"):
             slot = versioned.setdefault(
-                id(r), {"row": r, "parts": [], "valid": True})
+                id(r), {"row": r, "parts": [], "cls": group_class(r), "valid": True})
         if axes is None:
             missing += 1
             if slot is not None:
@@ -308,31 +314,59 @@ def check_axes(units):
         if slot is not None:            # 带版本：先收进本实体的签名，跨实体才比
             slot["parts"].append((unit["ver"], tuple(axes)))
             continue
-        key = (kind, tier, tuple(axes))
+        cls = group_class(r)
+        key = (kind, tier, tuple(axes), cls)
         owner = flat_seen.get(key)
         if owner is None:
-            flat_seen[key] = (unit["addr"], r.get("name"))
-        elif owner[1] != r.get("name"):      # 不同实体才比
-            bad.append(f"{loc(unit)} 与「{owner[1]} {owner[0]}」的轴坐标 {axes} 相同"
-                       f"（§3.5：同 kind 同 tier 的三元组不许重复）")
+            flat_seen[key] = {"addr": unit["addr"], "name": r.get("name"),
+                              "axes": tuple(axes), "cls": cls}
+        elif owner["name"] != r.get("name"):      # 不同实体才比
+            same = []
+            if owner["axes"] == tuple(axes):
+                same.append(f"轴坐标 {show_axes(axes)}")
+            if owner["cls"] == cls:
+                same.append(f"refs 组类 {show_class(cls)}")
+            bad.append(f"{loc(unit)} 与「{owner['name']} {owner['addr']}」内容坐标相同"
+                       f"（撞在分量：{'、'.join(same)}）"
+                       f"（§3.5：同 kind 同 tier 的内容坐标不许重复）")
 
     # 带版本种类：按实体签名判重（同一实体的三版之间不比）
-    sig_seen = {}       # (kind, tier, signature) -> (addr, name)
+    sig_seen = {}       # (kind, tier, 版本序列, 组类) -> {addr, name, sig, cls}
     for entry in versioned.values():
         if not entry["valid"]:          # 形状 / 缺填已报，签名不完整就不比
             continue
         r = entry["row"]
         sig = tuple(sorted(entry["parts"]))
-        key = (r.get("kind"), r.get("tier"), sig)
+        cls = entry["cls"]
+        key = (r.get("kind"), r.get("tier"), sig, cls)
         owner = sig_seen.get(key)
         if owner is None:
-            sig_seen[key] = (addr(r), r.get("name"))
-        elif owner[1] != r.get("name"):
-            shown = " / ".join(f"{v} {''.join(a)}" for v, a in sig)
-            bad.append(f"{addr(r)}「{r.get('name')}」的版本坐标签名 {shown} 与"
-                       f"「{owner[1]} {owner[0]}」完全相同"
-                       f"（§3.5：同 kind 同 tier 的不同实体不许同签名）")
+            sig_seen[key] = {"addr": addr(r), "name": r.get("name"),
+                             "sig": dict(sig), "cls": cls}
+        elif owner["name"] != r.get("name"):
+            same = [f"{v} 的轴坐标 {show_axes(a)}" for v, a in sig
+                    if owner["sig"].get(v) == a]
+            if owner["cls"] == cls:
+                same.insert(0, f"refs 组类 {show_class(cls)}")
+            bad.append(f"{addr(r)}「{r.get('name')}」与「{owner['name']} {owner['addr']}」"
+                       f"内容坐标相同（撞在分量：{'、'.join(same)}）"
+                       f"（§3.5：同 kind 同 tier 的不同实体不许同内容坐标）")
     return bad, missing
+
+
+def group_class(r):
+    """`refs` 组类：`refs[].target` 去重排序（§3.5）；空 refs = 空元组。"""
+    refs = r.get("refs") or []
+    return tuple(sorted({x.get("target") for x in refs
+                         if isinstance(x, dict) and x.get("target")}))
+
+
+def show_class(cls):
+    return "(" + "、".join(cls) + ")" if cls else "()"
+
+
+def show_axes(axes):
+    return "".join(axes) if isinstance(axes, (list, tuple)) else repr(axes)
 
 
 def axis_units(rows):
