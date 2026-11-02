@@ -10,24 +10,24 @@
 
 | 节点 | depends | 可并行 | 串行 |
 |---|---|---|---|
-| P0 | 无 | 无 | 全部 |
-| P1 | P0 | ENGINE / DESIGN / WORLD 骨架 | PROBLEM → GOAL；之后 → CONTENT-RULES → BALANCE band / CARDS-RULES / EFFECTS |
-| P2 | P1 | Places / Roads / Grounds（Maps 骨架后） | Maps 先出骨架 |
-| P3 | P1.BALANCE + P2 | Characters / Buildings / Cards | 经济 band 先稳 |
-| P4 | P2 + P3 | Events / Divination / Gods+Status+Vehicles | 舞台/主体 skeleton 先稳 |
-| P5 | P1 + P2–P4 skeleton | Modes / Narrative / Runtime / Postgame / Meta / UGC / Persistence / Packaging | Boot → Shell → Setup |
-| P6 | P1–P5 | Balance values 可先于 Integration | Integration 在全部之后 |
-| P7 | P6 | 无 | 全部 |
+| W0 | 无 | 无 | 全部 |
+| W1 | W0 | ENGINE / DESIGN / WORLD 骨架 | PROBLEM → GOAL；之后 → CONTENT-RULES → BALANCE band / CARDS-RULES / EFFECTS |
+| W2 | W1 | Places / Roads / Grounds（Maps 骨架后） | Maps 先出骨架 |
+| W3 | W1.BALANCE + W2 | Characters / Buildings / Cards | 经济 band 先稳 |
+| W4 | W2 + W3 | Events / Divination / Gods+Status+Vehicles | 舞台/主体 skeleton 先稳 |
+| W5 | W1 + W2–W4 skeleton | Modes / Narrative / Runtime / Postgame / Meta / UGC / Persistence / Packaging | Boot → Shell → Setup |
+| W6 | W1–W5 | Balance values 可先于 Integration | Integration 在全部之后 |
+| W7 | W6 | 无 | 全部 |
 
 
 - [ ] **L0 Meta Manager** — 不设计；维护 META/依赖/phase gate/唯一性
-  - [ ] **P0 契约阶段** — Meta Manager · dep: 无 · serial
+  - [ ] **W0 契约阶段** — Meta Manager · dep: 无 · serial
     - [ ] M: META 信息类型/家/依赖/唯一键
     - [ ] M: 全元素 ID/name/role slot/effect signature 骨架
     - [ ] M: 依赖图/phase gate
     - [ ] M: 并行/唯一性/旧笔记消费规则
-  - [ ] **P1 根基阶段** — Phase Manager（不设计） · dep: P0 · serial: PROBLEM→GOAL · ∥: ENGINE/DESIGN/WORLD · → CONTENT-RULES · ∥: BALANCE/CARDS/EFFECTS
-    - [ ] **Foundation Domain Manager** — 不设计
+  - [ ] **W1 根基阶段** — Phase Manager（不设计） · dep: W0 · serial: PROBLEM→GOAL · ∥: ENGINE/DESIGN/WORLD · → CONTENT-RULES · ∥: BALANCE/CARDS/EFFECTS
+    - [ ] **Foundation Domain Manager（T1–T9）** — 不设计
       - [ ] W: PROBLEM 问题/受众/承诺/动机
       - [ ] W: GOAL 产品形状/优先级/边界/Out
       - [ ] W: ENGINE 状态机/动词/时机/结算
@@ -37,8 +37,8 @@
       - [ ] W: BALANCE 经济/力量带/费用/克制/公平
       - [ ] W: CARDS-RULES 卡牌系统/合成/响应
       - [ ] W: EFFECTS/LISTS 效果库/列表权重
-  - [ ] **P2 舞台阶段** — Phase Manager（不设计） · dep: P1 · serial: Maps 骨架 · ∥: Places/Roads/Grounds
-    - [ ] **Maps Domain Manager** — 不设计
+  - [ ] **W2 舞台阶段** — Phase Manager（不设计） · dep: W1 · serial: Maps 骨架 · ∥: Places/Roads/Grounds
+    - [ ] **Maps Domain Manager（K4）** — 不设计 · dep: W1.WORLD/CONTENT/BALANCE · ∥: Places/Roads/Grounds
       - [ ] W: MAP 大平原
       - [ ] W: MAP 十字街
       - [ ] W: MAP 环形小镇
@@ -54,7 +54,7 @@
       - [ ] W: MAP 火山古迹
       - [ ] W: MAP 巨构遗迹
       - [ ] W: MAP 虚空边陲
-    - [ ] **Places Domain Manager** — 不设计
+    - [ ] **Places Domain Manager（K7）** — 不设计 · dep: Maps 骨架 · ∥: Roads/Grounds
       - [ ] W: PLACE 银行
       - [ ] W: PLACE 商店
       - [ ] W: PLACE 乐透
@@ -82,7 +82,7 @@
       - [ ] W: PLACE 命运交易所
       - [ ] W: PLACE 地下拳场
       - [ ] W: PLACE 许愿井
-    - [ ] **Roads Domain Manager** — 不设计
+    - [ ] **Roads Domain Manager（K6）** — 不设计
       - [ ] W: ROAD 路障
       - [ ] W: ROAD 香蕉皮
       - [ ] W: ROAD 果冻
@@ -121,7 +121,7 @@
       - [ ] W: ROAD 传送门
       - [ ] W: ROAD 情报站
       - [ ] W: ROAD 关卡
-    - [ ] **Grounds Domain Manager** — 不设计
+    - [ ] **Grounds Domain Manager（K8）** — 不设计
       - [ ] W: GROUND 金矿
       - [ ] W: GROUND 泉眼
       - [ ] W: GROUND 沃土
@@ -147,8 +147,8 @@
       - [ ] W: GROUND 天灾
       - [ ] W: GROUND 契约
       - [ ] W: GROUND 透支
-  - [ ] **P3 主体阶段** — Phase Manager（不设计） · dep: P1.BALANCE + P2 · ∥: Characters/Buildings/Cards
-    - [ ] **Characters Domain Manager** — 不设计
+  - [ ] **W3 主体阶段** — Phase Manager（不设计） · dep: W1.BALANCE + W2 · ∥: Characters/Buildings/Cards
+    - [ ] **Characters Domain Manager（K2）** — 不设计 · dep: W1.WORLD/CONTENT/BALANCE + W2 · ∥: Buildings/Cards
       - [ ] W: CHAR 孙小美
       - [ ] W: CHAR 阿土伯
       - [ ] W: CHAR 钱夫人
@@ -174,7 +174,7 @@
       - [ ] W: CHAR 小熊
       - [ ] W: CHAR 圆圆
       - [ ] W: CHAR 零
-    - [ ] **Buildings Domain Manager** — 不设计
+    - [ ] **Buildings Domain Manager（K5）** — 不设计 · dep: W1.BALANCE + W2 · ∥: Characters/Cards
       - [ ] W: BUILD 小房屋
       - [ ] W: BUILD 平房
       - [ ] W: BUILD 大民居
@@ -221,7 +221,7 @@
       - [ ] W: BUILD 火箭基地
       - [ ] W: BUILD 末日堡垒
       - [ ] W: BUILD 赌城
-    - [ ] **Cards Domain Manager** — 不设计
+    - [ ] **Cards Domain Manager（K3）** — 不设计 · dep: W1.BALANCE + W2 · ∥: Characters/Buildings
       - [ ] W: CARD 路障
       - [ ] W: CARD 香蕉皮
       - [ ] W: CARD 果冻墙
@@ -325,8 +325,8 @@
       - [ ] W: CARD 折返卡
       - [ ] W: CARD 换位链
       - [ ] W: CARD 预判卡
-  - [ ] **P4 事件/超自然阶段** — Phase Manager（不设计） · dep: P2 + P3 · ∥: Events/Divination/Gods+Status+Vehicles
-    - [ ] **Events Domain Manager** — 不设计
+  - [ ] **W4 事件/超自然阶段** — Phase Manager（不设计） · dep: W2 + W3 · ∥: Events/Divination/Gods+Status+Vehicles
+    - [ ] **Events Domain Manager（K9/K10）** — 不设计 · dep: W2+W3 · ∥: Divination/Gods-Status-Vehicles
       - [ ] W: EVENT 医院
       - [ ] W: EVENT 监狱
       - [ ] W: EVENT 诊所
@@ -382,7 +382,7 @@
       - [ ] W: RANDOM 物价失控
       - [ ] W: RANDOM 物价暴跌
       - [ ] W: RANDOM 定时炸弹雨
-    - [ ] **Divination Domain Manager** — 不设计
+    - [ ] **Divination Domain Manager（K11）** — 不设计 · dep: W2+W3 · ∥: Events/Gods-Status-Vehicles
       - [ ] W: DIV-EFFECT 牌运：每个目标抽 1 张基础卡
       - [ ] W: DIV-EFFECT 破财：每个目标支付 5,000 × 物价指数，钱进银行
       - [ ] W: DIV-EFFECT 锁财：每个目标的全部现金转入存款
@@ -439,7 +439,7 @@
       - [ ] W: DIV-COND 今天掷出最大点数
       - [ ] W: DIV-COND 今天掷出最小点数
       - [ ] W: DIV-COND 总资产最多
-    - [ ] **Gods/Status/Vehicles Domain Manager** — 不设计
+    - [ ] **Gods/Status/Vehicles Domain Manager（K12/K13/K14）** — 不设计 · dep: W2+W3 · ∥: Events/Divination
       - [ ] W: GOD 财神
       - [ ] W: GOD 穷神
       - [ ] W: GOD 福神
@@ -489,15 +489,15 @@
       - [ ] W: VEHICLE 汽车
       - [ ] W: VEHICLE 碰碰车
       - [ ] W: VEHICLE 挖掘车
-  - [ ] **P5 体验/模式阶段** — Phase Manager（不设计） · dep: P1 + P2–P4 skeleton · serial: Boot→Shell→Setup · ∥: Modes/Narrative/Runtime/Postgame/Meta/UGC/Persistence/Packaging
-    - [ ] **Boot Domain Manager** — 不设计
+  - [ ] **W5 体验/模式阶段** — Phase Manager（不设计） · dep: W1 + W2–W4 skeleton · serial: Boot→Shell→Setup · ∥: Modes/Narrative/Runtime/Postgame/Meta/UGC/Persistence/Packaging
+    - [ ] **Boot Domain Manager（A1–A6）** — 不设计
       - [ ] W: A1 URL/首帧
       - [ ] W: A2 资源加载
       - [ ] W: A3 音频解锁
       - [ ] W: A4 首启/存档检测
       - [ ] W: A5 错误/不支持浏览器
       - [ ] W: A6 标题/Logo/fan 声明
-    - [ ] **Shell Domain Manager** — 不设计
+    - [ ] **Shell Domain Manager（B1–B9）** — 不设计 · dep: Boot
       - [ ] W: B1 标题画面
       - [ ] W: B2 主菜单
       - [ ] W: B3 玩家/座位入口
@@ -507,7 +507,7 @@
       - [ ] W: B7 退出/返回/保存确认
       - [ ] W: B8 语言/本地化
       - [ ] W: B9 首次启动引导
-    - [ ] **Setup Domain Manager** — 不设计
+    - [ ] **Setup Domain Manager（C1–C10）** — 不设计 · dep: Shell
       - [ ] W: C1 模式选择
       - [ ] W: C2 人数/队伍/座位
       - [ ] W: C3 AI 配置
@@ -518,7 +518,7 @@
       - [ ] W: C8 房规
       - [ ] W: C9 开始/返回/摘要
       - [ ] W: C10 继续/读档
-    - [ ] **Modes Domain Manager** — 不设计
+    - [ ] **Modes Domain Manager（D1–D13）** — 不设计 · ∥: Narrative/Runtime/Postgame/Meta/UGC/Persistence/Packaging
       - [ ] W: D1 本地热座
       - [ ] W: D2 单人对 AI
       - [ ] W: D3 战役/剧情
@@ -532,7 +532,7 @@
       - [ ] W: D11 观战/回放
       - [ ] W: D12 本地合作/团队
       - [ ] W: D13 本地加入/离开
-    - [ ] **Narrative Domain Manager** — 不设计
+    - [ ] **Narrative Domain Manager（E1–E10）** — 不设计 · ∥: Modes/Runtime/Postgame/Meta/UGC/Persistence/Packaging
       - [ ] W: E1 Prologue/开场视频
       - [ ] W: E2 标题演出/Attract mode
       - [ ] W: E3 角色介绍
@@ -543,7 +543,7 @@
       - [ ] W: E8 跳过/回看/字幕
       - [ ] W: E9 战役 briefing/目标
       - [ ] W: E10 结局/Epilogue
-    - [ ] **Runtime Domain Manager** — 不设计
+    - [ ] **Runtime Domain Manager（F1–F20）** — 不设计 · dep: Setup · ∥: Modes/Narrative/Postgame/Meta/UGC/Persistence/Packaging
       - [ ] W: F1 棋盘/UI
       - [ ] W: F2 回合/阶段
       - [ ] W: F3 骰子/移动/方向
@@ -564,7 +564,7 @@
       - [ ] W: F18 提示/图鉴链接
       - [ ] W: F19 回合节奏/计时
       - [ ] W: F20 速度/自动播放/跳过
-    - [ ] **Postgame Domain Manager** — 不设计
+    - [ ] **Postgame Domain Manager（G1–G10）** — 不设计 · dep: Runtime · ∥: Modes/Narrative/Meta/UGC/Persistence/Packaging
       - [ ] W: G1 结果/赢家
       - [ ] W: G2 统计/复盘
       - [ ] W: G3 奖励/解锁
@@ -575,7 +575,7 @@
       - [ ] W: G8 结局/Epilogue
       - [ ] W: G9 分享/导出
       - [ ] W: G10 继续战役
-    - [ ] **Meta Domain Manager** — 不设计
+    - [ ] **Meta Domain Manager（H1–H14）** — 不设计 · ∥: Modes/Narrative/Postgame/UGC/Persistence/Packaging
       - [ ] W: H1 成就
       - [ ] W: H2 解锁树
       - [ ] W: H3 收藏
@@ -590,7 +590,7 @@
       - [ ] W: H12 New Game+
       - [ ] W: H13 存档槽
       - [ ] W: H14 设置/档案持久化
-    - [ ] **UGC Domain Manager** — 不设计
+    - [ ] **UGC Domain Manager（I1–I10）** — 不设计 · ∥: Modes/Narrative/Postgame/Meta/Persistence/Packaging
       - [ ] W: I1 地图编辑器
       - [ ] W: I2 剧本/规则编辑器
       - [ ] W: I3 AI 脚本
@@ -601,7 +601,7 @@
       - [ ] W: I8 编辑器教学
       - [ ] W: I9 内容浏览器
       - [ ] W: I10 本地 mod 加载
-    - [ ] **Persistence Domain Manager** — 不设计
+    - [ ] **Persistence Domain Manager（J1–J13）** — 不设计 · ∥: Modes/Narrative/Postgame/Meta/UGC/Packaging
       - [ ] W: J1 存档/自动存档/多槽
       - [ ] W: J2 继续/刷新/关闭
       - [ ] W: J3 设置持久化
@@ -615,7 +615,7 @@
       - [ ] W: J11 兼容性
       - [ ] W: J12 本地诊断
       - [ ] W: J13 隐私/安全
-    - [ ] **Content supplements Domain Manager** — 不设计
+    - [ ] **Content supplements Domain Manager（K18–K24）** — 不设计
       - [ ] W: K18 UI 内容
       - [ ] W: K19 音频内容
       - [ ] W: K20 叙事内容
@@ -623,7 +623,7 @@
       - [ ] W: K22 成就/解锁/挑战内容
       - [ ] W: K23 编辑器/Mod 内容
       - [ ] W: K24 覆盖审计
-    - [ ] **Packaging Domain Manager** — 不设计
+    - [ ] **Packaging Domain Manager（L1–L7）** — 不设计 · dep: Runtime/Meta
       - [ ] W: L1 单文件/静态构建
       - [ ] W: L2 GitHub
       - [ ] W: L3 Bilibili 视频
@@ -631,15 +631,15 @@
       - [ ] W: L5 README
       - [ ] W: L6 离线
       - [ ] W: L7 PWA
-  - [ ] **P6 集成阶段** — Phase Manager（不设计） · dep: P1–P5 · Balance values 可先于 Integration · serial: Integration
-    - [ ] **Balance Domain Manager** — 不设计
+  - [ ] **W6 集成阶段** — Phase Manager（不设计） · dep: W1–W5 · Balance values 可先于 Integration · serial: Integration
+    - [ ] **Balance Domain Manager（T7/K24）** — 不设计
       - [ ] W: 费用/力量/克制/经济数值
     - [ ] **Integration Manager** — 不设计
       - [ ] M: name/role/effect signature 去重
       - [ ] M: charm/motif 去重
       - [ ] M: 跨域引用
       - [ ] M: 覆盖审计
-  - [ ] **P7 冻结阶段** — Meta Manager · dep: P6 · serial
+  - [ ] **W7 冻结阶段** — Meta Manager · dep: W6 · serial
     - [ ] M: 所有 element 有家
     - [ ] M: 无重复/孤儿/悬空
     - [ ] M: 才谈 v1/vN/实现
