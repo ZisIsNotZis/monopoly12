@@ -1,11 +1,13 @@
-# 卡：canonical 记录（字段字典 = content-rules.md §3；机制 = cards-rules.md；本批 45 张）
+# 卡：canonical 记录（字段字典 = content-rules.md §3；机制 = cards-rules.md；本批 70 张）
 #
-# ## 本批范围（W8-k2：补齐首批 + 追加第二批）
+# ## 本批范围（W8-k3：追加第三批）
 #
-# 45 张：T1 5 / T2 5 / T3 25 / T4 5 / T5 5。总目标 103，配额 T1 5 / T2 5 / T3 83 / T4 5 / T5 5。
-# 前 20 张 = W8-k1 首批：本轮只补三组条件字段（`charm.surface` / `charm.play` /
+# 70 张：T1 5 / T2 5 / T3 50 / T4 5 / T5 5。总目标 103，配额 T1 5 / T2 5 / T3 83 / T4 5 / T5 5。
+# 前 20 张 = W8-k1 首批：只补三组条件字段（`charm.surface` / `charm.play` /
 # `charm.story`、`presentation.*`、`tags`），效果 / 轴 / 引用 / 价格一字未动。
-# 后 25 张 = 本批新增（T3 20 / T4 2 / T5 3）。
+# 中 25 张 = W8-k2 第二批（T3 20 / T4 2 / T5 3）。
+# 后 25 张 = W8-k3 第三批（card/T3/26–50）：全部主动（`rule.timing: T3`，52 条效果字面量
+# 的 `window` 全为 `T3`），每张组合 2–3 个 effects.yaml 里已有 T3 字面量的组，不另造窗口。
 #
 # 每条记录写：`rule.axes`（卡的三轴，content/cards.md「设计轴」）、`refs`（效果组命中，
 # `mod` 为整数 z 坐标，content-rules.md §3.1.2）、`rule.timing`（主动 = T3；响应 = W1–W7
@@ -37,9 +39,11 @@
 #
 # ## 同档内容坐标（content-rules.md §3.5）
 #
-# 内容坐标 = (`rule.axes` 元组, `refs` 组类)。本批 45 张在同档内两两不同（`check_effects`
-# 判）。同一 `refs` 组在卡里出现多次时（改钱 / 改状态·加 / 改状态·加·区域 / 抽卡 / 改归属 /
-# 改状态·护身 / 换位 / 状态剩余 / 换块），靠两件事分开：
+# 内容坐标 = (`rule.axes` 元组, `refs` 组类)。本批 70 张在同档内两两不同（`check_effects`
+# 判）。第三批的组类都是 2–3 个组名的元组（如〔改归属、升级〕），与第一二批的单组类天然
+# 不同；同批内两两不同由选组合与 `refs[].mod` 逐组拉开。同一 `refs` 组在卡里出现多次时
+# （改钱 / 改状态·加 / 改状态·加·区域 / 抽卡 / 改归属 / 改状态·护身 / 换位 / 状态剩余 /
+# 换块 / 第三批的 12 个 T3 组），靠两件事分开：
 #   ① `refs[].mod`（z 坐标）逐条不同——否则 `distance.py` 判距离 0（§3.1.2）；
 #   ② 轴坐标不同，且差在可判的字段上：`op` 的正负（接风帖 vs 罚银单、削日签 vs 续命签）、
 #      `target` 的宽度（封街契「街道」vs 地契「一格」、对调符「一名对手」vs 换位符
@@ -49,10 +53,12 @@
 #
 # ## 本批已知缺口（后续批次处理，不是遗漏）
 #
-# 1. **响应卡占比高**：45 张里 `rule.timing` 落在 W1–W7 的 29 张。原因是效果库的组把窗口
-#    钉死在字面量里，可写主动（T3 窗口）的组只有 12 个，本批已把它们用尽；T3 的 83 席要
-#    继续加，得先给 effects.yaml 补 T3 窗口的组（反制类还要先补 cards-rules.md §4.4 的
-#    W0）。content/cards.md 轴2「响应卡不足一成」因此在本批达不到，记缺口不粉饰。
+# 1. **响应卡占比在库级仍高，但第三批已全部主动**：70 张里 `rule.timing` 落在 W1–W7 的
+#    29 张，全部来自前两批；第三批 25 张全部是主动卡（25/25 = 100%）。原因是效果库把
+#    窗口钉死在字面量里，可写主动（T3 窗口）的组只有 12 个，第三批已按 2–3 组组合把它们
+#    用满；T3 的 83 席要继续加，仍得先给 effects.yaml 补 T3 窗口的组（反制类还要先补
+#    cards-rules.md §4.4 的 W0）。content/cards.md 轴2「响应卡不足一成」在库级仍达不到，
+#    记缺口不粉饰。
 # 2. **T2 档没有 `价格带/T1` 的小牌**：balance.md §1.4 要求每档 ≥1 条，T2 的 5 席已被首批
 #    占满，改首批的价带不是本批范围；补法是下一批换一条首批记录的价带，或走结构变更。
 # 3. **同一效果组的多条记录**：同档同组 3 对——改钱（罚银单 / 接风帖，靠 `op` 正负）、
@@ -62,6 +68,12 @@
 #    T3 op 减）、改状态·加（T1 / T3）、换块（T3 进入块 / T4 咬人块 / T4 断路 / T5 事件块）。
 #    每对靠上表①②两项分开，读作同一机制的档位变体，不是换皮；若 §8.6 判定三裁为重复，
 #    合并方向是保留 `target` 最宽、档位最全的那一条。
+# 4. **第三批有两张 3 组组合**（置业契 = 改归属 + 升级 + 搬家；洁手匣 = 改状态·解除 +
+#    改状态·护身 + 手牌上限）：content/cards.md「槽位与数量」把单卡容量写成「效果 ≤2 条」，
+#    这两张按派单允许的 2–3 组组合各写了 3 条效果。保留理由：组合产生的是单效果做不到的
+#    局面（一条置办链 / 一次完整准备），不是把同一效果拆成三条；两张的组类、轴坐标、
+#    `refs[].mod` 都与同档其余记录不同。若日后收紧到 ≤2 条，这两张按「删尾一步」降成两张
+#    两效果卡，不合并成一张——合并会拿走那条链本身。
 
 
 - id: land-deed
@@ -1744,4 +1756,1172 @@
     name_reason: 〔物件名〕——一张埋下去的单子，能被「一张」量。
   provenance:
     origin: W8-k2 第二批，轴1 极 A（寄存到格上，结算推迟到 W4）/ 轴2 极 B（W4 移动结束）/ 轴3 极 A；效果组 换块（事件块那一支）。延迟结算 = S3（design.md §1.5）因此落终末 T5。
+    status: draft
+
+# ── W8-k3 第三批：T3 25 张（全部主动，2–3 组字面量组合）─────────────────────────
+
+- id: build-deed
+  kind: card
+  slot: card/T3/26
+  name: 认建契
+  tier: T3
+  rule:
+    axes: [B, A, A]
+    verbs: [登记, 升级]
+    timing: T3
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 升级
+        window: T3
+        target: 一块目标格
+        amount: 一级
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 改归属
+      mod: 8
+    - target: 升级
+      mod: 8
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：一张卡里先认下这一格再起一层，省掉两次出牌之间被别人截走的那一拍。
+  charm:
+    surface: 契纸下半截是地界，上半截压着一枚还没拆封的屋瓦印。
+    play: 别人刚腾空的格，你一次把地权和第一层一起拿下，下一回合就能收租。
+    story: 屋瓦印和地界印不在同一张版上，印匠说这是两套文书硬拼的一张。
+  presentation:
+    silhouette: 素材/剪/build-deed.svg
+    palette: 素材/色/build-deed
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名｜物件名〕——一张把地和楼一起认下的契，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 改归属 + 升级（两条效果，无 refs 边）。组合的理由：认地与起层必须落在同一格同一回合，单一效果只能做其中一步。
+    status: draft
+
+- id: price-deed
+  kind: card
+  slot: card/T3/27
+  name: 压价契
+  tier: T3
+  rule:
+    axes: [B, A, A]
+    verbs: [登记, 改动量]
+    timing: T3
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 改动量
+        window: T3
+        target: 一块目标格
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 改归属
+      mod: 9
+    - target: 降级
+      mod: 8
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：先认下这格再削掉楼上一层，买的是地、压的是楼上那层虚价，两件事落在同一个目标上。
+  charm:
+    surface: 契面一边是地界线，一边是一道向下的箭头，箭头尖压着一枚瓦片。
+    play: 对手的楼越高，你先认地再削一层，他的资产和你的成本当场对调。
+    story: 瓦片是从那栋楼揭的，契上却没写楼主的名字。
+  presentation:
+    silhouette: 素材/剪/price-deed.svg
+    palette: 素材/色/price-deed
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名｜物件名〕——一张认地顺带压价的契，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——要那一格上先有楼，降级才有对象；效果组 改归属 + 降级（两条效果，无 refs 边）。组合的理由：先易主再压价，两步之间对手来不及补一张护楼的牌。
+    status: draft
+
+- id: clear-deed
+  kind: card
+  slot: card/T3/28
+  name: 净宅契
+  tier: T3
+  rule:
+    axes: [B, A, A]
+    verbs: [登记, 拆房]
+    timing: T3
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 拆房
+        window: T3
+        target: 一块目标格
+        amount: 全部
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 改归属
+      mod: 10
+    - target: 拆房
+      mod: 8
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：认下这一格再把楼清掉，地归你、楼上那笔资产归银行，一步到位不留空档。
+  charm:
+    surface: 契纸边缘有一圈焦痕，中间的地界格里空着，像刚被清出来。
+    play: 它先把地写到你名下，再把楼推平，别人来不及在你认地之后补一张护楼的牌。
+    story: 焦痕的深浅和拆过几栋楼对得上，契上没记这些。
+  presentation:
+    silhouette: 素材/剪/clear-deed.svg
+    palette: 素材/色/clear-deed
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名｜物件名〕——一张认地并清宅的契，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——要那一格上先有楼可拆；效果组 改归属 + 拆房（两条效果，无 refs 边）。组合的理由：认地与拆房同落一格，单一效果只能拿地或只能拆楼。
+    status: draft
+
+- id: move-in-deed
+  kind: card
+  slot: card/T3/29
+  name: 迁户契
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [登记, 搬家]
+    timing: T3
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 搬家
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改归属
+      mod: 11
+    - target: 搬家
+      mod: 8
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：一张卡同时指定两处——认下一格，再把另一栋楼整栋搬进来，单一效果只能动其中一件。
+  charm:
+    surface: 契面左边一格空框，右边一栋楼的轮廓，中间一道虚线连着。
+    play: 你先认下一块空地，再把别处的楼搬过来，地权和楼在同一回合落到一处。
+    story: 虚线两头各有一个针孔，像是从两本册子上撕下来拼的。
+  presentation:
+    silhouette: 素材/剪/move-in-deed.svg
+    palette: 素材/色/move-in-deed
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名｜物件名〕——一张把楼迁进新地的契，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——要场上先有一栋可搬的楼；效果组 改归属 + 搬家（两条效果，两处目标，无 refs 边）。组合的理由：认地与迁楼各指一处，单张效果拼不出「把楼安置进刚买的地」。
+    status: draft
+
+- id: buried-deed
+  kind: card
+  slot: card/T3/30
+  name: 埋格契
+  tier: T3
+  rule:
+    axes: [A, A, A]
+    verbs: [登记, 换块]
+    timing: T3
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 换块
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+  refs:
+    - target: 改归属
+      mod: 12
+    - target: 换块
+      mod: 8
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：认下这格再换掉它的块型，地权和这一格以后怎么被人走，一次写死。
+  charm:
+    surface: 契面是一格方框，框里嵌着一小片不属于纸的薄铁。
+    play: 你先把它写进名下，再把这格换成进门就要付代价的样子，之后谁走谁中。
+    story: 薄铁是从一段旧路面上撬下来的，背面还带着原来的纹。
+  presentation:
+    silhouette: 素材/剪/buried-deed.svg
+    palette: 素材/色/buried-deed
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名｜物件名〕——一张认地并埋下块型的契，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 A（换出的块把效果寄存到棋盘上，等进入时触发）/ 轴2 极 A / 轴3 极 A；效果组 改归属 + 换块（两条效果，无 refs 边）。组合的理由：先有归属才有「谁走谁付」，认地与埋块是同一件事的两半。
+    status: draft
+
+- id: reclaim-deed
+  kind: card
+  slot: card/T3/31
+  name: 开荒契
+  tier: T3
+  rule:
+    axes: [A, A, A]
+    verbs: [登记, 挖]
+    timing: T3
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 挖
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+  refs:
+    - target: 改归属
+      mod: 13
+    - target: 挖
+      mod: 8
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：先把虚空挖成能走的路，再把它登记成自己的，单一效果只会挖或只会认，不会连着做。
+  charm:
+    surface: 契纸是一张粗麻纸，右下角沾着湿土，印着一个还没干透的指印。
+    play: 它把一格没人要的虚空先变成路，再写进你名下，之后每个路过的人都得给你留下买路钱。
+    story: 指印比契上写的地界大一圈，像是先按了手才画线。
+  presentation:
+    silhouette: 素材/剪/reclaim-deed.svg
+    palette: 素材/色/reclaim-deed
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名｜物件名〕——一张把荒地开成路的契，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 A（挖出的路是棋盘上的持久改变）/ 轴2 极 A / 轴3 极 A；效果组 改归属 + 挖（两条效果，无 refs 边）。组合的理由：挖与登记都必须落在同一格，单张效果只能开出死路或认下一块走不了的地。
+    status: draft
+
+- id: lift-move-writ
+  kind: card
+  slot: card/T3/32
+  name: 迁层令
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [升级, 搬家]
+    timing: T3
+    effects:
+      - verb: 升级
+        window: T3
+        target: 一块目标格
+        amount: 一级
+        duration: 永久
+        mod: 幅度
+      - verb: 搬家
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 升级
+      mod: 9
+    - target: 搬家
+      mod: 9
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：先给那栋楼加一层，再整栋搬走，加的那层跟着楼走，单一效果做不到「加完再搬」。
+  charm:
+    surface: 令纸折成两半，一半画着向上的箭头，一半画着挖空的楼形。
+    play: 你把一栋楼抬一级再挪到自己的空地上，楼和层一起换主人。
+    story: 折痕处有两个不同的日期，后者比前者早了三天。
+  presentation:
+    silhouette: 素材/剪/lift-move-writ.svg
+    palette: 素材/色/lift-move-writ
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名〕——一道准人加层又迁楼的令，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——要场上先有一栋可加层、可搬的楼；效果组 升级 + 搬家（两条效果，两处目标，无 refs 边）。组合的理由：加层落在楼上、搬家落在图纸形状上，单张效果只能两件事做一件。
+    status: draft
+
+- id: lower-move-writ
+  kind: card
+  slot: card/T3/33
+  name: 贬迁令
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改动量, 搬家]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 一块目标格
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 永久
+        mod: 方向
+      - verb: 搬家
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 降级
+      mod: 9
+    - target: 搬家
+      mod: 10
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：先削掉楼上一层再把它搬走，搬过去的是一栋更矮的楼，两件事顺序写在一条路上。
+  charm:
+    surface: 令面上一道向下的箭头，箭头末端拖着一栋楼的虚线轮廓。
+    play: 你把对手的楼压一层，再把它挪到自己够得着的地方，他连原样都收不回。
+    story: 虚线轮廓的底边是断的，像是搬的时候磕掉了一角。
+  presentation:
+    silhouette: 素材/剪/lower-move-writ.svg
+    palette: 素材/色/lower-move-writ
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名〕——一道准人压层又迁楼的令，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——要场上先有一栋有层的楼；效果组 降级 + 搬家（两条效果，两处目标，无 refs 边）。组合的理由：压层与迁楼分开落在两个目标上，单张效果做不出「压完再搬走」。
+    status: draft
+
+- id: clear-block-writ
+  kind: card
+  slot: card/T3/34
+  name: 清障令
+  tier: T3
+  rule:
+    axes: [A, A, A]
+    verbs: [拆房, 换块]
+    timing: T3
+    effects:
+      - verb: 拆房
+        window: T3
+        target: 一块目标格
+        amount: 全部
+        duration: 永久
+        mod: 幅度
+      - verb: 换块
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+  refs:
+    - target: 拆房
+      mod: 9
+    - target: 换块
+      mod: 9
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：把楼拆掉再把这一格换成新的块型，清出来的空地立刻变成别人绕不开的关口。
+  charm:
+    surface: 令纸中间是一道裂缝，裂缝两边是两种不同的格纹。
+    play: 它先清掉楼，再把底下那格换成要收费或要停步的样子，拆和埋一次完成。
+    story: 两种格纹拼不到一起，接缝处留着一道白。
+  presentation:
+    silhouette: 素材/剪/clear-block-writ.svg
+    palette: 素材/色/clear-block-writ
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名〕——一道清楼并改格的令，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 A（换块把效果寄存到棋盘上）/ 轴2 极 A / 轴3 极 B——要那一格上先有楼可拆；效果组 拆房 + 换块（两条效果，同一块目标格，无 refs 边）。组合的理由：拆出来的空地当场要改块型，单张效果拆完就停。
+    status: draft
+
+- id: vacate-writ
+  kind: card
+  slot: card/T3/35
+  name: 腾地令
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [拆房, 搬家]
+    timing: T3
+    effects:
+      - verb: 拆房
+        window: T3
+        target: 一块目标格
+        amount: 全部
+        duration: 永久
+        mod: 幅度
+      - verb: 搬家
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 拆房
+      mod: 10
+    - target: 搬家
+      mod: 11
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：一张卡指定两处——拆掉一栋楼，再把另一栋整栋搬进腾出来的地。
+  charm:
+    surface: 令纸左边一栋倒塌的楼，右边一栋立着的楼，中间一条搬运用的小车道。
+    play: 你先清掉挡路的那栋，再把别处的楼挪过来，空地从来不会空太久。
+    story: 小车道只画到纸边，没人知道车从哪来。
+  presentation:
+    silhouette: 素材/剪/vacate-writ.svg
+    palette: 素材/色/vacate-writ
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名〕——一道清楼并腾地的令，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——要两处各有现成的楼；效果组 拆房 + 搬家（两条效果，两处目标，无 refs 边）。组合的理由：拆与搬指向不同格，单张效果腾不出地也填不上地。
+    status: draft
+
+- id: reshape-writ
+  kind: card
+  slot: card/T3/36
+  name: 换形令
+  tier: T3
+  rule:
+    axes: [A, A, B]
+    verbs: [换块, 搬家]
+    timing: T3
+    effects:
+      - verb: 换块
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+      - verb: 搬家
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 换块
+      mod: 10
+    - target: 搬家
+      mod: 12
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：换掉一格的块型，再把一栋楼搬到它上面，地形和楼一起换位，单一效果只动一件。
+  charm:
+    surface: 令纸是一张对折的图，展开后一半是格纹，一半是楼形，两半接得上。
+    play: 你把落脚的那格改成适合盖楼的样子，再把别处的楼搬过来，一站到位。
+    story: 对折处的格纹与楼形错开半格，用的人都说那是印错了。
+  presentation:
+    silhouette: 素材/剪/reshape-writ.svg
+    palette: 素材/色/reshape-writ
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名〕——一道换地形又迁楼的令，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 A（先换块）/ 轴2 极 A / 轴3 极 B——要场上先有一栋可搬的楼；效果组 换块 + 搬家（两条效果，两处目标，无 refs 边）。组合的理由：先改地形再迁楼，单张效果只能改地形或只能搬楼。
+    status: draft
+
+- id: reroute-slip
+  kind: card
+  slot: card/T3/37
+  name: 改道单
+  tier: T3
+  rule:
+    axes: [A, A, A]
+    verbs: [换块, 挖]
+    timing: T3
+    effects:
+      - verb: 换块
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+      - verb: 挖
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+  refs:
+    - target: 换块
+      mod: 11
+    - target: 挖
+      mod: 9
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：先换掉一格的块型再挖开它，单一效果只会换或只会挖，连起来才能把死格改成活路。
+  charm:
+    surface: 单子正面印着一格断开的格纹，断口处被人用笔画了一道连线。
+    play: 它把一格换掉再挖通，棋盘上多出一条谁都得走的路。
+    story: 那道连线是后来添的，墨色比印刷深。
+  presentation:
+    silhouette: 素材/剪/reroute-slip.svg
+    palette: 素材/色/reroute-slip
+  tags: [棋盘]
+  canon:
+    name_reason: 〔物件名〕——一张把死格改成路的单子，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 A（两次改棋盘，效果都寄存在格上）/ 轴2 极 A / 轴3 极 A；效果组 换块 + 挖（两条效果，同一块目标格，无 refs 边）。组合的理由：先换再挖才能把不可通行的格变成可走的路，单张效果停在半路。
+    status: draft
+
+- id: relocate-dig-writ
+  kind: card
+  slot: card/T3/38
+  name: 迁墟令
+  tier: T3
+  rule:
+    axes: [A, A, B]
+    verbs: [搬家, 挖]
+    timing: T3
+    effects:
+      - verb: 搬家
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+      - verb: 挖
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+  refs:
+    - target: 搬家
+      mod: 13
+    - target: 挖
+      mod: 10
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：一张卡动两处——把一栋楼搬走，再把它原来压着的那格挖通，楼和路一起换。
+  charm:
+    surface: 令面上一栋楼正被吊起，吊索下面是一格刚露出来的方格。
+    play: 你搬走一栋楼，顺手把楼底下的虚空挖成能走的路，腾出来的地方不会浪费。
+    story: 吊索的绳结是新的，绳头却磨得很旧。
+  presentation:
+    silhouette: 素材/剪/relocate-dig-writ.svg
+    palette: 素材/色/relocate-dig-writ
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名〕——一道迁楼并挖路的令，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 A（挖出的路留在棋盘上）/ 轴2 极 A / 轴3 极 B——要场上先有一栋可搬的楼；效果组 搬家 + 挖（两条效果，两处目标，无 refs 边）。组合的理由：搬走楼与挖通楼底各指一处，单张效果只能做一半。
+    status: draft
+
+- id: tight-hand-writ
+  kind: card
+  slot: card/T3/39
+  name: 紧手令
+  tier: T3
+  rule:
+    axes: [B, A, A]
+    verbs: [改动量]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 时长带/T2
+        mod: 方向
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 加
+        locus: 手牌上限
+        amount: 一张
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 8
+    - target: 手牌上限
+      mod: 9
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：一张卡同时收窄掷骰与放宽手牌，少走几步换多留一张，两件事只能一起做。
+  charm:
+    surface: 令纸上画着一颗被划掉的骰子和一只张开的匣口，方向相反。
+    play: 你少走几步、多留一张牌，把这一回合的动作换成下一回合的选择权。
+    story: 划骰子的那条线和匣口的边是同一条墨线，画的人没抬手。
+  presentation:
+    silhouette: 素材/剪/tight-hand-writ.svg
+    palette: 素材/色/tight-hand-writ
+  tags: [全局]
+  canon:
+    name_reason: 〔条款名〕——一道收紧手脚的令，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 骰子数 + 手牌上限（两条效果，都指自己，无 refs 边）。组合的理由：一处减骰一处加手牌，方向相反，单张效果只能给其中一头。
+    status: draft
+
+- id: step-bet-slip
+  kind: card
+  slot: card/T3/40
+  name: 赌步券
+  tier: T3
+  rule:
+    axes: [B, A, A]
+    verbs: [改动量, 改钱]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 时长带/T2
+        mod: 方向
+      - verb: 改钱
+        window: T3
+        target: 自己
+        op: 加
+        locus: 现金
+        amount: 价格带/T4
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 9
+    - target: 改钱·押注
+      mod: 8
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：押一次钱、少一颗骰，用这一回合的位移换一笔现金，单一效果只给其中一头。
+  charm:
+    surface: 券面上一颗骰子压着一枚铜钱，铜钱边缘被磨得发亮。
+    play: 你把脚步押小、把现金押大，走少一点、拿多一点，赌的是下一回合的位置。
+    story: 铜钱上的字磨掉了一半，剩下的一半正好是骰子的点数。
+  presentation:
+    silhouette: 素材/剪/step-bet-slip.svg
+    palette: 素材/色/step-bet-slip
+  tags: [全局, 账本]
+  canon:
+    name_reason: 〔物件名〕——一张拿脚步押钱的券，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 骰子数 + 改钱·押注（两条效果，都指自己，无 refs 边）。组合的理由：拿位移换现金是同一笔买卖的两头，单张效果只能收钱或只能减步。
+    status: draft
+
+- id: quick-ward-charm
+  kind: card
+  slot: card/T3/41
+  name: 疾守符
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改动量, 改状态]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 时长带/T2
+        mod: 方向
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 时长带/T2
+        mod: 触发方式
+  refs:
+    - target: 骰子数
+      mod: 10
+    - target: 改状态·护身
+      mod: 10
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：减一颗骰、同时给自己挂一条护身状态，用少走的步数换别人那一次负面落空。
+  charm:
+    surface: 一张窄符，符头是划掉的骰点，符尾缩成一个小结。
+    play: 它让你走得更慢，但别人按到你身上的第一个坏状态会落空，慢一点换来不吃亏。
+    story: 小结里缠着一根断掉的线头，颜色和符纸一样。
+  presentation:
+    silhouette: 素材/剪/quick-ward-charm.svg
+    palette: 素材/色/quick-ward-charm
+  tags: [全局, 身体]
+  canon:
+    name_reason: 〔物件名〕——一张收步护身的符，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——护身要等别人的负面命中才兑现；效果组 骰子数 + 改状态·护身（两条效果，都指自己，无 refs 边）。组合的理由：拿步数换一次落空，单张效果只能减步或只能护身。
+    status: draft
+
+- id: calm-charm
+  kind: card
+  slot: card/T3/42
+  name: 静心符
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改动量, 改状态]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 时长带/T2
+        mod: 方向
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 减
+        locus: 状态剩余
+        amount: 全部
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 11
+    - target: 改状态·解除
+      mod: 8
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：一次清掉自己身上的坏状态，同时减一颗骰，清与慢打包，单一效果只做一半。
+  charm:
+    surface: 符面被水泡过，泡痕中间留着一颗完整的骰点。
+    play: 你把身上挂着的天数一次抹掉，代价是这一回合少走一步。
+    story: 泡痕的形状像一扇关着的窗，窗里那颗骰点一直没化开。
+  presentation:
+    silhouette: 素材/剪/calm-charm.svg
+    palette: 素材/色/calm-charm
+  tags: [全局, 身体]
+  canon:
+    name_reason: 〔物件名〕——一张清身又收步的符，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——身上得先有状态才清得动；效果组 骰子数 + 改状态·解除（两条效果，都指自己，无 refs 边）。组合的理由：清状态要付出步数，单张效果只能清或只能减步。
+    status: draft
+
+- id: bet-box
+  kind: card
+  slot: card/T3/43
+  name: 押宝匣
+  tier: T3
+  rule:
+    axes: [B, A, A]
+    verbs: [改动量, 改钱]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 加
+        locus: 手牌上限
+        amount: 一张
+        duration: 永久
+        mod: 方向
+      - verb: 改钱
+        window: T3
+        target: 自己
+        op: 加
+        locus: 现金
+        amount: 价格带/T4
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 手牌上限
+      mod: 10
+    - target: 改钱·押注
+      mod: 9
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：押一次钱并把手上限抬一张，赢来的钱有地方放，单一效果只管一头。
+  charm:
+    surface: 一只小木匣，匣盖刻着一枚被刮开的圆，匣口比牌宽一指。
+    play: 你先把钱押出去，再把匣口撑大，赢回来的那张牌不会因为手满被弃掉。
+    story: 匣底压着一张没刮完的旧券，刮痕停在同一个位置。
+  presentation:
+    silhouette: 素材/剪/bet-box.svg
+    palette: 素材/色/bet-box
+  tags: [全局, 账本]
+  canon:
+    name_reason: 〔物件名〕——一只押宝用的匣，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 手牌上限 + 改钱·押注（两条效果，都指自己，无 refs 边）。组合的理由：押钱之后要有地方收牌，加手牌与押注绑在一起才成立，单张效果只管一头。
+    status: draft
+
+- id: ward-case
+  kind: card
+  slot: card/T3/44
+  name: 藏符匣
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改动量, 改状态]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 加
+        locus: 手牌上限
+        amount: 一张
+        duration: 永久
+        mod: 方向
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 时长带/T2
+        mod: 触发方式
+  refs:
+    - target: 手牌上限
+      mod: 11
+    - target: 改状态·护身
+      mod: 11
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：抬一张手上限，同时给自己挂一条护身，多留的那张正好是下次要用的护身牌。
+  charm:
+    surface: 一只扁木匣，匣面刻着一道护身的绳结，匣缝里露出一点红。
+    play: 你把手上限撑大，再给自己加一层护，攒牌的这段日子不会被人一脚踩空。
+    story: 匣缝里的红绳抽不出来，也剪不断。
+  presentation:
+    silhouette: 素材/剪/ward-case.svg
+    palette: 素材/色/ward-case
+  tags: [全局, 身体]
+  canon:
+    name_reason: 〔物件名〕——一只藏护身符的匣，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——护身要等别人的负面命中才兑现；效果组 手牌上限 + 改状态·护身（两条效果，都指自己，无 refs 边）。组合的理由：多留的牌与护身是同一段准备，单张效果只能扩手或只能护身。
+    status: draft
+
+- id: clear-case-charm
+  kind: card
+  slot: card/T3/45
+  name: 净匣符
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改动量, 改状态]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 加
+        locus: 手牌上限
+        amount: 一张
+        duration: 永久
+        mod: 方向
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 减
+        locus: 状态剩余
+        amount: 全部
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 手牌上限
+      mod: 12
+    - target: 改状态·解除
+      mod: 9
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：一次清空身上的坏状态并抬一张手上限，清出来的空位用来攒牌，单一效果只清不攒。
+  charm:
+    surface: 符纸折成匣形，正面被擦得发白，只留下几粒没擦掉的墨点。
+    play: 它把你身上挂着的天数抹平，再把手上限多开一格，之后你攒得下更多牌。
+    story: 墨点的位置和某张旧符的字脚一模一样。
+  presentation:
+    silhouette: 素材/剪/clear-case-charm.svg
+    palette: 素材/色/clear-case-charm
+  tags: [全局, 身体]
+  canon:
+    name_reason: 〔物件名〕——一张把身上和手里都清出空位的符，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——身上得先有状态才清得动；效果组 手牌上限 + 改状态·解除（两条效果，都指自己，无 refs 边）。组合的理由：清出来的日子换成攒牌的空间，单张效果只能清身或只能扩手。
+    status: draft
+
+- id: safe-bet-slip
+  kind: card
+  slot: card/T3/46
+  name: 护押券
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改钱, 改状态]
+    timing: T3
+    effects:
+      - verb: 改钱
+        window: T3
+        target: 自己
+        op: 加
+        locus: 现金
+        amount: 价格带/T4
+        duration: 立即
+        mod: 方向
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 时长带/T2
+        mod: 触发方式
+  refs:
+    - target: 改钱·押注
+      mod: 10
+    - target: 改状态·护身
+      mod: 12
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：押一次钱、同时给自己挂一条护身，赢来的现金和挡住的那一次负面绑在一起。
+  charm:
+    surface: 券面上一枚铜钱压着一小片护身木，木片上有一道浅槽。
+    play: 你押一把钱，再给自己加一层护，赢了收钱，输了也少挨一次。
+    story: 木片和铜钱之间夹着一张更小的纸，抽不出来。
+  presentation:
+    silhouette: 素材/剪/safe-bet-slip.svg
+    palette: 素材/色/safe-bet-slip
+  tags: [账本, 身体]
+  canon:
+    name_reason: 〔物件名〕——一张押钱带护的券，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——护身要等别人的负面命中才兑现；效果组 改钱·押注 + 改状态·护身（两条效果，都指自己，无 refs 边）。组合的理由：押注的输赢要有人兜底，护身是那张兜底的牌，单张效果只做一头。
+    status: draft
+
+- id: redeem-slip
+  kind: card
+  slot: card/T3/47
+  name: 解质券
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改钱, 改状态]
+    timing: T3
+    effects:
+      - verb: 改钱
+        window: T3
+        target: 自己
+        op: 加
+        locus: 现金
+        amount: 价格带/T4
+        duration: 立即
+        mod: 方向
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 减
+        locus: 状态剩余
+        amount: 全部
+        duration: 立即
+        mod: 方向
+  refs:
+    - target: 改钱·押注
+      mod: 11
+    - target: 改状态·解除
+      mod: 10
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：押一次钱，同时把身上挂着的坏状态一次清空，解与押绑在一张上，先后由你定。
+  charm:
+    surface: 券面一边是被解开的一圈绳，一边是一枚被刮开的圆。
+    play: 你把身上的天数一次抹掉，再把省下来的钱押出去，清身和加注一起发生。
+    story: 绳结解开后的长度正好绕券面一圈，多出来的那截被剪掉了。
+  presentation:
+    silhouette: 素材/剪/redeem-slip.svg
+    palette: 素材/色/redeem-slip
+  tags: [账本, 身体]
+  canon:
+    name_reason: 〔物件名〕——一张解押两用的券，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——身上得先有状态才解得动；效果组 改钱·押注 + 改状态·解除（两条效果，都指自己，无 refs 边）。组合的理由：先解掉拖累再押注，单张效果只能解或只能押。
+    status: draft
+
+- id: clean-ward-charm
+  kind: card
+  slot: card/T3/48
+  name: 净身符
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改状态]
+    timing: T3
+    effects:
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 减
+        locus: 状态剩余
+        amount: 全部
+        duration: 立即
+        mod: 方向
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 时长带/T2
+        mod: 触发方式
+  refs:
+    - target: 改状态·解除
+      mod: 11
+    - target: 改状态·护身
+      mod: 13
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：先清掉身上的旧状态再挂一层新的护身，旧的不去新的不挡，单一效果只做一半。
+  charm:
+    surface: 符面被擦过一遍，旧字迹只剩凹痕，新的绳结压在凹痕上。
+    play: 它把旧的坏状态抹平，再给你挂一层护，下一次别人按过来就落空。
+    story: 凹痕里积着一点灰，擦符的人没把它吹掉。
+  presentation:
+    silhouette: 素材/剪/clean-ward-charm.svg
+    palette: 素材/色/clean-ward-charm
+  tags: [身体]
+  canon:
+    name_reason: 〔物件名〕——一张先净身再护身的符，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——要身上先有旧状态可清；效果组 改状态·解除 + 改状态·护身（两条效果，都指自己，无 refs 边）。组合的理由：清旧与挂新是同一次准备的两半，单张效果只做一半。
+    status: draft
+
+- id: estate-deed
+  kind: card
+  slot: card/T3/49
+  name: 置业契
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [登记, 升级, 搬家]
+    timing: T3
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 升级
+        window: T3
+        target: 一块目标格
+        amount: 一级
+        duration: 永久
+        mod: 幅度
+      - verb: 搬家
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改归属
+      mod: 14
+    - target: 升级
+      mod: 10
+    - target: 搬家
+      mod: 14
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：三步写成一条——认下这格、给楼加一层、再把一栋楼搬进来，单张效果最多只能做其中一步。
+  charm:
+    surface: 契纸分三段，左段地界、中段向上的箭头、右段一栋楼的轮廓，折痕把三段分开。
+    play: 你把地买下、加一层、再把想要的楼搬进来，一回合把一块地变成能收租的资产。
+    story: 三段折痕的顺序被人改过，地界那一段折得最旧。
+  presentation:
+    silhouette: 素材/剪/estate-deed.svg
+    palette: 素材/色/estate-deed
+  tags: [棋盘]
+  canon:
+    name_reason: 〔条款名｜物件名〕——一张把地和楼一起置办下来的契，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——要场上先有楼可加层、可搬；效果组 改归属 + 升级 + 搬家（三条效果，两处目标，无 refs 边）。组合的理由：认地、加层、迁楼是一条置办链，单张效果只能走一步。
+    status: draft
+
+- id: clean-hand-case
+  kind: card
+  slot: card/T3/50
+  name: 洁手匣
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改状态, 改动量]
+    timing: T3
+    effects:
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 减
+        locus: 状态剩余
+        amount: 全部
+        duration: 立即
+        mod: 方向
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 时长带/T2
+        mod: 触发方式
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 加
+        locus: 手牌上限
+        amount: 一张
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 改状态·解除
+      mod: 12
+    - target: 改状态·护身
+      mod: 14
+    - target: 手牌上限
+      mod: 13
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：一条路走完三件——清掉身上旧状态、挂一层护身、再把手牌多开一格，单张效果只会其中一件。
+  charm:
+    surface: 一只带盖的小匣，盖面刻着一道被擦掉的旧绳结，匣口比牌宽一指。
+    play: 你先清身、再护身、最后把手上限撑大，攒牌之前先让自己干净。
+    story: 匣盖内侧有一圈水痕，水痕的形状和符纸上的泡痕一样。
+  presentation:
+    silhouette: 素材/剪/clean-hand-case.svg
+    palette: 素材/色/clean-hand-case
+  tags: [身体, 全局]
+  canon:
+    name_reason: 〔物件名〕——一只把身上手里都收拾干净的匣，能被「一张」量。
+  provenance:
+    origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——要身上先有旧状态可清；效果组 改状态·解除 + 改状态·护身 + 手牌上限（三条效果，都指自己，无 refs 边）。组合的理由：清身、护身、扩手是一次准备的三步，单张效果做不全。
     status: draft
