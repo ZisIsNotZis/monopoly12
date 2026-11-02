@@ -21,10 +21,10 @@
 ## NOW
 
 - Phase: W0 契约
-- Current: W0 契约的 4 个子节点（已派 manager，须立即 spawn 4 个 worker，串行写入 docs/META.md）
-- Next ready: 无（等 W0 子节点回来验收）
+- Current: W0 盘点（META 的类型/家查缺，一个 worker）
+- Next ready: 无（等盘点回来验收）
 - Blocked: W1（dep: W0）
-- Source in progress: 无
+- Source in progress: docs/migrating/AGENTS.md → 已在纪律里消费；INDEX.md → W6
 - Last done: META + MILESTONE 建立
 
 ## 规则
@@ -58,10 +58,7 @@
 
 - [ ] **L0 Meta Manager** — 不设计
   - [ ] **W0 契约阶段** — Meta Manager · dep: 无 · serial
-    - [ ] M: META 信息类型/家/依赖/唯一键
-    - [ ] M: 全元素 ID/name/role slot/effect signature 规则
-    - [ ] M: 依赖图/phase gate
-    - [ ] M: 并行/唯一性/旧笔记消费规则
+    - [ ] W: META 盘点 · 每个设计点一行 · 每行恰好一个家 · 只补不增章节
 
   - [ ] **W1 根基阶段** — Phase Manager · dep: W0 · serial: PROBLEM→GOAL · ∥: ENGINE/DESIGN/WORLD · → CONTENT-RULES · ∥: BALANCE/CARDS/EFFECTS
     - [ ] **Foundation Domain Manager** — 不设计
@@ -252,3 +249,14 @@
     - [ ] M: 所有 element 有家
     - [ ] M: 无重复/孤儿/悬空
     - [ ] M: 才谈 v1/vN/实现
+
+
+## 路线修订
+
+### 2026-11-02 · W0 从"写四份契约"收回到"META 盘点"
+
+- **原来认为**：W0 要在 `docs/META.md` 里写四份契约——类型/家/唯一键、ID/name/role slot/effect signature、依赖/phase gate、并行/唯一性/消费。
+- **事实**：META 的职责就是"设计要考虑的点 + 每个点写进哪个文件"；类型清单和家 META 本来就有。把契约写进去，产出 388 行、与已有清单重复，还把过程规则（并行、门、消费）塞进了设计清单。META 被撑成了工程契约，反而看不清"要考虑什么"。
+- **改变**：META 只留点清单与家；过程规则（依赖、门、并行、唯一性、消费）归 `MILESTONE.md`；元素身份规则（id/name/role slot/effect signature）归 `REQUIREMENT/content-rules.md`，由 T6/K16 写；W0 只剩一件事——盘点 META，补齐/合并类型与家，不新增章节。
+- **代价**：元素身份规则在 W1 的 T6 之前不存在；W2–W4 的枚举本来就 dep W1，不受影响。
+- **删掉**：W0 的四个契约节点，以及写进 META 的 388 行契约。
