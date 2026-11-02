@@ -1,0 +1,737 @@
+# 建筑（kind=`building`）首批 16 条：T1 8 席 + T2 8 席。
+#
+# 本文件是 L2 记录，不是 L1 指南：设计轴、五条「什么叫好」、七条边界、容量上限
+# 全在 `buildings.md`；字段白名单与取值域在 `content-rules.md` §3.1–§3.2；效果语法
+# §8；价格带 / 建造费 / 升级费 / 收租触达在 `balance.md` §1.2 与 §2；带与势力在
+# `world.md` §2.2 / §3.1；命名法 §4.2–§4.3。本文件只放条目，不复述上述任何一条。
+#
+# ## 本批的五条约定（跨记录，写在文件头，不在每条里重复）
+#
+# 1. `rule.axes` 的项序 = `buildings.md` 的轴序（4 条）：
+#      轴1 形制与占地：A = 单格贴路落子，B = 多格拼块；
+#      轴2 落地路径：  A = 从零建起，B = 由已有建筑凑组件合出来；
+#      轴3 结算对象：  A = 只落主人，B = 把主人以外的座位写进触发条件；
+#      轴4 生效的存续：A = 停在那一刻结算一次，B = 只要它还站着就一直改着某个数。
+#     §3.5 的判重按 (kind, tier, rule.axes) 三元组：本文件同档 8 条四元组两两不同。
+#    （`buildings.md` 给的是四条轴；§3.5 规定项数 = 该 kind 的轴数，故写 4 项。）
+#
+# 2. `relations` = **建筑谱系**。本批约定：数组里每个键是「本栋可合成为 / 升级为」的
+#    目标建筑（去向）；来源由别人的边反向读出。空数组 = 叶（本批到它为止，下一批的
+#    T3 从这些叶接上）。合成边守 `buildings.md`「槽位与数量」：组件格数之和 = 目标
+#    格数，且能正交铺满目标形状（全部矩形或十字/环，见各条 `charm.play` 的格数）。
+#    升级链是 DAG（本批所有边只从 T1 指向 T2，或在 T1 内由两格指向四格），可拓扑排。
+#
+# 3. `balance.cost` 只写价格带引用，不写裸数字。取值按 `balance.md` §2.5 的
+#    `P_build = p0 · G`（p0 = 1,000 = `价格带/T1` 下沿）：1 格 → `价格带/T1`，
+#    2 格 → `价格带/T2`，4 格 → `价格带/T3`，8 格 → `价格带/T4`。升级费同价（§2.6），
+#    合成费 = 目标费 − 组件费（§2.7），都不另写字段（`content/buildings.md`
+#    「已知缺口」：这两项与图纸形状、等级上限、收入方式、合成谱系在 §3.1 尚无字段，
+#    本批用 `balance.cost` + 谱系 + 文案承载，不新开字段）。
+#
+# 4. 建造 / 升级 / 收租在本批的落法（容量：一条至多两组 `rule.effects`，见
+#    `buildings.md`「槽位与数量」）：
+#      - 建造 = `改归属`（登记）或 `搬家`（图纸形状）——建造时那一次结算；
+#      - 升级 = `升级`（一级）——建造时本栋已升一级；
+#      - 收租 = 基础租金是默认值（`buildings.md`「收入方式」），不写成效果；想把租金
+#        当效果动时用 `租金倍率`（T2 起：乘租属 §1.5 的 S1，萌新档不出现乘除）。
+#    16 条里 `改归属` 3 条、`升级` 1 条、`租金倍率` 2 条，三者皆有。
+#
+# 5. 档位诚实：T1 的 8 条里 6 条落在 I0–I1 / S0 / C0；`合契院`、`分账栈` 两条是
+#    `design.md` §1.7「每档 ≥1 条偏上一档的过渡条目」的那一对（合成 = S1），T1 的
+#    其余条目不复用它们的复杂度。T2 沿用 S1 / C1（乘租、区域、四邻轮转、看牌）。
+#
+# ## 证据（生成时跑过的命令）
+#   python3 tools/check_effects.py   → exit 0（含 buildings.yaml 的 refs / rule.axes）
+#   python3 tools/distance.py        → 建筑无 ERROR（同组不同 z，见各条 refs.mod）
+#
+# ## 条目
+
+- id: pressure-shed
+  kind: building
+  slot: building/T1/1
+  name: 押账棚
+  tier: T1
+  tags: [账本, 棋盘]
+  rule:
+    verbs: [建造, 收租, 登记]
+    timing: T3
+    axes: [A, A, A, A]
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改归属
+      mod: 1
+  canon:
+    带: 原点带
+    faction: 地契行会
+    bio: 一间只够放一张桌子的押账棚，盖起来先把旁边一格无主的地记到自己名下。
+    name_reason: 〔用途〕押账 + 〔形制〕棚，一格棚子的占地感就在这两个槽位里。
+  balance:
+    cost: 价格带/T1
+    niche: 同档里最便宜的一格：不靠租金，靠建造时白拿一格归属，跟同档两格的楼比是「先占位」。
+  charm:
+    play: 一格随手落，落完旁边那格就是你的——同档里唯一用「建造这一刻」换位置的棚。
+  presentation:
+    silhouette: bld-pressure-shed
+    palette: warm-paper-wood
+    icon: ico-pressure-shed
+    lines: 押的是别人的账，记的是自己的地。
+  relations: [building/re-pledge-house]
+  provenance:
+    origin: W8-b1 首批建筑；母题「一栋为某个错误设计的楼」的壳，取最便宜的一格归位。
+    references: [原点带/地契行会/一栋为某个错误设计的楼]
+    author: worker
+    status: draft
+
+- id: roll-house
+  kind: building
+  slot: building/T1/2
+  name: 记名楼
+  tier: T1
+  tags: [账本]
+  rule:
+    verbs: [建造, 收租, 升级]
+    timing: T3
+    axes: [B, A, A, A]
+    effects:
+      - verb: 升级
+        window: T3
+        target: 一块目标格
+        amount: 一级
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 升级
+      mod: 1
+  canon:
+    带: 市镇带
+    faction: 账房
+    bio: 两格的记名楼，房契押在柜上，盖好的那一天已经算升过一级。
+    name_reason: 〔用途〕记名 + 〔形制〕楼，两格进深的楼身读得出它比棚子占得多。
+  balance:
+    cost: 价格带/T2
+    niche: 同档唯一「建造即一级」的价格换时间：别人先盖再攒钱升，它多花一格的钱省一次升级。
+  charm:
+    play: 两格直接建，落地就带一级——同档里花钱省时间的那个选择。
+  presentation:
+    silhouette: bld-roll-house
+    palette: enamel-brick
+    icon: ico-roll-house
+    lines: 名字一上契，楼层就算数。
+  relations: [building/contract-court, building/watch-house, building/deed-court, building/transfer-court, building/loan-warehouse, building/split-inn]
+  provenance:
+    origin: W8-b1 首批建筑；母题「先登记后盖楼」的那类官僚楼。
+    references: [市镇带/账房/名字一上契楼层就算数]
+    author: worker
+    status: draft
+
+- id: keep-pavilion
+  kind: building
+  slot: building/T1/3
+  name: 寄存阁
+  tier: T1
+  tags: [手牌, 账本]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [A, A, A, B]
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 加
+        locus: 手牌上限
+        amount: 一张
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 手牌上限
+      mod: 1
+  canon:
+    带: 原点带
+    faction: 账房
+    bio: 一格的小阁，替主人多存一张牌，存到局终都不取回来。
+    name_reason: 〔用途〕寄存 + 〔形制〕阁，一格的层叠感由「阁」这个形制词给出。
+  balance:
+    cost: 价格带/T1
+    niche: 同档唯一站着生效的一格：不结算一次，而是把主人的手牌上限永久抬高一张。
+  charm:
+    play: 一格不占地，站着就多留一张牌——同档里唯一「拆掉才有感觉」的那栋。
+  presentation:
+    silhouette: bld-keep-pavilion
+    palette: warm-paper-wood
+    icon: ico-keep-pavilion
+    lines: 存东西的地方，从来不嫌小。
+  relations: [building/re-pledge-house]
+  provenance:
+    origin: W8-b1 首批建筑；母题「替别人保管」的小阁。
+    references: [原点带/账房/存东西的地方从来不嫌小]
+    author: worker
+    status: draft
+
+- id: switch-house
+  kind: building
+  slot: building/T1/4
+  name: 转轨楼
+  tier: T1
+  tags: [全局]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [B, A, A, B]
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 1
+  canon:
+    带: 机械带
+    faction: 工坊
+    bio: 两格的转轨楼，把主人的骰子减掉一颗——路更短，但每一步更算得清。
+    name_reason: 〔用途〕转轨 + 〔形制〕楼，两格的机械楼身读得出「换挡」的占地。
+  balance:
+    cost: 价格带/T2
+    niche: 同档唯一的减速型：一格换骰子少一颗，跟「多存一张牌」是同价的反向选择。
+  charm:
+    play: 两格盖起来，自己每回合少掷一颗骰——同档里唯一把「慢」当买卖的楼。
+  presentation:
+    silhouette: bld-switch-house
+    palette: steel-ice
+    icon: ico-switch-house
+    lines: 少一颗骰子，换一条算得准的路。
+  relations: [building/contract-court, building/watch-house, building/deed-court, building/split-inn]
+  provenance:
+    origin: W8-b1 首批建筑；母题「把速度当零件卖」的工坊楼。
+    references: [机械带/工坊/少一颗骰子换一条算得准的路]
+    author: worker
+    status: draft
+
+- id: change-house
+  kind: building
+  slot: building/T1/5
+  name: 兑零楼
+  tier: T1
+  tags: [棋盘, 账本]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [A, A, B, A]
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 一块目标格
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 降级
+      mod: 1
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 一格的门面，盖起来那天顺手把对手一栋楼的地契降了一级。
+    name_reason: 〔用途〕兑零 + 〔形制〕楼，一格临街小楼，「兑零」说的是它只做小额。
+  balance:
+    cost: 价格带/T1
+    niche: 同档唯一的攻击性一格：不给自己加东西，只让对手掉一级，跟「先占位」同价对冲。
+  charm:
+    play: 一格换对手一级——同档里唯一不增值、只让别人贬值的楼。
+  presentation:
+    silhouette: bld-change-house
+    palette: enamel-brick
+    icon: ico-change-house
+    lines: 零钱换整，整楼换零。
+  relations: [building/re-pledge-house]
+  provenance:
+    origin: W8-b1 首批建筑；母题「按章办事地把别人的账做小」。
+    references: [市镇带/地契行会/零钱换整整楼换零]
+    author: worker
+    status: draft
+
+- id: watch-shed
+  kind: building
+  slot: building/T1/6
+  name: 打更棚
+  tier: T1
+  tags: [棋盘, 账本]
+  rule:
+    verbs: [建造, 收租]
+    timing: T3
+    axes: [B, A, B, A]
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 一块目标格
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 降级
+      mod: 2
+  canon:
+    带: 原点带
+    faction: 神庙
+    bio: 两格的打更棚，更鼓一响，对面那栋楼就按老规矩掉一级。
+    name_reason: 〔用途〕打更 + 〔形制〕棚，两格的更棚比一格的兑零楼多占一格。
+  balance:
+    cost: 价格带/T2
+    niche: 同档唯一的两格贬值器：同样降一级，比一格的兑零楼晚一手、便宜在不用贴街。
+  charm:
+    play: 两格铺开，鼓声点到谁，谁掉一级——同档里唯一「晚一手但更耐拆」的。
+  presentation:
+    silhouette: bld-watch-shed
+    palette: warm-paper-wood
+    icon: ico-watch-shed
+    lines: 一更鼓，二更账，三更有人睡不着。
+  relations: [building/split-inn, building/transfer-court, building/loan-warehouse, building/watch-house]
+  provenance:
+    origin: W8-b1 首批建筑；母题「按老规矩办事的更棚」。
+    references: [原点带/神庙/一更鼓二更账三更有人睡不着]
+    author: worker
+    status: draft
+
+- id: deed-court
+  kind: building
+  slot: building/T1/7
+  name: 合契院
+  tier: T1
+  tags: [棋盘, 账本]
+  rule:
+    verbs: [建造, 合成, 收租, 登记]
+    timing: T3
+    axes: [B, B, A, A]
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改归属
+      mod: 2
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 两栋两格的楼并成的四格院子，合并那天再登记旁边一格。
+    name_reason: 〔用途〕合契 + 〔形制〕院，四格围出的院子就是「合契」的形制。
+  balance:
+    cost: 价格带/T3
+    niche: 同档唯一教你「两格并四格」的过渡条目（合成 = S1）：同样登记一格，它比押账棚多付一格的钱。
+  charm:
+    play: 四格，由两栋两格楼拼成——T1 里唯一让你先攒组件再落子的院子。
+  presentation:
+    silhouette: bld-deed-court
+    palette: enamel-brick
+    icon: ico-deed-court
+    lines: 两张契并一张，院子就大了。
+  relations: [building/street-ring]
+  provenance:
+    origin: W8-b1 首批建筑；母题「把两张契并成一张」的院子，T1 的过渡条目之一。
+    references: [市镇带/地契行会/两张契并一张院子就大了]
+    author: worker
+    status: draft
+
+- id: split-inn
+  kind: building
+  slot: building/T1/8
+  name: 分账栈
+  tier: T1
+  tags: [手牌, 账本]
+  rule:
+    verbs: [建造, 合成, 收租]
+    timing: T3
+    axes: [B, B, A, B]
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 加
+        locus: 手牌上限
+        amount: 一张
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 手牌上限
+      mod: 2
+  canon:
+    带: 市镇带
+    faction: 账房
+    bio: 两栋两格的楼并成的四格栈房，账分开记，牌多存一张。
+    name_reason: 〔用途〕分账 + 〔形制〕栈，四格的栈房是「分账」这个用途的占地。
+  balance:
+    cost: 价格带/T3
+    niche: 同档第二条过渡条目：把「合成」和「站着生效」叠在一起，贵在四格而不是效果。
+  charm:
+    play: 四格，由两栋两格楼拼成，站着永久多留一张牌——T1 里唯一「大而慢」的持续型。
+  presentation:
+    silhouette: bld-split-inn
+    palette: enamel-brick
+    icon: ico-split-inn
+    lines: 账分两本记，牌就能多留一张。
+  relations: [building/street-ring]
+  provenance:
+    origin: W8-b1 首批建筑；母题「账分两本」的栈房，T1 的过渡条目之一。
+    references: [市镇带/账房/账分两本记牌就能多留一张]
+    author: worker
+    status: draft
+
+- id: rent-court
+  kind: building
+  slot: building/T2/1
+  name: 收租院
+  tier: T2
+  tags: [账本]
+  rule:
+    verbs: [建造, 收租]
+    timing: W4
+    axes: [A, A, A, B]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 租金
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - target: 租金倍率
+      mod: 1
+  canon:
+    带: 原点带
+    faction: 地契行会
+    bio: 一格的老院子，租金按尺算，尺越量越长。
+    name_reason: 〔用途〕收租 + 〔形制〕院，一格院子却是这条街上最会算租的那栋。
+  balance:
+    cost: 价格带/T1
+    niche: 同档唯一「一格抬租」：不靠形制，靠乘在租金上的那个数，跟四格的立契院是两个方向。
+  charm:
+    play: 一格占地，站着把租金乘上去——同档里最小的持续金钱引擎。
+  presentation:
+    silhouette: bld-rent-court
+    palette: warm-paper-wood
+    icon: ico-rent-court
+    lines: 尺子一到，租子就长。
+  relations: []
+  provenance:
+    origin: W8-b1 首批建筑；母题「一栋靠必经之路活着的楼」的最省地版本。
+    references: [原点带/地契行会/尺子一到租子就长]
+    author: worker
+    status: draft
+
+- id: bridge-shed
+  kind: building
+  slot: building/T2/2
+  name: 过桥棚
+  tier: T2
+  tags: [手牌, 棋盘]
+  rule:
+    verbs: [建造, 收租, 查看]
+    timing: W4
+    axes: [A, A, B, A]
+    effects:
+      - verb: 查看
+        window: W4
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 查看
+      mod: 1
+  canon:
+    带: 潮汐带
+    faction: 新闻社
+    bio: 一格桥头的棚子，谁在你门口停下，棚里的人就看清他手里一张牌。
+    name_reason: 〔用途〕过桥 + 〔形制〕棚，一格桥头棚，位置就是它的全部本钱。
+  balance:
+    cost: 价格带/T1
+    niche: 同档唯一的信息型：不看钱不看地，只在别人停下那刻看一张牌，跟抬租型同价互补。
+  charm:
+    play: 一格，站着看对手手里一张牌——同档里唯一不产生数字、只产生信息的楼。
+  presentation:
+    silhouette: bld-bridge-shed
+    palette: glass-water
+    icon: ico-bridge-shed
+    lines: 桥头看牌，比桥下收钱快。
+  relations: []
+  provenance:
+    origin: W8-b1 首批建筑；母题「先知道比先到达值钱」的桥头棚。
+    references: [潮汐带/新闻社/桥头看牌比桥下收钱快]
+    author: worker
+    status: draft
+
+- id: contract-court
+  kind: building
+  slot: building/T2/3
+  name: 立契院
+  tier: T2
+  tags: [棋盘, 账本]
+  rule:
+    verbs: [建造, 收租, 登记]
+    timing: T3
+    axes: [B, A, A, A]
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改归属
+      mod: 3
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 四格的立契院，不接任何组件，从零建起，落成即登记一格。
+    name_reason: 〔用途〕立契 + 〔形制〕院，四格院子的进深就是「立契」的排场。
+  balance:
+    cost: 价格带/T3
+    niche: 同档唯一的四格登记院：跟两格的记名楼同一条效果，贵在四格占地与更硬的墙。
+  charm:
+    play: 四格直接建，落成登记一格——同档里最贵也最能扛拆的「占地型」。
+  presentation:
+    silhouette: bld-contract-court
+    palette: enamel-brick
+    icon: ico-contract-court
+    lines: 契一立，方格就归你。
+  relations: []
+  provenance:
+    origin: W8-b1 首批建筑；母题「一栋为某个错误设计的楼」，错误就是契立得太晚。
+    references: [市镇带/地契行会/契一立方格就归你]
+    author: worker
+    status: draft
+
+- id: re-pledge-house
+  kind: building
+  slot: building/T2/4
+  name: 转押楼
+  tier: T2
+  tags: [账本, 棋盘]
+  rule:
+    verbs: [建造, 收租]
+    timing: W4
+    axes: [B, A, A, B]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - target: 过路费倍率
+      mod: 1
+  canon:
+    带: 机械带
+    faction: 道路局
+    bio: 两格的转押楼，把门外那条路的过路费按天抬起来，押一次收一次。
+    name_reason: 〔用途〕转押 + 〔形制〕楼，两格临路的楼身专门用来「转」这一手。
+  balance:
+    cost: 价格带/T2
+    niche: 同档唯一抬过路费的：跟一拍租的收租院分工——一个收停留的租，一个收路过的费。
+  charm:
+    play: 两格，站着把过路费乘上去——同档里唯一收「路过」而不是「停下」的楼。
+  presentation:
+    silhouette: bld-re-pledge-house
+    palette: steel-ice
+    icon: ico-re-pledge-house
+    lines: 押一次，收一次；路不会跑。
+  relations: []
+  provenance:
+    origin: W8-b1 首批建筑；母题「靠必经之路活着」，这次收的是路的钱。
+    references: [机械带/道路局/押一次收一次路不会跑]
+    author: worker
+    status: draft
+
+- id: street-ring
+  kind: building
+  slot: building/T2/5
+  name: 望街环
+  tier: T2
+  tags: [棋盘, 身体]
+  rule:
+    verbs: [建造, 收租]
+    timing: W4
+    axes: [B, A, B, B]
+    effects:
+      - verb: 改状态
+        window: W4
+        target: 区域<n×n>
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 永久
+        mod: 时限
+  refs:
+    - target: 改状态·加·区域
+      mod: 1
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 八格的环，中间是空的，绕着它站过的人都带着同一条状态走。
+    name_reason: 〔用途〕望街 + 〔形制〕环，八格围出的环就是「望街」的形制，中间那格不算。
+  balance:
+    cost: 价格带/T4
+    niche: 同档唯一的非矩形八格：中间空心让它包住一块公地，区域状态挂在环里而不是某一格上。
+  charm:
+    play: 八格围成环，中间空着——同档里唯一把「形状」当成本体的楼，配方要先算十字。
+  presentation:
+    silhouette: bld-street-ring
+    palette: enamel-brick
+    icon: ico-street-ring
+    lines: 环中间那格谁都不许盖。
+  relations: []
+  provenance:
+    origin: W8-b1 首批建筑；母题「一栋为某个错误设计的楼」，错误是把中间那格围死了。
+    references: [市镇带/地契行会/环中间那格谁都不许盖]
+    author: worker
+    status: draft
+
+- id: watch-house
+  kind: building
+  slot: building/T2/6
+  name: 打更楼
+  tier: T2
+  tags: [棋盘]
+  rule:
+    verbs: [建造, 收租]
+    timing: W4
+    axes: [B, A, B, A]
+    effects:
+      - verb: 改位置
+        window: W4
+        target: 四邻格
+        amount: 全部
+        duration: 立即
+        mod: 频次
+  refs:
+    - target: 四邻轮转
+      mod: 1
+  canon:
+    带: 原点带
+    faction: 神庙
+    bio: 四格的打更楼，一声更鼓把门口四个人转一圈，谁也别想站定。
+    name_reason: 〔用途〕打更 + 〔形制〕楼，四格楼比两格的打更棚多一层更鼓。
+  balance:
+    cost: 价格带/T3
+    niche: 同档唯一动位置的：不换钱不换级，只把四邻的人转一圈，跟降级型同价但更难防。
+  charm:
+    play: 四格，有人在你门口停下就转他一圈——同档里唯一改走位的楼。
+  presentation:
+    silhouette: bld-watch-house
+    palette: warm-paper-wood
+    icon: ico-watch-house
+    lines: 鼓一响，四个人换位。
+  relations: []
+  provenance:
+    origin: W8-b1 首批建筑；母题「按老规矩办事的更楼」，规矩就是转一圈。
+    references: [原点带/神庙/鼓一响四个人换位]
+    author: worker
+    status: draft
+
+- id: transfer-court
+  kind: building
+  slot: building/T2/7
+  name: 过账院
+  tier: T2
+  tags: [棋盘, 账本]
+  rule:
+    verbs: [建造, 合成, 收租, 搬家]
+    timing: T3
+    axes: [B, B, A, A]
+    effects:
+      - verb: 搬家
+        window: T3
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 搬家
+      mod: 1
+  canon:
+    带: 市镇带
+    faction: 账房
+    bio: 两栋两格的楼并成的四格院子，合并之后整张图纸一次搬到位。
+    name_reason: 〔用途〕过账 + 〔形制〕院，四格院子是把两张账过到一张纸上的地方。
+  balance:
+    cost: 价格带/T3
+    niche: 同档唯一搬整张图纸的：合成之后再搬一次，跟立契院同样是四格，它换的是位置不是归属。
+  charm:
+    play: 四格，由两栋两格楼拼成，落成能把整张图纸搬一次——同档里唯一改形状位置的楼。
+  presentation:
+    silhouette: bld-transfer-court
+    palette: enamel-brick
+    icon: ico-transfer-court
+    lines: 账过完了，院子才落地。
+  relations: []
+  provenance:
+    origin: W8-b1 首批建筑；母题「把两张账过到一张纸上」的院子。
+    references: [市镇带/账房/账过完了院子才落地]
+    author: worker
+    status: draft
+
+- id: loan-warehouse
+  kind: building
+  slot: building/T2/8
+  name: 放贷仓
+  tier: T2
+  tags: [账本]
+  rule:
+    verbs: [建造, 合成, 收租]
+    timing: W4
+    axes: [B, B, A, B]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 租金
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - target: 租金倍率
+      mod: 2
+  canon:
+    带: 市镇带
+    faction: 账房
+    bio: 两栋两格的楼并成的四格仓，租子在这里生息，越滚越厚。
+    name_reason: 〔用途〕放贷 + 〔形制〕仓，四格仓房装的是息不是货。
+  balance:
+    cost: 价格带/T3
+    niche: 同档第二条合成型：和过账院同是四格，它站着抬租而不是搬位置——一个生息一个挪窝。
+  charm:
+    play: 四格，由两栋两格楼拼成，站着把租金乘上去——同档里最厚的持续金钱引擎。
+  presentation:
+    silhouette: bld-loan-warehouse
+    palette: enamel-brick
+    icon: ico-loan-warehouse
+    lines: 仓里不放货，放的是下个月的租。
+  relations: []
+  provenance:
+    origin: W8-b1 首批建筑；母题「把未来的租子先借出来」的仓房。
+    references: [市镇带/账房/仓里不放货放的是下个月的租]
+    author: worker
+    status: draft
