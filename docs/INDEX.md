@@ -21,12 +21,12 @@
 | 文档 | 拥有什么 | 不拥有什么 |
 |---|---|---|
 | `STAGING.md` | 还没归档的笔记 | 任何长期事实 |
-| `ROADMAP.md` | 范围、非目标、里程碑、触达预算 | 具体规则/内容数值 |
+| `ROADMAP.md` | 范围、非目标、设计阶段、触达预算、决策日志 | 具体规则/内容数值 |
 | `PROBLEM.md`（待建） | 痛点、受众、为什么玩、承诺 | 功能/规则 |
 | `GOAL.md` | 产品形状、优先级、边界 | 实现/内容清单 |
 | `REQUIREMENT/engine.md` | 状态机、动词、结算顺序 | 体验/美术 |
 | `REQUIREMENT/design.md` | 设计公理、判据、档位、决策方法 | 具体内容数值 |
-| `REQUIREMENT/content.md` | 内容模型、魅力/叙事/规则字段、覆盖矩阵、隐藏设定 | 页面体验 |
+| `REQUIREMENT/content.md` | 内容模型、类型登记、魅力/叙事/规则字段、覆盖矩阵、隐藏设定 | 页面体验 |
 | `REQUIREMENT/cards-rules.md` | 卡牌系统 | 单卡数值（在 YAML） |
 | `REQUIREMENT/balance.md`（待建） | 力量带、费用曲线、克制、经济、公平 | 单条内容的效果 |
 | `REQUIREMENT/world.md`（待建） | 世界、阵营、历史、语气、命名、canon | 规则/数值 |
