@@ -1,14 +1,13 @@
-# 神仙（kind=deity，L2 记录）：首批 13 条
+# 神仙（kind=deity，L2 记录）：25 条（W8-g1 首批 13 + W8-g2 补 12）
 #
 # ## 本批范围
 #
 # 席位名式 `deity/T<n>/<k>`（content-rules.md §4.1 神仙行）。库存目标 25、每档 5 席；
-# 本批 13 条：T1 3 / T2 3 / T3 3 / T4 2 / T5 2。剩下的 12 席是缺口（§4.2 规则 4），
-# **不是**给本批条目留的位置：空席就是空席，本文件不写草案名、不预留。
+# 本文件 25 条：T1 5 / T2 5 / T3 5 / T4 5 / T5 5，每档席满。
 # 设计口径（三条轴怎么区分同档、什么叫好、边界六条、常见失败 F1–F7）住
 # `docs/REQUIREMENT/content/gods.md`，本文件不重抄。
 #
-# ## 降临与离去（全 13 条共用，只写一次）
+# ## 降临与离去（全 25 条共用，只写一次）
 #
 # - **降临**：只在 `神降` 的结算内进人物槽——窗口是事件 / 占卜 / 供奉的结算中
 #   （`../engine.md` §3.2 神降那一行）。抽到哪一位、概率、档位以下取子集，是占卜与供奉
@@ -25,8 +24,9 @@
 # 收尾（移动结束或离座前）。window 一律取库内字面量已有的窗口：
 #
 #   入座堆 = `W4`（`神降` 那一行的窗口，库内 `换神` 组）
-#   在座堆 = `W1`（每次进入一次）/ `W4`（移动结束）/ `W5`（回合结束）
+#   在座堆 = `W1`（每次进入一次）/ `W4`（移动结束）/ `W5`（回合结束）/ `W6`（天界）
 #   收尾堆 = `W4`
+#   `W6` 只给「每次天界结算一次」的全局乘数（`抬价` `涨票`），不是第八个窗口。
 #
 # `rule.timing` 写**主堆**的窗口——主堆决定这条神仙在桌上被记多久（轴1）。每条记录的
 # 注释块第一行写明三堆分别是哪条效果；带限次的条目把限次写进 `rule.constraints`。
@@ -51,25 +51,26 @@
 # ## `refs`：记录级效果组命中表（§3.1.2）
 #
 # `target` = `effects.yaml` 的组名，逐字；`mod` = 3D 第三轴的 z 坐标，整数 0–99，
-# 0 = 与同组基线无差。本批每组只用一次（`塌滩` 用两组），故 z 取各不相同的非零值：
-# 同组的两条记录才会被迫取不同 z，本批没有同组两条，z 只用来标明「这不是基线」。
+# 0 = 与同组基线无差。本文件每组只用一次（`塌滩` 用两组），故 z 取各不相同的非零值：
+# 同组的两条记录才会被迫取不同 z，本文件在神仙内没有同组两条，z 只用来标明「这不是基线」。
+# W8-g2 的 12 条一律取本组在别处未用过的 z（45–57），不与既有记录同格。
 #
 # ## 本批留下的缺口与待裁（不静默）
 #
 # 1. **主题卡编号没有发号器**：`provenance.references` 按 `world.md` §5.1 记
 #    〔母题 × 带 × 势力〕三元组，写法取 `带/势力/母题`（与 `roads.yaml` 同形，
 #    `events.yaml` 的 `主题卡：<母题>` 是同一件事的另一种写法——两处形状不一致，是
-#    跨 kind 的债，本轮只读不动它）。本批 13 条的三元组两两不同（§5.1 闸 3）。
+#    跨 kind 的债，本轮只读不动它）。本文件 25 条的三元组两两不同（§5.1 闸 3）。
 # 2. **`rule.constraints` 不在神仙的白名单**（§3.2 神仙可填列没有它），而 gods.md
 #    「槽位与数量」要求限次写在这里、F6 的静态检查也读这里。本文件按 gods.md 写
-#    `rule.constraints`（`井更` / `塌滩` / `时门`），**记一条缺陷**：白名单需把该字段
+#    `rule.constraints`（`井更` / `塌滩` / `时门` 等），**记一条缺陷**：白名单需把该字段
 #    补进神仙的「可填」列，补之前这两个家打架，本轮以 gods.md 为准。
-# 3. **T1 的轴3 极A 只有 2 席**：`gods.md` 测试 1 要求每档 5 条里 ≥3 条有真决策点。
-#    本批 T1 只写了 3 条（`土巷` `财渡` 是极A、`缺秤` 是极B），占 2/3；档满 5 席时
-#    后 2 席必须补轴3 极A，否则阈值不过。这是缺口，不是已达成的状态。
+# 3. **每档都过了测试 1 的阈值**：`gods.md` 测试 1 要求每档 5 条里 ≥3 条有真决策点。
+#    轴3 极A 的计数现在是 T1 4 / T2 3 / T3 3 / T4 3 / T5 3（`grep 'axes:'` 逐条核）。
+#    W8-g1 时 T1 只有 2 席，W8-g2 补的两席（`抽成` `漏口`）都是极A，缺口已平。
 # 4. **`时长带` 在 `balance.md` 只有指针、没有带表**（§1.2 只定了 `价格带`）。
-#    本批 6 条用到 `时长带/T<n>`，带号按档取（T1→/T1 … T5→/T5），`balance.md` 落表后
-#    若有出入，改这 6 条的 `amount` / `duration` 即可（`grep '时长带'`）。
+#    本文件有 10 条用到 `时长带/T<n>`，带号按档取（T1→/T1 … T5→/T5），`balance.md` 落表后
+#    若有出入，改这 10 条的 `amount` / `duration` 即可（`grep '时长带'`）。
 
 # ── T1 萌新：一次性、小额、不做乘除 ─────────────────────────────────────────────
 
@@ -726,5 +727,593 @@
   provenance:
     origin: W8-g1 首批神仙；母题「一个庄家神」，押上的东西到期了还能再押一注。
     references: [潮汐带/黑市/押上的东西到期了还能再押一注]
+    author: worker
+    status: draft
+
+# ── W8-g2 补席（每档补齐 5 席）：T1 +2 / T2 +2 / T3 +2 / T4 +3 / T5 +3 ─────────────
+
+# 三堆：入座 #e1（W4，`神降` 结算内，一次性）／ 在座 无 ／ 收尾 无
+# 同档差异：同档唯一「只从别人账上抽一笔，抽谁由你挑」（轴2 极B + 轴3 极A）——
+#           `财渡` 看的是牌，`抽成` 动的是钱；`土巷` `缺秤` 只碰自己。
+- id: chou-cheng
+  kind: deity
+  slot: deity/T1/4
+  name: 抽成
+  tier: T1
+  tags: [账本]
+  rule:
+    axes: [A, B, A, A]
+    timing: W4
+    verbs: [改钱]
+    effects:
+      - verb: 改钱
+        window: W4
+        target: 一名对手
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+        mod: 幅度
+  refs:
+    - target: 改钱
+      mod: 45
+  canon:
+    带: 市镇带
+    faction: 黑市
+    bio: 街口抽水的小神。谁从它面前过，它就从谁的账上抽一手。
+    name_reason: 神格「抽」+ 职务「成」，2 字；抽成是它的行话，不是它的脾气。
+  presentation:
+    silhouette: dty-chou-cheng
+    palette: enamel-brick
+    icon: ico-chou-cheng
+    lines: 过手一分，留一分。
+  charm:
+    surface: 街口摆着一只豁口的陶碗，碗底压着三枚磨薄的铜钱。
+    play: 附身当场，你挑一名对手，他从现金里交一份给你。
+    story: 碗是原先摆摊的人留下的，神接手后没换过。
+    table: 有人付了钱才想起自己没走过这条街。
+  balance:
+    power: 强度带/T1
+    counters: 只抽一次；对手手上现金不够时按现有扣，抽完不补。
+  provenance:
+    origin: W8-g2 补席；母题「一个在街口抽水的小神」，灵验范围就是它看得见的那一小段路。
+    references: [市镇带/黑市/过手一分留一分]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W1，每次进入，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「每次落地都让对手掉一张牌」（轴1 极B + 轴2 极B + 轴3 极A）——
+#           `缺秤` 换的是自己手里的一张，`漏口` 点的是别人。
+- id: lou-kou
+  kind: deity
+  slot: deity/T1/5
+  name: 漏口
+  tier: T1
+  tags: [手牌]
+  rule:
+    axes: [B, B, A, A]
+    timing: W1
+    verbs: [弃卡]
+    constraints: 每回合一次（每次进入窗口最多结算一次）。
+    effects:
+      - verb: 弃卡
+        window: W1
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 弃卡
+      mod: 46
+  canon:
+    带: 潮汐带
+    faction: 黑市
+    bio: 渡口边漏风的茶棚神。风一过，谁手里的牌都会少一张。
+    name_reason: 神格「漏」+ 地域「口」，2 字；漏的是风口，不是茶。
+  presentation:
+    silhouette: dty-lou-kou
+    palette: glass-water
+    icon: ico-lou-kou
+    lines: 风不挑人，牌挑。
+  charm:
+    surface: 茶棚的席子缺了一角，风正从那里灌进来。
+    play: 每次落地，你点一名对手，他弃一张牌进弃牌堆。
+    story: 茶棚修过三回，缺的那一角一直没补。
+    table: 有人摸了摸手牌，又摸了摸席子缺的那角。
+  balance:
+    power: 强度带/T1
+    counters: 弃哪张由对手自己挑；空手的人这一下白过。
+  provenance:
+    origin: W8-g2 补席；母题「一个漏风的茶棚神」，风替它挑人，不替它挑牌。
+    references: [潮汐带/黑市/风不挑人牌挑]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W4，移动结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「把别人的容量改窄」（轴2 极B + 轴3 极A）——`时门` 加的是状态，
+#           `星栈` 挪的是位置，`窄匣` 动的是对手的手牌上限。
+- id: zhai-xia
+  kind: deity
+  slot: deity/T2/4
+  name: 窄匣
+  tier: T2
+  tags: [全局]
+  rule:
+    axes: [B, B, A, A]
+    timing: W4
+    verbs: [改动量]
+    constraints: 每回合一次。
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一名对手
+        op: 减
+        locus: 手牌上限
+        amount: 一张
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - target: 手牌上限
+      mod: 47
+  canon:
+    带: 机械带
+    faction: 道路局
+    bio: 关口收匣的神。它把别人的匣子改窄一格，改完就走。
+    name_reason: 神格「窄」+ 职务「匣」，2 字；匣子是它量的东西。
+  presentation:
+    silhouette: dty-zhai-xia
+    palette: steel-ice
+    icon: ico-zhai-xia
+    lines: 匣子就这么大，多的搁外头。
+  charm:
+    surface: 关口的柜台上摆着一只改小过的木匣，匣盖合不严。
+    play: 每次移动结束，你点一名对手，他的手牌上限少一张，撑一阵。
+    story: 匣子原先装关防，后来装牌，神两个都认。
+    table: 有人数了数手牌，又量了量匣口。
+  balance:
+    power: 强度带/T2
+    counters: 只压上限不弃牌；他当场不超限就什么都不掉。
+  provenance:
+    origin: W8-g2 补席；母题「一个把匣子改窄的关口神」，改的是容量，不是牌。
+    references: [机械带/道路局/匣子就这么大多了搁外头]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W5，回合结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「只碰自己、且到点自动挂上」（轴2 极A + 轴3 极B）——
+#           `时门` `井更` `窄匣` 都朝外，`护檐` 只护自己。
+- id: hu-yan
+  kind: deity
+  slot: deity/T2/5
+  name: 护檐
+  tier: T2
+  tags: [身体]
+  rule:
+    axes: [B, A, B, A]
+    timing: W5
+    verbs: [改状态]
+    constraints: 每回合一次；挂上的是 `./status.md` 里已有的护身状态，不由本条命名。
+    effects:
+      - verb: 改状态
+        window: W5
+        target: 自己
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 时长带/T2
+        mod: 时限
+  refs:
+    - target: 改状态·护身
+      mod: 48
+  canon:
+    带: 原点带
+    faction: 神庙
+    bio: 屋檐下的护神。每回天一黑，它替你把身上的坏东西挡一挡。
+    name_reason: 神格「护」+ 地域「檐」，2 字；檐是它够得着的地方。
+  presentation:
+    silhouette: dty-hu-yan
+    palette: warm-paper-wood
+    icon: ico-hu-yan
+    lines: 檐下站一会儿，风就绕开了。
+  charm:
+    surface: 老屋檐角挂着一枚风铃，铃舌早掉了，铃还在响。
+    play: 每回合结束，你身上多挂一条护身状态，按天数自己走完。
+    story: 屋换过两回瓦，檐没动过，神也没动过。
+    table: 有人站到檐下，说这儿比屋里暖和。
+  balance:
+    power: 强度带/T2
+    counters: 只挡一次坏的，挡不住已经挂在身上的那条。
+  provenance:
+    origin: W8-g2 补席；母题「一个只护住一截屋檐的神」，灵验范围比香火范围小。
+    references: [原点带/神庙/檐下站一会儿风就绕开了]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W4，移动结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「把别人的楼往下抹」（轴2 极B + 轴3 极A + 轴4 极A）——
+#           `桥钉` 改的是租，`灰关` 挂的是状态，`贬阶` 改的是楼本身。
+- id: bian-jie
+  kind: deity
+  slot: deity/T3/4
+  name: 贬阶
+  tier: T3
+  tags: [账本]
+  rule:
+    axes: [B, B, A, A]
+    timing: W4
+    verbs: [改动量]
+    constraints: 每回合一次。
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 减
+        locus: 等级
+        amount: 一级
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 降级
+      mod: 49
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 管楼的旧神。它不看地契，只看层数，一层一层往下抹。
+    name_reason: 神格「贬」+ 职务「阶」，2 字；阶就是层，贬就是往下。
+  presentation:
+    silhouette: dty-bian-jie
+    palette: enamel-brick
+    icon: ico-bian-jie
+    lines: 楼上还有几层，它比房主清楚。
+  charm:
+    surface: 楼梯口压着一块被磨圆的砖，砖上刻着一道一道的层线。
+    play: 每次移动结束，你指一栋楼，它掉一级。
+    story: 这栋楼换过四个房主，层线一道没多。
+    table: 有人抬头数层，数到一半就不数了。
+  balance:
+    power: 强度带/T3
+    counters: 只掉级不拆房；掉到地面的那一栋要走拆房那条。
+  provenance:
+    origin: W8-g2 补席；母题「一个只管层数的旧楼神」，不认房主，只认层。
+    references: [市镇带/地契行会/楼上还有几层它比房主清楚]
+    author: worker
+    status: draft
+
+# 三堆：入座 #e1（W4，`神降` 结算内，一次性）／ 在座 无 ／ 收尾 无
+# 同档差异：同档唯一「不改盘面，只改对手掷几颗」（轴1 极A + 轴3 极A）——
+#           `桥钉` 改价，`贬阶` 改楼，`少点` 改的是扔骰子的手。
+- id: shao-dian
+  kind: deity
+  slot: deity/T3/5
+  name: 少点
+  tier: T3
+  tags: [全局]
+  rule:
+    axes: [A, B, A, A]
+    timing: W4
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一名对手
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 时长带/T3
+        mod: 方向
+  refs:
+    - target: 骰子数
+      mod: 50
+  canon:
+    带: 潮汐带
+    faction: 竞技场
+    bio: 赌台底下捡骰子的神。它替庄家少给一颗，谁也没看清。
+    name_reason: 神格「少」+ 职务「点」，2 字；点就是骰面上的点数。
+  presentation:
+    silhouette: dty-shao-dian
+    palette: glass-water
+    icon: ico-shao-dian
+    lines: 少一颗，路就短一截。
+  charm:
+    surface: 赌台底下滚着一颗缺角的骰子，边角被人踩圆了。
+    play: 附身当场，你点一名对手，他往后几天每回合少掷一颗骰。
+    story: 骰子是上一局落下的，神捡起来就没打算还。
+    table: 有人掷完才发现桌上少了一颗。
+  balance:
+    power: 强度带/T3
+    counters: 少的是骰子数不是点数；他本来只掷一颗时，这一档压到底。
+  provenance:
+    origin: W8-g2 补席；母题「一个替庄家捡骰子的神」，少给一颗，账上却看不出来。
+    references: [潮汐带/竞技场/少一颗路就短一截]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W6，天界，每天一次）／ 收尾 无
+# 同档差异：同档唯一「改全场乘数、完全不经你手」（轴2 极B + 轴3 极B）——
+#           `糊涂账` 指一块地，`穷埠` 换一尊神，`抬价` 抬的是整桌的价。
+- id: tai-jia
+  kind: deity
+  slot: deity/T4/3
+  name: 抬价
+  tier: T4
+  tags: [全局]
+  rule:
+    axes: [B, B, B, A]
+    timing: W6
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W6
+        target: 全体座位
+        op: 乘
+        locus: 物价
+        amount: 强度带/T4
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 物价
+      mod: 52
+  canon:
+    带: 市镇带
+    faction: 账房
+    bio: 管市价的神。它每天在天界换一次牌子，换完全桌都按新价算。
+    name_reason: 神格「抬」+ 职务「价」，2 字；它抬的是牌子，不是货。
+  presentation:
+    silhouette: dty-tai-jia
+    palette: enamel-brick
+    icon: ico-tai-jia
+    lines: 牌子换了，价钱就换了。
+  charm:
+    surface: 市口立着一块翻面的木牌，正反两面写着同一个数，只是多一笔。
+    play: 附身期间，每次天界全场的物价乘数往上抬一档，抬完不再落。
+    story: 牌子换过七块，写牌的人换过九个，数一直是往上走的。
+    table: 有人结账时问了一句，这价是什么时候换的。
+  balance:
+    power: 强度带/T4
+    counters: 抬的是乘数不是现金；手里现金多的人先吃亏，欠账的人反而轻。
+  provenance:
+    origin: W8-g2 补席；母题「一个每天换一次价牌的神」，抬价不用跟任何人商量。
+    references: [市镇带/账房/牌子换了价钱就换了]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W4，移动结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「只往上添自己那一栋」（轴2 极A + 轴3 极A）——
+#           `糊涂账` 抬的是别人的过路费，`添楼` 添的是自己的楼。
+- id: tian-lou
+  kind: deity
+  slot: deity/T4/4
+  name: 添楼
+  tier: T4
+  tags: [账本]
+  rule:
+    axes: [B, A, A, A]
+    timing: W4
+    verbs: [升级]
+    constraints: >-
+      每回合一次；付价与前置照 `../engine.md` §3.2 的升级行，本条不写第二份。
+    effects:
+      - verb: 升级
+        window: W4
+        target: 一块目标格
+        amount: 一级
+        duration: 永久
+        mod: 幅度
+  refs:
+    - target: 升级
+      mod: 53
+  canon:
+    带: 机械带
+    faction: 工坊
+    bio: 工地上的老神。它不管建什么，只管往上添一层。
+    name_reason: 神格「添」+ 职务「楼」，2 字；添的是层，楼是它站的地方。
+  presentation:
+    silhouette: dty-tian-lou
+    palette: steel-ice
+    icon: ico-tian-lou
+    lines: 一层不够就两层，钱照付。
+  charm:
+    surface: 脚手架上搁着一把卷尺，尺身上的刻度被人重新描过。
+    play: 每次移动结束，你指自己一栋楼，它升一级；升级的价照章程付。
+    story: 工地换过三拨人，卷尺一直挂在同一根钢管上。
+    table: 有人加完层才想起问，这钱是给谁的。
+  balance:
+    power: 强度带/T4
+    counters: 只碰自己的楼；钱不够时这一下白指，不欠账。
+  provenance:
+    origin: W8-g2 补席；母题「一个只管添层的老工地神」，从不问楼盖来做什么。
+    references: [机械带/工坊/一层不够就两层钱照付]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W6，天界，每天一次）／ 收尾 无
+# 同档差异：同档唯一「只动资产表上那一项」（轴2 极B + 轴3 极B）——
+#           `抬价` 动的是花出去的钱，`涨票` 动的是算资产时才看见的那一项。
+- id: zhang-piao
+  kind: deity
+  slot: deity/T4/5
+  name: 涨票
+  tier: T4
+  tags: [账本]
+  rule:
+    axes: [B, B, B, A]
+    timing: W6
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W6
+        target: 全体座位
+        op: 乘
+        locus: 证券市值
+        amount: 强度带/T4
+        duration: 永久
+        mod: 方向
+  refs:
+    - target: 证券市值
+      mod: 54
+  canon:
+    带: 潮汐带
+    faction: 账房
+    bio: 行情板上的神。它一天抬一次票面，现金却一分不多。
+    name_reason: 神格「涨」+ 职务「票」，2 字；票就是它手里那张板。
+  presentation:
+    silhouette: dty-zhang-piao
+    palette: glass-water
+    icon: ico-zhang-piao
+    lines: 票面涨了，兜里还是那些。
+  charm:
+    surface: 行情板挂在交易所门口，板上的数字每天被人擦掉重写。
+    play: 附身期间，每次天界全桌的证券市值乘数往上抬一档。
+    story: 板换过两块，抄数的人换过五个，数只往一个方向走。
+    table: 有人对着资产表算了半天，现金一分没多。
+  balance:
+    power: 强度带/T4
+    counters: 只动证券市值，不动现金与地价；不比资产时看不见。
+  provenance:
+    origin: W8-g2 补席；母题「一个只认票面的行情神」，涨的是账面，不是日子。
+    references: [潮汐带/账房/票面涨了兜里还是那些]
+    author: worker
+    status: draft
+
+# 三堆：入座 #e1（W4，`神降` 结算内，一次性）／ 在座 无 ／ 收尾 无
+# 同档差异：同档唯一「把一整片图纸搬走」（轴2 极B + 轴3 极A）——
+#           `塌滩` 改的是地形，`迁坊` 搬的是盖好的楼。
+- id: qian-fang
+  kind: deity
+  slot: deity/T5/3
+  name: 迁坊
+  tier: T5
+  tags: [棋盘]
+  rule:
+    axes: [A, B, A, A]
+    timing: W4
+    verbs: [搬家]
+    effects:
+      - verb: 搬家
+        window: W4
+        target: 图纸形状
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 搬家
+      mod: 55
+  canon:
+    带: 机械带
+    faction: 工坊
+    bio: 搬楼的神。它把一整片图纸从这头挪到那头，连门牌一起。
+    name_reason: 神格「迁」+ 地域「坊」，2 字；坊是它搬得动的单位。
+  presentation:
+    silhouette: dty-qian-fang
+    palette: steel-ice
+    icon: ico-qian-fang
+    lines: 楼没塌，只是不在这儿了。
+  charm:
+    surface: 一块撬起来的地砖下面压着旧门牌，牌上的字还能认。
+    play: 附身当场，你圈一个图纸形状，把那里的建筑整片搬到你指的空地上。
+    story: 这条坊搬过两回，两回都说是最后一次。
+    table: 有人找自己的楼，找到了，却在别人的地上。
+  balance:
+    power: 强度带/T5
+    counters: 搬的是已有建筑，不是新盖；收与放各算一次，放不下就退回原处。
+  provenance:
+    origin: W8-g2 补席；母题「一个搬楼的坊神」，搬得动楼，搬不动地契。
+    references: [机械带/工坊/楼没塌只是不在这儿了]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W4，移动结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「给无主的格落一笔名字」（轴2 极B + 轴3 极A）——
+#           `塌滩` 挖的是虚空，`迁坊` 搬的是楼，`登格` 登记的是地。
+- id: deng-ge
+  kind: deity
+  slot: deity/T5/4
+  name: 登格
+  tier: T5
+  tags: [棋盘]
+  rule:
+    axes: [B, B, A, A]
+    timing: W4
+    verbs: [登记]
+    constraints: 每回合一次；只登记无主的地，有主的格这一下不动。
+    effects:
+      - verb: 登记
+        window: W4
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 改归属
+      mod: 56
+  canon:
+    带: 原点带
+    faction: 地契行会
+    bio: 老地契上住的神。它落一次笔，一格就有了主。
+    name_reason: 神格「登」+ 职务「格」，2 字；格是它落笔的单位。
+  presentation:
+    silhouette: dty-deng-ge
+    palette: warm-paper-wood
+    icon: ico-deng-ge
+    lines: 写上名字，这格就是你的。
+  charm:
+    surface: 桌上摊着一本没合上的册子，页角被谁反复翻起。
+    play: 每次移动结束，你指一格无主的地，它当场登记到你名下。
+    story: 册子换过三本，笔迹一直是同一个人的。
+    table: 有人低头看册子，发现自己的名字在最后一页。
+  balance:
+    power: 强度带/T5
+    counters: 只登记无主的地；有主的格不动，登记完还得自己守。
+  provenance:
+    origin: W8-g2 补席；母题「一个替人落笔的旧地契神」，写下的名字，它自己不改。
+    references: [原点带/地契行会/写上名字这格就是你的]
+    author: worker
+    status: draft
+
+# 三堆：入座 无 ／ 在座 #e1（W4，移动结束，每回合一次）／ 收尾 无
+# 同档差异：同档唯一「一圈推平、连自己一起算」（轴2 极B + 轴3 极B + 轴4 极B）——
+#           `塌滩` 换的是一格，`平场` 一次抹掉四邻整圈的建筑。
+- id: ping-chang
+  kind: deity
+  slot: deity/T5/5
+  name: 平场
+  tier: T5
+  tags: [棋盘]
+  rule:
+    axes: [B, B, B, B]
+    timing: W4
+    verbs: [拆房]
+    constraints: 每回合一次；四邻含自己名下的楼，拆掉的不赔。
+    effects:
+      - verb: 拆房
+        window: W4
+        target: 四邻格
+        amount: 全部
+        duration: 永久
+        mod: 范围
+  refs:
+    - target: 拆房
+      mod: 57
+  canon:
+    带: 边缘带
+    faction: 边陲拓荒者
+    bio: 清场子的神。它一圈推过去，四邻的楼不留，自己的也在里头。
+    name_reason: 神格「平」+ 职务「场」，2 字；场是它推平的那一圈。
+  presentation:
+    silhouette: dty-ping-chang
+    palette: obsidian-ember
+    icon: ico-ping-chang
+    lines: 推平了才好重新写。
+  charm:
+    surface: 空场中央压着一块断掉的墙基，断口很新。
+    play: 每次移动结束，四邻的建筑整圈拆掉，站在四邻的自己的楼也一起没。
+    story: 这块场子空了三回，每回都说是要盖新的。
+    table: 有人看着自己的楼倒在一圈里，没说话。
+  balance:
+    power: 强度带/T5
+    counters: 拆掉的建筑不赔；你把自己的楼摆进四邻，就先赔自己。
+  provenance:
+    origin: W8-g2 补席；母题「一个推平场子的拓荒神」，清完场才轮得到重写。
+    references: [边缘带/边陲拓荒者/推平了才好重新写]
     author: worker
     status: draft

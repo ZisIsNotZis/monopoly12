@@ -1,13 +1,26 @@
-# 卡：canonical 记录（字段字典 = content-rules.md §3；机制 = cards-rules.md；本批 70 张）
+# 卡：canonical 记录（字段字典 = content-rules.md §3；机制 = cards-rules.md；本批 90 张）
 #
-# ## 本批范围（W8-k3：追加第三批）
+# ## 本批范围（W8-k4：追加第四批）
 #
-# 70 张：T1 5 / T2 5 / T3 50 / T4 5 / T5 5。总目标 103，配额 T1 5 / T2 5 / T3 83 / T4 5 / T5 5。
+# 90 张：T1 5 / T2 5 / T3 70 / T4 5 / T5 5。总目标 103，配额 T1 5 / T2 5 / T3 83 / T4 5 / T5 5。
 # 前 20 张 = W8-k1 首批：只补三组条件字段（`charm.surface` / `charm.play` /
 # `charm.story`、`presentation.*`、`tags`），效果 / 轴 / 引用 / 价格一字未动。
 # 中 25 张 = W8-k2 第二批（T3 20 / T4 2 / T5 3）。
-# 后 25 张 = W8-k3 第三批（card/T3/26–50）：全部主动（`rule.timing: T3`，52 条效果字面量
+# 25–50 = W8-k3 第三批（card/T3/26–50）：全部主动（`rule.timing: T3`，52 条效果字面量
 # 的 `window` 全为 `T3`），每张组合 2–3 个 effects.yaml 里已有 T3 字面量的组，不另造窗口。
+# 51–70 = W8-k4 第四批（card/T3/51–70）：20 张、20/20 主动（100%，派单要求 ≥90%）；
+# 每张 2 条效果 = 2 个组，40 条效果字面量的 `window` 全为 `T3`，逐条与 effects.yaml 的
+# T3 字面量逐字段相等（不新造窗口、不新造动词）。17 个组的 T3 字面量是第一次被卡用到
+# （effects.yaml 新补的那 17 条），其余 23 个组位与已用过的 T3 组搭配，见下「T3 字面量使用分布」。
+#
+# ## 第四批的 T3 字面量使用分布（40 条效果 / 22 个组）
+#
+# 首次使用的 17 组（各 1–4 次）：改钱 4、改状态·跳过 4、查看 3、弃卡 3、改钱·四邻 2、
+# 改状态·加 2、改朝向 2、状态剩余 2、改动量·动量·全体 2、租金倍率 2、过路费倍率 2、
+# 换神 2；改状态·加·四邻 1、改动量·动量 1、物价 1、证券市值 1、改状态·加·区域 1。
+# 复用的 5 组（前批已用过 T3 字面量）：改状态·护身 1、升级 1、换块 1、改归属 1、挖 1。
+# 至此 effects.yaml 的 29 个带 T3 字面量的组全部至少被一张卡用过；另 4 组给不出 T3
+# （teleport / four-neighbor-rotate / card-draw / card-draw-discard，见 effects.yaml 头注）。
 #
 # 每条记录写：`rule.axes`（卡的三轴，content/cards.md「设计轴」）、`refs`（效果组命中，
 # `mod` 为整数 z 坐标，content-rules.md §3.1.2）、`rule.timing`（主动 = T3；响应 = W1–W7
@@ -39,11 +52,13 @@
 #
 # ## 同档内容坐标（content-rules.md §3.5）
 #
-# 内容坐标 = (`rule.axes` 元组, `refs` 组类)。本批 70 张在同档内两两不同（`check_effects`
-# 判）。第三批的组类都是 2–3 个组名的元组（如〔改归属、升级〕），与第一二批的单组类天然
-# 不同；同批内两两不同由选组合与 `refs[].mod` 逐组拉开。同一 `refs` 组在卡里出现多次时
+# 内容坐标 = (`rule.axes` 元组, `refs` 组类)。本批 90 张在同档内两两不同（`check_effects`
+# 判）。第三、四批的组类都是 2–3 个组名的元组（如〔改归属、升级〕、〔查看、弃卡〕），与
+# 第一二批的单组类天然不同；同批内两两不同由选组合与 `refs[].mod` 逐组拉开。第四批的
+# 20 个组类两两不同（每张的组名集合都是唯一的），且每个组的 z 坐标与库里所有用过该组的
+# 记录都不同（`distance.py` 判）。同一 `refs` 组在卡里出现多次时
 # （改钱 / 改状态·加 / 改状态·加·区域 / 抽卡 / 改归属 / 改状态·护身 / 换位 / 状态剩余 /
-# 换块 / 第三批的 12 个 T3 组），靠两件事分开：
+# 换块 / 第三批的 12 个 T3 组 / 第四批的 22 个 T3 组），靠两件事分开：
 #   ① `refs[].mod`（z 坐标）逐条不同——否则 `distance.py` 判距离 0（§3.1.2）；
 #   ② 轴坐标不同，且差在可判的字段上：`op` 的正负（接风帖 vs 罚银单、削日签 vs 续命签）、
 #      `target` 的宽度（封街契「街道」vs 地契「一格」、对调符「一名对手」vs 换位符
@@ -53,21 +68,22 @@
 #
 # ## 本批已知缺口（后续批次处理，不是遗漏）
 #
-# 1. **响应卡占比在库级仍高，但第三批已全部主动**：70 张里 `rule.timing` 落在 W1–W7 的
-#    29 张，全部来自前两批；第三批 25 张全部是主动卡（25/25 = 100%）。原因是效果库把
-#    窗口钉死在字面量里，可写主动（T3 窗口）的组只有 12 个，第三批已按 2–3 组组合把它们
-#    用满；T3 的 83 席要继续加，仍得先给 effects.yaml 补 T3 窗口的组（反制类还要先补
-#    cards-rules.md §4.4 的 W0）。content/cards.md 轴2「响应卡不足一成」在库级仍达不到，
-#    记缺口不粉饰。
+# 1. **响应卡在库级仍是三成二**：90 张里 `rule.timing` 落在 W1–W7 的 29 张，全部来自
+#    前两批；第三、四批共 45 张全部是主动卡（第四批 20/20 = 100%，满足派单的 ≥90%）。
+#    库级主动卡 61/90 = 67.8%，离 content/cards.md 轴2「响应卡不足一成」还差得远——
+#    那 29 张的窗口是效果字面量钉死的（W1 / W4 / W5 / W6），要降占比只能改前两批的
+#    `rule.timing`，那要连效果字面量一起改，不在只追加的批次范围内。T3 的 83 席还剩
+#    13 席：effects.yaml 的 29 个 T3 组已全部被用过，再往上加得先补新的 T3 组（反制类
+#    还要先补 cards-rules.md §4.4 的 W0）。记缺口不粉饰。
 # 2. **T2 档没有 `价格带/T1` 的小牌**：balance.md §1.4 要求每档 ≥1 条，T2 的 5 席已被首批
 #    占满，改首批的价带不是本批范围；补法是下一批换一条首批记录的价带，或走结构变更。
-# 3. **同一效果组的多条记录**：同档同组 3 对——改钱（罚银单 / 接风帖，靠 `op` 正负）、
-#    改状态·加·区域（泼药帖 / 立界符，靠 `duration` 与 `mod`）、抽卡（补牌签 / 顺风签，靠
-#    `mod: 牌源去向`）；跨档同组 6 组——改归属（T1 一格 / T3 街道 / T4 图纸形状）、
-#    改状态·护身（T1 / T3）、换位（T2 一块目标格 / T3 一名对手）、状态剩余（T2 op 加 /
-#    T3 op 减）、改状态·加（T1 / T3）、换块（T3 进入块 / T4 咬人块 / T4 断路 / T5 事件块）。
-#    每对靠上表①②两项分开，读作同一机制的档位变体，不是换皮；若 §8.6 判定三裁为重复，
-#    合并方向是保留 `target` 最宽、档位最全的那一条。
+# 3. **同一效果组的多条记录**：T3 同档同组 28 个组名、210 对，跨档同组 17 组。每对靠
+#    上表①②两项分开，读作同一机制的档位变体，不是换皮——例：改钱（罚银单 W1 触发者 /
+#    罚役令与催缴帖同为 T3 一名对手，但搭配组不同：改状态·跳过 vs 状态剩余）、
+#    改状态·跳过（绊脚贴进门触发 / 盘问令与禁手令 T3 主动，靠 `window` 与搭配组）、
+#    查看（查牌令一张 / 翻牌令全部加弃牌 / 验资帖加收钱）、
+#    换块（T3 进入块 / T4 咬人块 / T4 断路 / T5 事件块）。
+#    若 §8.6 判定三裁为重复，合并方向是保留 `target` 最宽、档位最全的那一条。
 # 4. **第三批有两张 3 组组合**（置业契 = 改归属 + 升级 + 搬家；洁手匣 = 改状态·解除 +
 #    改状态·护身 + 手牌上限）：content/cards.md「槽位与数量」把单卡容量写成「效果 ≤2 条」，
 #    这两张按派单允许的 2–3 组组合各写了 3 条效果。保留理由：组合产生的是单效果做不到的
@@ -2924,4 +2940,940 @@
     name_reason: 〔物件名〕——一只把身上手里都收拾干净的匣，能被「一张」量。
   provenance:
     origin: W8-k3 第三批，轴1 极 B / 轴2 极 A / 轴3 极 B——要身上先有旧状态可清；效果组 改状态·解除 + 改状态·护身 + 手牌上限（三条效果，都指自己，无 refs 边）。组合的理由：清身、护身、扩手是一次准备的三步，单张效果做不全。
+    status: draft
+
+- id: fine-duty-writ
+  kind: card
+  slot: card/T3/51
+  name: 罚役令
+  tier: T3
+  rule:
+    axes: [B, A, A]
+    verbs: [改钱, 改状态]
+    timing: T3
+    effects:
+      - verb: 改钱
+        window: T3
+        target: 一名对手
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 触发方式
+      - verb: 改状态
+        window: T3
+        target: 一名对手
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 本回合
+        mod: 触发方式
+  refs:
+    - target: 改钱
+      mod: 3
+    - target: 改状态·跳过
+      mod: 5
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：一张令同时动账本和脚下——罚银单只收钱、绊脚贴只停步，这一张两样一起，代价是两样都不重。
+  charm:
+    surface: 卡面是一张两联单，上半金额栏、下半工役栏，中间的撕口压得很齐，撕开就分成两张。
+    play: 他交完钱还得把这一圈空过去，钱和回合一起拿走，是同一张卡上少见的两种清算。
+    story: 工役栏的抬头印着「三日」，下面却只留了一行的位置，没人知道多出来的两天记在哪。
+  presentation:
+    silhouette: 素材/剪/fine-duty-writ.svg
+    palette: 素材/色/fine-duty-writ
+  tags: [账本, 身体]
+  canon:
+    name_reason: 〔条款名〕——一道罚钱又派役的令，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 改钱 + 改状态·跳过（两条效果同指一名对手，无 refs 边）。组合的理由：罚钱与派役是同一张罚单的两联，拆成两张等于把一件事写两遍。
+    status: draft
+
+- id: street-sweep-note
+  kind: card
+  slot: card/T3/52
+  name: 扫街单
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改钱, 改状态]
+    timing: T3
+    effects:
+      - verb: 改钱
+        window: T3
+        target: 四邻格
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 触发方式
+      - verb: 改状态
+        window: T3
+        target: 四邻格
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 本回合
+        mod: 时限
+  refs:
+    - target: 改钱·四邻
+      mod: 2
+    - target: 改状态·加·四邻
+      mod: 2
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：一次扫一圈——四邻的人各掏一次钱、各挂一条状态，站在中间的人反而没事；买路单只收钱，熏街符只挂状态。
+  charm:
+    surface: 单子上印着一把朝外张开的竹帚，帚尖超出纸边，被裁掉了一截。
+    play: 它不打进门的人，打站在四邻的一圈人；街上越挤越值，散开的街口只收得到一家的钱。
+    story: 竹帚的柄短得握不住，制版的人说原样如此，没人改过。
+  presentation:
+    silhouette: 素材/剪/street-sweep-note.svg
+    palette: 素材/色/street-sweep-note
+  tags: [账本, 身体]
+  canon:
+    name_reason: 〔物件名〕——一张扫过一条街的单子，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——四邻空着时两条效果都不兑现，它得等别人先站到你旁边那一圈。效果组 改钱·四邻 + 改状态·加·四邻（两条效果同指四邻格，无 refs 边）。
+    status: draft
+
+- id: head-turn-post
+  kind: card
+  slot: card/T3/53
+  name: 偏头帖
+  tier: T3
+  rule:
+    axes: [B, A, A]
+    verbs: [改状态, 改朝向]
+    timing: T3
+    effects:
+      - verb: 改状态
+        window: T3
+        target: 一名对手
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 触发方式
+      - verb: 改朝向
+        window: T3
+        target: 一名对手
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 立即
+        mod: 触发方式
+  refs:
+    - target: 改状态·加
+      mod: 7
+    - target: 改朝向
+      mod: 2
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：挂状态的那一张不稀奇，稀奇的是顺手把他接下来的方向拧走——下一回合他朝哪边迈，由这一张定。
+  charm:
+    surface: 帖上一枚歪斜的小人像，头与肩之间有一道折痕，折过去就歪了。
+    play: 一条状态加一次转向落在同一个人身上，他下一回合既带着病又走错边。
+    story: 小人像的脖子被反复描过，线比别处深三层，像被谁改过很多次。
+  presentation:
+    silhouette: 素材/剪/head-turn-post.svg
+    palette: 素材/色/head-turn-post
+  tags: [身体, 棋盘]
+  canon:
+    name_reason: 〔物件名〕——一张把人拧歪的帖，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 改状态·加 + 改朝向（两条效果同指一名对手，无 refs 边）。组合的理由：药与方向是同一个动作的两半，单条效果只做得到一半。
+    status: draft
+
+- id: time-pinch-tag
+  kind: card
+  slot: card/T3/54
+  name: 掐时签
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改动量, 改朝向]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 一名对手
+        op: 减
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 立即
+        mod: 触发方式
+      - verb: 改朝向
+        window: T3
+        target: 一名对手
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 立即
+        mod: 触发方式
+  refs:
+    - target: 状态剩余
+      mod: 4
+    - target: 改朝向
+      mod: 3
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：削日签只削天数，这一张削完再把人拨一下；两样都得他身上先有东西可削、可拨。
+  charm:
+    surface: 签身有一道被指甲掐出来的凹痕，凹痕正好压在刻度上。
+    play: 先看他身上那条长状态还剩几天，再决定往哪边拨——同一张签，两种读法。
+    story: 凹痕是同一个位置掐了很多次留下的，签子却明显不是同一支。
+  presentation:
+    silhouette: 素材/剪/time-pinch-tag.svg
+    palette: 素材/色/time-pinch-tag
+  tags: [身体, 棋盘]
+  canon:
+    name_reason: 〔物件名〕——一张掐人时辰的签，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——他身上没有状态时主效果一个字也落不下。效果组 状态剩余 + 改朝向（两条效果同指一名对手，无 refs 边）。
+    status: draft
+
+- id: stride-ward-charm
+  kind: card
+  slot: card/T3/55
+  name: 抢步符
+  tier: T3
+  rule:
+    axes: [B, A, A]
+    verbs: [改动量, 改状态]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 自己
+        op: 加
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+        mod: 触发方式
+      - verb: 改状态
+        window: T3
+        target: 自己
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 时长带/T2
+        mod: 触发方式
+  refs:
+    - target: 改动量·动量
+      mod: 2
+    - target: 改状态·护身
+      mod: 15
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：鼓劲贴只加动量、久护符只挂护身，这一张是「先跑再护」的连做，两样都薄，胜在同一回合做完。
+  charm:
+    surface: 符纸下半画一只朝前的脚，上半画一个没画完的圈，圈口留了个缺。
+    play: 先给自己加步、再给自己挂护身，冲进别人四邻之前先把这一下扛住。
+    story: 圈口的缺口正对着脚的方向，像随时要让脚从那里踩出去。
+  presentation:
+    silhouette: 素材/剪/stride-ward-charm.svg
+    palette: 素材/色/stride-ward-charm
+  tags: [身体]
+  canon:
+    name_reason: 〔物件名〕——一张又催步又护身的符，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 A；效果组 改动量·动量 + 改状态·护身（两条效果都指自己，无 refs 边）。组合的理由：冲与护是同一次动作的前后两截。
+    status: draft
+
+- id: market-close-note
+  kind: card
+  slot: card/T3/56
+  name: 闭市单
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改动量, 改钱]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 全体座位
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+        mod: 触发方式
+      - verb: 改钱
+        window: T3
+        target: 四邻格
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 触发方式
+  refs:
+    - target: 改动量·动量·全体
+      mod: 2
+    - target: 改钱·四邻
+      mod: 3
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：歇脚令让全场慢一步就不再动账，这一张一边收四邻的钱、一边让全场一起慢下来——人越挤，慢下来越赚。
+  charm:
+    surface: 单子四角各画一块拉下的木闸，闸板上写着「今日歇」，四个角只有一块有字。
+    play: 先让全桌这一回合都少走几步，再向自己四邻收一遍钱；两件事落在不同的格上，摆歪一点就打空一半。
+    story: 木闸上的字是同一块版子印的，四块闸却只印出一块，另外三块是空的。
+  presentation:
+    silhouette: 素材/剪/market-close-note.svg
+    palette: 素材/色/market-close-note
+  tags: [身体, 账本]
+  canon:
+    name_reason: 〔物件名〕——一张让一条街闭市的单子，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——四邻没人时只剩半张卡，它必须有人贴着才算完整。效果组 改动量·动量·全体 + 改钱·四邻（两条效果指向不同范围，无 refs 边）。
+    status: draft
+
+- id: rent-lift-order
+  kind: card
+  slot: card/T3/57
+  name: 抬租令
+  tier: T3
+  rule:
+    axes: [A, A, B]
+    verbs: [升级, 改动量]
+    timing: T3
+    effects:
+      - verb: 升级
+        window: T3
+        target: 一块目标格
+        amount: 一级
+        duration: 永久
+        mod: 幅度
+      - verb: 改动量
+        window: T3
+        target: 一块目标格
+        op: 乘
+        locus: 租金
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 触发方式
+  refs:
+    - target: 升级
+      mod: 11
+    - target: 租金倍率
+      mod: 3
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：加租契只乘倍率、认建契只加层，这一张在同一格上加层并抬租——先得有楼可加、有租可乘。
+  charm:
+    surface: 令纸压着一枚多出来的窗，窗框比纸面高一层，摸上去能摸到棱。
+    play: 一格上加一层、再把这一格的租金乘上去，一回合之后这块地开始自己长钱。
+    story: 那扇多出来的窗在楼还没盖的时候就印好了，压痕比别的线条深。
+  presentation:
+    silhouette: 素材/剪/rent-lift-order.svg
+    palette: 素材/色/rent-lift-order
+  tags: [账本]
+  canon:
+    name_reason: 〔条款名〕——一道把这一格租金抬起来的令，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 A（加层与倍率都寄存在那一格上，之后每次收租才结算）/ 轴2 极 A / 轴3 极 B——要这一格先有楼、先能收租，倍率才有东西可乘。效果组 升级 + 租金倍率（两条效果同指一块目标格，无 refs 边）。
+    status: draft
+
+- id: gate-card
+  kind: card
+  slot: card/T3/58
+  name: 闸口牌
+  tier: T3
+  rule:
+    axes: [A, A, B]
+    verbs: [换块, 改动量]
+    timing: T3
+    effects:
+      - verb: 换块
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+      - verb: 改动量
+        window: T3
+        target: 一块目标格
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 触发方式
+  refs:
+    - target: 换块
+      mod: 12
+    - target: 过路费倍率
+      mod: 2
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：设卡单只乘倍率（那一格得先是收费路），这一张先把这一格换出一条能走的路、再给这条路定价，路与价同一拍落地。
+  charm:
+    surface: 牌面是一道横放的门闩，闩上挂着一枚空白的价牌，绳子打了三个结。
+    play: 先把一块格换成能走的路，再把这条路的过路费乘上去；两件事同一拍落，别人连绕开的时间都没有。
+    story: 三个结里只有最下面那个是活结，另外两个被胶封死了。
+  presentation:
+    silhouette: 素材/剪/gate-card.svg
+    palette: 素材/色/gate-card
+  tags: [棋盘, 账本]
+  canon:
+    name_reason: 〔物件名〕——一张在路口摆闸的牌，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 A（换出的块寄存在棋盘上，之后有人踩进才收费）/ 轴2 极 A / 轴3 极 B——换出来的路要有人走，倍率才有账可乘。效果组 换块 + 过路费倍率（两条效果同指一块目标格，无 refs 边）。
+    status: draft
+
+- id: market-tune-order
+  kind: card
+  slot: card/T3/59
+  name: 调盘令
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改动量]
+    timing: T3
+    effects:
+      - verb: 改动量
+        window: T3
+        target: 全体座位
+        op: 乘
+        locus: 物价
+        amount: 强度带/T1
+        duration: 永久
+        mod: 触发方式
+      - verb: 改动量
+        window: T3
+        target: 全体座位
+        op: 乘
+        locus: 证券市值
+        amount: 强度带/T1
+        duration: 永久
+        mod: 触发方式
+  refs:
+    - target: 物价
+      mod: 3
+    - target: 证券市值
+      mod: 2
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：物价令只动物价、抬票令只动证券，这一张把两条线一起乘上去——涨得全，也把全场的账都搅进来。
+  charm:
+    surface: 令纸正中一枚双头指针，两头各指着一排没有刻度的齿。
+    play: 一次抬两条线：租金与过路费跟着物价涨，持票的人跟着证券涨；谁手里两种都有，这一张最值。
+    story: 双头指针是同一根轴上的两截，中段被剪掉了，断口对得上。
+  presentation:
+    silhouette: 素材/剪/market-tune-order.svg
+    palette: 素材/色/market-tune-order
+  tags: [账本, 全局]
+  canon:
+    name_reason: 〔条款名〕——一道同时调物价与证券的令，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——要有楼有票才兑现，空场打出去只是把指数抬给全桌。效果组 物价 + 证券市值（两条效果都走 改动量、都指全体座位，是一条动词路径的两个落点，无 refs 边）。
+    status: draft
+
+- id: god-invite-post
+  kind: card
+  slot: card/T3/60
+  name: 请神帖
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [神降, 改状态]
+    timing: T3
+    effects:
+      - verb: 神降
+        window: T3
+        target: 一名对手
+        amount: 一名
+        duration: 时长带/T2
+        mod: 触发方式
+      - verb: 改状态
+        window: T3
+        target: 一名对手
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T2
+        duration: 立即
+        mod: 触发方式
+  refs:
+    - target: 换神
+      mod: 2
+    - target: 改状态·加
+      mod: 8
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：送神符只换神、长挂贴只挂状态，这一张换完神再顺手在他身上留一条——新神上任那一刻起，他攒的不再是他的。
+  charm:
+    surface: 帖上一尊只画了半边脸的神像，另外半边留白，白边比墨线还整齐。
+    play: 把他头顶的神换掉，再给他挂一条状态；两件事落在同一个座位，他连反应的时间都没有。
+    story: 留白那半边纸上有一层薄薄的旧墨，像原先画过别的脸，又被擦掉了。
+  presentation:
+    silhouette: 素材/剪/god-invite-post.svg
+    palette: 素材/色/god-invite-post
+  tags: [身体]
+  canon:
+    name_reason: 〔物件名〕——一张请神上门的帖，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——场上得先有神槽与神，它才有东西可换。效果组 换神 + 改状态·加（两条效果同指一名对手，无 refs 边）。
+    status: draft
+
+- id: hand-flip-order
+  kind: card
+  slot: card/T3/61
+  name: 翻牌令
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [查看, 弃卡]
+    timing: T3
+    effects:
+      - verb: 查看
+        window: T3
+        target: 一名对手
+        amount: 全部
+        duration: 立即
+        mod: 幅度
+      - verb: 弃卡
+        window: T3
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 查看
+      mod: 4
+    - target: 弃卡
+      mod: 2
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：查牌令只看不动手、缴牌条只弃不看；这一张先看全手再点一张弃掉——看到的就是拿走的。
+  charm:
+    surface: 令纸一侧印着一只翻起的手指，指甲那一格是空的，没印出来。
+    play: 先看光他手里全部牌，再指名弃掉最要紧的那一张；看过再挑，比对着一堆牌赌准得多。
+    story: 空着的那格指甲是制版时刮掉的，刮痕朝里，看得出刮的人心里有数。
+  presentation:
+    silhouette: 素材/剪/hand-flip-order.svg
+    palette: 素材/色/hand-flip-order
+  tags: [手牌]
+  canon:
+    name_reason: 〔条款名〕——一道准人翻牌的令，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——他手里没牌时两件事都做不成。效果组 查看 + 弃卡（两条效果同指一名对手，无 refs 边）。组合的理由：看与拿是同一次翻手，看得出才拿得准。
+    status: draft
+
+- id: close-air-order
+  kind: card
+  slot: card/T3/62
+  name: 闷场令
+  tier: T3
+  rule:
+    axes: [A, A, B]
+    verbs: [改状态, 改动量]
+    timing: T3
+    effects:
+      - verb: 改状态
+        window: T3
+        target: 区域<n×n>
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 立即
+        mod: 触发方式
+      - verb: 改动量
+        window: T3
+        target: 全体座位
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+        mod: 触发方式
+  refs:
+    - target: 改状态·加·区域
+      mod: 3
+    - target: 改动量·动量·全体
+      mod: 3
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：泼药帖只盖一片区域、歇脚令只慢全场，这一张让一片区域挂上状态的同时把全场的步数一起压下来。
+  charm:
+    surface: 令纸中央一片被压平的空场，四角各一根低头的草，草尖都朝里弯。
+    play: 圈住一片场子让里面挂上状态，顺手把全桌的步数一起压低；人挤在场里那一下最疼。
+    story: 草尖朝里的方向，和某条风常年吹的方向正好相反。
+  presentation:
+    silhouette: 素材/剪/close-air-order.svg
+    palette: 素材/色/close-air-order
+  tags: [身体, 棋盘]
+  canon:
+    name_reason: 〔条款名〕——一道让场子闷下来的令，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 A（状态挂在区域上，之后谁踏进来谁吃）/ 轴2 极 A / 轴3 极 B——区域里没人时只落半张。效果组 改状态·加·区域 + 改动量·动量·全体（两条效果指向不同范围，无 refs 边）。
+    status: draft
+
+- id: dunning-post
+  kind: card
+  slot: card/T3/63
+  name: 催缴帖
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改钱, 改动量]
+    timing: T3
+    effects:
+      - verb: 改钱
+        window: T3
+        target: 一名对手
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 触发方式
+      - verb: 改动量
+        window: T3
+        target: 一名对手
+        op: 减
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 立即
+        mod: 触发方式
+  refs:
+    - target: 改钱
+      mod: 4
+    - target: 状态剩余
+      mod: 5
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：罚银单只收钱、削日签只削天数，这一张收钱的同时把他身上那条长状态掐短——两手都落在他一个人身上。
+  charm:
+    surface: 帖角压着一截断线，线头烧过，卷成一个小球。
+    play: 先收他一笔，再掐短他身上最贵的那条状态；他修也不是、不修也不是。
+    story: 断线的长度每次都不一样，制版用的却是同一个角，印了几十版都没换。
+  presentation:
+    silhouette: 素材/剪/dunning-post.svg
+    palette: 素材/色/dunning-post
+  tags: [账本, 身体]
+  canon:
+    name_reason: 〔物件名〕——一张催人交缴的帖，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——他身上没有状态时只剩收钱那一半。效果组 改钱 + 状态剩余（两条效果同指一名对手，无 refs 边）。
+    status: draft
+
+- id: interrogation-order
+  kind: card
+  slot: card/T3/64
+  name: 盘问令
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [查看, 改状态]
+    timing: T3
+    effects:
+      - verb: 查看
+        window: T3
+        target: 一名对手
+        amount: 全部
+        duration: 立即
+        mod: 幅度
+      - verb: 改状态
+        window: T3
+        target: 一名对手
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 本回合
+        mod: 触发方式
+  refs:
+    - target: 查看
+      mod: 5
+    - target: 改状态·跳过
+      mod: 6
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：翻牌令看过就弃牌，这一张看过之后让他这一回合动不了——知道他要干什么，也知道他现在干不了。
+  charm:
+    surface: 令纸上一条长桌，桌两端各一把空椅，桌上摊着一张翻开的纸。
+    play: 先把他手里的牌看光，再让他这一回合跳过；他刚想好的那一步得等下一回合才轮到。
+    story: 两把椅子都比长桌矮一截，像是后来才配上去的。
+  presentation:
+    silhouette: 素材/剪/interrogation-order.svg
+    palette: 素材/色/interrogation-order
+  tags: [手牌, 身体]
+  canon:
+    name_reason: 〔条款名〕——一道当面盘问的令，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——他手里没牌时看与停都落不下去。效果组 查看 + 改状态·跳过（两条效果同指一名对手，无 refs 边）。
+    status: draft
+
+- id: confiscate-strip
+  kind: card
+  slot: card/T3/65
+  name: 充公条
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [弃卡, 改钱]
+    timing: T3
+    effects:
+      - verb: 弃卡
+        window: T3
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+      - verb: 改钱
+        window: T3
+        target: 一名对手
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 触发方式
+  refs:
+    - target: 弃卡
+      mod: 3
+    - target: 改钱
+      mod: 5
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：缴牌条只让他弃一张、罚银单只收钱，这一张弃一张再收一笔——量都不大，一次动两边。
+  charm:
+    surface: 窄条两端各印一个封条，封条上的字被一条胶带盖住了。
+    play: 他手牌攒到上限时打这一张最划算：少一张牌、再少一笔钱，两样都不至于让他翻脸。
+    story: 胶带是后贴的，胶痕压在字上而不是字下，贴的人不想让人读到那一行。
+  presentation:
+    silhouette: 素材/剪/confiscate-strip.svg
+    palette: 素材/色/confiscate-strip
+  tags: [手牌, 账本]
+  canon:
+    name_reason: 〔物件名〕——一张把牌与钱一起充公的条子，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——他手里没牌时只剩罚钱那一半。效果组 弃卡 + 改钱（两条效果同指一名对手，无 refs 边）。
+    status: draft
+
+- id: altar-swap-order
+  kind: card
+  slot: card/T3/66
+  name: 易坛令
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [神降, 改状态]
+    timing: T3
+    effects:
+      - verb: 神降
+        window: T3
+        target: 一名对手
+        amount: 一名
+        duration: 时长带/T2
+        mod: 触发方式
+      - verb: 改状态
+        window: T3
+        target: 一名对手
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 本回合
+        mod: 触发方式
+  refs:
+    - target: 换神
+      mod: 3
+    - target: 改状态·跳过
+      mod: 7
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：请神帖换神后留一条状态，这一张换神后让他整整空过一回合——神换了，节奏也断了。
+  charm:
+    surface: 令纸中央一座空坛，坛口朝上，坛底压着一枚没字的牌位。
+    play: 换神加停手同拍落下：他刚攒起来的节奏和刚请来的神一起断在这回合。
+    story: 牌位上没字，坛沿却有三道刻痕，像三个名字被磨掉了。
+  presentation:
+    silhouette: 素材/剪/altar-swap-order.svg
+    palette: 素材/色/altar-swap-order
+  tags: [身体]
+  canon:
+    name_reason: 〔条款名〕——一道易坛换神的令，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——场上得先有神可换。效果组 换神 + 改状态·跳过（两条效果同指一名对手，无 refs 边）。
+    status: draft
+
+- id: rent-farm-deed
+  kind: card
+  slot: card/T3/67
+  name: 包租契
+  tier: T3
+  rule:
+    axes: [A, A, B]
+    verbs: [登记, 改动量]
+    timing: T3
+    effects:
+      - verb: 登记
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+      - verb: 改动量
+        window: T3
+        target: 一块目标格
+        op: 乘
+        locus: 租金
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 触发方式
+  refs:
+    - target: 改归属
+      mod: 15
+    - target: 租金倍率
+      mod: 4
+  balance:
+    cost: 价格带/T3
+    niche: 同档差异：认建契认地加层、加租契只乘倍率，这一张先认下这一格、连它将来的租金一起包走——先得这一格已经能收钱。
+  charm:
+    surface: 契纸右上角盖着两枚章，一枚压在另一枚上，下面那枚只剩个边。
+    play: 先把这一格认成自己的，再把它的租金乘上去；同一条街上认得越早，包得越久。
+    story: 被压住的那枚章边上有齿，像从别处剪下来贴上去的。
+  presentation:
+    silhouette: 素材/剪/rent-farm-deed.svg
+    palette: 素材/色/rent-farm-deed
+  tags: [账本]
+  canon:
+    name_reason: 〔条款名｜物件名〕——一张把租金整片包下的契，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 A（归属与倍率都寄存在那一格上，之后每次收租才结算）/ 轴2 极 A / 轴3 极 B——这一格得先是能收租的地，倍率才有东西可乘。效果组 改归属 + 租金倍率（两条效果同指一块目标格，无 refs 边）。
+    status: draft
+
+- id: road-chisel-note
+  kind: card
+  slot: card/T3/68
+  name: 凿路单
+  tier: T3
+  rule:
+    axes: [A, A, B]
+    verbs: [挖, 改动量]
+    timing: T3
+    effects:
+      - verb: 挖
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+      - verb: 改动量
+        window: T3
+        target: 一块目标格
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T1
+        duration: 时长带/T2
+        mod: 触发方式
+  refs:
+    - target: 挖
+      mod: 11
+    - target: 过路费倍率
+      mod: 3
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：开荒契只挖出一格路、设卡单只乘过路费，这一张先凿一格再给这一格定价——路与价一起落地。
+  charm:
+    surface: 单子上画一把朝下的凿子，凿口正对着一块被凿开的方格，格里有几粒碎屑。
+    play: 先把虚空凿成一格能走的路，再把这条路设成收费站；同一拍落，别人连绕路的机会都没有。
+    story: 碎屑的画法与凿口不同，像另一块版子印上去的。
+  presentation:
+    silhouette: 素材/剪/road-chisel-note.svg
+    palette: 素材/色/road-chisel-note
+  tags: [棋盘, 账本]
+  canon:
+    name_reason: 〔物件名〕——一张凿开路面并给它定价的单子，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 A（凿出的路寄存在棋盘上，之后有人走过才收钱）/ 轴2 极 A / 轴3 极 B——凿出的路要有人走，倍率才有账可乘。效果组 挖 + 过路费倍率（两条效果同指一块目标格，无 refs 边）。
+    status: draft
+
+- id: asset-check-post
+  kind: card
+  slot: card/T3/69
+  name: 验资帖
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [查看, 改钱]
+    timing: T3
+    effects:
+      - verb: 查看
+        window: T3
+        target: 一名对手
+        amount: 全部
+        duration: 立即
+        mod: 幅度
+      - verb: 改钱
+        window: T3
+        target: 一名对手
+        op: 减
+        locus: 现金
+        amount: 价格带/T2
+        duration: 立即
+        mod: 触发方式
+  refs:
+    - target: 查看
+      mod: 6
+    - target: 改钱
+      mod: 6
+  balance:
+    cost: 价格带/T1
+    niche: 同档差异：查牌令只看牌，这一张看完牌还按他的家底收一笔——两样都轻，胜在同一拍同时落。
+  charm:
+    surface: 帖上一杆小秤，秤钩是空的，秤盘上压着一枚薄薄的纸片。
+    play: 先看光他手里有什么，再按这一眼收一笔；看清楚的这一下，就是收得下去的那一下。
+    story: 秤杆上的刻度被磨成一条直线，只剩最末一格还看得出数。
+  presentation:
+    silhouette: 素材/剪/asset-check-post.svg
+    palette: 素材/色/asset-check-post
+  tags: [手牌, 账本]
+  canon:
+    name_reason: 〔物件名〕——一张当面验资的帖，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——他手里没牌时只剩收钱那一半。效果组 查看 + 改钱（两条效果同指一名对手，无 refs 边）。
+    status: draft
+
+- id: hand-ban-order
+  kind: card
+  slot: card/T3/70
+  name: 禁手令
+  tier: T3
+  rule:
+    axes: [B, A, B]
+    verbs: [改状态, 弃卡]
+    timing: T3
+    effects:
+      - verb: 改状态
+        window: T3
+        target: 一名对手
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 本回合
+        mod: 触发方式
+      - verb: 弃卡
+        window: T3
+        target: 一名对手
+        amount: 一张
+        duration: 立即
+        mod: 牌源去向
+  refs:
+    - target: 改状态·跳过
+      mod: 8
+    - target: 弃卡
+      mod: 4
+  balance:
+    cost: 价格带/T2
+    niche: 同档差异：绊脚贴只停人、缴牌条只弃牌，这一张把他这一回合和手里一张牌一起按下。
+  charm:
+    surface: 令纸上两只手交叠绑着，绳结压在腕上，绳头朝上翘。
+    play: 停他一回合再抽走一张牌；攒连招的人最怕这一下——动作没了，料也少了。
+    story: 两只手的大小不一样，左边那只明显小一号。
+  presentation:
+    silhouette: 素材/剪/hand-ban-order.svg
+    palette: 素材/色/hand-ban-order
+  tags: [身体, 手牌]
+  canon:
+    name_reason: 〔条款名〕——一道禁手的令，能被「一张」量。
+  provenance:
+    origin: W8-k4 第四批，轴1 极 B / 轴2 极 A / 轴3 极 B——他手里没牌时只剩停手那一半。效果组 改状态·跳过 + 弃卡（两条效果同指一名对手，无 refs 边）。
     status: draft

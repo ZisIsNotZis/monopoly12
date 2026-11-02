@@ -1,0 +1,636 @@
+# 状态（status）——19 条，不分档，席位 status/<k>（k = 1–19）。
+#
+# 本文件是 `content/status.md` 的词表落点：随机事件 / 占卜 / 神仙 / 卡 / 建筑共用的
+# 状态入口。字段只取 `content-rules.md` §3.2「状态」行允许的那一集：
+#   共用核 id / kind / slot / name / rule.verbs / rule.timing / rule.effects / refs /
+#          canon.name_reason / provenance.origin / provenance.status
+#   必填增量 canon.bio（出处）、presentation.icon
+#   可填 rule.constraints / relations / balance.power/niche / tags
+# 禁填 tier / charm.* / balance.cost / canon.带 / canon.faction / version /
+#      presentation.lines / presentation.motion——所以本文件没有 charm，可见形式落在
+#      canon.bio 的「可见形式：」一句与 presentation.icon（status.md「槽位与数量」：charm 禁填）。
+#
+# 三条必写（每条都能在记录里读到，不靠回忆）：
+#   怎么得 → canon.bio 的「怎么得：」（来源类型：事件 / 卡 / 建筑 / 神仙；施加效果组
+#            逐字写「改状态·加」，与 effects.yaml 对得上。具体持有一条宿主内容的接线
+#            由消费本词表的那一批（随机事件 / 占卜 / 神仙 / 卡 / 建筑）补，不在本文件做事。）
+#   怎么解 → rule.constraints 的「怎么解：」（到期 / 条件 / 被清除三选一以上）
+#   可见形式 → canon.bio 的「可见形式：」一句 + presentation.icon
+#
+# 轴（status.md「设计轴」，项序 = 轴序，A = 先写那极、B = 后写那极）：
+#   轴1 读的时刻：A 常驻读（W2 读）｜B 定点结算（W5 结算）
+#   轴2 作用面：A 改自己这一侧｜B 改别人指向我的动作
+#   轴3 寿命终点：A 日历到期｜B 条件到位
+# 本轮 19 条轴2 全取 A：effects.yaml 只有「改自己这一侧」的持有者效果组，没有
+# 「改别人指向我的动作」的目标保护组；轴2 极 B 的条目等该组进库后再补（记债，不新造动词）。
+#
+# 强度：不分档，按 balance.md §1.4 只取最低两带（T1–T2）的幅度——动量 ±强度带/T1、
+# 骰子数 ±一级、手牌上限 ±一张、现金 ±价格带/T1、状态剩余 ±时长带/T1，不用大数字补强度。
+
+- id: stagger
+  kind: status
+  slot: status/1
+  name: 踉跄
+  rule:
+    axes: [A, A, A]
+    timing: W2
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W2
+        target: 本次触发者
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 本次窗口
+    constraints: "怎么解：日历到期——挂上后每回合结束（W5）减 1 天，减到 0 自动解除；同槽新状态顶替、或被治疗 / 清除类内容洗掉时提前解除。"
+  refs:
+    - target: 改动量·动量
+      mod: 11
+  canon:
+    name_reason: "踉跄：〔动作形貌〕单字根，走不稳的样子，状态词两字直读。"
+    bio: "怎么得：事件类内容经「改状态·加」施加；可见形式：脚边多一枚歪斜的步数签，本回合步数少一格。"
+  tags: [身体]
+  balance:
+    niche: "被追债时主动挂着它演苦相，换对方少算你一步的谈判余地。"
+  presentation:
+    icon: status/stagger
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: smooth-step
+  kind: status
+  slot: status/2
+  name: 顺脚
+  rule:
+    axes: [A, A, B]
+    timing: W2
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W2
+        target: 本次触发者
+        op: 加
+        locus: 动量
+        amount: 强度带/T1
+        duration: 本次窗口
+    constraints: "怎么解：条件到位——走完本回合的移动即解除；也可被同槽新状态顶替或被清除类内容提前洗掉。"
+  refs:
+    - target: 改动量·动量
+      mod: 12
+  canon:
+    name_reason: "顺脚：〔动作形貌〕顺 + 脚，借「鞋子合脚」的市井说法，两字直读。"
+    bio: "怎么得：卡类内容经「改状态·加」施加；可见形式：脚下亮起一小段顺纹，移动时多走一格。"
+  tags: [身体]
+  balance:
+    niche: "要紧关前留一张，把这一回合多出来的一步用在绕过收费站上。"
+  presentation:
+    icon: status/smooth-step
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: sluggish
+  kind: status
+  slot: status/3
+  name: 迟滞
+  rule:
+    axes: [B, A, A]
+    timing: W5
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W5
+        target: 本次触发者
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+    constraints: "怎么解：日历到期——每回合结束（W5）减 1 天，减到 0 自动解除；同槽新状态顶替或被清除类内容洗掉时提前解除。"
+  refs:
+    - target: 改动量·动量
+      mod: 13
+  canon:
+    name_reason: "迟滞：〔状态形貌〕迟 + 滞，都是拖慢的常用字，两字直读。"
+    bio: "怎么得：建筑类内容经「改状态·加」施加；可见形式：回合结束时桌面沉一下，下一回合的步数签短一格。"
+  tags: [身体]
+  balance:
+    niche: "手里攥着它去撞低速局，宁可自己慢也把对手一起拖进同一节奏——定点结算让双方都算得出。"
+  presentation:
+    icon: status/sluggish
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: backflow
+  kind: status
+  slot: status/4
+  name: 逆行
+  rule:
+    axes: [B, A, B]
+    timing: W5
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W5
+        target: 本次触发者
+        op: 减
+        locus: 动量
+        amount: 强度带/T1
+        duration: 立即
+    constraints: "怎么解：条件到位——本回合结算走完即解除；也可被同槽新状态顶替或被清除类内容提前洗掉。"
+  refs:
+    - target: 改动量·动量
+      mod: 14
+  canon:
+    name_reason: "逆行：〔动作形貌〕逆 + 行，逆着势走，状态词两字直读。"
+    bio: "怎么得：神仙类内容经「改状态·加」施加；可见形式：脚下箭头翻了个向，这一回合的步数少一格。"
+  tags: [身体]
+  balance:
+    niche: "短线封锁：只咬一个回合，结算完就掉，适合在别人要过窄路前那一刻贴上去。"
+  presentation:
+    icon: status/backflow
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: short-breath
+  kind: status
+  slot: status/5
+  name: 气短
+  rule:
+    axes: [A, A, A]
+    timing: W2
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W2
+        target: 自己
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 本次窗口
+    constraints: "怎么解：日历到期——每回合结束（W5）减 1 天，减到 0 自动解除；同槽新状态顶替或被清除类内容洗掉时提前解除。"
+  refs:
+    - target: 骰子数
+      mod: 21
+  canon:
+    name_reason: "气短：〔身体形貌〕气 + 短，喘不上气的常用说法，状态词两字直读。"
+    bio: "怎么得：事件类内容经「改状态·加」施加；可见形式：头顶骰子少一颗，掷出的点数上限跟着降。"
+  tags: [全局]
+  balance:
+    niche: "自己主动挂着换事件里的同情条款，少一颗骰子换一次免罚，是笔可算的买卖。"
+  presentation:
+    icon: status/short-breath
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: steady-hand
+  kind: status
+  slot: status/6
+  name: 稳手
+  rule:
+    axes: [A, A, B]
+    timing: W2
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W2
+        target: 自己
+        op: 加
+        locus: 骰子数
+        amount: 一级
+        duration: 本次窗口
+    constraints: "怎么解：条件到位——掷出一次后解除；也可被同槽新状态顶替或被清除类内容提前洗掉。"
+  refs:
+    - target: 骰子数
+      mod: 22
+  canon:
+    name_reason: "稳手：〔身体形貌〕稳 + 手，掷骰手不抖的市井说法，两字直读。"
+    bio: "怎么得：卡类内容经「改状态·加」施加；可见形式：骰子边多一道压纹，这一回合多掷一颗。"
+  tags: [全局]
+  balance:
+    niche: "卡在「必须掷进某一段」的窄窗前打出去，多一颗骰子把落点挤进目标格。"
+  presentation:
+    icon: status/steady-hand
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: misfire
+  kind: status
+  slot: status/7
+  name: 哑火
+  rule:
+    axes: [B, A, A]
+    timing: W5
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W5
+        target: 自己
+        op: 减
+        locus: 骰子数
+        amount: 一级
+        duration: 立即
+    constraints: "怎么解：日历到期——每回合结束（W5）减 1 天，减到 0 自动解除；同槽新状态顶替或被清除类内容洗掉时提前解除。"
+  refs:
+    - target: 骰子数
+      mod: 23
+  canon:
+    name_reason: "哑火：〔状态形貌〕哑 + 火，火没响的常用词，喻骰子失灵，两字直读。"
+    bio: "怎么得：建筑类内容经「改状态·加」施加；可见形式：回合结束骰盘暗一下，下一回合少一颗骰子的光。"
+  tags: [全局]
+  balance:
+    niche: "把它当防线：定点结算的减骰在对手冲刺回合前生效，逼他改走短线。"
+  presentation:
+    icon: status/misfire
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: grab-dice
+  kind: status
+  slot: status/8
+  name: 抢骰
+  rule:
+    axes: [B, A, B]
+    timing: W5
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W5
+        target: 自己
+        op: 加
+        locus: 骰子数
+        amount: 一级
+        duration: 立即
+    constraints: "怎么解：条件到位——本回合结算走完即解除；也可被同槽新状态顶替或被清除类内容提前洗掉。"
+  refs:
+    - target: 骰子数
+      mod: 24
+  canon:
+    name_reason: "抢骰：〔动作形貌〕抢 + 骰，抢先掷一把的俗话，两字直读。"
+    bio: "怎么得：神仙类内容经「改状态·加」施加；可见形式：结算时多滚出一颗骰子，点数当场算进这一回合。"
+  tags: [全局]
+  balance:
+    niche: "只赌一个结算窗口，赶上就多走，赶不上也不亏天——短线牌的典型用法。"
+  presentation:
+    icon: status/grab-dice
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: tight-hand
+  kind: status
+  slot: status/9
+  name: 手紧
+  rule:
+    axes: [A, A, A]
+    timing: W2
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W2
+        target: 自己
+        op: 减
+        locus: 手牌上限
+        amount: 一张
+        duration: 本次窗口
+    constraints: "怎么解：日历到期——每回合结束（W5）减 1 天，减到 0 自动解除；同槽新状态顶替或被清除类内容洗掉时提前解除。"
+  refs:
+    - target: 手牌上限
+      mod: 31
+  canon:
+    name_reason: "手紧：〔身体状态〕手 + 紧，钱紧手也紧的市井双关，两字直读。"
+    bio: "怎么得：事件类内容经「改状态·加」施加；可见形式：手牌栏少一格，多出来的牌得当场弃掉。"
+  tags: [全局]
+  balance:
+    niche: "替自己挡抽牌诱惑：手紧时抽牌前先想清楚要留哪张，反过来当成筛选器用。"
+  presentation:
+    icon: status/tight-hand
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: flush
+  kind: status
+  slot: status/10
+  name: 阔绰
+  rule:
+    axes: [A, A, B]
+    timing: W2
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W2
+        target: 自己
+        op: 加
+        locus: 手牌上限
+        amount: 一张
+        duration: 本次窗口
+    constraints: "怎么解：条件到位——抽满一次后解除；也可被同槽新状态顶替或被清除类内容提前洗掉。"
+  refs:
+    - target: 手牌上限
+      mod: 32
+  canon:
+    name_reason: "阔绰：〔身体状态〕阔 + 绰，手头宽裕的常用词，两字直读。"
+    bio: "怎么得：卡类内容经「改状态·加」施加；可见形式：手牌栏多出一格，能多攥一张过路牌。"
+  tags: [全局]
+  balance:
+    niche: "在要打连招的两回合之间挂上，多留一张响应牌卡住别人的主动卡。"
+  presentation:
+    icon: status/flush
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: stuffed-hand
+  kind: status
+  slot: status/11
+  name: 塞手
+  rule:
+    axes: [B, A, A]
+    timing: W5
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W5
+        target: 自己
+        op: 减
+        locus: 手牌上限
+        amount: 一张
+        duration: 立即
+    constraints: "怎么解：日历到期——每回合结束（W5）减 1 天，减到 0 自动解除；同槽新状态顶替或被清除类内容洗掉时提前解除。"
+  refs:
+    - target: 手牌上限
+      mod: 33
+  canon:
+    name_reason: "塞手：〔动作形貌〕塞 + 手，东西塞满手的意思，两字直读。"
+    bio: "怎么得：神仙类内容经「改状态·加」施加；可见形式：结算时手牌栏被压掉一格，超出的牌当场进弃牌堆。"
+  tags: [全局]
+  balance:
+    niche: "定点结算的减格在对手攒牌等连招时生效，逼他在结算窗口前先弃一张。"
+  presentation:
+    icon: status/stuffed-hand
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: dunning
+  kind: status
+  slot: status/12
+  name: 催缴
+  rule:
+    axes: [A, A, A]
+    timing: W2
+    verbs: [改钱]
+    effects:
+      - verb: 改钱
+        window: W2
+        target: 本次触发者
+        op: 减
+        locus: 现金
+        amount: 价格带/T1
+        duration: 本次窗口
+    constraints: "怎么解：日历到期——每回合结束（W5）减 1 天，减到 0 自动解除；同槽新状态顶替或被清除类内容洗掉时提前解除。"
+  refs:
+    - target: 改钱
+      mod: 41
+  canon:
+    name_reason: "催缴：〔动作形貌〕催 + 缴，催账的市井动作词，两字直读。"
+    bio: "怎么得：事件类内容经「改状态·加」施加；可见形式：账本上多一枚红色催缴章，本回合现金被划走一笔。"
+  tags: [账本]
+  balance:
+    niche: "现金见底时反着用：主动挂着催缴去触发某个「欠钱」事件分支，用小钱换大条款。"
+  presentation:
+    icon: status/dunning
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: income
+  kind: status
+  slot: status/13
+  name: 进项
+  rule:
+    axes: [A, A, B]
+    timing: W2
+    verbs: [改钱]
+    effects:
+      - verb: 改钱
+        window: W2
+        target: 本次触发者
+        op: 加
+        locus: 现金
+        amount: 价格带/T1
+        duration: 本次窗口
+    constraints: "怎么解：条件到位——收满一次后解除；也可被同槽新状态顶替或被清除类内容提前洗掉。"
+  refs:
+    - target: 改钱
+      mod: 42
+  canon:
+    name_reason: "进项：〔账目形貌〕进 + 项，进账的常用词，两字直读。"
+    bio: "怎么得：卡类内容经「改状态·加」施加；可见形式：账本上多一枚进账印，本回合现金加一笔。"
+  tags: [账本]
+  balance:
+    niche: "卡在付过路费前打出去，用进项抵掉一笔支出，等于把过路费转嫁给事件。"
+  presentation:
+    icon: status/income
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: subsidy
+  kind: status
+  slot: status/14
+  name: 贴补
+  rule:
+    axes: [B, A, A]
+    timing: W5
+    verbs: [改钱]
+    effects:
+      - verb: 改钱
+        window: W5
+        target: 本次触发者
+        op: 加
+        locus: 现金
+        amount: 价格带/T1
+        duration: 立即
+    constraints: "怎么解：日历到期——每回合结束（W5）减 1 天，减到 0 自动解除；同槽新状态顶替或被清除类内容洗掉时提前解除。"
+  refs:
+    - target: 改钱
+      mod: 43
+  canon:
+    name_reason: "贴补：〔账目形貌〕贴 + 补，给一点补上的俗话，两字直读。"
+    bio: "怎么得：神仙类内容经「改状态·加」施加；可见形式：结算时账本补一笔小钱，定点到账，看得见。"
+  tags: [账本]
+  balance:
+    niche: "定点结算的进账可算准，正好在下一回合要交租前到账；提前一天挂上就是现金流工具。"
+  presentation:
+    icon: status/subsidy
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: disorient
+  kind: status
+  slot: status/15
+  name: 迷向
+  rule:
+    axes: [A, A, A]
+    timing: W2
+    verbs: [改朝向]
+    effects:
+      - verb: 改朝向
+        window: W2
+        target: 本次触发者
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 本次窗口
+    constraints: "怎么解：日历到期——每回合结束（W5）减 1 天，减到 0 自动解除；同槽新状态顶替或被清除类内容洗掉时提前解除。"
+  refs:
+    - target: 改朝向
+      mod: 51
+  canon:
+    name_reason: "迷向：〔身体状态〕迷 + 向，分不清方向的意思，两字直读。"
+    bio: "怎么得：事件类内容经「改状态·加」施加；可见形式：脚下朝向箭头歪向一边，直行那一步被改了指向。"
+  tags: [棋盘]
+  balance:
+    niche: "自己挂着它去赌朝向事件，歪打正着撞进别人地契门口，反而多收一笔。"
+  presentation:
+    icon: status/disorient
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: yaw
+  kind: status
+  slot: status/16
+  name: 偏航
+  rule:
+    axes: [A, A, B]
+    timing: W2
+    verbs: [改朝向]
+    effects:
+      - verb: 改朝向
+        window: W2
+        target: 本次触发者
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 本次窗口
+    constraints: "怎么解：条件到位——下一次转向后解除；也可被同槽新状态顶替或被清除类内容提前洗掉。"
+  refs:
+    - target: 改朝向
+      mod: 52
+  canon:
+    name_reason: "偏航：〔动作形貌〕偏 + 航，走偏的常用词，两字直读。"
+    bio: "怎么得：建筑类内容经「改状态·加」施加；可见形式：朝向箭头被拧斜一次，转向后自动回正。"
+  tags: [棋盘]
+  balance:
+    niche: "在要撞墙前贴上，把一次必撞改成拐弯；甩掉追兵也靠这一拧。"
+  presentation:
+    icon: status/yaw
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: hasten
+  kind: status
+  slot: status/17
+  name: 催命
+  rule:
+    axes: [A, A, A]
+    timing: W2
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W2
+        target: 本次触发者
+        op: 减
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 本次窗口
+    constraints: "怎么解：日历到期——每回合结束（W5）减 1 天，减到 0 自动解除；同槽新状态顶替或被清除类内容洗掉时提前解除。"
+  refs:
+    - target: 状态剩余
+      mod: 61
+  canon:
+    name_reason: "催命：〔动作形貌〕催 + 命，催得紧的俗话，喻催别的状态到期，两字直读。"
+    bio: "怎么得：神仙类内容经「改状态·加」施加；可见形式：身上别的状态签一夜短一截，倒计时被按快。"
+  tags: [身体]
+  balance:
+    niche: "把疗伤类正面状态的剩余也一起压短——负面短了解脱，正面短了反倒催着用掉。"
+  presentation:
+    icon: status/hasten
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: drag-days
+  kind: status
+  slot: status/18
+  name: 拖日
+  rule:
+    axes: [A, A, B]
+    timing: W2
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W2
+        target: 本次触发者
+        op: 加
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 本次窗口
+    constraints: "怎么解：条件到位——身上其他状态清空后解除；也可被同槽新状态顶替或被清除类内容提前洗掉。"
+  refs:
+    - target: 状态剩余
+      mod: 62
+  canon:
+    name_reason: "拖日：〔动作形貌〕拖 + 日，把日子往后拖的俗话，两字直读。"
+    bio: "怎么得：卡类内容经「改状态·加」施加；可见形式：身上状态签多出一小段空白，到期日往后推。" 
+  tags: [身体]
+  balance:
+    niche: "负面到期前打出去续命，把惩罚拖过关键结算；或给正面状态续一口气。"
+  presentation:
+    icon: status/drag-days
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
+
+- id: ease-limit
+  kind: status
+  slot: status/19
+  name: 缓限
+  rule:
+    axes: [B, A, A]
+    timing: W5
+    verbs: [改动量]
+    effects:
+      - verb: 改动量
+        window: W5
+        target: 本次触发者
+        op: 减
+        locus: 状态剩余
+        amount: 时长带/T1
+        duration: 立即
+    constraints: "怎么解：日历到期——每回合结束（W5）减 1 天，减到 0 自动解除；同槽新状态顶替或被清除类内容洗掉时提前解除。"
+  refs:
+    - target: 状态剩余
+      mod: 63
+  canon:
+    name_reason: "缓限：〔状态形貌〕缓 + 限，把期限放缓的常用词，两字直读。"
+    bio: "怎么得：建筑类内容经「改状态·加」施加；可见形式：结算时身上的状态签被削掉一截，剩余天数定点减少。"
+  tags: [身体]
+  balance:
+    niche: "定点削别人身上的状态剩余——卡在他要吃到长状态福利前一刻，把天数削短。"
+  presentation:
+    icon: status/ease-limit
+  provenance:
+    origin: W8-s1 状态词表
+    status: draft
