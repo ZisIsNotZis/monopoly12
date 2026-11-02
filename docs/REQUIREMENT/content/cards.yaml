@@ -41,17 +41,31 @@
 #
 # ## 条件字段（content-rules.md §3.2「卡」行：必填增量 ∪ 可填）
 #
-# 卡必填：`balance.cost`、`charm.surface`、`charm.play`、`presentation.*`。本批另填可填的
-# `charm.story` 与 `tags`——按 META.md 的面表，charm 是 B7 魅力、presentation 是 B6 审美，
-# 两类对「卡」都是 B 格，不得空。
+# 卡必填：`balance.cost`、`charm` 六格、`presentation` 五键、`tags`——按 META.md 的面表，
+# charm 是 B7 魅力、presentation 是 B6 审美，两类对「卡」都是 B 格，不得空
+# （content-rules.md §3.2「卡的 B6 / B7 是 B 格」段：出现即全填、空值算出现）。
+# W8-k6 把 103 张的 `charm.table/collection/identity` 与 `presentation.icon/lines/motion`
+# 补齐；此前 surface / play / story 与 silhouette / palette 一字未动。
 #
 # - `charm.surface` = B7「想选」：卡面一眼抓到的形 / 名 / 声 / 幽默，写具体的那一处。
 # - `charm.play`    = B7「想再用」：独特动词 / 连招 / 风险，写它下一次为什么还会被抽。
 # - `charm.story`   = B7「想知道更多」：它指向世界里的哪条钩子 / 悬念 / 关系。
-#   三格都不用「可爱 / 好玩 / 有深度」这类没有判据的词（content-rules.md §3.1）。
-# - `presentation.silhouette` / `presentation.palette` = B6 的形与色，取值是本项目的
-#   素材 id 命名空间：`素材/剪/<id>.svg`（能画成 SVG 的剪影）、`素材/色/<id>`（配色板）。
+# - `charm.table`   = B7「桌上会怎样」：打出那一刻桌面发生什么（笑 / 骂 / 沉默 /
+#   互看一眼），写一个能被旁观者看见的反应，不写数值。
+# - `charm.collection` = B7「收集」：它与哪几张是一套（写同套的卡名）、稀有度来自哪
+#   （档位张数，不新造稀有度字段）、发现的快感在哪一处。
+# - `charm.identity` = B7「身份」：选它的人在说「我是哪种人」，一句可判的自我描述。
+#   六格都不用「可爱 / 好玩 / 有深度」这类没有判据的词（content-rules.md §3.1）。
+# - `presentation.silhouette` / `palette` / `icon` = B6 的形、色、图，取值是本项目的
+#   素材 id 命名空间：`素材/剪/<id>.svg`（能画成 SVG 的剪影）、`素材/色/<id>`（配色板）、
+#   `素材/图/<id>.svg`（卡面插图）。剪与图是两个素材，同一张卡不许两键同值。
 #   素材表的家在制作侧，本文件只引用 id，不描述画法。
+# - `presentation.lines` = 卡面上的世界内说法，一句 ≤18 汉字、一个句号一个动作
+#   （world.md §4.5、PRODUCT.md §0.6）；不是规则说明，不报数字。
+# - `presentation.motion` = 打出这张卡时的动效档，只写档名不写时长（通用规则与「§0.4
+#   只有三档」的理由写在 buildings.yaml 头注，此处不复述）。103 条一律 `T2 动作`：卡从
+#   手里落到桌面是一次换位动作，§0.4 把「逐格换位 220/格」放在 T2；卡触发的棋盘机关由
+#   棋盘那一侧按 §0.4 播，不算卡面自己的过渡。T1 只服务按下 / 悬停 / 焦点这类共用交互面。
 # - `tags` 取自 content-rules.md §3.4 的五个系统桶（棋盘 / 账本 / 手牌 / 身体 / 全局）：
 #   写「这张卡动到哪几个系统」，不写世界观坐标、不写强度。
 #
@@ -134,9 +148,15 @@
     surface: 卡面只有一枚朱红指印按在一格方框上，其余留白，一眼就知道它认的是一格而不是一栋。
     play: 打出去是把别人的门牌换成自己的名字，他再路过就得把钱交给你；同一格可以反复易手。
     story: 指印底下的名字被划掉过三次，没人说得出前两个名字是谁。
+    table: 打出时对面会先看一眼自己脚下那格，然后才想起来问你要多少钱。
+    collection: 与封街契、合图契是一套，三张都靠一张纸改归属：一格、一条街、一片图各管一种宽度。
+    identity: 选它的人在说：我不抢快，我抢地。
   presentation:
     silhouette: 素材/剪/land-deed.svg
     palette: 素材/色/land-deed
+    icon: 素材/图/land-deed.svg
+    lines: 一格归谁，看印不看人。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名｜物件名〕——一张写定一格归谁的契约，能被「一张」量。
@@ -170,9 +190,15 @@
     surface: 整张卡只有一道向上的箭头和一个被顶起的屋顶轮廓，远看像有人从下面把楼顶抬了一层。
     play: 它和地契可以同一天打出：先认地，再加一层，收租的基数当场就变。
     story: 令上盖的是工坊的章，可工坊从不承认自己发过加层的许可。
+    table: 桌上有人会低声算一遍租金，算完把牌往你这边推半寸。
+    collection: 和降楼令是一对，一升一降，动的都是同一层楼；再加抬租令就是一条长楼链。萌新档只有五张，这一张是往上那头，翻到降楼令才凑成一对。
+    identity: 选它的人在说：我先盖，你别急着收。
   presentation:
     silhouette: 素材/剪/upgrade-writ.svg
     palette: 素材/色/upgrade-writ
+    icon: 素材/图/upgrade-writ.svg
+    lines: 一纸上顶，楼就多一层。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道准人加高一层楼的令，能被「一张」量。
@@ -208,9 +234,15 @@
     surface: 一枚用红绳穿起来的薄木片，木片上有一道被指甲掐出的浅槽。
     play: 拿在手里什么都不用做，等别人把坏状态按到你身上，那一次就落空。
     story: 掐槽的深浅和上一任主人挡过的次数一样多。
+    table: 别人刚把手伸向你，会停住半拍，先问这张符还算不算数。
+    collection: 久护符是它的长版，疾守符是它的贵版，三张一套都叫护身。
+    identity: 选它的人在说：我宁可少做一件事，也不挨那一下。
   presentation:
     silhouette: 素材/剪/ward-charm.svg
     palette: 素材/色/ward-charm
+    icon: 素材/图/ward-charm.svg
+    lines: 先挡一下，再谈别的。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一件带在身上挡一次坏事的符，能被「一张」量。
@@ -246,9 +278,15 @@
     surface: 一只比牌宽两指的木匣，匣口磨得发亮，说明它常年被翻开。
     play: 它改的不是这一手，而是从下一回合起你每回合能留几张。
     story: 匣底刻着一行小字：多留一张，就多欠一件事。
+    table: 打出来时对家会数你手里几张牌，数完把自己的牌往里收了收。
+    collection: 与押宝匣、藏符匣、洁手匣同属匣子一套，四只匣子改的都是手牌上限。
+    identity: 选它的人在说：我打的是下半局。
   presentation:
     silhouette: 素材/剪/hand-case.svg
     palette: 素材/色/hand-case
+    icon: 素材/图/hand-case.svg
+    lines: 多留一张，就多一条路。
+    motion: T2 动作
   tags: [全局]
   canon:
     name_reason: 〔物件名〕——一只多装一张牌的匣子，能被「一张」量。
@@ -284,9 +322,15 @@
     surface: 一张窄长纸条，背面有现成的米糊，撕下来就能拍在人身上。
     play: 它只在别人踩进你这一格的那一拍有用，你得先算好他会走哪条路。
     story: 条子上的字是一次性拓印的，同一批每张的字都一模一样。
+    table: 桌上没人说话，进门的那个人低头看自己的脚，像在找一张看不见的纸。
+    collection: 长挂贴是它的长版，泼药帖是它的宽版，贴条是这一套里最窄的一张。
+    identity: 选它的人在说：我不追人，我等他自己走过来。
   presentation:
     silhouette: 素材/剪/paste-note.svg
     palette: 素材/色/paste-note
+    icon: 素材/图/paste-note.svg
+    lines: 贴上了，就是这条街的事。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张随手贴到进门者身上的条子，能被「一张」量。
@@ -322,9 +366,15 @@
     surface: 纸上是一道向下的箭头，箭头那端压着一枚被按平的瓦片。
     play: 它不拆楼、只削一层——对方刚升上去的那层，你花半价就能拿回来。
     story: 瓦片是从被削掉的那一层揭下来的，随令一起发。
+    table: 被削层的那位会把手里的牌捏紧，然后问一句这算不算拆。
+    collection: 与升楼令是一对，和迁层令、贬迁令同走楼层的账；标准档只有五张。
+    identity: 选它的人在说：你盖得越高，我越省事。
   presentation:
     silhouette: 素材/剪/downgrade-writ.svg
     palette: 素材/色/downgrade-writ
+    icon: 素材/图/downgrade-writ.svg
+    lines: 高出来的一层，先记我账上。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道压人楼层的令，能被「一张」量。
@@ -360,9 +410,15 @@
     surface: 一根细竹签，签头缠着红丝线，线头还带着没剪的须。
     play: 它在回合结束的倒计时里出手，能把已经挂在人身上的状态多续几天。
     story: 签上的日子是用指甲划的，划一道代表一天，没人愿意数自己那根。
+    table: 打出来时有人会替你数天数，数到一半停住，说这不合规矩。
+    collection: 与补牌签、顺风签同一批竹签，三张签的签头缠同一种线；削日签是它的反面。
+    identity: 选它的人在说：我等得起，你们等不起。
   presentation:
     silhouette: 素材/剪/life-tag.svg
     palette: 素材/色/life-tag
+    icon: 素材/图/life-tag.svg
+    lines: 再借三天，账以后再算。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张给身上状态续几天的签，能被「一张」量。
@@ -395,9 +451,15 @@
     surface: 一张对折的符纸，两面各画一个箭头，方向相反。
     play: 它在别人被换位的那一拍插进去，把对调的两端改成你选的那一对。
     story: 符纸折过太多次，展开时中间那道折痕已经透光。
+    table: 两人同时看棋盘，谁也不先说话，等第三个人问换的是哪两个。
+    collection: 对调符是它的加强版，两张符都改换位那一拍；标准档只有五张，符占一张。
+    identity: 选它的人在说：你踩哪一格，我说了算。
   presentation:
     silhouette: 素材/剪/swap-charm.svg
     palette: 素材/色/swap-charm
+    icon: 素材/图/swap-charm.svg
+    lines: 两个位置，换一个方向。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔物件名〕——一张一换就把位置对调的符，能被「一张」量。
@@ -433,9 +495,15 @@
     surface: 一张被水泡过的符，字迹晕开，只留下一个干净的空白。
     play: 它不预防，只在你身上已经挂满坏状态之后，一次性把天数清零。
     story: 泡这张符的水从哪来，用符的人从不说。
+    table: 被清掉状态的那位会松一口气，随后问能不能把牌要回去。
+    collection: 与净身符、静心符同属清身一套；解质券是它的押注版。
+    identity: 选它的人在说：我可以挨打，但我不留疤。
   presentation:
     silhouette: 素材/剪/cleanse-charm.svg
     palette: 素材/色/cleanse-charm
+    icon: 素材/图/cleanse-charm.svg
+    lines: 旧账一次抹平，不赊。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张把坏状态解干净的符，能被「一张」量。
@@ -469,9 +537,15 @@
     surface: 卡面是一张挖空的纸样，空的形状正好能套住一栋楼。
     play: 它把整栋楼连根收到手里，再放到另一块同形状的空地上，一格不差。
     story: 纸样的边角写着两个地址，第二个地址永是被划掉的那一个。
+    table: 打出来时全桌都去看那块空地，像是在确认它真能放下。
+    collection: 与迁层令、贬迁令、迁户契同走搬家这一行；一张纸改的是位置不是归属。
+    identity: 选它的人在说：我不拆你的楼，我把它搬走。
   presentation:
     silhouette: 素材/剪/move-writ.svg
     palette: 素材/色/move-writ
+    icon: 素材/图/move-writ.svg
+    lines: 楼是死的，地是活的。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道准人把楼挪到别处的令，能被「一张」量。
@@ -505,9 +579,15 @@
     surface: 一张厚纸，纸面上压着一小块碎砖，拿起来有重量。
     play: 它一次拿走整栋，不降级、不换主，对方那块地上什么都不剩。
     story: 碎砖从上一栋被拆的楼里捡，每张令配一块，配完为止。
+    table: 桌上会安静一拍，然后有人笑出声，说这牌打得太直。
+    collection: 与净宅契、清障令、腾地令同属拆楼一套；整街令是把拆放进一整条流程的那张。
+    identity: 选它的人在说：我不算账，我清场。
   presentation:
     silhouette: 素材/剪/demolish-writ.svg
     palette: 素材/色/demolish-writ
+    icon: 素材/图/demolish-writ.svg
+    lines: 推平了，地还是那块地。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道准人拆掉整栋的令，能被「一张」量。
@@ -543,9 +623,15 @@
     surface: 契纸边缘印着一圈细密的钱纹，靠近看才发现每一枚都是同一个面额。
     play: 它只抬租金倍率，不抬过路费，专治把楼盖在别人必经之路上的对手。
     story: 钱纹的版子是借来的，出借方要求下次涨价前先通知他。
+    table: 收租的人会先骂一句，再把钱数两遍，怕自己看错。
+    collection: 与抬租令、包租契是一套，三张都乘租金不乘过路费；设卡单是它们的路面版。
+    identity: 选它的人在说：我不追着你跑，我在你要走的路上等。
   presentation:
     silhouette: 素材/剪/rent-deed.svg
     palette: 素材/色/rent-deed
+    icon: 素材/图/rent-deed.svg
+    lines: 路是我的，价也是我的。
+    motion: T2 动作
   tags: [账本]
   canon:
     name_reason: 〔条款名｜物件名〕——一张把租金按倍率抬起来的契，能被「一张」量。
@@ -579,9 +665,15 @@
     surface: 卡面是一圈首尾相咬的箭头，墨色由深到浅，看得出画的人转了一圈才收笔。
     play: 它在移动结束那一拍把四邻各换一位，四个人的站位同时变，没有一个人原地不动。
     story: 这圈箭头是逆着写的，得从外往里看才读得出字。
+    table: 四个人一起看棋盘，转完之后有人发现自己站到了最不想站的位置。
+    collection: 整副只有这一张动四邻的站位，和熏街符、扫街单同看一圈人，但只它换位置。
+    identity: 选它的人在说：我不挑人，我洗牌。
   presentation:
     silhouette: 素材/剪/spin-writ.svg
     palette: 素材/色/spin-writ
+    icon: 素材/图/spin-writ.svg
+    lines: 四个人，一起转一圈。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道让四邻轮着换位的令，能被「一张」量。
@@ -617,9 +709,15 @@
     surface: 巴掌大的一块粗布，布面有一道被鞋底磨白的印。
     play: 它只在这一回合内生效，让踩进来的人跳过他剩下的行动阶段，下一回合照常。
     story: 布上那道白印，是从一双走了很远路的鞋底拓下来的。
+    table: 踩中的那位把手缩回去，改去拿水杯，桌上没人催他。
+    collection: 与贴条同属进门就中一套；熏街符咬一圈，泼药帖盖一片，它只拦一个人。
+    identity: 选它的人在说：这一回合，你走不完。
   presentation:
     silhouette: 素材/剪/trip-patch.svg
     palette: 素材/色/trip-patch
+    icon: 素材/图/trip-patch.svg
+    lines: 这一脚，留到下一回合。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张贴上去这一回合就迈不开步的贴，能被「一张」量。
@@ -655,9 +753,15 @@
     surface: 卡面只画两颗骰子，其中一颗被一条黑线斜着划掉。
     play: 它改的是每回合掷几颗，从下一回合起整段位移都跟着变。
     story: 黑线划掉的那颗骰子，据说被收在稽查处的抽屉里。
+    table: 打出来时有人会伸手去摸骰子，摸完才想起不该由他掷。
+    collection: 与缓骰符、紧手令、赌步券同走骰子这一行；它只改骰数，其余几张都是骰数配别的账。
+    identity: 选它的人在说：运气太贵，我买不起。
   presentation:
     silhouette: 素材/剪/dice-writ.svg
     palette: 素材/色/dice-writ
+    icon: 素材/图/dice-writ.svg
+    lines: 少一颗骰子，多一分准头。
+    motion: T2 动作
   tags: [全局]
   canon:
     name_reason: 〔条款名〕——一道改掷骰颗数的令，能被「一张」量。
@@ -691,9 +795,15 @@
     surface: 一张薄铁片，四个角各留一个钉孔，孔边有新锈。
     play: 它把一格换成会咬人的块，你先埋下，等别人替你踩。
     story: 钉子是从旧铁轨上拆下来的，同一批钉子埋过的地方没人再走。
+    table: 打出来时没人问埋在哪，所有人都在猜，猜错的人后来踩了两次。
+    collection: 与落锁牌、断路条、埋雷单是一套，四张都把东西埋进格子；大师档只有五张。
+    identity: 选它的人在说：我不出手，我下套。
   presentation:
     silhouette: 素材/剪/spike-writ.svg
     palette: 素材/色/spike-writ
+    icon: 素材/图/spike-writ.svg
+    lines: 钉子埋好，人自己会来。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔物件名〕——一张埋在格里的单子，能被「一张」量。
@@ -727,9 +837,15 @@
     surface: 一张盖着道路局钢印的硬纸，印章压出一个凹进去的圆。
     play: 它把一格虚空变成能走的方格，棋盘上从此多一条路，谁都能走。
     story: 钢印的图案是一段断掉的线，接头处没有对齐。
+    table: 打出来时有人会说这条路以后谁都能走，说话的人自己先记下了位置。
+    collection: 与开荒契、改道单、凿路单同属挖路一套；整副能开新路的只有五张。
+    identity: 选它的人在说：棋盘不够用，我就改棋盘。
   presentation:
     silhouette: 素材/剪/dig-license.svg
     palette: 素材/色/dig-license
+    icon: 素材/图/dig-license.svg
+    lines: 没有路，就凿一条。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名｜物件名〕——一张准人挖开一格的证，能被「一张」量。
@@ -763,9 +879,15 @@
     surface: 一张窄长的纸条，右边缘留着一排齿孔，像从别处撕下来的。
     play: 它不动牌也不动钱，只让你在移动结束那一刻看对手手里的一张。
     story: 齿孔对得上某本册子的装订边，那本册子没人见过全本。
+    table: 被看牌的人会把手牌往怀里收，收慢一步，桌上就有人笑。
+    collection: 与翻牌令、盘问令、验资帖同属看牌一套；五张里只有它落在大师档，看一张不附带别的。
+    identity: 选它的人在说：我不猜，我看。
   presentation:
     silhouette: 素材/剪/peek-writ.svg
     palette: 素材/色/peek-writ
+    icon: 素材/图/peek-writ.svg
+    lines: 看一眼，比猜十次准。
+    motion: T2 动作
   tags: [手牌]
   canon:
     name_reason: 〔条款名〕——一道准人看一张牌的令，能被「一张」量。
@@ -801,9 +923,15 @@
     surface: 一张厚卡纸，正面印着一个被刮开的圆形，底下什么都没有。
     play: 它是整副牌里票价最低、摆动最大的一张，赌这一局只发生一次的输赢。
     story: 刮开的圆底下原本印过东西，制版的人说那不是数字。
+    table: 打出来时全桌都精神了，有人问押多少，有人先看自己的余额。
+    collection: 与赌步券、押宝匣、护押券、押期券同属押注一套；终末档只有五张，券只此一张。
+    identity: 选它的人在说：这一把我要么翻倍，要么认。
   presentation:
     silhouette: 素材/剪/bet-slip.svg
     palette: 素材/色/bet-slip
+    icon: 素材/图/bet-slip.svg
+    lines: 押一次，只押一次。
+    motion: T2 动作
   tags: [账本]
   canon:
     name_reason: 〔物件名〕——一张押输赢的券，能被「一张」量。
@@ -839,9 +967,15 @@
     surface: 卡面是一杆没有刻度的秤，秤盘一边压着一枚铜钱。
     play: 它把全场的金额乘数往上抬，抬完以后租金、过路费和证券都跟着变，只有现金不跟。
     story: 称杆上原本有刻度，被磨掉了，磨痕是新的。
+    table: 打出来时几个人同时低头算账，算完抬头互看一眼，谁也没先开口。
+    collection: 与抬票令、调盘令、盘市令同属全场行情一套；终末档五张里它改的是物价本身。
+    identity: 选它的人在说：我不赚你的钱，我改钱的价。
   presentation:
     silhouette: 素材/剪/price-writ.svg
     palette: 素材/色/price-writ
+    icon: 素材/图/price-writ.svg
+    lines: 价往上走，谁也躲不开。
+    motion: T2 动作
   tags: [账本, 全局]
   canon:
     name_reason: 〔条款名〕——一道抬全场物价的令，能被「一张」量。
@@ -879,9 +1013,15 @@
     surface: 一张窄条罚单，抬头印着一个方框，框里只留了写金额的位置，名字那栏是空的。
     play: 它挂在别人进门那一刻，谁是触发者就找谁要，你提前把牌压在手里等那一拍。
     story: 单子没有落款，只有一枚私章，章上的字被磨得只剩最后一笔。
+    table: 被罚的人先看单子上的名字，看完说这栏是空的，然后照样掏钱。
+    collection: 与罚役令、催缴帖、充公条、罚转令同属罚单一套；罚银单是其中最薄的一张。
+    identity: 选它的人在说：我不追人，我记账。
   presentation:
     silhouette: 素材/剪/fine-slip.svg
     palette: 素材/色/fine-slip
+    icon: 素材/图/fine-slip.svg
+    lines: 进门一次，记一笔。
+    motion: T2 动作
   tags: [账本]
   canon:
     name_reason: 〔物件名〕——一张金额待填的罚单，能被「一张」量。
@@ -917,9 +1057,15 @@
     surface: 一张边角烫金的小帖，只有半个手掌大，正面印着「接风」两字。
     play: 它把每一次落脚都变成一次小额回收，走得越勤，赚得越碎。
     story: 帖上的金边是用旧请柬裁下来贴的，背面还留着半行不属于它的字。
+    table: 打出来时有人会说这名字起得好，然后每次落脚都开始有人算零头。
+    collection: 与买路单、扫街单同属进场收钱一套；它是唯一一张越小额越勤的。
+    identity: 选它的人在说：我不等大钱，我收碎钱。
   presentation:
     silhouette: 素材/剪/welcome-slip.svg
     palette: 素材/色/welcome-slip
+    icon: 素材/图/welcome-slip.svg
+    lines: 来一趟，留一点。
+    motion: T2 动作
   tags: [账本]
   canon:
     name_reason: 〔物件名〕——一张给进门的人接风的帖，能被「一张」量。
@@ -955,9 +1101,15 @@
     surface: 一张比普通牌宽一圈的单子，四边各印一个小锁，锁头朝着四个方向。
     play: 它一次向四邻要钱，站得越挤的街口越值，选哪一格等于选哪一圈人。
     story: 四把锁的钥匙孔形状各不相同，制版的人说那是四条街的门。
+    table: 坐在你旁边的那位会先挪一挪棋子，挪完发现挪不出这一圈。
+    collection: 与扫街单同看四邻，它只收钱、扫街单再带状态；一次收四家的只有它。
+    identity: 选它的人在说：我站哪儿，哪儿就是路口。
   presentation:
     silhouette: 素材/剪/toll-note.svg
     palette: 素材/色/toll-note
+    icon: 素材/图/toll-note.svg
+    lines: 四个方向，一起算。
+    motion: T2 动作
   tags: [账本]
   canon:
     name_reason: 〔物件名〕——一张向过路人收钱的单子，能被「一张」量。
@@ -993,9 +1145,15 @@
     surface: 一张被药汁浸透的帖，纸面留下几圈深色的水痕，边缘还在往外洇。
     play: 它在移动结束那一拍盖住一整片区域，站位挤在一起的人一起中，散开的就没事。
     story: 水痕的形状和某条街的轮廓一样，没人说得出是先有街还是先有帖。
+    table: 桌上一片区域被圈出来，几个人同时去看自己是不是站在里面。
+    collection: 与闷场令、立界符同属区域一套；熏街符是它的近邻版，只咬一圈。
+    identity: 选它的人在说：我不点人，我圈地。
   presentation:
     silhouette: 素材/剪/herb-post.svg
     palette: 素材/色/herb-post
+    icon: 素材/图/herb-post.svg
+    lines: 这一片，今天都有份。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张泼开一片的帖，能被「一张」量。
@@ -1031,9 +1189,15 @@
     surface: 一张薄石片，正面刻着一个方框，方框的四角各缺一小块。
     play: 它先埋一片区域，此后谁走进去就带上一辈子——你买的是那片地，不是这一刻的人。
     story: 石片背面有一行更早的字，被磨平了，只留下凿子的斜口。
+    table: 打出来时有人会问这块地算谁的，问完自己也知道答案。
+    collection: 与泼药帖、闷场令同属区域一套；把状态永久钉在区域上的只有它。
+    identity: 选它的人在说：我买的是地，不是这一回合。
   presentation:
     silhouette: 素材/剪/bound-stone.svg
     palette: 素材/色/bound-stone
+    icon: 素材/图/bound-stone.svg
+    lines: 进了这块地，就是这块地的人。
+    motion: T2 动作
   tags: [身体, 棋盘]
   canon:
     name_reason: 〔物件名〕——一块立下去就没人再动的界石，能被「一张」量。
@@ -1069,9 +1233,15 @@
     surface: 一张熏得发黑的符，符角有被火燎过的卷边。
     play: 它不咬进门的人，咬的是围在旁边看的人，谁挤得近谁先中。
     story: 符纸是从一本被烧掉半边的册子上撕下来的，页码还连着。
+    table: 围观的人先笑，笑到一半发现自己在四邻里，笑就停了。
+    collection: 与扫街单、泼药帖同属一圈人一套；转圈令换位置，它只加状态。
+    identity: 选它的人在说：站得近，就别怪我看得见你。
   presentation:
     silhouette: 素材/剪/smoke-charm.svg
     palette: 素材/色/smoke-charm
+    icon: 素材/图/smoke-charm.svg
+    lines: 挤得近的，先吃这一口。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张熏开一条街的符，能被「一张」量。
@@ -1107,9 +1277,15 @@
     surface: 一张边缘带毛刺的贴纸，正面印着一只朝前蹬的脚。
     play: 它让你或别人这一回合多走几步，配一张埋在格上的牌，等于把对手推进坑里。
     story: 那只脚只有四根脚趾，印版的人从没改过。
+    table: 被推的那位会先看自己脚下，再抬头看你，眼神像在确认你算没算过。
+    collection: 与歇脚令、闭市单、缓骰符同走动量一套；只把别人一个人往前推的只它一张。
+    identity: 选它的人在说：我不拦你，我推你。
   presentation:
     silhouette: 素材/剪/spur-patch.svg
     palette: 素材/色/spur-patch
+    icon: 素材/图/spur-patch.svg
+    lines: 多走几步，走到我算好的地方。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张给人鼓劲的贴，能被「一张」量。
@@ -1145,9 +1321,15 @@
     surface: 卡面是一排被按下去的头，一行五个，最后一个只画了一半。
     play: 它牺牲一步去换全场各慢一步，人越多你赚得越多，人少就是白送。
     story: 半画的第五个人是版子坏了留下的，重印时没人愿意补。
+    table: 打出来时几个人同时伸手去够骰子，够到一半停住，说等大家慢下来。
+    collection: 与闭市单、闷场令同属全场减速一套；八十三张热斗卡里动全场步数的只有四张，这是其中一张。
+    identity: 选它的人在说：我不比快，我比谁耐得住慢。
   presentation:
     silhouette: 素材/剪/rest-order.svg
     palette: 素材/色/rest-order
+    icon: 素材/图/rest-order.svg
+    lines: 都慢一步，我先动。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔条款名〕——一道准人歇脚的令，能被「一张」量。
@@ -1183,9 +1365,15 @@
     surface: 一条细长的纸条，两端各画一个箭头，中间空着，像等人填方向。
     play: 它在别人进门那一刻把他转向，下一步他就得往你选的那边迈。
     story: 空着的那一段正好够写一个字，写什么由发条的人定。
+    table: 被转向的人会拿手指在棋盘上比划一遍，比完把那根手指收回来。
+    collection: 与偏头帖、掐时签、调头令、罚转令同属改朝向一套；它只改朝向不加料。
+    identity: 选它的人在说：你走哪边，我先替你选。
   presentation:
     silhouette: 素材/剪/turn-strip.svg
     palette: 素材/色/turn-strip
+    icon: 素材/图/turn-strip.svg
+    lines: 方向不对，路就白走。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔物件名〕——一条写了转向的条子，能被「一张」量。
@@ -1221,9 +1409,15 @@
     surface: 一张盖了设卡戳的单子，戳是空心的，中间留着一个写价的位置。
     play: 它把别人替你养的那条路变成收费站，谁走谁交，登记得越早收得越久。
     story: 空心戳的边框比别处的粗一圈，据说是从一块旧路牌上拓的。
+    table: 打出来时有人会问这条路原本是谁的，问完发现是自己养的。
+    collection: 与闸口牌、凿路单、迁关令同属收费路面一套；加租契是它的楼版。
+    identity: 选它的人在说：我不修路，我收路。
   presentation:
     silhouette: 素材/剪/checkpoint-note.svg
     palette: 素材/色/checkpoint-note
+    icon: 素材/图/checkpoint-note.svg
+    lines: 这条路上，过一次算一次。
+    motion: T2 动作
   tags: [账本]
   canon:
     name_reason: 〔物件名〕——一张在路口设卡的单子，能被「一张」量。
@@ -1256,9 +1450,15 @@
     surface: 一张细竹签，签头缠着与续命签同色的线，只是短了一截。
     play: 它在你落脚的那一拍补一张，手牌上限够的时候就是白赚一手信息。
     story: 签上的刻痕是反向的，摸得出来、读不出来。
+    table: 打出来时对手会点一下牌堆，像在数还剩多少张给你抽。
+    collection: 与顺风签、换牌签同属抽牌一套；续命签和它同批，签头缠同一种线。
+    identity: 选它的人在说：我多一张，你就少一手信息。
   presentation:
     silhouette: 素材/剪/draw-tag.svg
     palette: 素材/色/draw-tag
+    icon: 素材/图/draw-tag.svg
+    lines: 补一张，账先记着。
+    motion: T2 动作
   tags: [手牌]
   canon:
     name_reason: 〔物件名〕——一张给手里补牌的签，能被「一张」量。
@@ -1292,9 +1492,15 @@
     surface: 一根签头上绑着一小片木牌，木牌上的字被摸掉了。
     play: 它从已经打出来的牌里搔一张，牌越打越薄的后半局最值。
     story: 木牌背面嵌着一粒别人的印泥，谁碰过这根签一摸就知道。
+    table: 后半局打出来时有人会说牌堆怎么还这么厚，说完自己也笑了。
+    collection: 与补牌签、换牌签同属抽牌一套；三张签里只有它从打过的牌里取。
+    identity: 选它的人在说：你们丢掉的，我捡。
   presentation:
     silhouette: 素材/剪/tail-tag.svg
     palette: 素材/色/tail-tag
+    icon: 素材/图/tail-tag.svg
+    lines: 打出去的牌，还能回来。
+    motion: T2 动作
   tags: [手牌]
   canon:
     name_reason: 〔物件名〕——一张顺着风向补牌的小签，能被「一张」量。
@@ -1328,9 +1534,15 @@
     surface: 一张窄条，背面印着「缴」字，字压得很深，纸背凸出来。
     play: 它削的是手牌数量不是牌面，对手攒了两张等的连招就此断在半路。
     story: 字压得太深，透到正面成了一块看不出来的白。
+    table: 被缴牌的人会先数一遍手牌，数完把手摊在桌上给大家看。
+    collection: 与翻牌令、禁手令、充公条同属削手牌一套；它只削一张，不带别的账。
+    identity: 选它的人在说：我不抢你的招，我先拆你的料。
   presentation:
     silhouette: 素材/剪/hand-in-strip.svg
     palette: 素材/色/hand-in-strip
+    icon: 素材/图/hand-in-strip.svg
+    lines: 手里的牌，交一张出来。
+    motion: T2 动作
   tags: [手牌]
   canon:
     name_reason: 〔物件名〕——一张准人缴掉一张牌的条子，能被「一张」量。
@@ -1372,9 +1584,15 @@
     surface: 一张正反两面都印着签头的牌，看不出哪面朝上。
     play: 它不让你多一张牌，只让你把手里最差的那张换掉，赌的是下一张更好。
     story: 两面的签头一模一样，只有对着光才看得出其中一面是印反的。
+    table: 打出来时对手会盯着你换进去的那张看，看不出来，只好问你值不值。
+    collection: 与补牌签、顺风签同属抽牌一套；唯独它换出去一张，数目不变。
+    identity: 选它的人在说：我要的不是多，是合适。
   presentation:
     silhouette: 素材/剪/swap-tag.svg
     palette: 素材/色/swap-tag
+    icon: 素材/图/swap-tag.svg
+    lines: 换一张，好坏自己担。
+    motion: T2 动作
   tags: [手牌]
   canon:
     name_reason: 〔物件名〕——一张把手里牌换一遍的签，能被「一张」量。
@@ -1408,9 +1626,15 @@
     surface: 一张长卷，卷起来比别的牌长一倍，展开是连续的方格，格与格之间没有断线。
     play: 它把一整条街一次写进你的名下，别人再落进来要过的每一格都得算你的。
     story: 长卷的末尾没有落款，只有一枚被反复盖到糊掉的章。
+    table: 展开这张长卷时，桌子那头的人会探过身来看，看完坐回去不说话。
+    collection: 与地契、合图契同属认地一套；整副只有它的登记落在街道上。
+    identity: 选它的人在说：我不抢一格，我抢一条街。
   presentation:
     silhouette: 素材/剪/street-deed.svg
     palette: 素材/色/street-deed
+    icon: 素材/图/street-deed.svg
+    lines: 从这头到那头，都记我名下。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔物件名〕——一张把整条街封给人家的契，能被「一张」量。
@@ -1446,9 +1670,15 @@
     surface: 一枚比护身符厚一倍的木片，红绳绕了三圈才系住。
     play: 它一次管很久，压在手里，对手那套按天数算的连招就永远差一天。
     story: 木片中间夹着一根头发，颜色和它的主人不一样。
+    table: 打出来时对方会翻自己的牌，翻半天说这连招晚一天再说。
+    collection: 护身符是它的短版，疾守符是它的步数版；三张一套都叫护身。
+    identity: 选它的人在说：我等得起，你等不起。
   presentation:
     silhouette: 素材/剪/long-ward.svg
     palette: 素材/色/long-ward
+    icon: 素材/图/long-ward.svg
+    lines: 这一挡，管得比你想的久。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一枚护得久的符，能被「一张」量。
@@ -1482,9 +1712,15 @@
     surface: 一张画着两个小人互相拉扯的符，两人脚下各踩一格。
     play: 别人被换位的那一拍，你把两人的位置对调，他被换到的格就成了你的起点。
     story: 两个小人的脚永远踩在同一块墨上，那是印版唯一的错。
+    table: 被换位的两人同时看向你，你先指了其中一格，桌上才有人出声。
+    collection: 换位符是它的短版；和换牌签共用对调两个字，动的却不是一回事。热斗档八十三张里改站位的只有两张，一张是令，一张是它。
+    identity: 选它的人在说：你们的位置，我来摆。
   presentation:
     silhouette: 素材/剪/pair-charm.svg
     palette: 素材/色/pair-charm
+    icon: 素材/图/pair-charm.svg
+    lines: 换过去的那一格，归我挑。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔物件名〕——一张把两人对调的符，能被「一张」量。
@@ -1520,9 +1756,15 @@
     surface: 一根被削尖的竹签，签身上的刻痕是往里陷的。
     play: 它专削别人刚挂上的长状态，把八天削成两天，对方白花的那张牌就废了。
     story: 签尖削下来的木屑被收在一个小袋里，袋子挂在哪没人见过。
+    table: 被削日的人会把牌翻过来又翻回去，最后问你这是几天。
+    collection: 与续命签同批竹签，方向相反；掐时签、叠日帖同走天数这一行。热斗档里带签的只有五张，降天数的只有它和掐时签。
+    identity: 选它的人在说：你养多久，我削多久。
   presentation:
     silhouette: 素材/剪/day-cut.svg
     palette: 素材/色/day-cut
+    icon: 素材/图/day-cut.svg
+    lines: 八天太长，两天够用。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张削人日子的签，能被「一张」量。
@@ -1558,9 +1800,15 @@
     surface: 一张比贴条长三倍的纸条，米糊只刷了中间一段，两头是干的。
     play: 它让一条状态在别人身上挂很久，久到他会忘记自己还带着它。
     story: 干着的那两头是留给别人撕的，撕掉一条还剩两条。
+    table: 打出来时有人会替被贴的人算天数，算完说这不如直接认输。
+    collection: 贴条是它的短版，泼药帖是它的宽版；三张一套都靠米糊上身。
+    identity: 选它的人在说：我不着急，我熬你。
   presentation:
     silhouette: 素材/剪/long-note.svg
     palette: 素材/色/long-note
+    icon: 素材/图/long-note.svg
+    lines: 贴上去，就别想着撕。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张挂得久的贴，能被「一张」量。
@@ -1594,9 +1842,15 @@
     surface: 一块掌心大的铁牌，牌面上铸着一把横着的锁，锁梁是断的。
     play: 你把一格换成进门就扣步的路面，棋盘上从此多一道谁都得过的坎。
     story: 断掉的锁梁是铸的时候就断的，铸匠说那是省料。
+    table: 埋下去时没人问锁在哪，下一回合第一个人踩中，桌上才有人骂。
+    collection: 与埋钉单、断路条同属埋块一套；闸口牌是它的收费版。
+    identity: 选它的人在说：这一步，你走不快。
   presentation:
     silhouette: 素材/剪/lock-plate.svg
     palette: 素材/色/lock-plate
+    icon: 素材/图/lock-plate.svg
+    lines: 进门先扣一步，规矩如此。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔物件名〕——一块落了锁的牌，能被「一张」量。
@@ -1632,9 +1886,15 @@
     surface: 一张画着一截断口的条子，断口的两头对不齐。
     play: 别人刚走进来那一拍，你把自己站的这格掐断，他的下一段路就得绕。
     story: 断口的画法是从真正断掉的那条街上拓下来的。
+    table: 被断路的那个会沿着棋盘看一圈，看完发现绕路要多花两回合。
+    collection: 与落锁牌、改道单同属改地形一套；大师档只有五张，它自己不出手，等别人走进来。
+    identity: 选它的人在说：我不挡人，我改路。
   presentation:
     silhouette: 素材/剪/cut-strip.svg
     palette: 素材/色/cut-strip
+    icon: 素材/图/cut-strip.svg
+    lines: 这条街，到此为止。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔物件名〕——一条写着断路的条子，能被「一张」量。
@@ -1668,9 +1928,15 @@
     surface: 一张按图纸形状裁出来的卡，边缘是折线不是直线。
     play: 它一次拿下一整片连着的格，谁想在这片地上盖楼，都得先问过你。
     story: 裁边的折线对不上任何一张现存图纸，像是从一张还没画完的图上剪下来的。
+    table: 摊开这张折线卡时，有人会拿手在棋盘上照着比一遍形状。
+    collection: 与地契、封街契同属认地一套；整副只有它的登记按图纸形状算。
+    identity: 选它的人在说：我买一片，不是一格。
   presentation:
     silhouette: 素材/剪/whole-deed.svg
     palette: 素材/色/whole-deed
+    icon: 素材/图/whole-deed.svg
+    lines: 这张图里的，都算我的。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔物件名〕——一张合起整片图纸的契，能被「一张」量。
@@ -1708,9 +1974,15 @@
     surface: 一张印满细密数字的卡，数字密到看不清，只有最上面一行是清楚的。
     play: 它不动现金，只让全场的证券在结算时膨胀，持票的人越多你赚得越狠。
     story: 清楚的那一行数字是同一个数重复了七次。
+    table: 打出来时持票的人先笑，没票的人开始问票从哪儿来。
+    collection: 与物价令、调盘令、盘市令同属行情一套；它只抬证券，不碰物价。
+    identity: 选它的人在说：我持票，我等人抬。
   presentation:
     silhouette: 素材/剪/float-order.svg
     palette: 素材/色/float-order
+    icon: 素材/图/float-order.svg
+    lines: 票在谁手里，钱就往谁那儿走。
+    motion: T2 动作
   tags: [账本, 全局]
   canon:
     name_reason: 〔条款名〕——一道抬票面的令，能被「一张」量。
@@ -1744,9 +2016,15 @@
     surface: 一张对折后烧掉一角的符，烧口正好停在一个神像的脸中间。
     play: 它在移动结束那一拍把神送走，对手攒了几天的神力当场换人。
     story: 烧口每次都停在同一个位置，换谁烧都一样。
+    table: 烧口停在神像脸上时，对面那位会先摸自己的坛，再骂一句。
+    collection: 与请神帖、易坛令、查坛帖、转坛帖、赎坛帖同属神坛一套；终末档五张里它专送神。
+    identity: 选它的人在说：你养的东西，我能送走。
   presentation:
     silhouette: 素材/剪/send-god.svg
     palette: 素材/色/send-god
+    icon: 素材/图/send-god.svg
+    lines: 今天起，你换一位神。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张把神像请走的符，能被「一张」量。
@@ -1780,9 +2058,15 @@
     surface: 一张两层的卡，揭开上层露出下层，下层画着一个还没点着的引线头。
     play: 它埋下的东西当回合不炸，等下一次移动结束时才结算——赚的是时间差。
     story: 引线头的那一端一直画到纸边外，没人知道它连着哪里。
+    table: 埋下去时没人问埋了什么，下一回合移动结束时全桌一起看那一格。
+    collection: 与埋钉单、落锁牌同属埋块一套；它是唯一一张延后一回合才炸的。
+    identity: 选它的人在说：我不急，我等你先动。
   presentation:
     silhouette: 素材/剪/mine-note.svg
     palette: 素材/色/mine-note
+    icon: 素材/图/mine-note.svg
+    lines: 现在埋下，下次结算。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔物件名〕——一张埋下去的单子，能被「一张」量。
@@ -1826,9 +2110,15 @@
     surface: 契纸下半截是地界，上半截压着一枚还没拆封的屋瓦印。
     play: 别人刚腾空的格，你一次把地权和第一层一起拿下，下一回合就能收租。
     story: 屋瓦印和地界印不在同一张版上，印匠说这是两套文书硬拼的一张。
+    table: 打出来时有人会先看地，再看楼，最后问你这是一张牌还是两张。
+    collection: 与置业契同属一回合认地加建一套；迁户契搬的是别处的楼，它起的是这一格的第一层。
+    identity: 选它的人在说：我买地，也买第一层。
   presentation:
     silhouette: 素材/剪/build-deed.svg
     palette: 素材/色/build-deed
+    icon: 素材/图/build-deed.svg
+    lines: 地和第一层，一起记下。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名｜物件名〕——一张把地和楼一起认下的契，能被「一张」量。
@@ -1872,9 +2162,15 @@
     surface: 契面一边是地界线，一边是一道向下的箭头，箭头尖压着一枚瓦片。
     play: 对手的楼越高，你先认地再削一层，他的资产和你的成本当场对调。
     story: 瓦片是从那栋楼揭的，契上却没写楼主的名字。
+    table: 被压价的那位会先看自己的楼，看完问你这是买还是抢。
+    collection: 与降楼令、贬迁令同属削层一套；它是唯一一张削完还归自己的。
+    identity: 选它的人在说：你盖得越高，我买得越便宜。
   presentation:
     silhouette: 素材/剪/price-deed.svg
     palette: 素材/色/price-deed
+    icon: 素材/图/price-deed.svg
+    lines: 高出来的那层，我折价收。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名｜物件名〕——一张认地顺带压价的契，能被「一张」量。
@@ -1916,9 +2212,15 @@
     surface: 契纸边缘有一圈焦痕，中间的地界格里空着，像刚被清出来。
     play: 它先把地写到你名下，再把楼推平，别人来不及在你认地之后补一张护楼的牌。
     story: 焦痕的深浅和拆过几栋楼对得上，契上没记这些。
+    table: 楼被推平那一刻，桌上有人吹了声口哨，又想起不该吹。
+    collection: 与拆房令、清障令同属拆楼一套；拆完顺手认地的只有它和整街令。
+    identity: 选它的人在说：我要的是地，楼只是碍事。
   presentation:
     silhouette: 素材/剪/clear-deed.svg
     palette: 素材/色/clear-deed
+    icon: 素材/图/clear-deed.svg
+    lines: 楼清掉，地归我。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名｜物件名〕——一张认地并清宅的契，能被「一张」量。
@@ -1960,9 +2262,15 @@
     surface: 契面左边一格空框，右边一栋楼的轮廓，中间一道虚线连着。
     play: 你先认下一块空地，再把别处的楼搬过来，地权和楼在同一回合落到一处。
     story: 虚线两头各有一个针孔，像是从两本册子上撕下来拼的。
+    table: 打出来时有人会问楼从哪儿来，你指了棋盘另一头，他才点头。
+    collection: 与迁层令、腾地令同属搬家一套；三张里只有它同时改归属。
+    identity: 选它的人在说：我先把地备好，再把楼请进来。
   presentation:
     silhouette: 素材/剪/move-in-deed.svg
     palette: 素材/色/move-in-deed
+    icon: 素材/图/move-in-deed.svg
+    lines: 地备好了，楼就搬过来。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名｜物件名〕——一张把楼迁进新地的契，能被「一张」量。
@@ -2004,9 +2312,15 @@
     surface: 契面是一格方框，框里嵌着一小片不属于纸的薄铁。
     play: 你先把它写进名下，再把这格换成进门就要付代价的样子，之后谁走谁中。
     story: 薄铁是从一段旧路面上撬下来的，背面还带着原来的纹。
+    table: 打出来时有人会先认地，再问这格里埋了什么，问完就不问了。
+    collection: 与埋钉单、闸口牌同属埋一套；它是唯一一张连地皮带埋伏一起卖的。
+    identity: 选它的人在说：这一格，我不只收租。
   presentation:
     silhouette: 素材/剪/buried-deed.svg
     palette: 素材/色/buried-deed
+    icon: 素材/图/buried-deed.svg
+    lines: 地是我的，路也是我定的。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名｜物件名〕——一张认地并埋下块型的契，能被「一张」量。
@@ -2048,9 +2362,15 @@
     surface: 契纸是一张粗麻纸，右下角沾着湿土，印着一个还没干透的指印。
     play: 它把一格没人要的虚空先变成路，再写进你名下，之后每个路过的人都得给你留下买路钱。
     story: 指印比契上写的地界大一圈，像是先按了手才画线。
+    table: 打出来时有人会说这格原本走不了，说完自己先去试了一步。
+    collection: 与挖路证、改道单、凿路单同属开荒一套；它是唯一一张挖完还认地的。
+    identity: 选它的人在说：没人要的地，我先要。
   presentation:
     silhouette: 素材/剪/reclaim-deed.svg
     palette: 素材/色/reclaim-deed
+    icon: 素材/图/reclaim-deed.svg
+    lines: 没人走的路，我先开。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名｜物件名〕——一张把荒地开成路的契，能被「一张」量。
@@ -2092,9 +2412,15 @@
     surface: 令纸折成两半，一半画着向上的箭头，一半画着挖空的楼形。
     play: 你把一栋楼抬一级再挪到自己的空地上，楼和层一起换主人。
     story: 折痕处有两个不同的日期，后者比前者早了三天。
+    table: 打出来时被搬楼的那位会先算层数，算完说这不如直接拆。
+    collection: 与贬迁令是一对，和迁户契、置业契同属搬楼一套；热斗档里加层又搬楼的只有两张。
+    identity: 选它的人在说：你的楼，我先加一层再搬走。
   presentation:
     silhouette: 素材/剪/lift-move-writ.svg
     palette: 素材/色/lift-move-writ
+    icon: 素材/图/lift-move-writ.svg
+    lines: 抬一层，再换个地方放。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道准人加层又迁楼的令，能被「一张」量。
@@ -2138,9 +2464,15 @@
     surface: 令面上一道向下的箭头，箭头末端拖着一栋楼的虚线轮廓。
     play: 你把对手的楼压一层，再把它挪到自己够得着的地方，他连原样都收不回。
     story: 虚线轮廓的底边是断的，像是搬的时候磕掉了一角。
+    table: 打出来时有人会问这楼还剩几层，问完把牌往你那边推。
+    collection: 与迁层令是一对，和降楼令、迁关令同属搬楼一套。
+    identity: 选它的人在说：你的楼，我压一层再挪走。
   presentation:
     silhouette: 素材/剪/lower-move-writ.svg
     palette: 素材/色/lower-move-writ
+    icon: 素材/图/lower-move-writ.svg
+    lines: 压一层，再挪到我看得见的地方。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道准人压层又迁楼的令，能被「一张」量。
@@ -2182,9 +2514,15 @@
     surface: 令纸中间是一道裂缝，裂缝两边是两种不同的格纹。
     play: 它先清掉楼，再把底下那格换成要收费或要停步的样子，拆和埋一次完成。
     story: 两种格纹拼不到一起，接缝处留着一道白。
+    table: 打出来时有人会先看楼再看格，看完说这一格以后不好走了。
+    collection: 与净宅契、拆房令同属拆楼一套；它是唯一一张拆完还改地形的。
+    identity: 选它的人在说：我拆的不是楼，是这条路。
   presentation:
     silhouette: 素材/剪/clear-block-writ.svg
     palette: 素材/色/clear-block-writ
+    icon: 素材/图/clear-block-writ.svg
+    lines: 楼清掉，这一格也换个样子。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道清楼并改格的令，能被「一张」量。
@@ -2226,9 +2564,15 @@
     surface: 令纸左边一栋倒塌的楼，右边一栋立着的楼，中间一条搬运用的小车道。
     play: 你先清掉挡路的那栋，再把别处的楼挪过来，空地从来不会空太久。
     story: 小车道只画到纸边，没人知道车从哪来。
+    table: 打出来时几个人同时去看那两块地，像在算哪块更值。
+    collection: 与拆房令、迁户契同属一拆一搬一套；整副只有它拆与搬各指一处。
+    identity: 选它的人在说：我不留空，空出来的地方马上有人住。
   presentation:
     silhouette: 素材/剪/vacate-writ.svg
     palette: 素材/色/vacate-writ
+    icon: 素材/图/vacate-writ.svg
+    lines: 这头腾出来，那头就填上。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道清楼并腾地的令，能被「一张」量。
@@ -2270,9 +2614,15 @@
     surface: 令纸是一张对折的图，展开后一半是格纹，一半是楼形，两半接得上。
     play: 你把落脚的那格改成适合盖楼的样子，再把别处的楼搬过来，一站到位。
     story: 对折处的格纹与楼形错开半格，用的人都说那是印错了。
+    table: 打出来时有人会摸一下那张对折的图，说这两半接不上。
+    collection: 与改道单、迁户契同属改形一套；它是唯一一张先改地形再搬楼的。
+    identity: 选它的人在说：这块地不合适，我把它改合适。
   presentation:
     silhouette: 素材/剪/reshape-writ.svg
     palette: 素材/色/reshape-writ
+    icon: 素材/图/reshape-writ.svg
+    lines: 地不对，就换一个样子。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道换地形又迁楼的令，能被「一张」量。
@@ -2314,9 +2664,15 @@
     surface: 单子正面印着一格断开的格纹，断口处被人用笔画了一道连线。
     play: 它把一格换掉再挖通，棋盘上多出一条谁都得走的路。
     story: 那道连线是后来添的，墨色比印刷深。
+    table: 打出来时有人会沿着新开的那条路走一遍，走到一半停下。
+    collection: 与挖路证、凿路单同属开路一套；凿路单开完还定价，它开完就走。
+    identity: 选它的人在说：路不通，我就换一条。
   presentation:
     silhouette: 素材/剪/reroute-slip.svg
     palette: 素材/色/reroute-slip
+    icon: 素材/图/reroute-slip.svg
+    lines: 断的那一格，我接上。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔物件名〕——一张把死格改成路的单子，能被「一张」量。
@@ -2358,9 +2714,15 @@
     surface: 令面上一栋楼正被吊起，吊索下面是一格刚露出来的方格。
     play: 你搬走一栋楼，顺手把楼底下的虚空挖成能走的路，腾出来的地方不会浪费。
     story: 吊索的绳结是新的，绳头却磨得很旧。
+    table: 打出来时有人先看被吊起的楼，再看楼底那格，说原来底下是空的。
+    collection: 与挖路证、腾地令同属一搬一挖一套；整副只有它把楼底挖成路。
+    identity: 选它的人在说：搬完的地方，我不浪费。
   presentation:
     silhouette: 素材/剪/relocate-dig-writ.svg
     palette: 素材/色/relocate-dig-writ
+    icon: 素材/图/relocate-dig-writ.svg
+    lines: 楼挪走，底下开一条路。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道迁楼并挖路的令，能被「一张」量。
@@ -2406,9 +2768,15 @@
     surface: 令纸上画着一颗被划掉的骰子和一只张开的匣口，方向相反。
     play: 你少走几步、多留一张牌，把这一回合的动作换成下一回合的选择权。
     story: 划骰子的那条线和匣口的边是同一条墨线，画的人没抬手。
+    table: 打出来时对手会先数自己下回合能走几步，数完不说话了。
+    collection: 与赌步券、缓骰符同走动骰子一套；它一边收窄掷骰、一边放宽手牌，加牌匣只做后一半。
+    identity: 选它的人在说：我少走一步，多留一手。
   presentation:
     silhouette: 素材/剪/tight-hand-writ.svg
     palette: 素材/色/tight-hand-writ
+    icon: 素材/图/tight-hand-writ.svg
+    lines: 少走几步，多留一张。
+    motion: T2 动作
   tags: [全局]
   canon:
     name_reason: 〔条款名〕——一道收紧手脚的令，能被「一张」量。
@@ -2454,9 +2822,15 @@
     surface: 券面上一颗骰子压着一枚铜钱，铜钱边缘被磨得发亮。
     play: 你把脚步押小、把现金押大，走少一点、拿多一点，赌的是下一回合的位置。
     story: 铜钱上的字磨掉了一半，剩下的一半正好是骰子的点数。
+    table: 打出来时有人会问你押的是钱还是路，你说都押，他就笑了。
+    collection: 与押注券、骰子令同属押步一套；整副只有它用步数换现金。
+    identity: 选它的人在说：我拿路换钱，路我自己会走。
   presentation:
     silhouette: 素材/剪/step-bet-slip.svg
     palette: 素材/色/step-bet-slip
+    icon: 素材/图/step-bet-slip.svg
+    lines: 少走几步，多拿一点。
+    motion: T2 动作
   tags: [全局, 账本]
   canon:
     name_reason: 〔物件名〕——一张拿脚步押钱的券，能被「一张」量。
@@ -2502,9 +2876,15 @@
     surface: 一张窄符，符头是划掉的骰点，符尾缩成一个小结。
     play: 它让你走得更慢，但别人按到你身上的第一个坏状态会落空，慢一点换来不吃亏。
     story: 小结里缠着一根断掉的线头，颜色和符纸一样。
+    table: 打出来时对方会先问这符保几次，问完开始算自己的坏牌够不够用。
+    collection: 与护身符、久护符同属护身一套；它是其中唯一拿步数换的。
+    identity: 选它的人在说：我慢一点，但我不吃暗亏。
   presentation:
     silhouette: 素材/剪/quick-ward-charm.svg
     palette: 素材/色/quick-ward-charm
+    icon: 素材/图/quick-ward-charm.svg
+    lines: 走慢些，第一下挡掉。
+    motion: T2 动作
   tags: [全局, 身体]
   canon:
     name_reason: 〔物件名〕——一张收步护身的符，能被「一张」量。
@@ -2550,9 +2930,15 @@
     surface: 符面被水泡过，泡痕中间留着一颗完整的骰点。
     play: 你把身上挂着的天数一次抹掉，代价是这一回合少走一步。
     story: 泡痕的形状像一扇关着的窗，窗里那颗骰点一直没化开。
+    table: 打出来时有人会替被清的人松一口气，松完问这一步少走值不值。
+    collection: 与解咒符、净身符同属清身一套；它是唯一拿步数付账的。
+    identity: 选它的人在说：身上的东西，我不留过夜。
   presentation:
     silhouette: 素材/剪/calm-charm.svg
     palette: 素材/色/calm-charm
+    icon: 素材/图/calm-charm.svg
+    lines: 抹掉旧账，少走一步。
+    motion: T2 动作
   tags: [全局, 身体]
   canon:
     name_reason: 〔物件名〕——一张清身又收步的符，能被「一张」量。
@@ -2598,9 +2984,15 @@
     surface: 一只小木匣，匣盖刻着一枚被刮开的圆，匣口比牌宽一指。
     play: 你先把钱押出去，再把匣口撑大，赢回来的那张牌不会因为手满被弃掉。
     story: 匣底压着一张没刮完的旧券，刮痕停在同一个位置。
+    table: 打出来时有人会先看匣口，再看自己手里的牌，说这匣子来得巧。
+    collection: 与加牌匣、藏符匣同属匣子一套；它是唯一一张既押注又扩手的。
+    identity: 选它的人在说：我押完还要收得回来。
   presentation:
     silhouette: 素材/剪/bet-box.svg
     palette: 素材/色/bet-box
+    icon: 素材/图/bet-box.svg
+    lines: 押出去的钱，要有地方放牌。
+    motion: T2 动作
   tags: [全局, 账本]
   canon:
     name_reason: 〔物件名〕——一只押宝用的匣，能被「一张」量。
@@ -2646,9 +3038,15 @@
     surface: 一只扁木匣，匣面刻着一道护身的绳结，匣缝里露出一点红。
     play: 你把手上限撑大，再给自己加一层护，攒牌的这段日子不会被人一脚踩空。
     story: 匣缝里的红绳抽不出来，也剪不断。
+    table: 打出来时对手会先数你手里的牌，再问你什么时候把符挂上。
+    collection: 与加牌匣、净匣符同属匣子一套；三只匣子都先扩手，只有这一只把护身一起带上。
+    identity: 选它的人在说：我攒牌的时候，别来碰我。
   presentation:
     silhouette: 素材/剪/ward-case.svg
     palette: 素材/色/ward-case
+    icon: 素材/图/ward-case.svg
+    lines: 牌先攒着，人先护住。
+    motion: T2 动作
   tags: [全局, 身体]
   canon:
     name_reason: 〔物件名〕——一只藏护身符的匣，能被「一张」量。
@@ -2694,9 +3092,15 @@
     surface: 符纸折成匣形，正面被擦得发白，只留下几粒没擦掉的墨点。
     play: 它把你身上挂着的天数抹平，再把手上限多开一格，之后你攒得下更多牌。
     story: 墨点的位置和某张旧符的字脚一模一样。
+    table: 打出来时被清的人会先看自己的手牌，再看匣口，说这两件事不该一起做。
+    collection: 与洁手匣、解咒符同属清身扩手一套；洁手匣多带一层护身，它只清身和扩手。
+    identity: 选它的人在说：干净的手，才配多拿牌。
   presentation:
     silhouette: 素材/剪/clear-case-charm.svg
     palette: 素材/色/clear-case-charm
+    icon: 素材/图/clear-case-charm.svg
+    lines: 清干净，再多留一格。
+    motion: T2 动作
   tags: [全局, 身体]
   canon:
     name_reason: 〔物件名〕——一张把身上和手里都清出空位的符，能被「一张」量。
@@ -2742,9 +3146,15 @@
     surface: 券面上一枚铜钱压着一小片护身木，木片上有一道浅槽。
     play: 你押一把钱，再给自己加一层护，赢了收钱，输了也少挨一次。
     story: 木片和铜钱之间夹着一张更小的纸，抽不出来。
+    table: 打出来时有人会问输了算谁的，你把券推过去，他就不问了。
+    collection: 与押注券、护身符同属押注带护一套；整副只有它把押注和护身绑在一张。
+    identity: 选它的人在说：我敢押，因为我兜得住。
   presentation:
     silhouette: 素材/剪/safe-bet-slip.svg
     palette: 素材/色/safe-bet-slip
+    icon: 素材/图/safe-bet-slip.svg
+    lines: 押一把，输了也少挨一下。
+    motion: T2 动作
   tags: [账本, 身体]
   canon:
     name_reason: 〔物件名〕——一张押钱带护的券，能被「一张」量。
@@ -2790,9 +3200,15 @@
     surface: 券面一边是被解开的一圈绳，一边是一枚被刮开的圆。
     play: 你把身上的天数一次抹掉，再把省下来的钱押出去，清身和加注一起发生。
     story: 绳结解开后的长度正好绕券面一圈，多出来的那截被剪掉了。
+    table: 打出来时被清身的人会先愣一下，然后问你钱是不是也一起清了。
+    collection: 与押注券、解咒符同属清身押注一套；它是唯一一张先清再来钱的。
+    identity: 选它的人在说：旧账不清，我不下注。
   presentation:
     silhouette: 素材/剪/redeem-slip.svg
     palette: 素材/色/redeem-slip
+    icon: 素材/图/redeem-slip.svg
+    lines: 先清旧账，再押一把。
+    motion: T2 动作
   tags: [账本, 身体]
   canon:
     name_reason: 〔物件名〕——一张解押两用的券，能被「一张」量。
@@ -2838,9 +3254,15 @@
     surface: 符面被擦过一遍，旧字迹只剩凹痕，新的绳结压在凹痕上。
     play: 它把旧的坏状态抹平，再给你挂一层护，下一次别人按过来就落空。
     story: 凹痕里积着一点灰，擦符的人没把它吹掉。
+    table: 打出来时对手会先看你身上的状态，看完把手里那张牌收了回去。
+    collection: 与解咒符、护身符同属清身护身一套；洁手匣是它多开一格手牌的版本。
+    identity: 选它的人在说：我不怕你按，你按不到第二下。
   presentation:
     silhouette: 素材/剪/clean-ward-charm.svg
     palette: 素材/色/clean-ward-charm
+    icon: 素材/图/clean-ward-charm.svg
+    lines: 旧的擦掉，新的挡掉。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张先净身再护身的符，能被「一张」量。
@@ -2890,9 +3312,15 @@
     surface: 契纸分三段，左段地界、中段向上的箭头、右段一栋楼的轮廓，折痕把三段分开。
     play: 你把地买下、加一层、再把想要的楼搬进来，一回合把一块地变成能收租的资产。
     story: 三段折痕的顺序被人改过，地界那一段折得最旧。
+    table: 打出来时全桌会一起看那三段折痕，有人问这算不算一步。
+    collection: 与迁户契、迁层令同属置办链一套；整副只有它一回合走完认地、加层、搬楼三步。
+    identity: 选它的人在说：我不走三步，我走一步。
   presentation:
     silhouette: 素材/剪/estate-deed.svg
     palette: 素材/色/estate-deed
+    icon: 素材/图/estate-deed.svg
+    lines: 地、层、楼，一次置办。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名｜物件名〕——一张把地和楼一起置办下来的契，能被「一张」量。
@@ -2948,9 +3376,15 @@
     surface: 一只带盖的小匣，盖面刻着一道被擦掉的旧绳结，匣口比牌宽一指。
     play: 你先清身、再护身、最后把手上限撑大，攒牌之前先让自己干净。
     story: 匣盖内侧有一圈水痕，水痕的形状和符纸上的泡痕一样。
+    table: 打出来时有人会数你清了几样，数到第三样就摆手说算了。
+    collection: 与净匣符、加牌匣同属匣子一套；它是唯一一张清身、护身、扩手全占的。
+    identity: 选它的人在说：我要干净地攒牌。
   presentation:
     silhouette: 素材/剪/clean-hand-case.svg
     palette: 素材/色/clean-hand-case
+    icon: 素材/图/clean-hand-case.svg
+    lines: 先净手，再开匣。
+    motion: T2 动作
   tags: [身体, 全局]
   canon:
     name_reason: 〔物件名〕——一只把身上手里都收拾干净的匣，能被「一张」量。
@@ -2996,9 +3430,15 @@
     surface: 卡面是一张两联单，上半金额栏、下半工役栏，中间的撕口压得很齐，撕开就分成两张。
     play: 他交完钱还得把这一圈空过去，钱和回合一起拿走，是同一张卡上少见的两种清算。
     story: 工役栏的抬头印着「三日」，下面却只留了一行的位置，没人知道多出来的两天记在哪。
+    table: 被罚的人先看金额栏，再看工役栏，说你这是两笔一起收。
+    collection: 与罚银单、催缴帖同属罚单一套；整副只有它一次罚钱加停手。
+    identity: 选它的人在说：我罚你钱，也罚你时间。
   presentation:
     silhouette: 素材/剪/fine-duty-writ.svg
     palette: 素材/色/fine-duty-writ
+    icon: 素材/图/fine-duty-writ.svg
+    lines: 钱照赔，这一圈也照空。
+    motion: T2 动作
   tags: [账本, 身体]
   canon:
     name_reason: 〔条款名〕——一道罚钱又派役的令，能被「一张」量。
@@ -3044,9 +3484,15 @@
     surface: 单子上印着一把朝外张开的竹帚，帚尖超出纸边，被裁掉了一截。
     play: 它不打进门的人，打站在四邻的一圈人；街上越挤越值，散开的街口只收得到一家的钱。
     story: 竹帚的柄短得握不住，制版的人说原样如此，没人改过。
+    table: 打出来时四邻的人同时低头，像在确认自己有没有站错。
+    collection: 与买路单、熏街符同看四邻，三张都按一圈人算；它一次收钱加状态。
+    identity: 选它的人在说：这条街挤，我就值钱。
   presentation:
     silhouette: 素材/剪/street-sweep-note.svg
     palette: 素材/色/street-sweep-note
+    icon: 素材/图/street-sweep-note.svg
+    lines: 一圈人，一起算。
+    motion: T2 动作
   tags: [账本, 身体]
   canon:
     name_reason: 〔物件名〕——一张扫过一条街的单子，能被「一张」量。
@@ -3092,9 +3538,15 @@
     surface: 帖上一枚歪斜的小人像，头与肩之间有一道折痕，折过去就歪了。
     play: 一条状态加一次转向落在同一个人身上，他下一回合既带着病又走错边。
     story: 小人像的脖子被反复描过，线比别处深三层，像被谁改过很多次。
+    table: 被贴的人会把头偏一下，像真被人拨了方向，桌上有人笑。
+    collection: 与转向条、调头令同属改朝向一套；它是唯一一张加料又转向的。
+    identity: 选它的人在说：你身上带什么，往哪走，我一起定。
   presentation:
     silhouette: 素材/剪/head-turn-post.svg
     palette: 素材/色/head-turn-post
+    icon: 素材/图/head-turn-post.svg
+    lines: 头一偏，路也跟着偏。
+    motion: T2 动作
   tags: [身体, 棋盘]
   canon:
     name_reason: 〔物件名〕——一张把人拧歪的帖，能被「一张」量。
@@ -3140,9 +3592,15 @@
     surface: 签身有一道被指甲掐出来的凹痕，凹痕正好压在刻度上。
     play: 先看他身上那条长状态还剩几天，再决定往哪边拨——同一张签，两种读法。
     story: 凹痕是同一个位置掐了很多次留下的，签子却明显不是同一支。
+    table: 打出来时有人会问你是掐天还是拨向，你说看情况，他就懂了。
+    collection: 削日签只削天数，转向条只拨方向，它一张签做两件事。
+    identity: 选它的人在说：我先看账，再落子。
   presentation:
     silhouette: 素材/剪/time-pinch-tag.svg
     palette: 素材/色/time-pinch-tag
+    icon: 素材/图/time-pinch-tag.svg
+    lines: 剩几天，就往哪边拨。
+    motion: T2 动作
   tags: [身体, 棋盘]
   canon:
     name_reason: 〔物件名〕——一张掐人时辰的签，能被「一张」量。
@@ -3188,9 +3646,15 @@
     surface: 符纸下半画一只朝前的脚，上半画一个没画完的圈，圈口留了个缺。
     play: 先给自己加步、再给自己挂护身，冲进别人四邻之前先把这一下扛住。
     story: 圈口的缺口正对着脚的方向，像随时要让脚从那里踩出去。
+    table: 打出来时冲过去的那位会先停半拍，等你说这一下挡不挡。
+    collection: 与鼓劲贴、护身符同属先冲后挡一套；整副只有它加步又护身。
+    identity: 选它的人在说：我先冲进去，挨不挨打算我的。
   presentation:
     silhouette: 素材/剪/stride-ward-charm.svg
     palette: 素材/色/stride-ward-charm
+    icon: 素材/图/stride-ward-charm.svg
+    lines: 先冲一步，再扛一下。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张又催步又护身的符，能被「一张」量。
@@ -3236,9 +3700,15 @@
     surface: 单子四角各画一块拉下的木闸，闸板上写着「今日歇」，四个角只有一块有字。
     play: 先让全桌这一回合都少走几步，再向自己四邻收一遍钱；两件事落在不同的格上，摆歪一点就打空一半。
     story: 木闸上的字是同一块版子印的，四块闸却只印出一块，另外三块是空的。
+    table: 打出来时全桌一起慢下来，有人趁机去倒了杯水。
+    collection: 与歇脚令、买路单同属全场减速一套；它是唯一一张自己四邻照收的。
+    identity: 选它的人在说：我让所有人慢，只让我这一圈照收。
   presentation:
     silhouette: 素材/剪/market-close-note.svg
     palette: 素材/色/market-close-note
+    icon: 素材/图/market-close-note.svg
+    lines: 今天歇市，钱照收。
+    motion: T2 动作
   tags: [身体, 账本]
   canon:
     name_reason: 〔物件名〕——一张让一条街闭市的单子，能被「一张」量。
@@ -3282,9 +3752,15 @@
     surface: 令纸压着一枚多出来的窗，窗框比纸面高一层，摸上去能摸到棱。
     play: 一格上加一层、再把这一格的租金乘上去，一回合之后这块地开始自己长钱。
     story: 那扇多出来的窗在楼还没盖的时候就印好了，压痕比别的线条深。
+    table: 打出来时那块地的主人会先看你，再看他自己的楼，最后什么也没说。
+    collection: 与加租契、包租契同属租金一条链；包租契认地，它加层，两件事一条街。
+    identity: 选它的人在说：我不盖楼，我让你盖的楼更贵。
   presentation:
     silhouette: 素材/剪/rent-lift-order.svg
     palette: 素材/色/rent-lift-order
+    icon: 素材/图/rent-lift-order.svg
+    lines: 楼高一寸，租金高一成。
+    motion: T2 动作
   tags: [账本]
   canon:
     name_reason: 〔条款名〕——一道把这一格租金抬起来的令，能被「一张」量。
@@ -3328,9 +3804,15 @@
     surface: 牌面是一道横放的门闩，闩上挂着一枚空白的价牌，绳子打了三个结。
     play: 先把一块格换成能走的路，再把这条路的过路费乘上去；两件事同一拍落，别人连绕开的时间都没有。
     story: 三个结里只有最下面那个是活结，另外两个被胶封死了。
+    table: 打出来时有人会问这路原来通不通，问完发现现在通了，还得交钱。
+    collection: 与设卡单、凿路单同属收费路面一套；设卡单借别人养的路，它和凿路单各开一条。
+    identity: 选它的人在说：我开路，你交钱。
   presentation:
     silhouette: 素材/剪/gate-card.svg
     palette: 素材/色/gate-card
+    icon: 素材/图/gate-card.svg
+    lines: 路是我开的，价也是我定的。
+    motion: T2 动作
   tags: [棋盘, 账本]
   canon:
     name_reason: 〔物件名〕——一张在路口摆闸的牌，能被「一张」量。
@@ -3376,9 +3858,15 @@
     surface: 令纸正中一枚双头指针，两头各指着一排没有刻度的齿。
     play: 一次抬两条线：租金与过路费跟着物价涨，持票的人跟着证券涨；谁手里两种都有，这一张最值。
     story: 双头指针是同一根轴上的两截，中段被剪掉了，断口对得上。
+    table: 打出来时有人开始数自己手里有几种资产，数得越久桌上越安静。
+    collection: 与物价令、抬票令同属行情一套；整副只有它同时抬物价和证券。
+    identity: 选它的人在说：两种行情我都吃。
   presentation:
     silhouette: 素材/剪/market-tune-order.svg
     palette: 素材/色/market-tune-order
+    icon: 素材/图/market-tune-order.svg
+    lines: 两条线一起抬，谁有谁赚。
+    motion: T2 动作
   tags: [账本, 全局]
   canon:
     name_reason: 〔条款名〕——一道同时调物价与证券的令，能被「一张」量。
@@ -3422,9 +3910,15 @@
     surface: 帖上一尊只画了半边脸的神像，另外半边留白，白边比墨线还整齐。
     play: 把他头顶的神换掉，再给他挂一条状态；两件事落在同一个座位，他连反应的时间都没有。
     story: 留白那半边纸上有一层薄薄的旧墨，像原先画过别的脸，又被擦掉了。
+    table: 打出来时被换神的人会先看一眼自己的坛，再看你，像是想说什么。
+    collection: 与送神符、易坛令、查坛帖、转坛帖、赎坛帖同属神坛一套；请神帖是这一套里唯一加料的。
+    identity: 选它的人在说：你请来的神，我替你换一位。
   presentation:
     silhouette: 素材/剪/god-invite-post.svg
     palette: 素材/色/god-invite-post
+    icon: 素材/图/god-invite-post.svg
+    lines: 神换了，人还是那个人。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张请神上门的帖，能被「一张」量。
@@ -3466,9 +3960,15 @@
     surface: 令纸一侧印着一只翻起的手指，指甲那一格是空的，没印出来。
     play: 先看光他手里全部牌，再指名弃掉最要紧的那一张；看过再挑，比对着一堆牌赌准得多。
     story: 空着的那格指甲是制版时刮掉的，刮痕朝里，看得出刮的人心里有数。
+    table: 被翻牌的人会把整手牌摊开，摊完又往回收，像收不快就没有秘密了。
+    collection: 与查牌令、盘问令同属看牌一套；它是唯一一张看完还能挑一张弃掉的。
+    identity: 选它的人在说：我先看清，再动手。
   presentation:
     silhouette: 素材/剪/hand-flip-order.svg
     palette: 素材/色/hand-flip-order
+    icon: 素材/图/hand-flip-order.svg
+    lines: 牌摊开了，就得少一张。
+    motion: T2 动作
   tags: [手牌]
   canon:
     name_reason: 〔条款名〕——一道准人翻牌的令，能被「一张」量。
@@ -3514,9 +4014,15 @@
     surface: 令纸中央一片被压平的空场，四角各一根低头的草，草尖都朝里弯。
     play: 圈住一片场子让里面挂上状态，顺手把全桌的步数一起压低；人挤在场里那一下最疼。
     story: 草尖朝里的方向，和某条风常年吹的方向正好相反。
+    table: 打出来时几个人同时看自己的棋子，像在算要不要往圈里走。
+    collection: 与泼药帖、歇脚令同属区域加压一套；整副只有它同时圈人又压全场步数。
+    identity: 选它的人在说：这个场子，我说了算。
   presentation:
     silhouette: 素材/剪/close-air-order.svg
     palette: 素材/色/close-air-order
+    icon: 素材/图/close-air-order.svg
+    lines: 这一圈，走不快也停不久。
+    motion: T2 动作
   tags: [身体, 棋盘]
   canon:
     name_reason: 〔条款名〕——一道让场子闷下来的令，能被「一张」量。
@@ -3562,9 +4068,15 @@
     surface: 帖角压着一截断线，线头烧过，卷成一个小球。
     play: 先收他一笔，再掐短他身上最贵的那条状态；他修也不是、不修也不是。
     story: 断线的长度每次都不一样，制版用的却是同一个角，印了几十版都没换。
+    table: 被催的人先掏钱，掏完问你身上那条天数还掐不掐，你说掐。
+    collection: 与罚银单、削日签同属催缴一套；整副只有它收钱和削日落在同一张。
+    identity: 选它的人在说：你的账和你的日子，我一起算。
   presentation:
     silhouette: 素材/剪/dunning-post.svg
     palette: 素材/色/dunning-post
+    icon: 素材/图/dunning-post.svg
+    lines: 钱要交，日子也得短。
+    motion: T2 动作
   tags: [账本, 身体]
   canon:
     name_reason: 〔物件名〕——一张催人交缴的帖，能被「一张」量。
@@ -3608,9 +4120,15 @@
     surface: 令纸上一条长桌，桌两端各一把空椅，桌上摊着一张翻开的纸。
     play: 先把他手里的牌看光，再让他这一回合跳过；他刚想好的那一步得等下一回合才轮到。
     story: 两把椅子都比长桌矮一截，像是后来才配上去的。
+    table: 被盘问的人把手牌扣在桌上，扣得很平，像这样就能少被看一张。
+    collection: 与翻牌令、查牌令同属看牌一套；它是唯一一张看完还让人停手的。
+    identity: 选它的人在说：我先问你，再让你想。
   presentation:
     silhouette: 素材/剪/interrogation-order.svg
     palette: 素材/色/interrogation-order
+    icon: 素材/图/interrogation-order.svg
+    lines: 看清楚了，这一回合就停。
+    motion: T2 动作
   tags: [手牌, 身体]
   canon:
     name_reason: 〔条款名〕——一道当面盘问的令，能被「一张」量。
@@ -3654,9 +4172,15 @@
     surface: 窄条两端各印一个封条，封条上的字被一条胶带盖住了。
     play: 他手牌攒到上限时打这一张最划算：少一张牌、再少一笔钱，两样都不至于让他翻脸。
     story: 胶带是后贴的，胶痕压在字上而不是字下，贴的人不想让人读到那一行。
+    table: 被充公的人会先数还剩几张，数完把手牌往桌上一放，说拿吧。
+    collection: 与缴牌条、罚银单同属削牌一套；整副只有它牌和钱一起收。
+    identity: 选它的人在说：你攒的牌，我替你处理。
   presentation:
     silhouette: 素材/剪/confiscate-strip.svg
     palette: 素材/色/confiscate-strip
+    icon: 素材/图/confiscate-strip.svg
+    lines: 一张牌，一笔钱，交出来。
+    motion: T2 动作
   tags: [手牌, 账本]
   canon:
     name_reason: 〔物件名〕——一张把牌与钱一起充公的条子，能被「一张」量。
@@ -3700,9 +4224,15 @@
     surface: 令纸中央一座空坛，坛口朝上，坛底压着一枚没字的牌位。
     play: 换神加停手同拍落下：他刚攒起来的节奏和刚请来的神一起断在这回合。
     story: 牌位上没字，坛沿却有三道刻痕，像三个名字被磨掉了。
+    table: 打出来时被换神的人先看坛，再看自己的手牌，最后把牌扣下。
+    collection: 送神符只换神、禁手令只停手，整副只有它两样一起落。
+    identity: 选它的人在说：你的节奏和你的神，一起断。
   presentation:
     silhouette: 素材/剪/altar-swap-order.svg
     palette: 素材/色/altar-swap-order
+    icon: 素材/图/altar-swap-order.svg
+    lines: 神换走，这一回合也停。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔条款名〕——一道易坛换神的令，能被「一张」量。
@@ -3746,9 +4276,15 @@
     surface: 契纸右上角盖着两枚章，一枚压在另一枚上，下面那枚只剩个边。
     play: 先把这一格认成自己的，再把它的租金乘上去；同一条街上认得越早，包得越久。
     story: 被压住的那枚章边上有齿，像从别处剪下来贴上去的。
+    table: 打出来时那条街的邻居会同时算自己的租，算完有人问这地什么时候成你的了。
+    collection: 与加租契、抬租令同属租金一条链；地契是它的简版，只认地不乘倍率。
+    identity: 选它的人在说：我认得越早，包得越久。
   presentation:
     silhouette: 素材/剪/rent-farm-deed.svg
     palette: 素材/色/rent-farm-deed
+    icon: 素材/图/rent-farm-deed.svg
+    lines: 地先认下，租再翻倍。
+    motion: T2 动作
   tags: [账本]
   canon:
     name_reason: 〔条款名｜物件名〕——一张把租金整片包下的契，能被「一张」量。
@@ -3792,9 +4328,15 @@
     surface: 单子上画一把朝下的凿子，凿口正对着一块被凿开的方格，格里有几粒碎屑。
     play: 先把虚空凿成一格能走的路，再把这条路设成收费站；同一拍落，别人连绕路的机会都没有。
     story: 碎屑的画法与凿口不同，像另一块版子印上去的。
+    table: 打出来时有人会先用手指敲一下那一格，敲完说这路是新凿的，得收钱。
+    collection: 与挖路证、设卡单同属开路收费一套；整副只有它凿和定价同一拍。
+    identity: 选它的人在说：我开的路，我定价。
   presentation:
     silhouette: 素材/剪/road-chisel-note.svg
     palette: 素材/色/road-chisel-note
+    icon: 素材/图/road-chisel-note.svg
+    lines: 凿一条路，收一路钱。
+    motion: T2 动作
   tags: [棋盘, 账本]
   canon:
     name_reason: 〔物件名〕——一张凿开路面并给它定价的单子，能被「一张」量。
@@ -3838,9 +4380,15 @@
     surface: 帖上一杆小秤，秤钩是空的，秤盘上压着一枚薄薄的纸片。
     play: 先看光他手里有什么，再按这一眼收一笔；看清楚的这一下，就是收得下去的那一下。
     story: 秤杆上的刻度被磨成一条直线，只剩最末一格还看得出数。
+    table: 被验资的人会先看你的秤，再看自己的手牌，像在掂自己值多少。
+    collection: 与查牌令、罚银单同属看一眼收一笔一套；整副只有它按看到的牌算钱。
+    identity: 选它的人在说：我看一眼，就知道该收多少。
   presentation:
     silhouette: 素材/剪/asset-check-post.svg
     palette: 素材/色/asset-check-post
+    icon: 素材/图/asset-check-post.svg
+    lines: 看清了，才好定价。
+    motion: T2 动作
   tags: [手牌, 账本]
   canon:
     name_reason: 〔物件名〕——一张当面验资的帖，能被「一张」量。
@@ -3884,9 +4432,15 @@
     surface: 令纸上两只手交叠绑着，绳结压在腕上，绳头朝上翘。
     play: 停他一回合再抽走一张牌；攒连招的人最怕这一下——动作没了，料也少了。
     story: 两只手的大小不一样，左边那只明显小一号。
+    table: 被禁手的人把手从牌上拿开，拿到一半停住，问能不能先看完这张。
+    collection: 与缴牌条、盘问令同属削动作一套；整副只有它停手加削牌。
+    identity: 选它的人在说：这一回合，你既走不了也留不住。
   presentation:
     silhouette: 素材/剪/hand-ban-order.svg
     palette: 素材/色/hand-ban-order
+    icon: 素材/图/hand-ban-order.svg
+    lines: 手停下，牌也少一张。
+    motion: T2 动作
   tags: [身体, 手牌]
   canon:
     name_reason: 〔条款名〕——一道禁手的令，能被「一张」量。
@@ -3932,9 +4486,15 @@
     surface: 券面横着一道格尺，尺上只剩最后三格，末格被指甲划得很深。
     play: 他身上的状态快到期时打这张最值：押他撑不到那一天；押错那一半也照掐一天。
     story: 格尺的最后一格被反复描过，印了几十版，制版的人只想让人看见那一格。
+    table: 打出来时被押的人会先数自己还剩几天，数完把牌收了起来。
+    collection: 与押注券、削日签同属押期一套；整副只有它押的是别人的到期日。
+    identity: 选它的人在说：我押你撑不到那一天。
   presentation:
     silhouette: 素材/剪/bet-term-slip.svg
     palette: 素材/色/bet-term-slip
+    icon: 素材/图/bet-term-slip.svg
+    lines: 押你等不到，押错也掐一天。
+    motion: T2 动作
   tags: [账本, 身体]
   canon:
     name_reason: 〔物件名〕——一张押人期限的券，能被「一张」量。
@@ -3978,9 +4538,15 @@
     surface: 令纸上一个只画了后脑勺的侧脸，耳朵的位置空着。
     play: 先让他掉头，再抽走一张；他刚算好的那条街下回合得从头绕。
     story: 后脑勺后面还有一层浅印，像是原来画的是正脸。
+    table: 被调头的人会先看棋盘，再问你这是罚钱还是罚路，你说都罚。
+    collection: 转向条只转身、缴牌条只削牌，整副只有它两样一起落。
+    identity: 选它的人在说：你刚算好的路，我让它作废。
   presentation:
     silhouette: 素材/剪/turn-about-order.svg
     palette: 素材/色/turn-about-order
+    icon: 素材/图/turn-about-order.svg
+    lines: 掉个头，再少一张牌。
+    motion: T2 动作
   tags: [棋盘, 手牌]
   canon:
     name_reason: 〔条款名〕——一道让人掉头的令，能被「一张」量。
@@ -4022,9 +4588,15 @@
     surface: 帖上画一只翻开的木匣，匣里空着，匣底留着一个圆形压痕。
     play: 看光他手里的牌，再把他坛上那位请走；他攒了两回合的连招当场接不上。
     story: 压痕的直径比任何一个牌位都小，像是给更小的一尊留的位置。
+    table: 被查坛的人会先捂自己的坛，捂完发现牌也已经少看了一张。
+    collection: 与查牌令、请神帖同属看牌加坛一套；整副只有它看完牌还换神。
+    identity: 选它的人在说：你的牌和你的神，我都要看一眼。
   presentation:
     silhouette: 素材/剪/altar-check-post.svg
     palette: 素材/色/altar-check-post
+    icon: 素材/图/altar-check-post.svg
+    lines: 牌看过了，坛上的那位也换。
+    motion: T2 动作
   tags: [手牌, 身体]
   canon:
     name_reason: 〔物件名〕——一张查坛的帖，能被「一张」量。
@@ -4068,9 +4640,15 @@
     surface: 帖上一座坛，坛前的香只剩半炷，烟往上折了一道。
     play: 他养了半局的那条长状态，换神与削日同拍落下：人还是这个人，身上的东西全换了。
     story: 断掉那半炷香与坛脚对不上，像是从别处借来插上的。
+    table: 打出来时被转坛的人会先看自己的神，再看天数，最后什么也没说。
+    collection: 与送神符、削日签同属换神削日一套；整副只有它两样落在同一个座位。
+    identity: 选它的人在说：人还是这个人，身上的东西我全换。
   presentation:
     silhouette: 素材/剪/altar-shift-post.svg
     palette: 素材/色/altar-shift-post
+    icon: 素材/图/altar-shift-post.svg
+    lines: 神换走，养的日子也削短。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张换坛并削期的帖，能被「一张」量。
@@ -4114,9 +4692,15 @@
     surface: 帖上一根绳打了两道结，第二道结的绳头比第一道短一截。
     play: 他手牌攒到五张时打这一张最划算：一条新状态压下去，手里也空出一格。
     story: 两道结的编法不一样，看得出是两个人先后打的。
+    table: 被添缚的人会先数手牌，数完问这状态是新的还是叠上去的。
+    collection: 长挂贴只添一条、缴牌条只抽一张，整副只有它添完还抽。
+    identity: 选它的人在说：我给你添一件，也替你腾一格。
   presentation:
     silhouette: 素材/剪/bind-add-post.svg
     palette: 素材/色/bind-add-post
+    icon: 素材/图/bind-add-post.svg
+    lines: 添一条状态，空出一格手。
+    motion: T2 动作
   tags: [身体, 手牌]
   canon:
     name_reason: 〔物件名〕——一张添缚的帖，能被「一张」量。
@@ -4162,9 +4746,15 @@
     surface: 令纸上两笔钱压着一张折角的街图，图上的路口被画成了直角。
     play: 收他一笔，再把他掉个方向；他刚算好的那条街，下回合得从头绕。
     story: 街图上有一格被反复描过，描的人显然在那格上吃过亏。
+    table: 被罚转的人先掏钱，掏完才想起自己还掉了头，桌上有人笑。
+    collection: 罚银单只收钱、转向条只掉头，整副只有它两样一起落。
+    identity: 选它的人在说：你走错方向，还得为这一下付钱。
   presentation:
     silhouette: 素材/剪/turn-fine-order.svg
     palette: 素材/色/turn-fine-order
+    icon: 素材/图/turn-fine-order.svg
+    lines: 钱交一份，头也掉一次。
+    motion: T2 动作
   tags: [账本, 棋盘]
   canon:
     name_reason: 〔条款名〕——一道罚完钱再拨方向的令，能被「一张」量。
@@ -4208,9 +4798,15 @@
     surface: 帖上一个空香炉，炉沿上搭着一枚铜钱，钱孔正对着炉口。
     play: 他坛上那位正合手时打这一张：钱进了你的账，神换成了他不熟的那位。
     story: 铜钱是后画上去的，压住了炉沿原有的两个字。
+    table: 被赎坛的人会先看自己的神，再看你的账，问你这是赎还是换。
+    collection: 与请神帖、改钱套同属换神收钱一套；整副只有它换神时钱进你账。
+    identity: 选它的人在说：你的神我换走，钱也归我。
   presentation:
     silhouette: 素材/剪/altar-redeem-post.svg
     palette: 素材/色/altar-redeem-post
+    icon: 素材/图/altar-redeem-post.svg
+    lines: 钱进我账，神换你坛。
+    motion: T2 动作
   tags: [账本, 身体]
   canon:
     name_reason: 〔物件名〕——一张收钱替人换坛的帖，能被「一张」量。
@@ -4256,9 +4852,15 @@
     surface: 帖上两叠纸摞着，上面那叠新，下面那叠边角发黑。
     play: 他身上那条长的还在养，这一张把它削短再压一条新的；他算好的到期日全乱。
     story: 下面那叠纸的边角烧过，上面这叠却干干净净。
+    table: 被叠日的人会先数自己还剩几天，数到一半就不数了。
+    collection: 与削日签、续命签同属天数一条线；续命加，削日减，它先减再加。
+    identity: 选它的人在说：你算好的到期日，我重排一遍。
   presentation:
     silhouette: 素材/剪/day-stack-post.svg
     palette: 素材/色/day-stack-post
+    icon: 素材/图/day-stack-post.svg
+    lines: 旧的削短，新的压上。
+    motion: T2 动作
   tags: [身体]
   canon:
     name_reason: 〔物件名〕——一张把天数重新叠一遍的帖，能被「一张」量。
@@ -4302,9 +4904,15 @@
     surface: 令纸上一排小方块从左边整片挪到右边，最右那格被画成一道窄门。
     play: 把楼挪到别人必经的街口，再把这一格设成收费格；挪得越准，后面每步越贵。
     story: 那道窄门不是这条街上的样式，门框比路宽出半格。
+    table: 打出来时有人会问这道关是搬来的还是新设的，问完发现两样都是。
+    collection: 与迁户契、设卡单同属搬楼收费一套；整副只有它把楼搬到路口再定价。
+    identity: 选它的人在说：我把收费站搬到你必经的地方。
   presentation:
     silhouette: 素材/剪/gate-move-order.svg
     palette: 素材/色/gate-move-order
+    icon: 素材/图/gate-move-order.svg
+    lines: 楼搬到路口，路变成关口。
+    motion: T2 动作
   tags: [棋盘, 账本]
   canon:
     name_reason: 〔条款名〕——一道把楼迁走并设关的令，能被「一张」量。
@@ -4354,9 +4962,15 @@
     surface: 令纸上一条街画成两段，左段有楼、右段空着，接缝处压着一枚折起来的章。
     play: 认地、拆、搬同一次做完：一条街要重排，少一步下一个回合就得再来一趟。
     story: 接缝那枚章是从别处剪下来的，边上的齿和纸纹对不上。
+    table: 打出来时整桌会静一下，有人开始重新数这条街上有几栋楼。
+    collection: 与封街契、置业契同属整条街一套；整副只有它一回合认地、拆、搬全走完。
+    identity: 选它的人在说：这条街要重排，我一次排完。
   presentation:
     silhouette: 素材/剪/street-rectify-deed.svg
     palette: 素材/色/street-rectify-deed
+    icon: 素材/图/street-rectify-deed.svg
+    lines: 一条街重排，只这一回。
+    motion: T2 动作
   tags: [棋盘]
   canon:
     name_reason: 〔条款名〕——一道把一条街重新排过的令，能被「一张」量。
@@ -4402,9 +5016,15 @@
     surface: 符面上一只手捏着两张叠在一起的牌，牌角露出一小截。
     play: 攒料的人最缺这一张：手牌多一格，人和牌一起往前挪一步。
     story: 交叠的两张只画了边，指缝里那截纸角比两张都厚。
+    table: 打出来时攒牌的人会点一下自己的手牌，点完说这下够用了。
+    collection: 与加牌匣、鼓劲贴同属攒牌走位一套；整副只有它把扩手和加步放在同一张。
+    identity: 选它的人在说：我多留一张，也多走一步。
   presentation:
     silhouette: 素材/剪/spare-step-charm.svg
     palette: 素材/色/spare-step-charm
+    icon: 素材/图/spare-step-charm.svg
+    lines: 手里多一格，人也往前一步。
+    motion: T2 动作
   tags: [全局, 身体]
   canon:
     name_reason: 〔物件名〕——一张多用一辈子的符，能被「一张」量。
@@ -4450,9 +5070,15 @@
     surface: 符上一颗骰子被盖在碗下，碗边只露出一条缝，缝里是一支朝上的箭头。
     play: 走位要准的那一回合打这张：骰子少一颗、动量补一格，落点从运气挪回手里。
     story: 碗是后扣上去的，符纸原有的两个点压在碗沿外。
+    table: 打出来时走位的人会先看骰子，再看自己的落点，说这回合稳了。
+    collection: 与骰子令、鼓劲贴同属骰子走位一套；整副只有它减骰还补动量。
+    identity: 选它的人在说：我不要运气，我要落点。
   presentation:
     silhouette: 素材/剪/slow-die-charm.svg
     palette: 素材/色/slow-die-charm
+    icon: 素材/图/slow-die-charm.svg
+    lines: 骰子少一颗，落点自己挑。
+    motion: T2 动作
   tags: [全局, 身体]
   canon:
     name_reason: 〔物件名〕——一张把骰子按住、把脚步补上的符，能被「一张」量。
@@ -4498,9 +5124,15 @@
     surface: 令纸上一杆秤，秤盘空着，秤杆被画成一条略微下弯的横线。
     play: 全桌都跑得快的那几回合打这一张：物价照抬，人先慢下来，摊子在原地等人。
     story: 秤杆的弯是一点点压出来的，纸背有一道对应的凸痕。
+    table: 打出来时全桌一起慢下来，有人开始算物价，有人开始算自己还能走几步。
+    collection: 与物价令、调盘令、闭市单同属行情加压一套；整副只有它同时抬物价、压全场步数。
+    identity: 选它的人在说：行情照涨，人先别跑。
   presentation:
     silhouette: 素材/剪/market-pan-order.svg
     palette: 素材/色/market-pan-order
+    icon: 素材/图/market-pan-order.svg
+    lines: 价照涨，人先慢下来。
+    motion: T2 动作
   tags: [账本, 全局, 身体]
   canon:
     name_reason: 〔条款名〕——一道定盘口的令，能被「一张」量。
