@@ -1,6 +1,6 @@
 # 内容规则（L0 基座）：身份与差异
 
-> **来源**：EXPLICIT — 本文件的范围（料的身份、字段清单、槽位表、查重、增删流程）与「效果引用语法写在本文末尾独立一节」由派单指定；W3b 已把占位行落成 §8。EXPLICIT — §8 的四问（效果形状、`refs` 合法性、`mod` 语义、效果与动词的边界）由 W3b 派单逐条点名。
+> **来源**：EXPLICIT — 本文件的范围（料的身份、字段清单、槽位表、查重、增删流程）与「效果引用语法写在本文末尾独立一节」由派单指定；W3b 已把占位行落成 §8；W3d 把地图的世界层几何组 `board.*` 收编进 §3.1.1 / §3.2（本文只登记字段，几何条件仍归 `world.md` §2.1）。EXPLICIT — §8 的四问（效果形状、`refs` 合法性、`mod` 语义、效果与动词的边界）由 W3b 派单逐条点名。
 > CONFIRMED — 14 个种类的名字与数量来自 `META.md`「事实」条与 `design.md` §1.7 表；魅力只作用于可挑选内容、费用只住在 A2 且只对 物 / 流 / 料 成立，来自 `META.md` 面表注；命名语法与判名七条来自 `world.md` §4.2–4.3；字段的六块分法来自 `content/05`。
 > INFERRED — 身份模型选型（§1）、字段字典与每类必填 / 禁填（§3）、席位名式与占位规则（§4）、三层查重的发起方式与判定阈值（§5）、增删审批口径（§6）、效果语法的四项选型（§8，落选分支在 §8.7）由本文决定。
 >
@@ -40,7 +40,7 @@
 - 实体键 `role/<id>`；版本键 `role/<id>#v<n>`（n = 1–3）。版本键**只**用在引用具体技能 / 力量的场合（`rule.effects`、`relations`、平衡表）。
 - `id` 只有一份：三版不是三条料，`id`、`slot`、`tier` 只在实体层出现一次。
 - 字段切分：实体层唯一 —— `name`、`canon.*`、`presentation.*`、`charm.surface` / `charm.story` / `charm.identity`、`provenance.*`；版本层各一份 —— `version`、`rule.*`、`balance.*`、`mastery.*`、`charm.play`。同一字段两层各写一份即违规（两条记录打架时以实体层为准，并记缺陷）。
-- 三版必须有可判定的差：差在 `content/role.md` 的轴上，不许三版只差数值（`design.md` §1.7「高档不是低档的加强版」的同一条理由）。差在哪条轴由 L1 写，本文只要求「写得出轴名」。
+- 三版必须有可判定的差：差在 `content/characters.md` 的轴上，不许三版只差数值（`design.md` §1.7「高档不是低档的加强版」的同一条理由）。差在哪条轴由 L1 写，本文只要求「写得出轴名」。
 - 版本之间也过 §5 的效果层查重：三版共享一个 id，不共享签名。
 
 ## 2 种类登记（14 个，没别的）
@@ -89,6 +89,7 @@
 | `canon.faction` | A3 | 条件 | `world.md` §3.2 的九势力轴值 |
 | `canon.bio` | A3 | 条件 | 来历的句子；长度按 `world.md` §4.5 |
 | `canon.name_reason` | A3 | 共用 | 一句话，能用 `world.md` §4.2 的槽位复现这个名字 |
+| `board.*` | A1（另有 B7 · D2 子键，逐键见 §3.1.1） | 条件（只对地图，§3.2） | 世界层几何组，11 个子键；每个子键的面 / 取值域 / 必填见 §3.1.1。其余 13 类禁填 |
 | `relations` | D2 | 条件 | 指向别的料的键（或版本键）的数组；空数组算填 |
 | `presentation.silhouette/palette/icon` | B6 | 条件 | 引用素材 id；剪影要能画成 SVG |
 | `presentation.lines` | B6 + B2 | 条件 | 世界内说法，句长按 `world.md` §4.5 |
@@ -103,6 +104,34 @@
 | `provenance.status` | D3 | 共用 | draft → reviewed → accepted，三值 |
 | `version` | A4 | 条件（角色必填） | v1–v3，见 §1.2 |
 
+#### 3.1.1 世界层几何组（`board.*`，只对地图成立）
+
+地图不是一条普通料：它同时是**一张盘的几何声明**。本节只登记几何声明的**字段**——有哪些子键、每个键归哪个面、能写什么值、必填还是可选。**几何条件不在这里**：怎么切带、半开区间、格数守恒、最多跨两带、径向单调，全部归 `world.md` §2.1，本文不重抄（出现第二份即违规）。
+
+| 子键 | 面 | 取值域 | 必填 / 可选 |
+|---|---|---|---|
+| `尺寸` | A1 | `{列: 整数 ≥3, 行: 整数 ≥3}` | 必填 |
+| `锚点` | A1 | `[列, 行]`，两个整数且落在 `尺寸` 内；地图几何上的「内」 | 必填 |
+| `max_r` | A1 | 整数 = 全图到锚点的最大曼哈顿步数（纯几何，`world.md` §2.1 定义）；不手填估算值 | 必填 |
+| `切点` | A1 | 整数数组，可空（空数组 = 整图一带）；项数、严格递增与越界约束归 `world.md` §2.1 的切点表，本文只登记键 | 必填（可为空数组） |
+| `带` | A1（几何带序；`canon.带` 才是 A3） | 数组，元素取 `world.md` §2.1 的五带枚举，长度 = `len(切点)+1`；带数上限与「`canon.带` 必须落在其中」归 §2.1 / 检查器 | 必填 |
+| `带格数` | A1 | 整数数组，长度同 `带`；实算（半开区间、格数守恒）归 `world.md` §2.1，本文只登记键 | 必填 |
+| `签名` | A1 · B7 | 字符串 `<前缀>：<一句机制>`；前缀的五类清单归 `content/maps.md`「槽位与数量」（本文不重抄） | 必填 |
+| `签名档` | A1（与 `tier` 同轴的档位标注） | T1–T5；与 `tier` 的一致性（档位 = 最高标注）归 `content/maps.md`「槽位与数量」 | 必填 |
+| `首圈` | B7 | 一句话：第一圈玩家会看到什么、被迫选什么；审图时读作可判读证据 | 必填 |
+| `预置` | D2 | 数组，每项是映射，键只能是 `kind` / `块` / `数量` / `档` / `待绑定` / `id`（可选）：`kind` ∈ road / ground / site / building / event（§2 的料类）；`块` 是块名（人读）；`数量` 为 ≥1 的整数；`档` ∈ T1–T5；`待绑定: true` = 尚未发 id，发号后回填 `id` | 必填（可为空数组） |
+| `初始局面` | A1（引用侧 D2） | 映射，键只能是 `起始格` / `现金` / `手牌` / `载具` / `朝向`，五键齐全、无第六键：`起始格` = 图内的 `[列, 行]`；`现金` = `<价格带\|强度带\|时长带>/T<n>`（带引用，不写裸数字）；`手牌` = 整数张数；`载具` = 载具 id 或 `无`；`朝向` ∈ 东 / 南 / 西 / 北 | 必填 |
+
+**面的两个否定**：本组不是 A5——A5 管屏的信息层级与布局，棋盘几何是规则不是界面；也不是 B6——形、色、母题住在 `presentation.*`，不在此组。
+
+**校验与家的分工（只引不抄）**
+- 几何条件：`world.md` §2.1 拥有。本文只登记字段，不重述切法。
+- 实现：`tools/check_maps.py`。`maps.yaml` 中每条记录的 `board` 必须能被它验过（exit 0）；校验项以该检查器为准，本文不复述条件。
+- 设计口径（签名前缀五类、预置数量、初始局面槽、特殊地面额度、档位标注）：`content/maps.md`「槽位与数量」，本文不重抄其中任何数字。
+- `预置[].kind` 指向的料类：§2；`refs.target` 词表：`content/effects.yaml`。
+
+**自检**：`maps.yaml` 每条记录用到的键必须 ⊆ §3.2「地图」行 ∪ 本节；表外的键按 §3.1「不在表内的字段一律不存在」判缺陷，由 `tools/check_maps.py` 报 FAIL。
+
 **面的边界三条**（违反即字段放错家）：费用只在 A2，A2 只对 物 / 流 / 料 成立 → 料里只有「有价可买」的那几类能填 `balance.cost`；魅力只在 B7，只对可挑选内容成立（`content/03`：角色、卡、事件、地图、建筑，加 `world.md` §5.2 判为 B7 ✓ 的神仙 / 载具 / 占卜效果）；`tier / power / complexity / mastery` 四个轴不许互相代替（`content/07`）。
 
 **无主字段判据**：字典里没有一行「面」是空的；每类白名单点到的字段都在字典里；字典里有、白名单没点到的，在该类里就是禁填。
@@ -115,7 +144,7 @@
 |---|---|---|---|
 | 角色 | `version`、`canon.带`、`canon.bio`、`charm.play`、`charm.story`、`mastery.complexity`、`provenance.references`（含主题卡） | `canon.faction`、`relations`、`presentation.*`、`charm.surface/table/collection/identity`、`balance.power/counters/combos/niche`、`mastery.depth/learning_gate`、`rule.constraints`、`tags`、隐藏四件套 | `balance.cost` |
 | 卡 | `balance.cost`、`charm.surface`、`charm.play`、`presentation.*` | 其余条件字段（禁填列除外） | `canon.带`、`version`、`mastery.*` |
-| 地图 | `canon.带`、`canon.bio`、`presentation.silhouette`、`presentation.palette`、`charm.story`、`provenance.references`（含主题卡） | `canon.faction`、`relations`、`charm.*` 其余、`mastery.learning_gate`、`tags` | `balance.cost`、`version` |
+| 地图 | `canon.带`、`canon.bio`、`presentation.silhouette`、`presentation.palette`、`charm.story`、`provenance.references`（含主题卡）、`board.*`（§3.1.1 全 11 键） | `canon.faction`、`relations`、`charm.*` 其余、`mastery.learning_gate`、`tags` | `balance.cost`、`version` |
 | 建筑 | `canon.带`、`canon.faction`、`canon.bio`、`balance.cost`、`presentation.*`、`charm.play`、`provenance.references`（含主题卡） | `relations`、`charm.*` 其余、`balance.power/counters/combos/niche`、`mastery.*`、`tags`、隐藏四件套 | `version` |
 | 路 | `canon.带`、`presentation.icon`、`provenance.references` | `presentation.*` 其余、`relations`、`rule.constraints`、`balance.power/niche`、`tags`、隐藏四件套 | `charm.*`、`balance.cost`、`canon.faction`、`version` |
 | 地 | `canon.带`、`balance.cost`、`presentation.icon` | `presentation.*` 其余、`relations`、`balance.power/niche`、`tags`、隐藏四件套 | `charm.*`、`canon.faction`、`version` |
@@ -127,6 +156,8 @@
 | 状态 | `canon.bio`（谁造成的 = 出处）、`presentation.icon` | `rule.constraints`、`relations`、`balance.power/niche`、`tags` | `tier`、`charm.*`、`balance.cost`、`canon.带`、`canon.faction`、`version`、`presentation.lines/motion` |
 | 载具 | `canon.带`、`balance.cost`、`presentation.*`、`charm.play`、`provenance.references`（含主题卡） | `relations`、`charm.*` 其余、`balance.power/counters`、`mastery.*`、`tags`、隐藏四件套 | `version` |
 | 占卜条件 | `rule.constraints`（绑一个可被检查的属性） | `rule.effects`、`tags`、`relations` | `tier`、`charm.*`、`balance.*`、`presentation.*`、`canon.带`、`canon.faction`、`canon.bio`、`version`、`provenance.references` |
+
+**`board.*` 只对地图开放**：其余 13 类禁填——`board` 无论是空映射、空值还是缺省，出现即不合格。本条只写一次，各行禁填列不重复登记（同一规则两个家即违规）。
 
 **白名单是生成出来的，不是口头约定**：L2 的 schema 由「共用核 ∪ 该类必填增量 ∪ 该类可填」逐类拼出；记录里出现集合外的键，schema 报错。这是「不能填的字段不许出现在该种类」的唯一执行方式。
 
