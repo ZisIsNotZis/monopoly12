@@ -1,0 +1,656 @@
+# MILESTONE / Work Tree
+
+> 工作记忆：先读 NOW，再读当前 branch。`M:` = manager（不设计），`W:` = worker（只做一个 element）。没有 reviewer/review。
+>
+> 每个 worker 叶子带 `src`（migrating 来源）和 `out`（canonical 去向）；manager 在合并时查 name/role/effect signature 唯一性。
+
+## NOW
+
+- Phase: W0 契约
+- Current: 无
+- Next ready: W0 契约任务
+- Blocked: W1（dep: W0）
+- Source in progress: 无
+- Last done: META + MILESTONE 建立
+
+## 依赖 / 并行图
+
+- `dep:` = 必须先有骨架/完成；`∥` = 可并行；`→` = 串行。
+- 并行只在**不同 canonical 文件**、**依赖已 skeleton 稳定**时成立；同一文件同一时间一个 writer。
+- Worker 只做一个 element；并行由 manager 排，不由 worker 自己找。
+
+| 节点 | depends | 可并行 | 串行 |
+|---|---|---|---|
+| W0 | 无 | 无 | 全部 |
+| W1 | W0 | ENGINE / DESIGN / WORLD 骨架 | PROBLEM → GOAL；之后 → CONTENT-RULES → BALANCE band / CARDS-RULES / EFFECTS |
+| W2 | W1 | Places / Roads / Grounds（Maps 骨架后） | Maps 先出骨架 |
+| W3 | W1.BALANCE + W2 | Characters / Buildings / Cards | 经济 band 先稳 |
+| W4 | W2 + W3 | Events / Divination / Gods+Status+Vehicles | 舞台/主体 skeleton 先稳 |
+| W5 | W1 + W2–W4 skeleton | Modes / Narrative / Runtime / Postgame / Meta / UGC / Persistence / Packaging | Boot → Shell → Setup |
+| W6 | W1–W5 | Balance values 可先于 Integration | Integration 在全部之后 |
+| W7 | W6 | 无 | 全部 |
+
+
+- [ ] **L0 Meta Manager** — 不设计；维护 META/依赖/phase gate/唯一性
+  - [ ] **W0 契约阶段** — Meta Manager · dep: 无 · serial
+    - [ ] M: META 信息类型/家/依赖/唯一键
+    - [ ] M: 全元素 ID/name/role slot/effect signature 骨架
+    - [ ] M: 依赖图/phase gate
+    - [ ] M: 并行/唯一性/旧笔记消费规则
+  - [ ] **W1 根基阶段** — Phase Manager（不设计） · dep: W0 · serial: PROBLEM→GOAL · ∥: ENGINE/DESIGN/WORLD · → CONTENT-RULES · ∥: BALANCE/CARDS/EFFECTS
+    - [ ] **Foundation Domain Manager（T1–T9）** — 不设计
+      - [ ] W: PROBLEM 问题/受众/承诺/动机 · src: migrating/PROBLEM.md#problem · out: REQUIREMENT/problem.md
+      - [ ] W: GOAL 产品形状/优先级/边界/Out · src: migrating/GOAL.md#goal · out: REQUIREMENT/goal.md
+      - [ ] W: ENGINE 状态机/动词/时机/结算 · src: migrating/REQUIREMENT/engine.md#engine · out: REQUIREMENT/engine.md
+      - [ ] W: DESIGN 设计方法/判据/档位/决策日志 · src: migrating/REQUIREMENT/design.md#design · out: REQUIREMENT/design.md
+      - [ ] W: WORLD 世界/历史/五带/势力/语气/命名 · src: migrating/REQUIREMENT/world.md#world · out: REQUIREMENT/world.md
+      - [ ] W: CONTENT-RULES 类型/字段/放置/唯一性/覆盖 · src: migrating/REQUIREMENT/content.md#content-rules · out: REQUIREMENT/content-rules.md
+      - [ ] W: BALANCE 经济/力量带/费用/克制/公平 · src: migrating/REQUIREMENT/design.md#balance · out: REQUIREMENT/balance.md
+      - [ ] W: CARDS-RULES 卡牌系统/合成/响应 · src: migrating/REQUIREMENT/cards-rules.md#cards-rules · out: REQUIREMENT/cards-rules.md
+      - [ ] W: EFFECTS/LISTS 效果库/列表权重 · src: migrating/REQUIREMENT/effects.yaml#effects · out: REQUIREMENT/effects/lists.md
+  - [ ] **W2 舞台阶段** — Phase Manager（不设计） · dep: W1 · serial: Maps 骨架 · ∥: Places/Roads/Grounds
+    - [ ] **Maps Domain Manager（K4）** — 不设计 · dep: W1.WORLD/CONTENT/BALANCE · ∥: Places/Roads/Grounds
+      - [ ] W: MAP 大平原 · src: migrating/REQUIREMENT/maps.yaml#大平原 · out: REQUIREMENT/content/maps.yaml#大平原
+      - [ ] W: MAP 十字街 · src: migrating/REQUIREMENT/maps.yaml#十字街 · out: REQUIREMENT/content/maps.yaml#十字街
+      - [ ] W: MAP 环形小镇 · src: migrating/REQUIREMENT/maps.yaml#环形小镇 · out: REQUIREMENT/content/maps.yaml#环形小镇
+      - [ ] W: MAP 酒店环岛 · src: migrating/REQUIREMENT/maps.yaml#酒店环岛 · out: REQUIREMENT/content/maps.yaml#酒店环岛
+      - [ ] W: MAP 四合院街区 · src: migrating/REQUIREMENT/maps.yaml#四合院街区 · out: REQUIREMENT/content/maps.yaml#四合院街区
+      - [ ] W: MAP 河畔小镇 · src: migrating/REQUIREMENT/maps.yaml#河畔小镇 · out: REQUIREMENT/content/maps.yaml#河畔小镇
+      - [ ] W: MAP 雪国 · src: migrating/REQUIREMENT/maps.yaml#雪国 · out: REQUIREMENT/content/maps.yaml#雪国
+      - [ ] W: MAP 机械迷宫 · src: migrating/REQUIREMENT/maps.yaml#机械迷宫 · out: REQUIREMENT/content/maps.yaml#机械迷宫
+      - [ ] W: MAP 山城 · src: migrating/REQUIREMENT/maps.yaml#山城 · out: REQUIREMENT/content/maps.yaml#山城
+      - [ ] W: MAP 云上庭院 · src: migrating/REQUIREMENT/maps.yaml#云上庭院 · out: REQUIREMENT/content/maps.yaml#云上庭院
+      - [ ] W: MAP 水乡 · src: migrating/REQUIREMENT/maps.yaml#水乡 · out: REQUIREMENT/content/maps.yaml#水乡
+      - [ ] W: MAP 不夜天 · src: migrating/REQUIREMENT/maps.yaml#不夜天 · out: REQUIREMENT/content/maps.yaml#不夜天
+      - [ ] W: MAP 火山古迹 · src: migrating/REQUIREMENT/maps.yaml#火山古迹 · out: REQUIREMENT/content/maps.yaml#火山古迹
+      - [ ] W: MAP 巨构遗迹 · src: migrating/REQUIREMENT/maps.yaml#巨构遗迹 · out: REQUIREMENT/content/maps.yaml#巨构遗迹
+      - [ ] W: MAP 虚空边陲 · src: migrating/REQUIREMENT/maps.yaml#虚空边陲 · out: REQUIREMENT/content/maps.yaml#虚空边陲
+    - [ ] **Places Domain Manager（K7）** — 不设计 · dep: Maps 骨架 · ∥: Roads/Grounds
+      - [ ] W: PLACE 银行 · src: migrating/REQUIREMENT/places.yaml#银行 · out: REQUIREMENT/content/places.yaml#银行
+      - [ ] W: PLACE 商店 · src: migrating/REQUIREMENT/places.yaml#商店 · out: REQUIREMENT/content/places.yaml#商店
+      - [ ] W: PLACE 乐透 · src: migrating/REQUIREMENT/places.yaml#乐透 · out: REQUIREMENT/content/places.yaml#乐透
+      - [ ] W: PLACE 咖啡馆 · src: migrating/REQUIREMENT/places.yaml#咖啡馆 · out: REQUIREMENT/content/places.yaml#咖啡馆
+      - [ ] W: PLACE 药房 · src: migrating/REQUIREMENT/places.yaml#药房 · out: REQUIREMENT/content/places.yaml#药房
+      - [ ] W: PLACE 加油站 · src: migrating/REQUIREMENT/places.yaml#加油站 · out: REQUIREMENT/content/places.yaml#加油站
+      - [ ] W: PLACE 神秘人 · src: migrating/REQUIREMENT/places.yaml#神秘人 · out: REQUIREMENT/content/places.yaml#神秘人
+      - [ ] W: PLACE 股票行 · src: migrating/REQUIREMENT/places.yaml#股票行 · out: REQUIREMENT/content/places.yaml#股票行
+      - [ ] W: PLACE 典当行 · src: migrating/REQUIREMENT/places.yaml#典当行 · out: REQUIREMENT/content/places.yaml#典当行
+      - [ ] W: PLACE 图书馆 · src: migrating/REQUIREMENT/places.yaml#图书馆 · out: REQUIREMENT/content/places.yaml#图书馆
+      - [ ] W: PLACE 情报局 · src: migrating/REQUIREMENT/places.yaml#情报局 · out: REQUIREMENT/content/places.yaml#情报局
+      - [ ] W: PLACE 改装厂 · src: migrating/REQUIREMENT/places.yaml#改装厂 · out: REQUIREMENT/content/places.yaml#改装厂
+      - [ ] W: PLACE 研究所 · src: migrating/REQUIREMENT/places.yaml#研究所 · out: REQUIREMENT/content/places.yaml#研究所
+      - [ ] W: PLACE 装修队 · src: migrating/REQUIREMENT/places.yaml#装修队 · out: REQUIREMENT/content/places.yaml#装修队
+      - [ ] W: PLACE 拆迁队 · src: migrating/REQUIREMENT/places.yaml#拆迁队 · out: REQUIREMENT/content/places.yaml#拆迁队
+      - [ ] W: PLACE 保险公司 · src: migrating/REQUIREMENT/places.yaml#保险公司 · out: REQUIREMENT/content/places.yaml#保险公司
+      - [ ] W: PLACE 地产中介 · src: migrating/REQUIREMENT/places.yaml#地产中介 · out: REQUIREMENT/content/places.yaml#地产中介
+      - [ ] W: PLACE 金库 · src: migrating/REQUIREMENT/places.yaml#金库 · out: REQUIREMENT/content/places.yaml#金库
+      - [ ] W: PLACE 传送站 · src: migrating/REQUIREMENT/places.yaml#传送站 · out: REQUIREMENT/content/places.yaml#传送站
+      - [ ] W: PLACE 地下拍卖 · src: migrating/REQUIREMENT/places.yaml#地下拍卖 · out: REQUIREMENT/content/places.yaml#地下拍卖
+      - [ ] W: PLACE 律师事务所 · src: migrating/REQUIREMENT/places.yaml#律师事务所 · out: REQUIREMENT/content/places.yaml#律师事务所
+      - [ ] W: PLACE 包租公司 · src: migrating/REQUIREMENT/places.yaml#包租公司 · out: REQUIREMENT/content/places.yaml#包租公司
+      - [ ] W: PLACE 中央银行 · src: migrating/REQUIREMENT/places.yaml#中央银行 · out: REQUIREMENT/content/places.yaml#中央银行
+      - [ ] W: PLACE 时间屋 · src: migrating/REQUIREMENT/places.yaml#时间屋 · out: REQUIREMENT/content/places.yaml#时间屋
+      - [ ] W: PLACE 命运交易所 · src: migrating/REQUIREMENT/places.yaml#命运交易所 · out: REQUIREMENT/content/places.yaml#命运交易所
+      - [ ] W: PLACE 地下拳场 · src: migrating/REQUIREMENT/places.yaml#地下拳场 · out: REQUIREMENT/content/places.yaml#地下拳场
+      - [ ] W: PLACE 许愿井 · src: migrating/REQUIREMENT/places.yaml#许愿井 · out: REQUIREMENT/content/places.yaml#许愿井
+    - [ ] **Roads Domain Manager（K6）** — 不设计
+      - [ ] W: ROAD 路障 · src: migrating/REQUIREMENT/roads.yaml#路障 · out: REQUIREMENT/content/roads.yaml#路障
+      - [ ] W: ROAD 香蕉皮 · src: migrating/REQUIREMENT/roads.yaml#香蕉皮 · out: REQUIREMENT/content/roads.yaml#香蕉皮
+      - [ ] W: ROAD 果冻 · src: migrating/REQUIREMENT/roads.yaml#果冻 · out: REQUIREMENT/content/roads.yaml#果冻
+      - [ ] W: ROAD 箭头 · src: migrating/REQUIREMENT/roads.yaml#箭头 · out: REQUIREMENT/content/roads.yaml#箭头
+      - [ ] W: ROAD 泥地 · src: migrating/REQUIREMENT/roads.yaml#泥地 · out: REQUIREMENT/content/roads.yaml#泥地
+      - [ ] W: ROAD 金钱 · src: migrating/REQUIREMENT/roads.yaml#金钱 · out: REQUIREMENT/content/roads.yaml#金钱
+      - [ ] W: ROAD 卡片 · src: migrating/REQUIREMENT/roads.yaml#卡片 · out: REQUIREMENT/content/roads.yaml#卡片
+      - [ ] W: ROAD 地雷 · src: migrating/REQUIREMENT/roads.yaml#地雷 · out: REQUIREMENT/content/roads.yaml#地雷
+      - [ ] W: ROAD 炸药 · src: migrating/REQUIREMENT/roads.yaml#炸药 · out: REQUIREMENT/content/roads.yaml#炸药
+      - [ ] W: ROAD 陷阱 · src: migrating/REQUIREMENT/roads.yaml#陷阱 · out: REQUIREMENT/content/roads.yaml#陷阱
+      - [ ] W: ROAD 弹射器 · src: migrating/REQUIREMENT/roads.yaml#弹射器 · out: REQUIREMENT/content/roads.yaml#弹射器
+      - [ ] W: ROAD 转盘 · src: migrating/REQUIREMENT/roads.yaml#转盘 · out: REQUIREMENT/content/roads.yaml#转盘
+      - [ ] W: ROAD 定时炸弹 · src: migrating/REQUIREMENT/roads.yaml#定时炸弹 · out: REQUIREMENT/content/roads.yaml#定时炸弹
+      - [ ] W: ROAD 刹车带 · src: migrating/REQUIREMENT/roads.yaml#刹车带 · out: REQUIREMENT/content/roads.yaml#刹车带
+      - [ ] W: ROAD 瘟疫 · src: migrating/REQUIREMENT/roads.yaml#瘟疫 · out: REQUIREMENT/content/roads.yaml#瘟疫
+      - [ ] W: ROAD 雷区 · src: migrating/REQUIREMENT/roads.yaml#雷区 · out: REQUIREMENT/content/roads.yaml#雷区
+      - [ ] W: ROAD 磁暴 · src: migrating/REQUIREMENT/roads.yaml#磁暴 · out: REQUIREMENT/content/roads.yaml#磁暴
+      - [ ] W: ROAD 流沙 · src: migrating/REQUIREMENT/roads.yaml#流沙 · out: REQUIREMENT/content/roads.yaml#流沙
+      - [ ] W: ROAD 镜像路 · src: migrating/REQUIREMENT/roads.yaml#镜像路 · out: REQUIREMENT/content/roads.yaml#镜像路
+      - [ ] W: ROAD 高速费 · src: migrating/REQUIREMENT/roads.yaml#高速费 · out: REQUIREMENT/content/roads.yaml#高速费
+      - [ ] W: ROAD 裂缝 · src: migrating/REQUIREMENT/roads.yaml#裂缝 · out: REQUIREMENT/content/roads.yaml#裂缝
+      - [ ] W: ROAD 熔岩 · src: migrating/REQUIREMENT/roads.yaml#熔岩 · out: REQUIREMENT/content/roads.yaml#熔岩
+      - [ ] W: ROAD 错位门 · src: migrating/REQUIREMENT/roads.yaml#错位门 · out: REQUIREMENT/content/roads.yaml#错位门
+      - [ ] W: ROAD 静默路 · src: migrating/REQUIREMENT/roads.yaml#静默路 · out: REQUIREMENT/content/roads.yaml#静默路
+      - [ ] W: ROAD 黑洞 · src: migrating/REQUIREMENT/roads.yaml#黑洞 · out: REQUIREMENT/content/roads.yaml#黑洞
+      - [ ] W: ROAD 风暴眼 · src: migrating/REQUIREMENT/roads.yaml#风暴眼 · out: REQUIREMENT/content/roads.yaml#风暴眼
+      - [ ] W: ROAD 虚空漩涡 · src: migrating/REQUIREMENT/roads.yaml#虚空漩涡 · out: REQUIREMENT/content/roads.yaml#虚空漩涡
+      - [ ] W: ROAD 末日路 · src: migrating/REQUIREMENT/roads.yaml#末日路 · out: REQUIREMENT/content/roads.yaml#末日路
+      - [ ] W: ROAD 赌速路 · src: migrating/REQUIREMENT/roads.yaml#赌速路 · out: REQUIREMENT/content/roads.yaml#赌速路
+      - [ ] W: ROAD 时间债路 · src: migrating/REQUIREMENT/roads.yaml#时间债路 · out: REQUIREMENT/content/roads.yaml#时间债路
+      - [ ] W: ROAD 瘟疫之源 · src: migrating/REQUIREMENT/roads.yaml#瘟疫之源 · out: REQUIREMENT/content/roads.yaml#瘟疫之源
+      - [ ] W: ROAD 空路 · src: migrating/REQUIREMENT/roads.yaml#空路 · out: REQUIREMENT/content/roads.yaml#空路
+      - [ ] W: ROAD 冰面 · src: migrating/REQUIREMENT/roads.yaml#冰面 · out: REQUIREMENT/content/roads.yaml#冰面
+      - [ ] W: ROAD 坡道 · src: migrating/REQUIREMENT/roads.yaml#坡道 · out: REQUIREMENT/content/roads.yaml#坡道
+      - [ ] W: ROAD 收费站 · src: migrating/REQUIREMENT/roads.yaml#收费站 · out: REQUIREMENT/content/roads.yaml#收费站
+      - [ ] W: ROAD 传送门 · src: migrating/REQUIREMENT/roads.yaml#传送门 · out: REQUIREMENT/content/roads.yaml#传送门
+      - [ ] W: ROAD 情报站 · src: migrating/REQUIREMENT/roads.yaml#情报站 · out: REQUIREMENT/content/roads.yaml#情报站
+      - [ ] W: ROAD 关卡 · src: migrating/REQUIREMENT/roads.yaml#关卡 · out: REQUIREMENT/content/roads.yaml#关卡
+    - [ ] **Grounds Domain Manager（K8）** — 不设计
+      - [ ] W: GROUND 金矿 · src: migrating/REQUIREMENT/grounds.yaml#金矿 · out: REQUIREMENT/content/grounds.yaml#金矿
+      - [ ] W: GROUND 泉眼 · src: migrating/REQUIREMENT/grounds.yaml#泉眼 · out: REQUIREMENT/content/grounds.yaml#泉眼
+      - [ ] W: GROUND 沃土 · src: migrating/REQUIREMENT/grounds.yaml#沃土 · out: REQUIREMENT/content/grounds.yaml#沃土
+      - [ ] W: GROUND 集市 · src: migrating/REQUIREMENT/grounds.yaml#集市 · out: REQUIREMENT/content/grounds.yaml#集市
+      - [ ] W: GROUND 风口 · src: migrating/REQUIREMENT/grounds.yaml#风口 · out: REQUIREMENT/content/grounds.yaml#风口
+      - [ ] W: GROUND 火药 · src: migrating/REQUIREMENT/grounds.yaml#火药 · out: REQUIREMENT/content/grounds.yaml#火药
+      - [ ] W: GROUND 香火 · src: migrating/REQUIREMENT/grounds.yaml#香火 · out: REQUIREMENT/content/grounds.yaml#香火
+      - [ ] W: GROUND 征地 · src: migrating/REQUIREMENT/grounds.yaml#征地 · out: REQUIREMENT/content/grounds.yaml#征地
+      - [ ] W: GROUND 税碑 · src: migrating/REQUIREMENT/grounds.yaml#税碑 · out: REQUIREMENT/content/grounds.yaml#税碑
+      - [ ] W: GROUND 藏经 · src: migrating/REQUIREMENT/grounds.yaml#藏经 · out: REQUIREMENT/content/grounds.yaml#藏经
+      - [ ] W: GROUND 界石 · src: migrating/REQUIREMENT/grounds.yaml#界石 · out: REQUIREMENT/content/grounds.yaml#界石
+      - [ ] W: GROUND 断层 · src: migrating/REQUIREMENT/grounds.yaml#断层 · out: REQUIREMENT/content/grounds.yaml#断层
+      - [ ] W: GROUND 湿地 · src: migrating/REQUIREMENT/grounds.yaml#湿地 · out: REQUIREMENT/content/grounds.yaml#湿地
+      - [ ] W: GROUND 雷池 · src: migrating/REQUIREMENT/grounds.yaml#雷池 · out: REQUIREMENT/content/grounds.yaml#雷池
+      - [ ] W: GROUND 落成 · src: migrating/REQUIREMENT/grounds.yaml#落成 · out: REQUIREMENT/content/grounds.yaml#落成
+      - [ ] W: GROUND 时钟 · src: migrating/REQUIREMENT/grounds.yaml#时钟 · out: REQUIREMENT/content/grounds.yaml#时钟
+      - [ ] W: GROUND 轮回 · src: migrating/REQUIREMENT/grounds.yaml#轮回 · out: REQUIREMENT/content/grounds.yaml#轮回
+      - [ ] W: GROUND 划一 · src: migrating/REQUIREMENT/grounds.yaml#划一 · out: REQUIREMENT/content/grounds.yaml#划一
+      - [ ] W: GROUND 设卡 · src: migrating/REQUIREMENT/grounds.yaml#设卡 · out: REQUIREMENT/content/grounds.yaml#设卡
+      - [ ] W: GROUND 对赌 · src: migrating/REQUIREMENT/grounds.yaml#对赌 · out: REQUIREMENT/content/grounds.yaml#对赌
+      - [ ] W: GROUND 赌石 · src: migrating/REQUIREMENT/grounds.yaml#赌石 · out: REQUIREMENT/content/grounds.yaml#赌石
+      - [ ] W: GROUND 末日之地 · src: migrating/REQUIREMENT/grounds.yaml#末日之地 · out: REQUIREMENT/content/grounds.yaml#末日之地
+      - [ ] W: GROUND 天灾 · src: migrating/REQUIREMENT/grounds.yaml#天灾 · out: REQUIREMENT/content/grounds.yaml#天灾
+      - [ ] W: GROUND 契约 · src: migrating/REQUIREMENT/grounds.yaml#契约 · out: REQUIREMENT/content/grounds.yaml#契约
+      - [ ] W: GROUND 透支 · src: migrating/REQUIREMENT/grounds.yaml#透支 · out: REQUIREMENT/content/grounds.yaml#透支
+  - [ ] **W3 主体阶段** — Phase Manager（不设计） · dep: W1.BALANCE + W2 · ∥: Characters/Buildings/Cards
+    - [ ] **Characters Domain Manager（K2）** — 不设计 · dep: W1.WORLD/CONTENT/BALANCE + W2 · ∥: Buildings/Cards
+      - [ ] W: CHAR 孙小美 · src: migrating/REQUIREMENT/characters.yaml#孙小美 · out: REQUIREMENT/content/characters.yaml#孙小美
+      - [ ] W: CHAR 阿土伯 · src: migrating/REQUIREMENT/characters.yaml#阿土伯 · out: REQUIREMENT/content/characters.yaml#阿土伯
+      - [ ] W: CHAR 钱夫人 · src: migrating/REQUIREMENT/characters.yaml#钱夫人 · out: REQUIREMENT/content/characters.yaml#钱夫人
+      - [ ] W: CHAR 糖糖 · src: migrating/REQUIREMENT/characters.yaml#糖糖 · out: REQUIREMENT/content/characters.yaml#糖糖
+      - [ ] W: CHAR 小石头 · src: migrating/REQUIREMENT/characters.yaml#小石头 · out: REQUIREMENT/content/characters.yaml#小石头
+      - [ ] W: CHAR 沙隆巴斯 · src: migrating/REQUIREMENT/characters.yaml#沙隆巴斯 · out: REQUIREMENT/content/characters.yaml#沙隆巴斯
+      - [ ] W: CHAR 金贝贝 · src: migrating/REQUIREMENT/characters.yaml#金贝贝 · out: REQUIREMENT/content/characters.yaml#金贝贝
+      - [ ] W: CHAR 小丹尼 · src: migrating/REQUIREMENT/characters.yaml#小丹尼 · out: REQUIREMENT/content/characters.yaml#小丹尼
+      - [ ] W: CHAR 约翰乔 · src: migrating/REQUIREMENT/characters.yaml#约翰乔 · out: REQUIREMENT/content/characters.yaml#约翰乔
+      - [ ] W: CHAR 舞美拉 · src: migrating/REQUIREMENT/characters.yaml#舞美拉 · out: REQUIREMENT/content/characters.yaml#舞美拉
+      - [ ] W: CHAR 忍太郎 · src: migrating/REQUIREMENT/characters.yaml#忍太郎 · out: REQUIREMENT/content/characters.yaml#忍太郎
+      - [ ] W: CHAR 千哥 · src: migrating/REQUIREMENT/characters.yaml#千哥 · out: REQUIREMENT/content/characters.yaml#千哥
+      - [ ] W: CHAR 乌咪 · src: migrating/REQUIREMENT/characters.yaml#乌咪 · out: REQUIREMENT/content/characters.yaml#乌咪
+      - [ ] W: CHAR 十一 · src: migrating/REQUIREMENT/characters.yaml#十一 · out: REQUIREMENT/content/characters.yaml#十一
+      - [ ] W: CHAR 阿飞 · src: migrating/REQUIREMENT/characters.yaml#阿飞 · out: REQUIREMENT/content/characters.yaml#阿飞
+      - [ ] W: CHAR 宫本宝藏 · src: migrating/REQUIREMENT/characters.yaml#宫本宝藏 · out: REQUIREMENT/content/characters.yaml#宫本宝藏
+      - [ ] W: CHAR 路德维希 · src: migrating/REQUIREMENT/characters.yaml#路德维希 · out: REQUIREMENT/content/characters.yaml#路德维希
+      - [ ] W: CHAR 莎拉公主 · src: migrating/REQUIREMENT/characters.yaml#莎拉公主 · out: REQUIREMENT/content/characters.yaml#莎拉公主
+      - [ ] W: CHAR 白露 · src: migrating/REQUIREMENT/characters.yaml#白露 · out: REQUIREMENT/content/characters.yaml#白露
+      - [ ] W: CHAR 铁匠 · src: migrating/REQUIREMENT/characters.yaml#铁匠 · out: REQUIREMENT/content/characters.yaml#铁匠
+      - [ ] W: CHAR 神秘博士 · src: migrating/REQUIREMENT/characters.yaml#神秘博士 · out: REQUIREMENT/content/characters.yaml#神秘博士
+      - [ ] W: CHAR 章鱼王 · src: migrating/REQUIREMENT/characters.yaml#章鱼王 · out: REQUIREMENT/content/characters.yaml#章鱼王
+      - [ ] W: CHAR 小熊 · src: migrating/REQUIREMENT/characters.yaml#小熊 · out: REQUIREMENT/content/characters.yaml#小熊
+      - [ ] W: CHAR 圆圆 · src: migrating/REQUIREMENT/characters.yaml#圆圆 · out: REQUIREMENT/content/characters.yaml#圆圆
+      - [ ] W: CHAR 零 · src: migrating/REQUIREMENT/characters.yaml#零 · out: REQUIREMENT/content/characters.yaml#零
+    - [ ] **Buildings Domain Manager（K5）** — 不设计 · dep: W1.BALANCE + W2 · ∥: Characters/Cards
+      - [ ] W: BUILD 小房屋 · src: migrating/REQUIREMENT/buildings.yaml#小房屋 · out: REQUIREMENT/content/buildings.yaml#小房屋
+      - [ ] W: BUILD 平房 · src: migrating/REQUIREMENT/buildings.yaml#平房 · out: REQUIREMENT/content/buildings.yaml#平房
+      - [ ] W: BUILD 大民居 · src: migrating/REQUIREMENT/buildings.yaml#大民居 · out: REQUIREMENT/content/buildings.yaml#大民居
+      - [ ] W: BUILD 书店 · src: migrating/REQUIREMENT/buildings.yaml#书店 · out: REQUIREMENT/content/buildings.yaml#书店
+      - [ ] W: BUILD 杂货铺 · src: migrating/REQUIREMENT/buildings.yaml#杂货铺 · out: REQUIREMENT/content/buildings.yaml#杂货铺
+      - [ ] W: BUILD 驿站 · src: migrating/REQUIREMENT/buildings.yaml#驿站 · out: REQUIREMENT/content/buildings.yaml#驿站
+      - [ ] W: BUILD 医务室 · src: migrating/REQUIREMENT/buildings.yaml#医务室 · out: REQUIREMENT/content/buildings.yaml#医务室
+      - [ ] W: BUILD 哨所 · src: migrating/REQUIREMENT/buildings.yaml#哨所 · out: REQUIREMENT/content/buildings.yaml#哨所
+      - [ ] W: BUILD 花园 · src: migrating/REQUIREMENT/buildings.yaml#花园 · out: REQUIREMENT/content/buildings.yaml#花园
+      - [ ] W: BUILD 四合院 · src: migrating/REQUIREMENT/buildings.yaml#四合院 · out: REQUIREMENT/content/buildings.yaml#四合院
+      - [ ] W: BUILD 旅店 · src: migrating/REQUIREMENT/buildings.yaml#旅店 · out: REQUIREMENT/content/buildings.yaml#旅店
+      - [ ] W: BUILD 商业中心 · src: migrating/REQUIREMENT/buildings.yaml#商业中心 · out: REQUIREMENT/content/buildings.yaml#商业中心
+      - [ ] W: BUILD 公园 · src: migrating/REQUIREMENT/buildings.yaml#公园 · out: REQUIREMENT/content/buildings.yaml#公园
+      - [ ] W: BUILD 档案馆 · src: migrating/REQUIREMENT/buildings.yaml#档案馆 · out: REQUIREMENT/content/buildings.yaml#档案馆
+      - [ ] W: BUILD 钟楼 · src: migrating/REQUIREMENT/buildings.yaml#钟楼 · out: REQUIREMENT/content/buildings.yaml#钟楼
+      - [ ] W: BUILD 税关 · src: migrating/REQUIREMENT/buildings.yaml#税关 · out: REQUIREMENT/content/buildings.yaml#税关
+      - [ ] W: BUILD 车马行 · src: migrating/REQUIREMENT/buildings.yaml#车马行 · out: REQUIREMENT/content/buildings.yaml#车马行
+      - [ ] W: BUILD 书报亭 · src: migrating/REQUIREMENT/buildings.yaml#书报亭 · out: REQUIREMENT/content/buildings.yaml#书报亭
+      - [ ] W: BUILD 烂尾楼 · src: migrating/REQUIREMENT/buildings.yaml#烂尾楼 · out: REQUIREMENT/content/buildings.yaml#烂尾楼
+      - [ ] W: BUILD 十字楼 · src: migrating/REQUIREMENT/buildings.yaml#十字楼 · out: REQUIREMENT/content/buildings.yaml#十字楼
+      - [ ] W: BUILD 大院 · src: migrating/REQUIREMENT/buildings.yaml#大院 · out: REQUIREMENT/content/buildings.yaml#大院
+      - [ ] W: BUILD 大饭店 · src: migrating/REQUIREMENT/buildings.yaml#大饭店 · out: REQUIREMENT/content/buildings.yaml#大饭店
+      - [ ] W: BUILD 实验室 · src: migrating/REQUIREMENT/buildings.yaml#实验室 · out: REQUIREMENT/content/buildings.yaml#实验室
+      - [ ] W: BUILD 赌场 · src: migrating/REQUIREMENT/buildings.yaml#赌场 · out: REQUIREMENT/content/buildings.yaml#赌场
+      - [ ] W: BUILD 空间站 · src: migrating/REQUIREMENT/buildings.yaml#空间站 · out: REQUIREMENT/content/buildings.yaml#空间站
+      - [ ] W: BUILD 兵营 · src: migrating/REQUIREMENT/buildings.yaml#兵营 · out: REQUIREMENT/content/buildings.yaml#兵营
+      - [ ] W: BUILD 关税站 · src: migrating/REQUIREMENT/buildings.yaml#关税站 · out: REQUIREMENT/content/buildings.yaml#关税站
+      - [ ] W: BUILD 鬼屋 · src: migrating/REQUIREMENT/buildings.yaml#鬼屋 · out: REQUIREMENT/content/buildings.yaml#鬼屋
+      - [ ] W: BUILD 大酒店 · src: migrating/REQUIREMENT/buildings.yaml#大酒店 · out: REQUIREMENT/content/buildings.yaml#大酒店
+      - [ ] W: BUILD 金融中心 · src: migrating/REQUIREMENT/buildings.yaml#金融中心 · out: REQUIREMENT/content/buildings.yaml#金融中心
+      - [ ] W: BUILD 保险库 · src: migrating/REQUIREMENT/buildings.yaml#保险库 · out: REQUIREMENT/content/buildings.yaml#保险库
+      - [ ] W: BUILD 马厩 · src: migrating/REQUIREMENT/buildings.yaml#马厩 · out: REQUIREMENT/content/buildings.yaml#马厩
+      - [ ] W: BUILD 私立学校 · src: migrating/REQUIREMENT/buildings.yaml#私立学校 · out: REQUIREMENT/content/buildings.yaml#私立学校
+      - [ ] W: BUILD 关税大楼 · src: migrating/REQUIREMENT/buildings.yaml#关税大楼 · out: REQUIREMENT/content/buildings.yaml#关税大楼
+      - [ ] W: BUILD 交易所 · src: migrating/REQUIREMENT/buildings.yaml#交易所 · out: REQUIREMENT/content/buildings.yaml#交易所
+      - [ ] W: BUILD 记忆宫殿 · src: migrating/REQUIREMENT/buildings.yaml#记忆宫殿 · out: REQUIREMENT/content/buildings.yaml#记忆宫殿
+      - [ ] W: BUILD 城中城 · src: migrating/REQUIREMENT/buildings.yaml#城中城 · out: REQUIREMENT/content/buildings.yaml#城中城
+      - [ ] W: BUILD 中央巨构 · src: migrating/REQUIREMENT/buildings.yaml#中央巨构 · out: REQUIREMENT/content/buildings.yaml#中央巨构
+      - [ ] W: BUILD 市政厅 · src: migrating/REQUIREMENT/buildings.yaml#市政厅 · out: REQUIREMENT/content/buildings.yaml#市政厅
+      - [ ] W: BUILD 地产中心 · src: migrating/REQUIREMENT/buildings.yaml#地产中心 · out: REQUIREMENT/content/buildings.yaml#地产中心
+      - [ ] W: BUILD 天空塔 · src: migrating/REQUIREMENT/buildings.yaml#天空塔 · out: REQUIREMENT/content/buildings.yaml#天空塔
+      - [ ] W: BUILD 时间塔 · src: migrating/REQUIREMENT/buildings.yaml#时间塔 · out: REQUIREMENT/content/buildings.yaml#时间塔
+      - [ ] W: BUILD 命运宫 · src: migrating/REQUIREMENT/buildings.yaml#命运宫 · out: REQUIREMENT/content/buildings.yaml#命运宫
+      - [ ] W: BUILD 火箭基地 · src: migrating/REQUIREMENT/buildings.yaml#火箭基地 · out: REQUIREMENT/content/buildings.yaml#火箭基地
+      - [ ] W: BUILD 末日堡垒 · src: migrating/REQUIREMENT/buildings.yaml#末日堡垒 · out: REQUIREMENT/content/buildings.yaml#末日堡垒
+      - [ ] W: BUILD 赌城 · src: migrating/REQUIREMENT/buildings.yaml#赌城 · out: REQUIREMENT/content/buildings.yaml#赌城
+    - [ ] **Cards Domain Manager（K3）** — 不设计 · dep: W1.BALANCE + W2 · ∥: Characters/Buildings
+      - [ ] W: CARD 路障 · src: migrating/REQUIREMENT/cards.yaml#路障 · out: REQUIREMENT/content/cards.yaml#路障
+      - [ ] W: CARD 香蕉皮 · src: migrating/REQUIREMENT/cards.yaml#香蕉皮 · out: REQUIREMENT/content/cards.yaml#香蕉皮
+      - [ ] W: CARD 果冻墙 · src: migrating/REQUIREMENT/cards.yaml#果冻墙 · out: REQUIREMENT/content/cards.yaml#果冻墙
+      - [ ] W: CARD 单行道 · src: migrating/REQUIREMENT/cards.yaml#单行道 · out: REQUIREMENT/content/cards.yaml#单行道
+      - [ ] W: CARD 转向卡 · src: migrating/REQUIREMENT/cards.yaml#转向卡 · out: REQUIREMENT/content/cards.yaml#转向卡
+      - [ ] W: CARD 停留卡 · src: migrating/REQUIREMENT/cards.yaml#停留卡 · out: REQUIREMENT/content/cards.yaml#停留卡
+      - [ ] W: CARD 超级骰子 · src: migrating/REQUIREMENT/cards.yaml#超级骰子 · out: REQUIREMENT/content/cards.yaml#超级骰子
+      - [ ] W: CARD 遥控骰子 · src: migrating/REQUIREMENT/cards.yaml#遥控骰子 · out: REQUIREMENT/content/cards.yaml#遥控骰子
+      - [ ] W: CARD 收费站卡 · src: migrating/REQUIREMENT/cards.yaml#收费站卡 · out: REQUIREMENT/content/cards.yaml#收费站卡
+      - [ ] W: CARD 梦游卡 · src: migrating/REQUIREMENT/cards.yaml#梦游卡 · out: REQUIREMENT/content/cards.yaml#梦游卡
+      - [ ] W: CARD 飞弹卡 · src: migrating/REQUIREMENT/cards.yaml#飞弹卡 · out: REQUIREMENT/content/cards.yaml#飞弹卡
+      - [ ] W: CARD 地雷卡 · src: migrating/REQUIREMENT/cards.yaml#地雷卡 · out: REQUIREMENT/content/cards.yaml#地雷卡
+      - [ ] W: CARD 炸药卡 · src: migrating/REQUIREMENT/cards.yaml#炸药卡 · out: REQUIREMENT/content/cards.yaml#炸药卡
+      - [ ] W: CARD 请神卡 · src: migrating/REQUIREMENT/cards.yaml#请神卡 · out: REQUIREMENT/content/cards.yaml#请神卡
+      - [ ] W: CARD 送神卡 · src: migrating/REQUIREMENT/cards.yaml#送神卡 · out: REQUIREMENT/content/cards.yaml#送神卡
+      - [ ] W: CARD 卸轮卡 · src: migrating/REQUIREMENT/cards.yaml#卸轮卡 · out: REQUIREMENT/content/cards.yaml#卸轮卡
+      - [ ] W: CARD 净化卡 · src: migrating/REQUIREMENT/cards.yaml#净化卡 · out: REQUIREMENT/content/cards.yaml#净化卡
+      - [ ] W: CARD 续命卡 · src: migrating/REQUIREMENT/cards.yaml#续命卡 · out: REQUIREMENT/content/cards.yaml#续命卡
+      - [ ] W: CARD 加刑卡 · src: migrating/REQUIREMENT/cards.yaml#加刑卡 · out: REQUIREMENT/content/cards.yaml#加刑卡
+      - [ ] W: CARD 护身符卡 · src: migrating/REQUIREMENT/cards.yaml#护身符卡 · out: REQUIREMENT/content/cards.yaml#护身符卡
+      - [ ] W: CARD 工程车卡 · src: migrating/REQUIREMENT/cards.yaml#工程车卡 · out: REQUIREMENT/content/cards.yaml#工程车卡
+      - [ ] W: CARD 机器工人卡 · src: migrating/REQUIREMENT/cards.yaml#机器工人卡 · out: REQUIREMENT/content/cards.yaml#机器工人卡
+      - [ ] W: CARD 罗盘碎片 · src: migrating/REQUIREMENT/cards.yaml#罗盘碎片 · out: REQUIREMENT/content/cards.yaml#罗盘碎片
+      - [ ] W: CARD 传送卡 · src: migrating/REQUIREMENT/cards.yaml#传送卡 · out: REQUIREMENT/content/cards.yaml#传送卡
+      - [ ] W: CARD 传送门 · src: migrating/REQUIREMENT/cards.yaml#传送门 · out: REQUIREMENT/content/cards.yaml#传送门
+      - [ ] W: CARD 转盘 · src: migrating/REQUIREMENT/cards.yaml#转盘 · out: REQUIREMENT/content/cards.yaml#转盘
+      - [ ] W: CARD 混乱卡 · src: migrating/REQUIREMENT/cards.yaml#混乱卡 · out: REQUIREMENT/content/cards.yaml#混乱卡
+      - [ ] W: CARD 乌龟卡 · src: migrating/REQUIREMENT/cards.yaml#乌龟卡 · out: REQUIREMENT/content/cards.yaml#乌龟卡
+      - [ ] W: CARD 推一把 · src: migrating/REQUIREMENT/cards.yaml#推一把 · out: REQUIREMENT/content/cards.yaml#推一把
+      - [ ] W: CARD 换位卡 · src: migrating/REQUIREMENT/cards.yaml#换位卡 · out: REQUIREMENT/content/cards.yaml#换位卡
+      - [ ] W: CARD 涨价卡 · src: migrating/REQUIREMENT/cards.yaml#涨价卡 · out: REQUIREMENT/content/cards.yaml#涨价卡
+      - [ ] W: CARD 停业卡 · src: migrating/REQUIREMENT/cards.yaml#停业卡 · out: REQUIREMENT/content/cards.yaml#停业卡
+      - [ ] W: CARD 征税卡 · src: migrating/REQUIREMENT/cards.yaml#征税卡 · out: REQUIREMENT/content/cards.yaml#征税卡
+      - [ ] W: CARD 均贫卡 · src: migrating/REQUIREMENT/cards.yaml#均贫卡 · out: REQUIREMENT/content/cards.yaml#均贫卡
+      - [ ] W: CARD 过路费卡 · src: migrating/REQUIREMENT/cards.yaml#过路费卡 · out: REQUIREMENT/content/cards.yaml#过路费卡
+      - [ ] W: CARD 免费卡 · src: migrating/REQUIREMENT/cards.yaml#免费卡 · out: REQUIREMENT/content/cards.yaml#免费卡
+      - [ ] W: CARD 查账卡 · src: migrating/REQUIREMENT/cards.yaml#查账卡 · out: REQUIREMENT/content/cards.yaml#查账卡
+      - [ ] W: CARD 拾取卡 · src: migrating/REQUIREMENT/cards.yaml#拾取卡 · out: REQUIREMENT/content/cards.yaml#拾取卡
+      - [ ] W: CARD 魔术卡 · src: migrating/REQUIREMENT/cards.yaml#魔术卡 · out: REQUIREMENT/content/cards.yaml#魔术卡
+      - [ ] W: CARD 定时炸弹 · src: migrating/REQUIREMENT/cards.yaml#定时炸弹 · out: REQUIREMENT/content/cards.yaml#定时炸弹
+      - [ ] W: CARD 放狗卡 · src: migrating/REQUIREMENT/cards.yaml#放狗卡 · out: REQUIREMENT/content/cards.yaml#放狗卡
+      - [ ] W: CARD 夺神卡 · src: migrating/REQUIREMENT/cards.yaml#夺神卡 · out: REQUIREMENT/content/cards.yaml#夺神卡
+      - [ ] W: CARD 状态引爆 · src: migrating/REQUIREMENT/cards.yaml#状态引爆 · out: REQUIREMENT/content/cards.yaml#状态引爆
+      - [ ] W: CARD 交换状态卡 · src: migrating/REQUIREMENT/cards.yaml#交换状态卡 · out: REQUIREMENT/content/cards.yaml#交换状态卡
+      - [ ] W: CARD 无懈卡 · src: migrating/REQUIREMENT/cards.yaml#无懈卡 · out: REQUIREMENT/content/cards.yaml#无懈卡
+      - [ ] W: CARD 转移卡 · src: migrating/REQUIREMENT/cards.yaml#转移卡 · out: REQUIREMENT/content/cards.yaml#转移卡
+      - [ ] W: CARD 同命卡 · src: migrating/REQUIREMENT/cards.yaml#同命卡 · out: REQUIREMENT/content/cards.yaml#同命卡
+      - [ ] W: CARD 反制卡 · src: migrating/REQUIREMENT/cards.yaml#反制卡 · out: REQUIREMENT/content/cards.yaml#反制卡
+      - [ ] W: CARD 乌龟步 · src: migrating/REQUIREMENT/cards.yaml#乌龟步 · out: REQUIREMENT/content/cards.yaml#乌龟步
+      - [ ] W: CARD 火种 · src: migrating/REQUIREMENT/cards.yaml#火种 · out: REQUIREMENT/content/cards.yaml#火种
+      - [ ] W: CARD 冰晶 · src: migrating/REQUIREMENT/cards.yaml#冰晶 · out: REQUIREMENT/content/cards.yaml#冰晶
+      - [ ] W: CARD 回收卡 · src: migrating/REQUIREMENT/cards.yaml#回收卡 · out: REQUIREMENT/content/cards.yaml#回收卡
+      - [ ] W: CARD 购地卡 · src: migrating/REQUIREMENT/cards.yaml#购地卡 · out: REQUIREMENT/content/cards.yaml#购地卡
+      - [ ] W: CARD 换屋卡 · src: migrating/REQUIREMENT/cards.yaml#换屋卡 · out: REQUIREMENT/content/cards.yaml#换屋卡
+      - [ ] W: CARD 搬家卡 · src: migrating/REQUIREMENT/cards.yaml#搬家卡 · out: REQUIREMENT/content/cards.yaml#搬家卡
+      - [ ] W: CARD 改建卡 · src: migrating/REQUIREMENT/cards.yaml#改建卡 · out: REQUIREMENT/content/cards.yaml#改建卡
+      - [ ] W: CARD 圈地卡 · src: migrating/REQUIREMENT/cards.yaml#圈地卡 · out: REQUIREMENT/content/cards.yaml#圈地卡
+      - [ ] W: CARD 整地卡 · src: migrating/REQUIREMENT/cards.yaml#整地卡 · out: REQUIREMENT/content/cards.yaml#整地卡
+      - [ ] W: CARD 强卖卡 · src: migrating/REQUIREMENT/cards.yaml#强卖卡 · out: REQUIREMENT/content/cards.yaml#强卖卡
+      - [ ] W: CARD 均富卡 · src: migrating/REQUIREMENT/cards.yaml#均富卡 · out: REQUIREMENT/content/cards.yaml#均富卡
+      - [ ] W: CARD 辉煌卡 · src: migrating/REQUIREMENT/cards.yaml#辉煌卡 · out: REQUIREMENT/content/cards.yaml#辉煌卡
+      - [ ] W: CARD 窘困卡 · src: migrating/REQUIREMENT/cards.yaml#窘困卡 · out: REQUIREMENT/content/cards.yaml#窘困卡
+      - [ ] W: CARD 启动卡 · src: migrating/REQUIREMENT/cards.yaml#启动卡 · out: REQUIREMENT/content/cards.yaml#启动卡
+      - [ ] W: CARD 量子飞弹 · src: migrating/REQUIREMENT/cards.yaml#量子飞弹 · out: REQUIREMENT/content/cards.yaml#量子飞弹
+      - [ ] W: CARD 怪兽卡 · src: migrating/REQUIREMENT/cards.yaml#怪兽卡 · out: REQUIREMENT/content/cards.yaml#怪兽卡
+      - [ ] W: CARD 拆迁卡 · src: migrating/REQUIREMENT/cards.yaml#拆迁卡 · out: REQUIREMENT/content/cards.yaml#拆迁卡
+      - [ ] W: CARD 挖掘卡 · src: migrating/REQUIREMENT/cards.yaml#挖掘卡 · out: REQUIREMENT/content/cards.yaml#挖掘卡
+      - [ ] W: CARD 控制权卡 · src: migrating/REQUIREMENT/cards.yaml#控制权卡 · out: REQUIREMENT/content/cards.yaml#控制权卡
+      - [ ] W: CARD 铺路卡 · src: migrating/REQUIREMENT/cards.yaml#铺路卡 · out: REQUIREMENT/content/cards.yaml#铺路卡
+      - [ ] W: CARD 拆分卡 · src: migrating/REQUIREMENT/cards.yaml#拆分卡 · out: REQUIREMENT/content/cards.yaml#拆分卡
+      - [ ] W: CARD 断桥卡 · src: migrating/REQUIREMENT/cards.yaml#断桥卡 · out: REQUIREMENT/content/cards.yaml#断桥卡
+      - [ ] W: CARD 虚空倒灌 · src: migrating/REQUIREMENT/cards.yaml#虚空倒灌 · out: REQUIREMENT/content/cards.yaml#虚空倒灌
+      - [ ] W: CARD 换手卡 · src: migrating/REQUIREMENT/cards.yaml#换手卡 · out: REQUIREMENT/content/cards.yaml#换手卡
+      - [ ] W: CARD 挤兑卡 · src: migrating/REQUIREMENT/cards.yaml#挤兑卡 · out: REQUIREMENT/content/cards.yaml#挤兑卡
+      - [ ] W: CARD 神眷卡 · src: migrating/REQUIREMENT/cards.yaml#神眷卡 · out: REQUIREMENT/content/cards.yaml#神眷卡
+      - [ ] W: CARD 时停卡 · src: migrating/REQUIREMENT/cards.yaml#时停卡 · out: REQUIREMENT/content/cards.yaml#时停卡
+      - [ ] W: CARD 急速弹卡 · src: migrating/REQUIREMENT/cards.yaml#急速弹卡 · out: REQUIREMENT/content/cards.yaml#急速弹卡
+      - [ ] W: CARD 灾祸卡 · src: migrating/REQUIREMENT/cards.yaml#灾祸卡 · out: REQUIREMENT/content/cards.yaml#灾祸卡
+      - [ ] W: CARD 遥控劫持 · src: migrating/REQUIREMENT/cards.yaml#遥控劫持 · out: REQUIREMENT/content/cards.yaml#遥控劫持
+      - [ ] W: CARD 反间卡 · src: migrating/REQUIREMENT/cards.yaml#反间卡 · out: REQUIREMENT/content/cards.yaml#反间卡
+      - [ ] W: CARD 静默卡 · src: migrating/REQUIREMENT/cards.yaml#静默卡 · out: REQUIREMENT/content/cards.yaml#静默卡
+      - [ ] W: CARD 赌命卡 · src: migrating/REQUIREMENT/cards.yaml#赌命卡 · out: REQUIREMENT/content/cards.yaml#赌命卡
+      - [ ] W: CARD 契约卡 · src: migrating/REQUIREMENT/cards.yaml#契约卡 · out: REQUIREMENT/content/cards.yaml#契约卡
+      - [ ] W: CARD 末日钟 · src: migrating/REQUIREMENT/cards.yaml#末日钟 · out: REQUIREMENT/content/cards.yaml#末日钟
+      - [ ] W: CARD 借时卡 · src: migrating/REQUIREMENT/cards.yaml#借时卡 · out: REQUIREMENT/content/cards.yaml#借时卡
+      - [ ] W: CARD 末日预言 · src: migrating/REQUIREMENT/cards.yaml#末日预言 · out: REQUIREMENT/content/cards.yaml#末日预言
+      - [ ] W: CARD 绿化卡 · src: migrating/REQUIREMENT/cards.yaml#绿化卡 · out: REQUIREMENT/content/cards.yaml#绿化卡
+      - [ ] W: CARD 地震 · src: migrating/REQUIREMENT/cards.yaml#地震 · out: REQUIREMENT/content/cards.yaml#地震
+      - [ ] W: CARD 回响卡 · src: migrating/REQUIREMENT/cards.yaml#回响卡 · out: REQUIREMENT/content/cards.yaml#回响卡
+      - [ ] W: CARD 乌龟领域 · src: migrating/REQUIREMENT/cards.yaml#乌龟领域 · out: REQUIREMENT/content/cards.yaml#乌龟领域
+      - [ ] W: CARD 燎原 · src: migrating/REQUIREMENT/cards.yaml#燎原 · out: REQUIREMENT/content/cards.yaml#燎原
+      - [ ] W: CARD 冰封 · src: migrating/REQUIREMENT/cards.yaml#冰封 · out: REQUIREMENT/content/cards.yaml#冰封
+      - [ ] W: CARD 藏宝图 · src: migrating/REQUIREMENT/cards.yaml#藏宝图 · out: REQUIREMENT/content/cards.yaml#藏宝图
+      - [ ] W: CARD 定身领域 · src: migrating/REQUIREMENT/cards.yaml#定身领域 · out: REQUIREMENT/content/cards.yaml#定身领域
+      - [ ] W: CARD 爆破专家 · src: migrating/REQUIREMENT/cards.yaml#爆破专家 · out: REQUIREMENT/content/cards.yaml#爆破专家
+      - [ ] W: CARD 经济危机 · src: migrating/REQUIREMENT/cards.yaml#经济危机 · out: REQUIREMENT/content/cards.yaml#经济危机
+      - [ ] W: CARD 绝对防御 · src: migrating/REQUIREMENT/cards.yaml#绝对防御 · out: REQUIREMENT/content/cards.yaml#绝对防御
+      - [ ] W: CARD 失控 · src: migrating/REQUIREMENT/cards.yaml#失控 · out: REQUIREMENT/content/cards.yaml#失控
+      - [ ] W: CARD 欠费 · src: migrating/REQUIREMENT/cards.yaml#欠费 · out: REQUIREMENT/content/cards.yaml#欠费
+      - [ ] W: CARD 迷航 · src: migrating/REQUIREMENT/cards.yaml#迷航 · out: REQUIREMENT/content/cards.yaml#迷航
+      - [ ] W: CARD 折返卡 · src: migrating/REQUIREMENT/cards.yaml#折返卡 · out: REQUIREMENT/content/cards.yaml#折返卡
+      - [ ] W: CARD 换位链 · src: migrating/REQUIREMENT/cards.yaml#换位链 · out: REQUIREMENT/content/cards.yaml#换位链
+      - [ ] W: CARD 预判卡 · src: migrating/REQUIREMENT/cards.yaml#预判卡 · out: REQUIREMENT/content/cards.yaml#预判卡
+  - [ ] **W4 事件/超自然阶段** — Phase Manager（不设计） · dep: W2 + W3 · ∥: Events/Divination/Gods+Status+Vehicles
+    - [ ] **Events Domain Manager（K9/K10）** — 不设计 · dep: W2+W3 · ∥: Divination/Gods-Status-Vehicles
+      - [ ] W: EVENT 医院 · src: migrating/REQUIREMENT/events.yaml#医院 · out: REQUIREMENT/content/events.yaml#医院
+      - [ ] W: EVENT 监狱 · src: migrating/REQUIREMENT/events.yaml#监狱 · out: REQUIREMENT/content/events.yaml#监狱
+      - [ ] W: EVENT 诊所 · src: migrating/REQUIREMENT/events.yaml#诊所 · out: REQUIREMENT/content/events.yaml#诊所
+      - [ ] W: EVENT 邮局 · src: migrating/REQUIREMENT/events.yaml#邮局 · out: REQUIREMENT/content/events.yaml#邮局
+      - [ ] W: EVENT 土地庙 · src: migrating/REQUIREMENT/events.yaml#土地庙 · out: REQUIREMENT/content/events.yaml#土地庙
+      - [ ] W: EVENT 神仙 · src: migrating/REQUIREMENT/events.yaml#神仙 · out: REQUIREMENT/content/events.yaml#神仙
+      - [ ] W: EVENT 新闻 · src: migrating/REQUIREMENT/events.yaml#新闻 · out: REQUIREMENT/content/events.yaml#新闻
+      - [ ] W: EVENT 狗 · src: migrating/REQUIREMENT/events.yaml#狗 · out: REQUIREMENT/content/events.yaml#狗
+      - [ ] W: EVENT 占卜屋 · src: migrating/REQUIREMENT/events.yaml#占卜屋 · out: REQUIREMENT/content/events.yaml#占卜屋
+      - [ ] W: EVENT 商人 · src: migrating/REQUIREMENT/events.yaml#商人 · out: REQUIREMENT/content/events.yaml#商人
+      - [ ] W: EVENT 乞丐 · src: migrating/REQUIREMENT/events.yaml#乞丐 · out: REQUIREMENT/content/events.yaml#乞丐
+      - [ ] W: EVENT 路边当铺 · src: migrating/REQUIREMENT/events.yaml#路边当铺 · out: REQUIREMENT/content/events.yaml#路边当铺
+      - [ ] W: EVENT 竞技场 · src: migrating/REQUIREMENT/events.yaml#竞技场 · out: REQUIREMENT/content/events.yaml#竞技场
+      - [ ] W: EVENT 车站 · src: migrating/REQUIREMENT/events.yaml#车站 · out: REQUIREMENT/content/events.yaml#车站
+      - [ ] W: EVENT 情报贩子 · src: migrating/REQUIREMENT/events.yaml#情报贩子 · out: REQUIREMENT/content/events.yaml#情报贩子
+      - [ ] W: EVENT 拍卖行 · src: migrating/REQUIREMENT/events.yaml#拍卖行 · out: REQUIREMENT/content/events.yaml#拍卖行
+      - [ ] W: EVENT 祭坛 · src: migrating/REQUIREMENT/events.yaml#祭坛 · out: REQUIREMENT/content/events.yaml#祭坛
+      - [ ] W: EVENT 佣兵营 · src: migrating/REQUIREMENT/events.yaml#佣兵营 · out: REQUIREMENT/content/events.yaml#佣兵营
+      - [ ] W: EVENT 擂台 · src: migrating/REQUIREMENT/events.yaml#擂台 · out: REQUIREMENT/content/events.yaml#擂台
+      - [ ] W: EVENT 废墟市场 · src: migrating/REQUIREMENT/events.yaml#废墟市场 · out: REQUIREMENT/content/events.yaml#废墟市场
+      - [ ] W: EVENT 黑市 · src: migrating/REQUIREMENT/events.yaml#黑市 · out: REQUIREMENT/content/events.yaml#黑市
+      - [ ] W: EVENT 传送枢纽 · src: migrating/REQUIREMENT/events.yaml#传送枢纽 · out: REQUIREMENT/content/events.yaml#传送枢纽
+      - [ ] W: EVENT 神庙 · src: migrating/REQUIREMENT/events.yaml#神庙 · out: REQUIREMENT/content/events.yaml#神庙
+      - [ ] W: EVENT 黑市拍卖 · src: migrating/REQUIREMENT/events.yaml#黑市拍卖 · out: REQUIREMENT/content/events.yaml#黑市拍卖
+      - [ ] W: EVENT 走私船 · src: migrating/REQUIREMENT/events.yaml#走私船 · out: REQUIREMENT/content/events.yaml#走私船
+      - [ ] W: EVENT 地下赌坊 · src: migrating/REQUIREMENT/events.yaml#地下赌坊 · out: REQUIREMENT/content/events.yaml#地下赌坊
+      - [ ] W: EVENT 许愿池 · src: migrating/REQUIREMENT/events.yaml#许愿池 · out: REQUIREMENT/content/events.yaml#许愿池
+      - [ ] W: EVENT 龙卷风 · src: migrating/REQUIREMENT/events.yaml#龙卷风 · out: REQUIREMENT/content/events.yaml#龙卷风
+      - [ ] W: EVENT 黑天鹅 · src: migrating/REQUIREMENT/events.yaml#黑天鹅 · out: REQUIREMENT/content/events.yaml#黑天鹅
+      - [ ] W: EVENT 世界末日 · src: migrating/REQUIREMENT/events.yaml#世界末日 · out: REQUIREMENT/content/events.yaml#世界末日
+      - [ ] W: RANDOM 中奖 · src: migrating/REQUIREMENT/random-events.yaml#中奖 · out: REQUIREMENT/content/random-events.yaml#中奖
+      - [ ] W: RANDOM 罚款 · src: migrating/REQUIREMENT/random-events.yaml#罚款 · out: REQUIREMENT/content/random-events.yaml#罚款
+      - [ ] W: RANDOM 住院 · src: migrating/REQUIREMENT/random-events.yaml#住院 · out: REQUIREMENT/content/random-events.yaml#住院
+      - [ ] W: RANDOM 入狱 · src: migrating/REQUIREMENT/random-events.yaml#入狱 · out: REQUIREMENT/content/random-events.yaml#入狱
+      - [ ] W: RANDOM 获得卡片 · src: migrating/REQUIREMENT/random-events.yaml#获得卡片 · out: REQUIREMENT/content/random-events.yaml#获得卡片
+      - [ ] W: RANDOM 失去卡片 · src: migrating/REQUIREMENT/random-events.yaml#失去卡片 · out: REQUIREMENT/content/random-events.yaml#失去卡片
+      - [ ] W: RANDOM 全体发钱 · src: migrating/REQUIREMENT/random-events.yaml#全体发钱 · out: REQUIREMENT/content/random-events.yaml#全体发钱
+      - [ ] W: RANDOM 全体收钱 · src: migrating/REQUIREMENT/random-events.yaml#全体收钱 · out: REQUIREMENT/content/random-events.yaml#全体收钱
+      - [ ] W: RANDOM 房产税 · src: migrating/REQUIREMENT/random-events.yaml#房产税 · out: REQUIREMENT/content/random-events.yaml#房产税
+      - [ ] W: RANDOM 慈善晚宴 · src: migrating/REQUIREMENT/random-events.yaml#慈善晚宴 · out: REQUIREMENT/content/random-events.yaml#慈善晚宴
+      - [ ] W: RANDOM 传送 · src: migrating/REQUIREMENT/random-events.yaml#传送 · out: REQUIREMENT/content/random-events.yaml#传送
+      - [ ] W: RANDOM 换位风暴 · src: migrating/REQUIREMENT/random-events.yaml#换位风暴 · out: REQUIREMENT/content/random-events.yaml#换位风暴
+      - [ ] W: RANDOM 股市崩盘 · src: migrating/REQUIREMENT/random-events.yaml#股市崩盘 · out: REQUIREMENT/content/random-events.yaml#股市崩盘
+      - [ ] W: RANDOM 股市暴涨 · src: migrating/REQUIREMENT/random-events.yaml#股市暴涨 · out: REQUIREMENT/content/random-events.yaml#股市暴涨
+      - [ ] W: RANDOM 拆迁 · src: migrating/REQUIREMENT/random-events.yaml#拆迁 · out: REQUIREMENT/content/random-events.yaml#拆迁
+      - [ ] W: RANDOM 挖掘 · src: migrating/REQUIREMENT/random-events.yaml#挖掘 · out: REQUIREMENT/content/random-events.yaml#挖掘
+      - [ ] W: RANDOM 断路 · src: migrating/REQUIREMENT/random-events.yaml#断路 · out: REQUIREMENT/content/random-events.yaml#断路
+      - [ ] W: RANDOM 末日 · src: migrating/REQUIREMENT/random-events.yaml#末日 · out: REQUIREMENT/content/random-events.yaml#末日
+      - [ ] W: RANDOM 城市繁荣 · src: migrating/REQUIREMENT/random-events.yaml#城市繁荣 · out: REQUIREMENT/content/random-events.yaml#城市繁荣
+      - [ ] W: RANDOM 曝光 · src: migrating/REQUIREMENT/random-events.yaml#曝光 · out: REQUIREMENT/content/random-events.yaml#曝光
+      - [ ] W: RANDOM 天降横财 · src: migrating/REQUIREMENT/random-events.yaml#天降横财 · out: REQUIREMENT/content/random-events.yaml#天降横财
+      - [ ] W: RANDOM 金融海啸 · src: migrating/REQUIREMENT/random-events.yaml#金融海啸 · out: REQUIREMENT/content/random-events.yaml#金融海啸
+      - [ ] W: RANDOM 物价失控 · src: migrating/REQUIREMENT/random-events.yaml#物价失控 · out: REQUIREMENT/content/random-events.yaml#物价失控
+      - [ ] W: RANDOM 物价暴跌 · src: migrating/REQUIREMENT/random-events.yaml#物价暴跌 · out: REQUIREMENT/content/random-events.yaml#物价暴跌
+      - [ ] W: RANDOM 定时炸弹雨 · src: migrating/REQUIREMENT/random-events.yaml#定时炸弹雨 · out: REQUIREMENT/content/random-events.yaml#定时炸弹雨
+    - [ ] **Divination Domain Manager（K11）** — 不设计 · dep: W2+W3 · ∥: Events/Gods-Status-Vehicles
+      - [ ] W: DIV-EFFECT 牌运：每个目标抽 1 张基础卡 · src: migrating/REQUIREMENT/divination-effects.yaml#牌运：每个目标抽 1 张基础卡 · out: REQUIREMENT/content/divination-effects.yaml#牌运：每个目标抽 1 张基础卡
+      - [ ] W: DIV-EFFECT 破财：每个目标支付 5,000 × 物价指数，钱进银行 · src: migrating/REQUIREMENT/divination-effects.yaml#破财：每个目标支付 5,000 × 物价指数，钱进银行 · out: REQUIREMENT/content/divination-effects.yaml#破财：每个目标支付 5,000 × 物价指数，钱进银行
+      - [ ] W: DIV-EFFECT 锁财：每个目标的全部现金转入存款 · src: migrating/REQUIREMENT/divination-effects.yaml#锁财：每个目标的全部现金转入存款 · out: REQUIREMENT/content/divination-effects.yaml#锁财：每个目标的全部现金转入存款
+      - [ ] W: DIV-EFFECT 蚀楼：每个目标层数最高的一栋建筑降 1 层，并列时你选哪一栋 · src: migrating/REQUIREMENT/divination-effects.yaml#蚀楼：每个目标层数最高的一栋建筑降 1 层，并列时你选哪一栋 · out: REQUIREMENT/content/divination-effects.yaml#蚀楼：每个目标层数最高的一栋建筑降 1 层，并列时你选哪一栋
+      - [ ] W: DIV-EFFECT 禁足：每个目标住院 3 天 · src: migrating/REQUIREMENT/divination-effects.yaml#禁足：每个目标住院 3 天 · out: REQUIREMENT/content/divination-effects.yaml#禁足：每个目标住院 3 天
+      - [ ] W: DIV-EFFECT 转移现金：每个目标支付你 5,000 × 物价指数 · src: migrating/REQUIREMENT/divination-effects.yaml#转移现金：每个目标支付你 5,000 × 物价指数 · out: REQUIREMENT/content/divination-effects.yaml#转移现金：每个目标支付你 5,000 × 物价指数
+      - [ ] W: DIV-EFFECT 榨取：每个目标支付其现金的 10%（最高 20,000 × 物价指数），钱进银行 · src: migrating/REQUIREMENT/divination-effects.yaml#榨取：每个目标支付其现金的 10%（最高 20,000 × 物价指数），钱进银行 · out: REQUIREMENT/content/divination-effects.yaml#榨取：每个目标支付其现金的 10%（最高 20,000 × 物价指数），钱进银行
+      - [ ] W: DIV-EFFECT 失言：每个目标弃 2 张手牌，手牌不够就弃光，弃哪张自己选 · src: migrating/REQUIREMENT/divination-effects.yaml#失言：每个目标弃 2 张手牌，手牌不够就弃光，弃哪张自己选 · out: REQUIREMENT/content/divination-effects.yaml#失言：每个目标弃 2 张手牌，手牌不够就弃光，弃哪张自己选
+      - [ ] W: DIV-EFFECT 沉默：每个目标沉默 1 天 · src: migrating/REQUIREMENT/divination-effects.yaml#沉默：每个目标沉默 1 天 · out: REQUIREMENT/content/divination-effects.yaml#沉默：每个目标沉默 1 天
+      - [ ] W: DIV-EFFECT 停业：每个目标租金最高的一栋建筑停业 2 天 · src: migrating/REQUIREMENT/divination-effects.yaml#停业：每个目标租金最高的一栋建筑停业 2 天 · out: REQUIREMENT/content/divination-effects.yaml#停业：每个目标租金最高的一栋建筑停业 2 天
+      - [ ] W: DIV-EFFECT 迷失：每个目标和全图随机一个可通行块换位（可能是另一名角色），结果对所有人公开 · src: migrating/REQUIREMENT/divination-effects.yaml#迷失：每个目标和全图随机一个可通行块换位（可能是另一名角色），结果对所有人公开 · out: REQUIREMENT/content/divination-effects.yaml#迷失：每个目标和全图随机一个可通行块换位（可能是另一名角色），结果对所有人公开
+      - [ ] W: DIV-EFFECT 请神：从地图上现存的、当前档位及以下的神仙里随机取一位，附身到每个目标身上；已经带着神仙的目标跳过 · src: migrating/REQUIREMENT/divination-effects.yaml#请神：从地图上现存的、当前档位及以下的神仙里随机取一位，附身到每个目标身上；已经带着神仙的目标跳过 · out: REQUIREMENT/content/divination-effects.yaml#请神：从地图上现存的、当前档位及以下的神仙里随机取一位，附身到每个目标身上；已经带着神仙的目标跳过
+      - [ ] W: DIV-EFFECT 夺神：把每个目标身上的神仙转移到你身上；你原本的神仙被顶掉，多个目标都有神仙时只取档位最高的一位（同档随机），其余留在原处 · src: migrating/REQUIREMENT/divination-effects.yaml#夺神：把每个目标身上的神仙转移到你身上；你原本的神仙被顶掉，多个目标都有神仙时只取档位最高的一位（同档随机），其余留在原处 · out: REQUIREMENT/content/divination-effects.yaml#夺神：把每个目标身上的神仙转移到你身上；你原本的神仙被顶掉，多个目标都有神仙时只取档位最高的一位（同档随机），其余留在原处
+      - [ ] W: DIV-EFFECT 交换手牌：你和目标交换全部手牌；多个目标时只和手牌最多的那一个换 · src: migrating/REQUIREMENT/divination-effects.yaml#交换手牌：你和目标交换全部手牌；多个目标时只和手牌最多的那一个换 · out: REQUIREMENT/content/divination-effects.yaml#交换手牌：你和目标交换全部手牌；多个目标时只和手牌最多的那一个换
+      - [ ] W: DIV-EFFECT 牵引：每个目标和你所在格的一个随机可通行四邻换位；没有可通行四邻就不动 · src: migrating/REQUIREMENT/divination-effects.yaml#牵引：每个目标和你所在格的一个随机可通行四邻换位；没有可通行四邻就不动 · out: REQUIREMENT/content/divination-effects.yaml#牵引：每个目标和你所在格的一个随机可通行四邻换位；没有可通行四邻就不动
+      - [ ] W: DIV-EFFECT 萧条：每个目标的所有建筑停业 2 天 · src: migrating/REQUIREMENT/divination-effects.yaml#萧条：每个目标的所有建筑停业 2 天 · out: REQUIREMENT/content/divination-effects.yaml#萧条：每个目标的所有建筑停业 2 天
+      - [ ] W: DIV-EFFECT 窥牌：查看所有目标的全部手牌 · src: migrating/REQUIREMENT/divination-effects.yaml#窥牌：查看所有目标的全部手牌 · out: REQUIREMENT/content/divination-effects.yaml#窥牌：查看所有目标的全部手牌
+      - [ ] W: DIV-EFFECT 拆除一栋：每个目标的一栋建筑整体拆掉，拆哪一栋你选 · src: migrating/REQUIREMENT/divination-effects.yaml#拆除一栋：每个目标的一栋建筑整体拆掉，拆哪一栋你选 · out: REQUIREMENT/content/divination-effects.yaml#拆除一栋：每个目标的一栋建筑整体拆掉，拆哪一栋你选
+      - [ ] W: DIV-EFFECT 夺地：每个目标的一栋建筑归你，拿哪一栋你选 · src: migrating/REQUIREMENT/divination-effects.yaml#夺地：每个目标的一栋建筑归你，拿哪一栋你选 · out: REQUIREMENT/content/divination-effects.yaml#夺地：每个目标的一栋建筑归你，拿哪一栋你选
+      - [ ] W: DIV-EFFECT 交换建筑：你和目标各出一栋建筑互换归属；多个目标时只和建筑估值最高的那一个换 · src: migrating/REQUIREMENT/divination-effects.yaml#交换建筑：你和目标各出一栋建筑互换归属；多个目标时只和建筑估值最高的那一个换 · out: REQUIREMENT/content/divination-effects.yaml#交换建筑：你和目标各出一栋建筑互换归属；多个目标时只和建筑估值最高的那一个换
+      - [ ] W: DIV-EFFECT 沉降：每个目标的所有建筑各降 1 层 · src: migrating/REQUIREMENT/divination-effects.yaml#沉降：每个目标的所有建筑各降 1 层 · out: REQUIREMENT/content/divination-effects.yaml#沉降：每个目标的所有建筑各降 1 层
+      - [ ] W: DIV-EFFECT 休市：全场所有建筑停业 2 天，包括你自己的 · src: migrating/REQUIREMENT/divination-effects.yaml#休市：全场所有建筑停业 2 天，包括你自己的 · out: REQUIREMENT/content/divination-effects.yaml#休市：全场所有建筑停业 2 天，包括你自己的
+      - [ ] W: DIV-EFFECT 纳贡：每个目标支付你其一半现金 · src: migrating/REQUIREMENT/divination-effects.yaml#纳贡：每个目标支付你其一半现金 · out: REQUIREMENT/content/divination-effects.yaml#纳贡：每个目标支付你其一半现金
+      - [ ] W: DIV-EFFECT 抄家：每个目标的全部存款清零，钱进银行 · src: migrating/REQUIREMENT/divination-effects.yaml#抄家：每个目标的全部存款清零，钱进银行 · out: REQUIREMENT/content/divination-effects.yaml#抄家：每个目标的全部存款清零，钱进银行
+      - [ ] W: DIV-EFFECT 大瘟疫：所有角色住院 10 天，包括你自己 · src: migrating/REQUIREMENT/divination-effects.yaml#大瘟疫：所有角色住院 10 天，包括你自己 · out: REQUIREMENT/content/divination-effects.yaml#大瘟疫：所有角色住院 10 天，包括你自己
+      - [ ] W: DIV-EFFECT 净世：移除所有角色身上的神仙；全图路面块变回空路（设施不在此列），可通行格不变 · src: migrating/REQUIREMENT/divination-effects.yaml#净世：移除所有角色身上的神仙；全图路面块变回空路（设施不在此列），可通行格不变 · out: REQUIREMENT/content/divination-effects.yaml#净世：移除所有角色身上的神仙；全图路面块变回空路（设施不在此列），可通行格不变
+      - [ ] W: DIV-EFFECT 换命：全场所有角色所在的格子打乱重排，每个角色块随机落到其中一个角色格里，包括你自己 · src: migrating/REQUIREMENT/divination-effects.yaml#换命：全场所有角色所在的格子打乱重排，每个角色块随机落到其中一个角色格里，包括你自己 · out: REQUIREMENT/content/divination-effects.yaml#换命：全场所有角色所在的格子打乱重排，每个角色块随机落到其中一个角色格里，包括你自己
+      - [ ] W: DIV-COND 现金最多 · src: migrating/REQUIREMENT/divination-conditions.yaml#现金最多 · out: REQUIREMENT/content/divination-conditions.yaml#现金最多
+      - [ ] W: DIV-COND 现金最少 · src: migrating/REQUIREMENT/divination-conditions.yaml#现金最少 · out: REQUIREMENT/content/divination-conditions.yaml#现金最少
+      - [ ] W: DIV-COND 建筑最多 · src: migrating/REQUIREMENT/divination-conditions.yaml#建筑最多 · out: REQUIREMENT/content/divination-conditions.yaml#建筑最多
+      - [ ] W: DIV-COND 建筑最少 · src: migrating/REQUIREMENT/divination-conditions.yaml#建筑最少 · out: REQUIREMENT/content/divination-conditions.yaml#建筑最少
+      - [ ] W: DIV-COND 男性 · src: migrating/REQUIREMENT/divination-conditions.yaml#男性 · out: REQUIREMENT/content/divination-conditions.yaml#男性
+      - [ ] W: DIV-COND 女性 · src: migrating/REQUIREMENT/divination-conditions.yaml#女性 · out: REQUIREMENT/content/divination-conditions.yaml#女性
+      - [ ] W: DIV-COND 你下家 · src: migrating/REQUIREMENT/divination-conditions.yaml#你下家 · out: REQUIREMENT/content/divination-conditions.yaml#你下家
+      - [ ] W: DIV-COND 有载具 · src: migrating/REQUIREMENT/divination-conditions.yaml#有载具 · out: REQUIREMENT/content/divination-conditions.yaml#有载具
+      - [ ] W: DIV-COND 步行 · src: migrating/REQUIREMENT/divination-conditions.yaml#步行 · out: REQUIREMENT/content/divination-conditions.yaml#步行
+      - [ ] W: DIV-COND 无地产 · src: migrating/REQUIREMENT/divination-conditions.yaml#无地产 · out: REQUIREMENT/content/divination-conditions.yaml#无地产
+      - [ ] W: DIV-COND 和你同一行或同一列 · src: migrating/REQUIREMENT/divination-conditions.yaml#和你同一行或同一列 · out: REQUIREMENT/content/divination-conditions.yaml#和你同一行或同一列
+      - [ ] W: DIV-COND 今天还没行动的角色 · src: migrating/REQUIREMENT/divination-conditions.yaml#今天还没行动的角色 · out: REQUIREMENT/content/divination-conditions.yaml#今天还没行动的角色
+      - [ ] W: DIV-COND 有入狱状态 · src: migrating/REQUIREMENT/divination-conditions.yaml#有入狱状态 · out: REQUIREMENT/content/divination-conditions.yaml#有入狱状态
+      - [ ] W: DIV-COND 有住院状态 · src: migrating/REQUIREMENT/divination-conditions.yaml#有住院状态 · out: REQUIREMENT/content/divination-conditions.yaml#有住院状态
+      - [ ] W: DIV-COND 身上有神仙 · src: migrating/REQUIREMENT/divination-conditions.yaml#身上有神仙 · out: REQUIREMENT/content/divination-conditions.yaml#身上有神仙
+      - [ ] W: DIV-COND 身上没有神仙 · src: migrating/REQUIREMENT/divination-conditions.yaml#身上没有神仙 · out: REQUIREMENT/content/divination-conditions.yaml#身上没有神仙
+      - [ ] W: DIV-COND 四邻有有主的建筑 · src: migrating/REQUIREMENT/divination-conditions.yaml#四邻有有主的建筑 · out: REQUIREMENT/content/divination-conditions.yaml#四邻有有主的建筑
+      - [ ] W: DIV-COND 四邻没有有主的建筑 · src: migrating/REQUIREMENT/divination-conditions.yaml#四邻没有有主的建筑 · out: REQUIREMENT/content/divination-conditions.yaml#四邻没有有主的建筑
+      - [ ] W: DIV-COND 手牌最多 · src: migrating/REQUIREMENT/divination-conditions.yaml#手牌最多 · out: REQUIREMENT/content/divination-conditions.yaml#手牌最多
+      - [ ] W: DIV-COND 手牌最少 · src: migrating/REQUIREMENT/divination-conditions.yaml#手牌最少 · out: REQUIREMENT/content/divination-conditions.yaml#手牌最少
+      - [ ] W: DIV-COND 存款最多 · src: migrating/REQUIREMENT/divination-conditions.yaml#存款最多 · out: REQUIREMENT/content/divination-conditions.yaml#存款最多
+      - [ ] W: DIV-COND 存款最少 · src: migrating/REQUIREMENT/divination-conditions.yaml#存款最少 · out: REQUIREMENT/content/divination-conditions.yaml#存款最少
+      - [ ] W: DIV-COND 现金比存款多 · src: migrating/REQUIREMENT/divination-conditions.yaml#现金比存款多 · out: REQUIREMENT/content/divination-conditions.yaml#现金比存款多
+      - [ ] W: DIV-COND 存款比现金多 · src: migrating/REQUIREMENT/divination-conditions.yaml#存款比现金多 · out: REQUIREMENT/content/divination-conditions.yaml#存款比现金多
+      - [ ] W: DIV-COND 离你最近 · src: migrating/REQUIREMENT/divination-conditions.yaml#离你最近 · out: REQUIREMENT/content/divination-conditions.yaml#离你最近
+      - [ ] W: DIV-COND 离你最远 · src: migrating/REQUIREMENT/divination-conditions.yaml#离你最远 · out: REQUIREMENT/content/divination-conditions.yaml#离你最远
+      - [ ] W: DIV-COND 今天掷出最大点数 · src: migrating/REQUIREMENT/divination-conditions.yaml#今天掷出最大点数 · out: REQUIREMENT/content/divination-conditions.yaml#今天掷出最大点数
+      - [ ] W: DIV-COND 今天掷出最小点数 · src: migrating/REQUIREMENT/divination-conditions.yaml#今天掷出最小点数 · out: REQUIREMENT/content/divination-conditions.yaml#今天掷出最小点数
+      - [ ] W: DIV-COND 总资产最多 · src: migrating/REQUIREMENT/divination-conditions.yaml#总资产最多 · out: REQUIREMENT/content/divination-conditions.yaml#总资产最多
+    - [ ] **Gods/Status/Vehicles Domain Manager（K12/K13/K14）** — 不设计 · dep: W2+W3 · ∥: Events/Divination
+      - [ ] W: GOD 财神 · src: migrating/REQUIREMENT/gods.yaml#财神 · out: REQUIREMENT/content/gods.yaml#财神
+      - [ ] W: GOD 穷神 · src: migrating/REQUIREMENT/gods.yaml#穷神 · out: REQUIREMENT/content/gods.yaml#穷神
+      - [ ] W: GOD 福神 · src: migrating/REQUIREMENT/gods.yaml#福神 · out: REQUIREMENT/content/gods.yaml#福神
+      - [ ] W: GOD 衰神 · src: migrating/REQUIREMENT/gods.yaml#衰神 · out: REQUIREMENT/content/gods.yaml#衰神
+      - [ ] W: GOD 灶神 · src: migrating/REQUIREMENT/gods.yaml#灶神 · out: REQUIREMENT/content/gods.yaml#灶神
+      - [ ] W: GOD 天使 · src: migrating/REQUIREMENT/gods.yaml#天使 · out: REQUIREMENT/content/gods.yaml#天使
+      - [ ] W: GOD 恶魔 · src: migrating/REQUIREMENT/gods.yaml#恶魔 · out: REQUIREMENT/content/gods.yaml#恶魔
+      - [ ] W: GOD 土地公 · src: migrating/REQUIREMENT/gods.yaml#土地公 · out: REQUIREMENT/content/gods.yaml#土地公
+      - [ ] W: GOD 门神 · src: migrating/REQUIREMENT/gods.yaml#门神 · out: REQUIREMENT/content/gods.yaml#门神
+      - [ ] W: GOD 喜神 · src: migrating/REQUIREMENT/gods.yaml#喜神 · out: REQUIREMENT/content/gods.yaml#喜神
+      - [ ] W: GOD 雨神 · src: migrating/REQUIREMENT/gods.yaml#雨神 · out: REQUIREMENT/content/gods.yaml#雨神
+      - [ ] W: GOD 雷神 · src: migrating/REQUIREMENT/gods.yaml#雷神 · out: REQUIREMENT/content/gods.yaml#雷神
+      - [ ] W: GOD 沙神 · src: migrating/REQUIREMENT/gods.yaml#沙神 · out: REQUIREMENT/content/gods.yaml#沙神
+      - [ ] W: GOD 武神 · src: migrating/REQUIREMENT/gods.yaml#武神 · out: REQUIREMENT/content/gods.yaml#武神
+      - [ ] W: GOD 风神 · src: migrating/REQUIREMENT/gods.yaml#风神 · out: REQUIREMENT/content/gods.yaml#风神
+      - [ ] W: GOD 火神 · src: migrating/REQUIREMENT/gods.yaml#火神 · out: REQUIREMENT/content/gods.yaml#火神
+      - [ ] W: GOD 山神 · src: migrating/REQUIREMENT/gods.yaml#山神 · out: REQUIREMENT/content/gods.yaml#山神
+      - [ ] W: GOD 海神 · src: migrating/REQUIREMENT/gods.yaml#海神 · out: REQUIREMENT/content/gods.yaml#海神
+      - [ ] W: GOD 雪神 · src: migrating/REQUIREMENT/gods.yaml#雪神 · out: REQUIREMENT/content/gods.yaml#雪神
+      - [ ] W: GOD 凶神 · src: migrating/REQUIREMENT/gods.yaml#凶神 · out: REQUIREMENT/content/gods.yaml#凶神
+      - [ ] W: GOD 日神 · src: migrating/REQUIREMENT/gods.yaml#日神 · out: REQUIREMENT/content/gods.yaml#日神
+      - [ ] W: GOD 时神 · src: migrating/REQUIREMENT/gods.yaml#时神 · out: REQUIREMENT/content/gods.yaml#时神
+      - [ ] W: GOD 星神 · src: migrating/REQUIREMENT/gods.yaml#星神 · out: REQUIREMENT/content/gods.yaml#星神
+      - [ ] W: GOD 糊涂神 · src: migrating/REQUIREMENT/gods.yaml#糊涂神 · out: REQUIREMENT/content/gods.yaml#糊涂神
+      - [ ] W: GOD 梦神 · src: migrating/REQUIREMENT/gods.yaml#梦神 · out: REQUIREMENT/content/gods.yaml#梦神
+      - [ ] W: STATUS 神仙 · src: migrating/REQUIREMENT/status.yaml#神仙 · out: REQUIREMENT/content/status.yaml#神仙
+      - [ ] W: STATUS 定时炸弹 · src: migrating/REQUIREMENT/status.yaml#定时炸弹 · out: REQUIREMENT/content/status.yaml#定时炸弹
+      - [ ] W: STATUS 时间债 · src: migrating/REQUIREMENT/status.yaml#时间债 · out: REQUIREMENT/content/status.yaml#时间债
+      - [ ] W: STATUS 诅咒 · src: migrating/REQUIREMENT/status.yaml#诅咒 · out: REQUIREMENT/content/status.yaml#诅咒
+      - [ ] W: STATUS 护身符 · src: migrating/REQUIREMENT/status.yaml#护身符 · out: REQUIREMENT/content/status.yaml#护身符
+      - [ ] W: STATUS 乌龟 · src: migrating/REQUIREMENT/status.yaml#乌龟 · out: REQUIREMENT/content/status.yaml#乌龟
+      - [ ] W: STATUS 梦游 · src: migrating/REQUIREMENT/status.yaml#梦游 · out: REQUIREMENT/content/status.yaml#梦游
+      - [ ] W: STATUS 停留 · src: migrating/REQUIREMENT/status.yaml#停留 · out: REQUIREMENT/content/status.yaml#停留
+      - [ ] W: STATUS 醉酒 · src: migrating/REQUIREMENT/status.yaml#醉酒 · out: REQUIREMENT/content/status.yaml#醉酒
+      - [ ] W: STATUS 沉默 · src: migrating/REQUIREMENT/status.yaml#沉默 · out: REQUIREMENT/content/status.yaml#沉默
+      - [ ] W: STATUS 混乱 · src: migrating/REQUIREMENT/status.yaml#混乱 · out: REQUIREMENT/content/status.yaml#混乱
+      - [ ] W: STATUS 狂热 · src: migrating/REQUIREMENT/status.yaml#狂热 · out: REQUIREMENT/content/status.yaml#狂热
+      - [ ] W: STATUS 隐身 · src: migrating/REQUIREMENT/status.yaml#隐身 · out: REQUIREMENT/content/status.yaml#隐身
+      - [ ] W: STATUS 住院 · src: migrating/REQUIREMENT/status.yaml#住院 · out: REQUIREMENT/content/status.yaml#住院
+      - [ ] W: STATUS 入狱 · src: migrating/REQUIREMENT/status.yaml#入狱 · out: REQUIREMENT/content/status.yaml#入狱
+      - [ ] W: STATUS 受伤 · src: migrating/REQUIREMENT/status.yaml#受伤 · out: REQUIREMENT/content/status.yaml#受伤
+      - [ ] W: STATUS 残疾 · src: migrating/REQUIREMENT/status.yaml#残疾 · out: REQUIREMENT/content/status.yaml#残疾
+      - [ ] W: STATUS 中毒 · src: migrating/REQUIREMENT/status.yaml#中毒 · out: REQUIREMENT/content/status.yaml#中毒
+      - [ ] W: STATUS 虚弱 · src: migrating/REQUIREMENT/status.yaml#虚弱 · out: REQUIREMENT/content/status.yaml#虚弱
+      - [ ] W: VEHICLE 步行 · src: migrating/REQUIREMENT/vehicles.yaml#步行 · out: REQUIREMENT/content/vehicles.yaml#步行
+      - [ ] W: VEHICLE 机车 · src: migrating/REQUIREMENT/vehicles.yaml#机车 · out: REQUIREMENT/content/vehicles.yaml#机车
+      - [ ] W: VEHICLE 汽车 · src: migrating/REQUIREMENT/vehicles.yaml#汽车 · out: REQUIREMENT/content/vehicles.yaml#汽车
+      - [ ] W: VEHICLE 碰碰车 · src: migrating/REQUIREMENT/vehicles.yaml#碰碰车 · out: REQUIREMENT/content/vehicles.yaml#碰碰车
+      - [ ] W: VEHICLE 挖掘车 · src: migrating/REQUIREMENT/vehicles.yaml#挖掘车 · out: REQUIREMENT/content/vehicles.yaml#挖掘车
+  - [ ] **W5 体验/模式阶段** — Phase Manager（不设计） · dep: W1 + W2–W4 skeleton · serial: Boot→Shell→Setup · ∥: Modes/Narrative/Runtime/Postgame/Meta/UGC/Persistence/Packaging
+    - [ ] **Boot Domain Manager（A1–A6）** — 不设计
+      - [ ] W: A1 URL/首帧 · src: migrating/CHECKLIST.md#A1 · out: PRODUCT.md#A1
+      - [ ] W: A2 资源加载 · src: migrating/CHECKLIST.md#A2 · out: PRODUCT.md#A2
+      - [ ] W: A3 音频解锁 · src: migrating/CHECKLIST.md#A3 · out: PRODUCT.md#A3
+      - [ ] W: A4 首启/存档检测 · src: migrating/CHECKLIST.md#A4 · out: PRODUCT.md#A4
+      - [ ] W: A5 错误/不支持浏览器 · src: migrating/CHECKLIST.md#A5 · out: PRODUCT.md#A5
+      - [ ] W: A6 标题/Logo/fan 声明 · src: migrating/CHECKLIST.md#A6 · out: PRODUCT.md#A6
+    - [ ] **Shell Domain Manager（B1–B9）** — 不设计 · dep: Boot
+      - [ ] W: B1 标题画面 · src: migrating/CHECKLIST.md#B1 · out: PRODUCT.md#B1
+      - [ ] W: B2 主菜单 · src: migrating/CHECKLIST.md#B2 · out: PRODUCT.md#B2
+      - [ ] W: B3 玩家/座位入口 · src: migrating/CHECKLIST.md#B3 · out: PRODUCT.md#B3
+      - [ ] W: B4 设置 · src: migrating/CHECKLIST.md#B4 · out: PRODUCT.md#B4
+      - [ ] W: B5 帮助/规则/词汇/Codex · src: migrating/CHECKLIST.md#B5 · out: PRODUCT.md#B5
+      - [ ] W: B6 制作名单/许可/fan 声明 · src: migrating/CHECKLIST.md#B6 · out: PRODUCT.md#B6
+      - [ ] W: B7 退出/返回/保存确认 · src: migrating/CHECKLIST.md#B7 · out: PRODUCT.md#B7
+      - [ ] W: B8 语言/本地化 · src: migrating/CHECKLIST.md#B8 · out: PRODUCT.md#B8
+      - [ ] W: B9 首次启动引导 · src: migrating/CHECKLIST.md#B9 · out: PRODUCT.md#B9
+    - [ ] **Setup Domain Manager（C1–C10）** — 不设计 · dep: Shell
+      - [ ] W: C1 模式选择 · src: migrating/CHECKLIST.md#C1 · out: PRODUCT.md#C1
+      - [ ] W: C2 人数/队伍/座位 · src: migrating/CHECKLIST.md#C2 · out: PRODUCT.md#C2
+      - [ ] W: C3 AI 配置 · src: migrating/CHECKLIST.md#C3 · out: PRODUCT.md#C3
+      - [ ] W: C4 角色选择 · src: migrating/CHECKLIST.md#C4 · out: PRODUCT.md#C4
+      - [ ] W: C5 地图选择 · src: migrating/CHECKLIST.md#C5 · out: PRODUCT.md#C5
+      - [ ] W: C6 档位/难度/规则 · src: migrating/CHECKLIST.md#C6 · out: PRODUCT.md#C6
+      - [ ] W: C7 种子 · src: migrating/CHECKLIST.md#C7 · out: PRODUCT.md#C7
+      - [ ] W: C8 房规 · src: migrating/CHECKLIST.md#C8 · out: PRODUCT.md#C8
+      - [ ] W: C9 开始/返回/摘要 · src: migrating/CHECKLIST.md#C9 · out: PRODUCT.md#C9
+      - [ ] W: C10 继续/读档 · src: migrating/CHECKLIST.md#C10 · out: PRODUCT.md#C10
+    - [ ] **Modes Domain Manager（D1–D13）** — 不设计 · ∥: Narrative/Runtime/Postgame/Meta/UGC/Persistence/Packaging
+      - [ ] W: D1 本地热座 · src: migrating/CHECKLIST.md#D1 · out: PRODUCT.md#D1
+      - [ ] W: D2 单人对 AI · src: migrating/CHECKLIST.md#D2 · out: PRODUCT.md#D2
+      - [ ] W: D3 战役/剧情 · src: migrating/CHECKLIST.md#D3 · out: PRODUCT.md#D3
+      - [ ] W: D4 挑战/剧本 · src: migrating/CHECKLIST.md#D4 · out: PRODUCT.md#D4
+      - [ ] W: D5 每日挑战 · src: migrating/CHECKLIST.md#D5 · out: PRODUCT.md#D5
+      - [ ] W: D6 种子局 · src: migrating/CHECKLIST.md#D6 · out: PRODUCT.md#D6
+      - [ ] W: D7 练习/教学 · src: migrating/CHECKLIST.md#D7 · out: PRODUCT.md#D7
+      - [ ] W: D8 沙盒/自由局 · src: migrating/CHECKLIST.md#D8 · out: PRODUCT.md#D8
+      - [ ] W: D9 长局/无尽 · src: migrating/CHECKLIST.md#D9 · out: PRODUCT.md#D9
+      - [ ] W: D10 房规模式入口 · src: migrating/CHECKLIST.md#D10 · out: PRODUCT.md#D10
+      - [ ] W: D11 观战/回放 · src: migrating/CHECKLIST.md#D11 · out: PRODUCT.md#D11
+      - [ ] W: D12 本地合作/团队 · src: migrating/CHECKLIST.md#D12 · out: PRODUCT.md#D12
+      - [ ] W: D13 本地加入/离开 · src: migrating/CHECKLIST.md#D13 · out: PRODUCT.md#D13
+    - [ ] **Narrative Domain Manager（E1–E10）** — 不设计 · ∥: Modes/Runtime/Postgame/Meta/UGC/Persistence/Packaging
+      - [ ] W: E1 Prologue/开场视频 · src: migrating/CHECKLIST.md#E1 · out: PRODUCT.md#E1
+      - [ ] W: E2 标题演出/Attract mode · src: migrating/CHECKLIST.md#E2 · out: PRODUCT.md#E2
+      - [ ] W: E3 角色介绍 · src: migrating/CHECKLIST.md#E3 · out: PRODUCT.md#E3
+      - [ ] W: E4 地图开场 · src: migrating/CHECKLIST.md#E4 · out: PRODUCT.md#E4
+      - [ ] W: E5 教学/教练标记 · src: migrating/CHECKLIST.md#E5 · out: PRODUCT.md#E5
+      - [ ] W: E6 对话/过场 · src: migrating/CHECKLIST.md#E6 · out: PRODUCT.md#E6
+      - [ ] W: E7 加载提示/Lore · src: migrating/CHECKLIST.md#E7 · out: PRODUCT.md#E7
+      - [ ] W: E8 跳过/回看/字幕 · src: migrating/CHECKLIST.md#E8 · out: PRODUCT.md#E8
+      - [ ] W: E9 战役 briefing/目标 · src: migrating/CHECKLIST.md#E9 · out: PRODUCT.md#E9
+      - [ ] W: E10 结局/Epilogue · src: migrating/CHECKLIST.md#E10 · out: PRODUCT.md#E10
+    - [ ] **Runtime Domain Manager（F1–F20）** — 不设计 · dep: Setup · ∥: Modes/Narrative/Postgame/Meta/UGC/Persistence/Packaging
+      - [ ] W: F1 棋盘/UI · src: migrating/CHECKLIST.md#F1 · out: PRODUCT.md#F1
+      - [ ] W: F2 回合/阶段 · src: migrating/CHECKLIST.md#F2 · out: PRODUCT.md#F2
+      - [ ] W: F3 骰子/移动/方向 · src: migrating/CHECKLIST.md#F3 · out: PRODUCT.md#F3
+      - [ ] W: F4 买地/建造/升级/合成 · src: migrating/CHECKLIST.md#F4 · out: PRODUCT.md#F4
+      - [ ] W: F5 卡/手牌/响应/合成 · src: migrating/CHECKLIST.md#F5 · out: PRODUCT.md#F5
+      - [ ] W: F6 状态/神仙/NPC · src: migrating/CHECKLIST.md#F6 · out: PRODUCT.md#F6
+      - [ ] W: F7 银行/股票/乐透/物价 · src: migrating/CHECKLIST.md#F7 · out: PRODUCT.md#F7
+      - [ ] W: F8 地图机制 · src: migrating/CHECKLIST.md#F8 · out: PRODUCT.md#F8
+      - [ ] W: F9 AI 回合 · src: migrating/CHECKLIST.md#F9 · out: PRODUCT.md#F9
+      - [ ] W: F10 暂停/菜单/恢复 · src: migrating/CHECKLIST.md#F10 · out: PRODUCT.md#F10
+      - [ ] W: F11 局内存档/读档/检查点 · src: migrating/CHECKLIST.md#F11 · out: PRODUCT.md#F11
+      - [ ] W: F12 局内设置/无障碍 · src: migrating/CHECKLIST.md#F12 · out: PRODUCT.md#F12
+      - [ ] W: F13 错误恢复 · src: migrating/CHECKLIST.md#F13 · out: PRODUCT.md#F13
+      - [ ] W: F14 热座交接/隐私 · src: migrating/CHECKLIST.md#F14 · out: PRODUCT.md#F14
+      - [ ] W: F15 观战 · src: migrating/CHECKLIST.md#F15 · out: PRODUCT.md#F15
+      - [ ] W: F16 回放/复盘 · src: migrating/CHECKLIST.md#F16 · out: PRODUCT.md#F16
+      - [ ] W: F17 历史/日志 · src: migrating/CHECKLIST.md#F17 · out: PRODUCT.md#F17
+      - [ ] W: F18 提示/图鉴链接 · src: migrating/CHECKLIST.md#F18 · out: PRODUCT.md#F18
+      - [ ] W: F19 回合节奏/计时 · src: migrating/CHECKLIST.md#F19 · out: PRODUCT.md#F19
+      - [ ] W: F20 速度/自动播放/跳过 · src: migrating/CHECKLIST.md#F20 · out: PRODUCT.md#F20
+    - [ ] **Postgame Domain Manager（G1–G10）** — 不设计 · dep: Runtime · ∥: Modes/Narrative/Meta/UGC/Persistence/Packaging
+      - [ ] W: G1 结果/赢家 · src: migrating/CHECKLIST.md#G1 · out: PRODUCT.md#G1
+      - [ ] W: G2 统计/复盘 · src: migrating/CHECKLIST.md#G2 · out: PRODUCT.md#G2
+      - [ ] W: G3 奖励/解锁 · src: migrating/CHECKLIST.md#G3 · out: PRODUCT.md#G3
+      - [ ] W: G4 成就 · src: migrating/CHECKLIST.md#G4 · out: PRODUCT.md#G4
+      - [ ] W: G5 画廊/图鉴解锁 · src: migrating/CHECKLIST.md#G5 · out: PRODUCT.md#G5
+      - [ ] W: G6 再来一局 · src: migrating/CHECKLIST.md#G6 · out: PRODUCT.md#G6
+      - [ ] W: G7 制作名单 · src: migrating/CHECKLIST.md#G7 · out: PRODUCT.md#G7
+      - [ ] W: G8 结局/Epilogue · src: migrating/CHECKLIST.md#G8 · out: PRODUCT.md#G8
+      - [ ] W: G9 分享/导出 · src: migrating/CHECKLIST.md#G9 · out: PRODUCT.md#G9
+      - [ ] W: G10 继续战役 · src: migrating/CHECKLIST.md#G10 · out: PRODUCT.md#G10
+    - [ ] **Meta Domain Manager（H1–H14）** — 不设计 · ∥: Modes/Narrative/Postgame/UGC/Persistence/Packaging
+      - [ ] W: H1 成就 · src: migrating/CHECKLIST.md#H1 · out: PRODUCT.md#H1
+      - [ ] W: H2 解锁树 · src: migrating/CHECKLIST.md#H2 · out: PRODUCT.md#H2
+      - [ ] W: H3 收藏 · src: migrating/CHECKLIST.md#H3 · out: PRODUCT.md#H3
+      - [ ] W: H4 画廊 · src: migrating/CHECKLIST.md#H4 · out: PRODUCT.md#H4
+      - [ ] W: H5 Codex/图鉴 · src: migrating/CHECKLIST.md#H5 · out: PRODUCT.md#H5
+      - [ ] W: H6 档案/统计 · src: migrating/CHECKLIST.md#H6 · out: PRODUCT.md#H6
+      - [ ] W: H7 战役进度 · src: migrating/CHECKLIST.md#H7 · out: PRODUCT.md#H7
+      - [ ] W: H8 每日/种子历史 · src: migrating/CHECKLIST.md#H8 · out: PRODUCT.md#H8
+      - [ ] W: H9 挑战列表 · src: migrating/CHECKLIST.md#H9 · out: PRODUCT.md#H9
+      - [ ] W: H10 本地排行榜/记录 · src: migrating/CHECKLIST.md#H10 · out: PRODUCT.md#H10
+      - [ ] W: H11 回放库 · src: migrating/CHECKLIST.md#H11 · out: PRODUCT.md#H11
+      - [ ] W: H12 New Game+ · src: migrating/CHECKLIST.md#H12 · out: PRODUCT.md#H12
+      - [ ] W: H13 存档槽 · src: migrating/CHECKLIST.md#H13 · out: PRODUCT.md#H13
+      - [ ] W: H14 设置/档案持久化 · src: migrating/CHECKLIST.md#H14 · out: PRODUCT.md#H14
+    - [ ] **UGC Domain Manager（I1–I10）** — 不设计 · ∥: Modes/Narrative/Postgame/Meta/Persistence/Packaging
+      - [ ] W: I1 地图编辑器 · src: migrating/CHECKLIST.md#I1 · out: PRODUCT.md#I1
+      - [ ] W: I2 剧本/规则编辑器 · src: migrating/CHECKLIST.md#I2 · out: PRODUCT.md#I2
+      - [ ] W: I3 AI 脚本 · src: migrating/CHECKLIST.md#I3 · out: PRODUCT.md#I3
+      - [ ] W: I4 本地 mod 导入/导出 · src: migrating/CHECKLIST.md#I4 · out: PRODUCT.md#I4
+      - [ ] W: I5 自定义内容 · src: migrating/CHECKLIST.md#I5 · out: PRODUCT.md#I5
+      - [ ] W: I6 分享码 · src: migrating/CHECKLIST.md#I6 · out: PRODUCT.md#I6
+      - [ ] W: I7 验证/错误处理 · src: migrating/CHECKLIST.md#I7 · out: PRODUCT.md#I7
+      - [ ] W: I8 编辑器教学 · src: migrating/CHECKLIST.md#I8 · out: PRODUCT.md#I8
+      - [ ] W: I9 内容浏览器 · src: migrating/CHECKLIST.md#I9 · out: PRODUCT.md#I9
+      - [ ] W: I10 本地 mod 加载 · src: migrating/CHECKLIST.md#I10 · out: PRODUCT.md#I10
+    - [ ] **Persistence Domain Manager（J1–J13）** — 不设计 · ∥: Modes/Narrative/Postgame/Meta/UGC/Packaging
+      - [ ] W: J1 存档/自动存档/多槽 · src: migrating/CHECKLIST.md#J1 · out: PRODUCT.md#J1
+      - [ ] W: J2 继续/刷新/关闭 · src: migrating/CHECKLIST.md#J2 · out: PRODUCT.md#J2
+      - [ ] W: J3 设置持久化 · src: migrating/CHECKLIST.md#J3 · out: PRODUCT.md#J3
+      - [ ] W: J4 输入 · src: migrating/CHECKLIST.md#J4 · out: PRODUCT.md#J4
+      - [ ] W: J5 音频系统 · src: migrating/CHECKLIST.md#J5 · out: PRODUCT.md#J5
+      - [ ] W: J6 无障碍 · src: migrating/CHECKLIST.md#J6 · out: PRODUCT.md#J6
+      - [ ] W: J7 性能 · src: migrating/CHECKLIST.md#J7 · out: PRODUCT.md#J7
+      - [ ] W: J8 浏览器生命周期 · src: migrating/CHECKLIST.md#J8 · out: PRODUCT.md#J8
+      - [ ] W: J9 多标签/存储冲突 · src: migrating/CHECKLIST.md#J9 · out: PRODUCT.md#J9
+      - [ ] W: J10 存储配额/损坏/导入导出 · src: migrating/CHECKLIST.md#J10 · out: PRODUCT.md#J10
+      - [ ] W: J11 兼容性 · src: migrating/CHECKLIST.md#J11 · out: PRODUCT.md#J11
+      - [ ] W: J12 本地诊断 · src: migrating/CHECKLIST.md#J12 · out: PRODUCT.md#J12
+      - [ ] W: J13 隐私/安全 · src: migrating/CHECKLIST.md#J13 · out: PRODUCT.md#J13
+    - [ ] **Content supplements Domain Manager（K18–K24）** — 不设计
+      - [ ] W: K18 UI 内容 · src: migrating/CHECKLIST.md#K18 · out: PRODUCT.md#K18
+      - [ ] W: K19 音频内容 · src: migrating/CHECKLIST.md#K19 · out: PRODUCT.md#K19
+      - [ ] W: K20 叙事内容 · src: migrating/CHECKLIST.md#K20 · out: PRODUCT.md#K20
+      - [ ] W: K21 教学/帮助内容 · src: migrating/CHECKLIST.md#K21 · out: PRODUCT.md#K21
+      - [ ] W: K22 成就/解锁/挑战内容 · src: migrating/CHECKLIST.md#K22 · out: PRODUCT.md#K22
+      - [ ] W: K23 编辑器/Mod 内容 · src: migrating/CHECKLIST.md#K23 · out: PRODUCT.md#K23
+      - [ ] W: K24 覆盖审计 · src: migrating/CHECKLIST.md#K24 · out: PRODUCT.md#K24
+    - [ ] **Packaging Domain Manager（L1–L7）** — 不设计 · dep: Runtime/Meta
+      - [ ] W: L1 单文件/静态构建 · src: migrating/CHECKLIST.md#L1 · out: PRODUCT.md#L1
+      - [ ] W: L2 GitHub · src: migrating/CHECKLIST.md#L2 · out: PRODUCT.md#L2
+      - [ ] W: L3 Bilibili 视频 · src: migrating/CHECKLIST.md#L3 · out: PRODUCT.md#L3
+      - [ ] W: L4 Bilibili 静态站 · src: migrating/CHECKLIST.md#L4 · out: PRODUCT.md#L4
+      - [ ] W: L5 README · src: migrating/CHECKLIST.md#L5 · out: PRODUCT.md#L5
+      - [ ] W: L6 离线 · src: migrating/CHECKLIST.md#L6 · out: PRODUCT.md#L6
+      - [ ] W: L7 PWA · src: migrating/CHECKLIST.md#L7 · out: PRODUCT.md#L7
+  - [ ] **W6 集成阶段** — Phase Manager（不设计） · dep: W1–W5 · Balance values 可先于 Integration · serial: Integration
+    - [ ] **Balance Domain Manager（T7/K24）** — 不设计
+      - [ ] W: 费用/力量/克制/经济数值
+    - [ ] **Integration Manager** — 不设计
+      - [ ] M: name/role/effect signature 去重
+      - [ ] M: charm/motif 去重
+      - [ ] M: 跨域引用
+      - [ ] M: 覆盖审计
+  - [ ] **W7 冻结阶段** — Meta Manager · dep: W6 · serial
+    - [ ] M: 所有 element 有家
+    - [ ] M: 无重复/孤儿/悬空
+    - [ ] M: 才谈 v1/vN/实现
