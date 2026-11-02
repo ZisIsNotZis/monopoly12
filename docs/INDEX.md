@@ -38,7 +38,7 @@
 
 ## 大清单覆盖矩阵
 
-状态：`有家` = 已有文档/章节；`待补` = 家已定、章节待写；`待建` = 文件待建；`rejected` = 明确不做（out），写在 `ROADMAP.md`；`backlog` = 单页可做但不进 v1。
+状态：`有家` = 已有文档/章节；`待补` = 家已定、章节待写；`待建` = 文件待建；`rejected` = 明确不做（out），写在 `ROADMAP.md`；`deferred` = 单页可做，设计冻结后再决定；`design target` = 全量设计库存，不是 v1。
 
 | 视角/线 | 它回答 | 家 | 状态 |
 |---|---|---|---|
@@ -62,7 +62,7 @@
 | 社交/派对/谈判/kingmaking | 一桌人怎么互相作用 | `REQUIREMENT/design.md` + `USECASE.md` 派对 + `PRODUCT.md` 派对 | 待补 |
 | 淘汰/等待/观战 | 出局的人干什么 | `USECASE.md` + `PRODUCT.md` | 待补 |
 | 游戏体验/手感/音效/动效 | 轻量还是爽、多少反馈才够 | `PRODUCT.md` + `IMPLEMENTATION.md` | 有家/待建 |
-| 音频地板：SFX/氛围 loop/角色 voice identity | 动作反馈、气氛、角色存在感 | `PRODUCT.md` 音效/语音 + `IMPLEMENTATION.md` | minimal/待建 |
+| 音频地板：SFX/氛围 loop/角色 voice identity | 动作反馈、气氛、角色存在感 | `PRODUCT.md` 音效/语音 + `IMPLEMENTATION.md` | 待补/待建 |
 | 美术/SVG/审美 | 好不好看、有没有辨识度 | `PRODUCT.md` 视觉/地图体验 + `IMPLEMENTATION.md` | 有家/待补 |
 | 无障碍/可读性 | 色盲/键盘/字幕/减少动态 | `PRODUCT.md` 无障碍 + `IMPLEMENTATION.md` | 有家/待补 |
 | 页面/单页/存档/刷新 | 一个页面能不能玩 | `PRODUCT.md` + `USECASE.md` + `IMPLEMENTATION.md` | 待补/待建 |
@@ -74,15 +74,15 @@
 | IP/法务/许可 | 能不能公开用 | `ROADMAP.md` IP 姿态 | 有家 |
 | 玩家心理/动机 | 自主/胜任/归属/损失厌恶 | `PROBLEM.md` + `PRODUCT.md` | 待建/待补 |
 | 元设计/递归 | 怎么设计“怎么设计” | `REQUIREMENT/design.md` | 有家 |
-| 战役/成就/每日挑战/额外模式/皮肤/收藏/本地排行榜/回放/观战 | 内容扩展 | `ROADMAP.md` Backlog | backlog |
-| 更多 AI 性格/难度微调 | AI 扩展 | `PRODUCT.md` + `ROADMAP.md` Backlog | backlog |
-| 全量内容库存 | 15 图/25 角色×3/103 卡…… | `ROADMAP.md` 范围阶梯 | backlog |
+| 战役/成就/每日挑战/额外模式/皮肤/收藏/本地排行榜/回放/观战 | 内容扩展 | `ROADMAP.md` Deferred | deferred |
+| 更多 AI 性格/难度微调 | AI 扩展 | `PRODUCT.md` + `ROADMAP.md` Deferred | deferred |
+| 全量内容库存 | 15 图/25 角色×3/103 卡…… | `ROADMAP.md` 全量设计库存 | design target |
 | 商业发行/商店/定价/Demo/媒体/publisher | 卖游戏 | `ROADMAP.md` 明确不做 | rejected |
 | 广告/付费推广/KOL/analytics/社区运营/发布列车 | 营销/运营 | `ROADMAP.md` 明确不做 | rejected |
 | 在线/后端/账号/云存档/排行榜/遥测/A-B/live ops | 在线服务 | `ROADMAP.md` 明确不做 | rejected |
-| 3D/建模/粒子/骨骼/立绘/复杂插画 | 高成本表现 | `ROADMAP.md` Backlog | backlog |
-| 全语音/完整 OST/过场/动态音乐分层/录音室配音 | 高成本表现 | `ROADMAP.md` Backlog | backlog |
-| 插件/mod API/地图编辑器/本地 mod 导入导出 | 平台化 | `ROADMAP.md` Backlog | backlog |
+| 3D/建模/粒子/骨骼/立绘/复杂插画 | 高成本表现 | `ROADMAP.md` Deferred | deferred |
+| 全语音/完整 OST/过场/动态音乐分层/录音室配音 | 高成本表现 | `ROADMAP.md` Deferred | deferred |
+| 插件/mod API/地图编辑器/本地 mod 导入导出 | 平台化 | `ROADMAP.md` Deferred | deferred |
 | 发布周期/DLC/续作计划 | 发布运营 | `ROADMAP.md` 明确不做 | rejected |
 | 年龄分级/EULA/隐私政策 | 发行合规 | `ROADMAP.md` 明确不做（fan 声明除外） | rejected |
 | 团队/排期/预算/外包 | 制作规模 | `ROADMAP.md` 明确不做 | rejected |
@@ -90,7 +90,7 @@
 
 ## 明确不做
 
-见 `ROADMAP.md` 的 **“明确不做（out）”** 与 **“Backlog”**。覆盖矩阵里标 `rejected` 的项必须能在 out 找到；`backlog` 的项必须能在 Backlog 找到；找不到就是文档缺陷。
+见 `ROADMAP.md` 的 **“Out”** 与 **“Deferred”**。覆盖矩阵里标 `rejected` 的项必须能在 Out 找到；`deferred` 的项必须能在 Deferred 找到；找不到就是文档缺陷。
 
 ## 待补/待建
 
@@ -112,4 +112,4 @@
 - 链接：`python3 tools/check_links.py`
 - 渲染：`python3 tools/render_and_strip.py`（生成物与源一致）
 
-“可以放心说 go”的标准：这个矩阵没有空白；每个 `待补/待建` 都变成有内容的章节；每个 `rejected` 都能在 `ROADMAP.md` 找到；同一事实只有一个家。
+“可以放心说 go”的标准：这个矩阵没有空白；每个 `待补/待建` 都变成有内容的章节；每个 `rejected`/`deferred` 都能在 `ROADMAP.md` 找到；同一事实只有一个家。
