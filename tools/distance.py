@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""List matrix, effect graph distance, and 3D check across all migrated lists."""
-import os
+"""List matrix, effect graph distance, and 3D check across all content lists."""
 from collections import deque
-import yaml
 
-R = "docs/migrating/REQUIREMENT/"
+from paths import DATA, load_yaml, no_content
+
 AXES = {"acquisition": 6, "trigger": 1, "duration": 2, "cost": 3, "info": 1}
-LISTS = {x["name"]: x for x in yaml.safe_load(open(R + "lists.yaml", encoding="utf-8"))}
-EFF = yaml.safe_load(open(R + "effects.yaml", encoding="utf-8"))
+LISTS = {x["name"]: x for x in (load_yaml(DATA / "lists.yaml") or [])}
+EFF = load_yaml(DATA / "effects.yaml") or []
 FILES = {
     "cards": "卡", "roads": "路面", "places": "设施", "grounds": "地面",
     "events": "事件", "random-events": "随机事件",
@@ -48,10 +47,8 @@ for a in adj:
 def load():
     items = []
     for stem, lname in FILES.items():
-        p = f"{R}{stem}.yaml"
-        if not os.path.exists(p):
-            continue
-        for r in yaml.safe_load(open(p, encoding="utf-8")):
+        rows = load_yaml(DATA / f"{stem}.yaml") or []
+        for r in rows:
             r["_list"] = lname
             items.append(r)
     return items
@@ -72,6 +69,10 @@ def item_dist(a, b):
 
 def main():
     names = sorted(LISTS)
+    if not names:
+        print(no_content(DATA / "lists.yaml"))
+        print("\n## 3D 检查：0 条，错误 0，近邻 0")
+        return 0
     print("## 列表距离矩阵")
     print("| | " + " | ".join(names) + " |")
     print("|---|" + "---|" * len(names))
@@ -97,7 +98,8 @@ def main():
     for r in related[:60]:
         print("RELATED", r)
     print("cards pass" if not errors else "fix the errors above")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

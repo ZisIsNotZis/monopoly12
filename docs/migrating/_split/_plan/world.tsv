@@ -1,0 +1,13 @@
+# slot	start	end	title	element	out	level	must_note	absorbed_parent
+01-世界.md	1	7	世界	基座.世界	docs/REQUIREMENT/world.md	element		
+02-一句话.md	7	11	一句话	基座.世界	docs/REQUIREMENT/world.md	element		
+03-本体-棋盘不是比喻.md	11	27	本体：棋盘不是比喻	基座.世界	docs/REQUIREMENT/world.md	element		
+04-十二次开盘.md	27	39	十二次开盘	基座.世界	docs/REQUIREMENT/world.md	element		
+05-地理-五带.md	39	51	地理：五带	基座.世界	docs/REQUIREMENT/world.md	element		
+06-势力.md	51	67	势力	基座.世界	docs/REQUIREMENT/world.md	element		
+07-社会与经济.md	67	77	社会与经济	基座.世界	docs/REQUIREMENT/world.md	element		
+08-角色与众生.md	77	86	角色与众生	基座.世界	docs/REQUIREMENT/world.md	element		
+09-技术与超自然.md	86	95	技术与超自然	基座.世界	docs/REQUIREMENT/world.md	element		
+10-语气与命名.md	95	110	语气与命名	基座.世界	docs/REQUIREMENT/world.md	element		
+11-叙事交付.md	110	130	叙事交付	基座.世界	docs/REQUIREMENT/world.md	element		
+12-开放问题.md	130	142	开放问题	基座.世界	docs/REQUIREMENT/world.md	element		

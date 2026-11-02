@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Nested reference tooltip with cycle detection."""
 import sys
-import yaml
 
-R = "docs/migrating/REQUIREMENT/"
-EFF = {e["name"]: e for e in yaml.safe_load(open(R + "effects.yaml", encoding="utf-8"))}
-CARDS = {c["name"]: c for c in yaml.safe_load(open(R + "cards.yaml", encoding="utf-8"))}
+from paths import DATA, load_yaml, no_content
+
+EFF = {e["name"]: e for e in (load_yaml(DATA / "effects.yaml") or [])}
+CARDS = {c["name"]: c for c in (load_yaml(DATA / "cards.yaml") or [])}
 
 
 def refs_of(item):
@@ -28,6 +28,14 @@ def render(name, path, indent=0):
         render(r, path + [name], indent + 1)
 
 
-if __name__ == "__main__":
+def main():
+    if not EFF and not CARDS:
+        print(no_content())
+        return 0
     name = sys.argv[1] if len(sys.argv) > 1 else "购地卡"
     render(name, [])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

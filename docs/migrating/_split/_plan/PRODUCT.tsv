@@ -1,0 +1,48 @@
+# slot	start	end	title	element	out	level	must_note	absorbed_parent
+01-产品-体验设计.md	1	7	产品 / 体验设计	基座.风格	docs/PRODUCT.md	element		
+02-形态.md	7	13	形态	基座.风格	docs/PRODUCT.md	element		
+03-屏幕空间.md	13	20	屏幕空间	基座.风格	docs/PRODUCT.md	element		
+04-手牌的手感.md	20	26	手牌的手感	P3.卡/手牌/响应/合成	docs/PRODUCT.md	element		
+05-信息架构.md	26	36	信息架构	基座.风格	docs/PRODUCT.md	element		
+06-棋盘语法.md	36	61	棋盘语法	P3.棋盘/HUD	docs/PRODUCT.md	element		
+07-视觉语言.md	61	78	视觉语言	基座.风格	docs/PRODUCT.md	element		
+08-一个回合的手感.md	78	84	一个回合的手感	P3.回合/阶段状态机	docs/PRODUCT.md	element		## 交互
+09-方向选择.md	84	90	方向选择	P3.骰子/移动/方向	docs/PRODUCT.md	element		
+10-买地-建造-升级-合成.md	90	98	买地、建造、升级、合成	P3.买地/建造/升级/合成	docs/PRODUCT.md	element		
+11-卡片与目标.md	98	104	卡片与目标	P3.卡/手牌/响应/合成	docs/PRODUCT.md	element		
+12-状态-神仙-NPC.md	104	108	状态、神仙、NPC	P3.状态/神仙/NPC	docs/PRODUCT.md	element		
+13-银行-股票-乐透.md	108	112	银行、股票、乐透	P3.银行/股票/乐透/物价	docs/PRODUCT.md	element		
+14-地图机关.md	112	116	地图机关	P3.地图机制	docs/PRODUCT.md	element		
+15-热座与隐私.md	116	120	热座与隐私	P3.热座交接/隐私	docs/PRODUCT.md	element		
+16-教学与档位弧线.md	120	133	教学与档位弧线	P2.档位/难度/公开秘密/局长	docs/PRODUCT.md	element		
+17-AI.md	133	142	AI	P3.AI回合	docs/PRODUCT.md	element		
+18-三种玩家性格.md	142	150	三种玩家性格	P2.AI配置	docs/PRODUCT.md	element		
+19-决策循环.md	150	158	决策循环	P3.AI回合	docs/PRODUCT.md	element		
+20-计算深度.md	158	168	计算深度	P2.AI配置	docs/PRODUCT.md	element		
+21-节奏.md	168	174	节奏	P3.AI回合	docs/PRODUCT.md	element		
+22-语音与台词.md	174	198	语音与台词	P1.音频系统	docs/PRODUCT.md	element		
+23-音效与音乐.md	198	202	音效与音乐	P1.音频系统	docs/PRODUCT.md	element		
+24-音频取舍.md	202	242	音频取舍	P1.音频系统	docs/PRODUCT.md	element		
+25-动效与节奏.md	242	260	动效与节奏	基座.风格	docs/PRODUCT.md	element		
+26-地图体验.md	260	284	地图体验	P2.地图选择	docs/PRODUCT.md	element		
+27-无障碍与移动端.md	284	293	无障碍与移动端	P1.设置	docs/PRODUCT.md	element		
+28-页面生命周期.md	293	308	页面生命周期	P0.打开标签/URL/首帧	docs/PRODUCT.md	element		
+29-标题与主菜单.md	308	318	标题与主菜单	P1.标题画面	docs/PRODUCT.md	element		
+30-会话设置.md	318	330	会话设置	P2.开局摘要与确认	docs/PRODUCT.md	element		
+31-模式.md	330	347	模式	P2.模式定义	docs/PRODUCT.md	element		
+32-战役结构.md	347	379	战役结构	P5.战役进度/每日与种子历史/挑战列表/本地记录	docs/PRODUCT.md	element		
+33-挑战与每日.md	379	391	挑战与每日	P5.战役进度/每日与种子历史/挑战列表/本地记录	docs/PRODUCT.md	element		
+34-种子-练习-沙盒-观战.md	391	398	种子、练习、沙盒、观战	P2.种子	docs/PRODUCT.md	element		
+35-开场与叙事交付.md	398	421	开场与叙事交付	P4.结局/Epilogue	docs/PRODUCT.md	element		
+36-派对.md	421	433	派对	P3.热座交接/隐私	docs/PRODUCT.md	element		
+37-魅力与依恋.md	433	446	魅力与依恋	基座.判据	docs/PRODUCT.md	element		
+38-身份与自我表达.md	446	456	身份与自我表达	P2.角色选择	docs/PRODUCT.md	element		
+39-公平与信任.md	456	465	公平与信任	基座.判据	docs/PRODUCT.md	element		
+40-暂停-存档与恢复.md	465	475	暂停、存档与恢复	P3.暂停/局内菜单/恢复	docs/PRODUCT.md	element		
+41-结算与再来.md	475	484	结算与再来	P4.结果/赢家/平局/超时	docs/PRODUCT.md	element		
+42-元进度-成就-解锁-画廊-Codex.md	484	497	元进度：成就、解锁、画廊、Codex	P5.成就/解锁树	docs/PRODUCT.md	element		
+43-创作与-UGC.md	497	511	创作与 UGC	P5.编辑器：地图/剧本/AI脚本	docs/PRODUCT.md	element		
+44-持久化与浏览器生命周期.md	511	522	持久化与浏览器生命周期	P5.存档槽/自动存档/导入导出/版本迁移	docs/IMPLEMENTATION.md	element		
+45-触达包装.md	522	530	触达包装	P5.自定义内容/mod导入导出/分享码/验证	?	element	待定：两个候选家 docs/ROADMAP.md（触达预算）与 docs/IMPLEMENTATION.md（单文件构建）	
+46-体验验收.md	530	552	体验验收	基座.判据	docs/PRODUCT.md	element		
+47-被否掉的分支.md	552	570	被否掉的分支	基座.判据	docs/PRODUCT.md	element		

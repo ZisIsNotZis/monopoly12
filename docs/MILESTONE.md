@@ -85,7 +85,7 @@ M1 → wave → 要素（一个要素 = 一次 dispatch）→ 面（该要素适
 
 | # | 产物 | 并行 | 依赖 |
 |---|---|---|---|
-| W0 | 工具改指向 canonical；`migrating/` 每个文件切片到 `_split/<stem>/<slot>.md`；旧 ROADMAP/CHECKLIST 的 Out/Deferred 归入 META 的不做 | ≤8 | 无 |
+| W0 | 工具改指向 canonical；`migrating/` 每个文件切片到 `_split/<stem>/<slot>.md`；旧路线 / 清单的 Out/Deferred 归入 META 的不做（已完成） | ≤8 | 无 |
 | W1 | 基座一：`design.md` ∥ `world.md` 骨架 ∥ `PRODUCT.md` §0 风格基座 | 3 | W0 |
 | W2 | 基座二：`engine.md` | 1 | W1 |
 | W3 | 基座三：`content-rules.md`（字段、唯一键、槽位表骨架、效果语法、变种） | 1 | W2 |
@@ -134,14 +134,20 @@ M1 → wave → 要素（一个要素 = 一次 dispatch）→ 面（该要素适
 6. **同一文件同一时间一个 writer。** 并行只在不同文件。
 7. **基座只有持有者能改。** 别人提修订申请（一行：哪条、为什么、影响谁）。
 8. **禁止聊天式汇报。** manager 的消息只有四种：派了什么、验收结果、树/提交状态、用户问题。
+9. **找家**：先在 `META.md` 的段表 / 面表找；找不到先补表，不新建平行文件。明确不做写进 `META.md` 的「不做」，不要只在对话里说过。
+10. **改路径 / 改名**：全仓搜索旧名，同步文档链接与 `tools/` 路径；渲染类文件用 `render_and_strip.py` 重新生成。
+11. **跑检查**：`check_links` / `check_effects` / `distance` 全绿才算完；内容引用与 3D 距离的异常按「审查口径」处理。
+12. **状态**：没写完的格在 `META.md` 标 `待补 / 待建`，不写空模板；`[~]` 要写清已有哪部分、缺哪部分，不能只标半勾。
+13. **记决策**：难反转 / 反直觉 / 有真实取舍的决定写进它所属的家；路线修订写本文件「路线修订」。
+14. **原子提交**：一个改动一个 commit，不混生成物与源。
 
 ## NOW
 
 - Phase: W0
-- Current: 派 W0（工具改指向 ∥ 源切片 ∥ 旧路线定性）
+- Current: W0.3 旧路线文档已 consume；等工具改指向与源切片
 - Next ready: W1
 - Blocked: 无
-- Last done: META 重写（6 段 × 7 种 × 21 面）
+- Last done: W0.3 旧路线文档（6 个）归入 META / MILESTONE
 
 ## 路线修订
 

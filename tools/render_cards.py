@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Render docs/migrating/REQUIREMENT/generated/cards.md from cards.yaml."""
-import yaml
+"""Render docs/REQUIREMENT/content/generated/cards.md from content/cards.yaml."""
+import sys
 
-SRC = "docs/migrating/REQUIREMENT/cards.yaml"
-OUT = "docs/migrating/REQUIREMENT/generated/cards.md"
+from paths import DATA, GENERATED, load_yaml, rel
+
+SRC = DATA / "cards.yaml"
+OUT = GENERATED / "cards.md"
 ORDER = ["萌新", "标准", "热斗", "大师", "终末"]
 INTRO = {
     "萌新": "第一次玩。只有常数的加减，没有大起大落。",
@@ -15,9 +17,13 @@ INTRO = {
 
 
 def main():
-    rows = yaml.safe_load(open(SRC, encoding="utf-8"))
+    rows = load_yaml(SRC)
+    if not rows:
+        print(f"错误：源文件 {rel(SRC)} 不存在或为空（canonical 尚未迁移），未生成任何文件。",
+              file=sys.stderr)
+        return 1
     out = ["# Monopoly 12 卡表", "",
-           "> 从 `../cards.yaml` 生成。合成、框架、删卡记录见 `../cards-rules.md`。", ""]
+           "> 从 `../cards.yaml` 生成。合成、框架、删卡记录见 `../../cards-rules.md`。", ""]
     for tier in ORDER:
         group = [r for r in rows if r["tier"] == tier]
         if not group:
@@ -38,9 +44,11 @@ def main():
                 ref = "、".join(refs) or "—"
                 out.append(f"| {r['name']} | {r['price']} | {r['timing']} | {r['effect']} | {ref} | {r.get('note','')} |")
             out.append("")
-    open(OUT, "w", encoding="utf-8").write("\n".join(out) + "\n")
-    print(f"wrote {OUT}: {len(rows)} cards")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text("\n".join(out) + "\n", encoding="utf-8")
+    print(f"wrote {rel(OUT)}: {len(rows)} cards")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -2,26 +2,30 @@
 """Check relative doc links and inline doc/data paths.
 
 Markdown links are always checked. Inline code paths ending in .md/.yaml are
-also checked, except for docs that INDEX.md explicitly marks as pending.
+also checked, except for canonical docs that are still unwritten (PENDING).
+
+The migration-source tree under `docs/` is not the live tree, so it is not scanned.
+While `docs/REQUIREMENT/` does not exist yet the checker reports 无内容 and
+exits 0 instead of failing on every not-yet-migrated file.
 """
 from __future__ import annotations
 
-import os
 import re
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-SCAN = list((ROOT / "docs").rglob("*.md")) + [ROOT / "AGENTS.md"]
-if (ROOT / "README.md").exists():
-    SCAN.append(ROOT / "README.md")
+from paths import REQUIREMENT, ROOT, no_content
+
+SCAN = [p for p in (ROOT / "docs").rglob("*.md") if "migrating" not in p.parts]
+for extra in (ROOT / "AGENTS.md", ROOT / "README.md"):
+    if extra.exists():
+        SCAN.append(extra)
 
 PENDING = {
     "docs/PROBLEM.md",
     "docs/README.md",
     "docs/IMPLEMENTATION.md",
-    "docs/migrating/REQUIREMENT/world.md",
-    "docs/migrating/REQUIREMENT/balance.md",
+    "docs/REQUIREMENT/world.md",
+    "docs/REQUIREMENT/balance.md",
 }
 
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
@@ -72,6 +76,10 @@ def check(path: Path) -> list[str]:
 
 
 def main() -> int:
+    if not REQUIREMENT.exists():
+        print(no_content(REQUIREMENT))
+        print("links: 0 条（跳过检查）")
+        return 0
     bad: list[str] = []
     for path in SCAN:
         bad += check(path)
