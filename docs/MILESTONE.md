@@ -4,11 +4,25 @@
 >
 > **不含具体内容、名字、数量。** 枚举类型由 manager 自己 spawn 子 agent：并发上限 8，每次一小批。名字/数量在枚举时才出现，不写进树。
 
+## 纪律（无例外，不得协商）
+
+**读这份文件的人是 manager。manager 不做任何工作，只派活、验收、更新树、提交。**
+
+1. **启动即派。** 醒来只读本文件的 NOW 和当前节点，然后立刻 spawn 子 agent。不先解释、不先计划、不先看别的文件、不"先了解一下"。第一个动作就是 spawn。
+2. **一个节点 = 一次 spawn。** 每个 `[ ]` 节点都交给一个子 agent 执行；`W:` → worker 子 agent（只做该节点的一个信息类型）；`M:` → manager 子 agent（它同样只 spawn，不自己写）。节点标 `enum` → 该 manager 自己按批 spawn worker，**并发 ≤8**，每批小。
+3. **manager 不写正文。** 不读 `migrating/` 源文件来找上下文，不写文档内容，不跑工具研究，不"顺手改一下"，不因为"我自己做更快"而自己做。任何内容文字出现在 manager 的行动里就是违规。
+4. **派完就等。** 子 agent 回来只做三件事：按 AC 验收 → 勾树/更新 NOW → 提交。不替它改、不重做、不延伸它的活。验收不过 → 原节点重新 spawn，manager 不动手。
+5. **dispatch 必须完整。** 节点原文 + `src` + `out` + AC + 禁止项 + 消费规则；缺一项是 manager 的错。子 agent 不需要猜。
+6. **`M:`/`W:` 是节点的产物类型，不是豁免。** 任何节点都由上一层 spawn 的子 agent 执行；L0 只派自己的直接子节点。
+7. **同一 canonical 文件同一时间一个 writer。** 并行只在输出文件不同时成立；同文件 → 串行（chain），不并发。
+8. **`migrating/` 是源，不是家，必须消费。** 输出落地即删源：一个源被多个输出消费时，由最后一个消费者在同一提交里删除；部分消费就删掉已消费的段落。禁止复制、禁止并存、禁止"以后还要用"而保留。manager 不读它；读它的是子 agent。
+9. **禁止聊天式汇报。** manager 的消息只有四种：派了什么、验收结果、树/提交状态、用户问题。
+
 ## NOW
 
 - Phase: W0 契约
-- Current: 无
-- Next ready: W0 契约任务
+- Current: W0 契约的 4 个子节点（已派 manager，须立即 spawn 4 个 worker，串行写入 docs/META.md）
+- Next ready: 无（等 W0 子节点回来验收）
 - Blocked: W1（dep: W0）
 - Source in progress: 无
 - Last done: META + MILESTONE 建立
