@@ -29,7 +29,7 @@
 | `REQUIREMENT/content.md` | 内容模型、类型登记、魅力/叙事/规则字段、覆盖矩阵、隐藏设定 | 页面体验 |
 | `REQUIREMENT/cards-rules.md` | 卡牌系统 | 单卡数值（在 YAML） |
 | `REQUIREMENT/balance.md`（待建） | 力量带、费用曲线、克制、经济、公平 | 单条内容的效果 |
-| `REQUIREMENT/world.md`（待建） | 世界、阵营、历史、语气、命名、canon | 规则/数值 |
+| `REQUIREMENT/world.md` | 世界、阵营、历史、语气、命名、canon | 规则/数值 |
 | `REQUIREMENT/*.yaml` | 实体记录：规则/叙事/魅力/平衡/来源 | 体验原则 |
 | `USECASE.md` | 玩家旅程、派对、教学、失败/再来 | 界面细节 |
 | `PRODUCT.md` | 页面内体验：界面、审美、派对、魅力、身份、叙事交付、公平感 | 规则结算/实现 |
@@ -46,7 +46,7 @@
 | 开发路线/范围/里程碑 | 先做什么、不做什么 | `ROADMAP.md` | 有家 |
 | 玩法/回合/胜负 | 一局怎么走 | `REQUIREMENT/engine.md` + `USECASE.md` | 有家 |
 | 棋盘/块/内容类型/合成 | 世界里有什么、怎么归约 | `REQUIREMENT/design.md`、`REQUIREMENT/engine.md`、`REQUIREMENT/content.md`、`REQUIREMENT/cards-rules.md` | 有家 |
-| 世界/阵营/历史/命名 | 这是哪里、为什么叫这个 | `REQUIREMENT/world.md` + 实体 `canon` | 待建/待补 |
+| 世界/阵营/历史/命名 | 这是哪里、为什么叫这个 | `REQUIREMENT/world.md` + 实体 `canon` | 有家/待补 |
 | 角色/技能/关系/背景 | 这是谁、技能为什么长这样 | `REQUIREMENT/characters.*` + 实体 `canon` | 有家/待补 |
 | 隐藏设定/线索/发现 | 背景暗示的机制 | `REQUIREMENT/content.md` 隐藏设定 | 有家 |
 | 吸引/为什么点进来 | 第一眼/前 30 秒承诺 | `PROBLEM.md` + `GOAL.md` + `README` + `PRODUCT.md` | 待建/待补 |
@@ -95,7 +95,6 @@
 ## 待补/待建
 
 - `PROBLEM.md`：为什么玩、谁玩、承诺、玩家动机。
-- `REQUIREMENT/world.md`：世界、阵营、历史、语气、命名。
 - `REQUIREMENT/balance.md`：力量带、费用曲线、克制、经济、公平。
 - `IMPLEMENTATION.md`：单页/单文件、存档、确定性、测试、性能。
 - `README.md`：公开首屏、fan 声明、怎么跑。

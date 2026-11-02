@@ -16,7 +16,7 @@ docs/
     content.md
     cards-rules.md
     balance.md      # 待写
-    world.md        # 待写
+    world.md        # 世界/阵营/历史/语气/命名
     *.yaml
     generated/
   USECASE.md        # 玩家实际怎么走

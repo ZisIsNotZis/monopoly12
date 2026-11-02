@@ -125,7 +125,7 @@ provenance:           # 来源面
 
 | 类型 | 家 | 必填面 | 备注 |
 |---|---|---|---|
-| 世界/时代/阵营 | `REQUIREMENT/world.md`（待建） | canon | 不单独建 YAML；短事实可进角色 `canon` |
+| 世界/时代/阵营 | `REQUIREMENT/world.md` | canon | 不单独建 YAML；短事实可进角色 `canon` |
 | 角色 | `REQUIREMENT/characters.yaml` + `.md` | rule/canon/presentation/charm/balance/mastery/provenance | 三版本；档位是例外，按身份定 |
 | 技能/特殊能力 | 不独立建文件 | — | 是角色版本/卡/建筑/状态上的效果；不要新建独立的 skills 文件 |
 | 卡牌 | `REQUIREMENT/cards.yaml` + `.md` | rule/canon/charm/balance | `mastery` 可选；合成/响应在 `cards-rules.md` |

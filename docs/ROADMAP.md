@@ -150,6 +150,6 @@
 1. 按 `INDEX.md` 的待补/待建，先写 `PRODUCT.md` 的派对、魅力/依恋、身份、叙事交付、公平、音频取舍。
 2. 写 `USECASE.md` 的派对、存档/刷新、叙事交付、选角/身份、失败/再来。
 3. 写 `REQUIREMENT/design.md` 的派对约束、张力/翻盘、极简公理、决策日志。
-4. 写 `REQUIREMENT/world.md`、`REQUIREMENT/balance.md`，补 `PROBLEM.md`。
+4. `REQUIREMENT/world.md` 已有初稿；补 `REQUIREMENT/balance.md` 和 `PROBLEM.md`。
 5. 全量内容对齐：每条内容写规则/叙事/魅力/平衡/掌握；不切 v1。
 6. D4 一致性审查；D5 设计冻结；然后才谈切片和实现。
