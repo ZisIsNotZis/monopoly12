@@ -11,7 +11,7 @@
 - 当前阶段：全量设计；不写代码、不建原型、不做实现、不切 v1/vN。
 - 项目：fan、非商业、LGPL、单页浏览器、本地多人、SVG、极简但不少声音。
 - 触达：只有 GitHub + Bilibili。
-- 内容库存：439 条；地图 15、角色 25×3、卡 103、建筑 46、事件 30、随机事件 25、占卜效果 27+条件 29、神仙 25、载具 5、状态 19、路面 38、设施/地点 27、地面 25。
+- 内容库存不固定；META 只列信息类型。具体枚举在 `migrating/`，由枚举节点按小批 spawn，不在这里列名字/数量。
 - Out：商业发行/商店/广告/在线/后端/账号/年龄分级/团队/DLC/客服等。
 - Production-deferred：3D/完整 OST/全语音/本地化/完整 WCAG/移动端/性能/构建/发布/v1 切片。
 
@@ -34,19 +34,19 @@
 ## 内容类型与家
 
 - K1 世界/时代/阵营 → `REQUIREMENT/content/world.yaml` 或 `world.md`
-- K2 角色 25×3 → `REQUIREMENT/content/characters.yaml`
-- K3 卡 103 → `REQUIREMENT/content/cards.yaml`
-- K4 地图 15 → `REQUIREMENT/content/maps.yaml`
-- K5 建筑 46 → `REQUIREMENT/content/buildings.yaml`
-- K6 路面 38 → `REQUIREMENT/content/roads.yaml`
-- K7 设施/地点 27 → `REQUIREMENT/content/places.yaml`
-- K8 地面 25 → `REQUIREMENT/content/grounds.yaml`
-- K9 事件 30 → `REQUIREMENT/content/events.yaml`
-- K10 随机事件 25 → `REQUIREMENT/content/random-events.yaml`
-- K11 占卜效果 27 + 条件 29 → `REQUIREMENT/content/divination-*.yaml`
-- K12 神仙 25 → `REQUIREMENT/content/gods.yaml`
-- K13 载具 5 → `REQUIREMENT/content/vehicles.yaml`
-- K14 状态 19 → `REQUIREMENT/content/status.yaml`
+- K2 角色 → `REQUIREMENT/content/characters.yaml`
+- K3 卡 → `REQUIREMENT/content/cards.yaml`
+- K4 地图 → `REQUIREMENT/content/maps.yaml`
+- K5 建筑 → `REQUIREMENT/content/buildings.yaml`
+- K6 路面 → `REQUIREMENT/content/roads.yaml`
+- K7 设施/地点 → `REQUIREMENT/content/places.yaml`
+- K8 地面 → `REQUIREMENT/content/grounds.yaml`
+- K9 事件 → `REQUIREMENT/content/events.yaml`
+- K10 随机事件 → `REQUIREMENT/content/random-events.yaml`
+- K11 占卜效果 + 条件 → `REQUIREMENT/content/divination-*.yaml`
+- K12 神仙 → `REQUIREMENT/content/gods.yaml`
+- K13 载具 → `REQUIREMENT/content/vehicles.yaml`
+- K14 状态 → `REQUIREMENT/content/status.yaml`
 - K15 NPC → `events.yaml`
 - K16 技能/羁绊/效果库/列表的归约规则 → `content-rules.md`
 - K17 关系/羁绊 → 角色 `canon.relations`
