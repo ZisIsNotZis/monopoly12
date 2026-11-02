@@ -62,6 +62,7 @@
 | 社交/派对/谈判/kingmaking | 一桌人怎么互相作用 | `REQUIREMENT/design.md` + `USECASE.md` 派对 + `PRODUCT.md` 派对 | 待补 |
 | 淘汰/等待/观战 | 出局的人干什么 | `USECASE.md` + `PRODUCT.md` | 待补 |
 | 游戏体验/手感/音效/动效 | 轻量还是爽、多少反馈才够 | `PRODUCT.md` + `IMPLEMENTATION.md` | 有家/待建 |
+| 音频地板：SFX/氛围 loop/角色 voice identity | 动作反馈、气氛、角色存在感 | `PRODUCT.md` 音效/语音 + `IMPLEMENTATION.md` | minimal/待建 |
 | 美术/SVG/审美 | 好不好看、有没有辨识度 | `PRODUCT.md` 视觉/地图体验 + `IMPLEMENTATION.md` | 有家/待补 |
 | 无障碍/可读性 | 色盲/键盘/字幕/减少动态 | `PRODUCT.md` 无障碍 + `IMPLEMENTATION.md` | 有家/待补 |
 | 页面/单页/存档/刷新 | 一个页面能不能玩 | `PRODUCT.md` + `USECASE.md` + `IMPLEMENTATION.md` | 待补/待建 |
@@ -79,7 +80,8 @@
 | 商业发行/商店/定价/Demo/媒体/publisher | 卖游戏 | `ROADMAP.md` 明确不做 | rejected |
 | 广告/付费推广/KOL/analytics/社区运营/发布列车 | 营销/运营 | `ROADMAP.md` 明确不做 | rejected |
 | 在线/后端/账号/云存档/排行榜/遥测/A-B/live ops | 在线服务 | `ROADMAP.md` 明确不做 | rejected |
-| 3D/建模/粒子/骨骼/全语音/完整配乐/过场/立绘 | 高成本表现 | `ROADMAP.md` Backlog | backlog |
+| 3D/建模/粒子/骨骼/立绘/复杂插画 | 高成本表现 | `ROADMAP.md` Backlog | backlog |
+| 全语音/完整 OST/过场/动态音乐分层/录音室配音 | 高成本表现 | `ROADMAP.md` Backlog | backlog |
 | 插件/mod API/地图编辑器/本地 mod 导入导出 | 平台化 | `ROADMAP.md` Backlog | backlog |
 | 发布周期/DLC/续作计划 | 发布运营 | `ROADMAP.md` 明确不做 | rejected |
 | 年龄分级/EULA/隐私政策 | 发行合规 | `ROADMAP.md` 明确不做（fan 声明除外） | rejected |
