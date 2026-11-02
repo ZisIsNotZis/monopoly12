@@ -17,9 +17,8 @@
 #   本批 13 条：T1 3 条、T2 2 条、T3 3 条、T4 2 条、T5 3 条 —— **每档 ≥2**，是基座，不是定稿；
 #   后续补到每档 ≥5（下限 25）与库存 38：T1 +2、T2 +3、T3 +2、T4 +3、T5 +2。
 #   空席位（road/T1/4–5、T2/3–5、T3/4–5、T4/3–5、T5/4–5）留给下一批，按 §4.2「先到先得，不预留」不写草案名。
-#   同档区分靠 content/roads.md 的三条轴（作用面 / 格动 / 结算层）：**同档内三元组两两不同**（见每条 provenance.origin）。
-#   本批三元组取值：作用面 = 进入者本人 / 进入者与路主人两端 / 本格（不结算人）；格动 = 块不动 / 换块；
-#   结算层 = 走法（动量·朝向）/ 账本（现金）/ 账本（手牌）/ 身体（状态）。
+#   同档区分靠 content/roads.md 的三条轴（作用面 / 格动 / 结算层）：坐标写在每条 `rule.axes`
+#   （content-rules.md §3.5，项序 = 轴序，A = 先写的极）。**同档内三元组两两不同**。
 #
 # 待上游裁决（本批已按现状落数据，不阻塞 tools/check_effects.py）：
 #   ① 轴1 极 B（邻格 / 全场）在 W1 没有可引用的效果组：effects.yaml 里 target 为 四邻格 / 区域 / 全体座位
@@ -46,6 +45,7 @@
   rule:
     verbs: [改动量]
     timing: W1
+    axes: [A, A, A]
     effects:
       - verb: 改动量
         window: W1
@@ -77,6 +77,7 @@
   rule:
     verbs: [改钱]
     timing: W1
+    axes: [A, A, B]
     effects:
       - verb: 改钱
         window: W1
@@ -111,6 +112,7 @@
   rule:
     verbs: [改状态]
     timing: W1
+    axes: [A, A, B]
     effects:
       - verb: 改状态
         window: W1
@@ -145,6 +147,7 @@
   rule:
     verbs: [改朝向]
     timing: W1
+    axes: [A, A, A]
     effects:
       - verb: 改朝向
         window: W1
@@ -177,6 +180,7 @@
   rule:
     verbs: [弃卡]
     timing: W1
+    axes: [A, A, B]
     effects:
       - verb: 弃卡
         window: W1
@@ -207,6 +211,7 @@
   rule:
     verbs: [改钱]
     timing: W1
+    axes: [A, A, B]
     effects:
       - verb: 改钱
         window: W1
@@ -241,6 +246,7 @@
   rule:
     verbs: [改动量]
     timing: W1
+    axes: [A, A, A]
     effects:
       - verb: 改动量
         window: W1
@@ -272,6 +278,7 @@
   rule:
     verbs: [抽卡]
     timing: W1
+    axes: [A, A, B]
     effects:
       - verb: 抽卡
         window: W1
@@ -310,6 +317,7 @@
   rule:
     verbs: [换块]
     timing: W1
+    axes: [A, B, A]
     effects:
       - verb: 换块
         window: W1
@@ -343,6 +351,7 @@
   rule:
     verbs: [抽卡]
     timing: W1
+    axes: [A, A, B]
     effects:
       - verb: 抽卡
         window: W1
@@ -381,6 +390,7 @@
   rule:
     verbs: [改动量]
     timing: W1
+    axes: [A, A, A]
     effects:
       - verb: 改动量
         window: W1
@@ -412,6 +422,7 @@
   rule:
     verbs: [改钱]
     timing: W1
+    axes: [A, A, B]
     effects:
       - verb: 改钱
         window: W1
@@ -446,6 +457,7 @@
   rule:
     verbs: [改状态]
     timing: W1
+    axes: [A, A, B]
     effects:
       - verb: 改状态
         window: W1

@@ -14,28 +14,6 @@
 #
 #   ground/T1/1–3 · ground/T2/1–3 · ground/T3/1–3 · ground/T4/1–2 · ground/T5/1–2
 #
-# ## 三条轴坐标（grounds.md「设计轴」；T4 的静态查重就看这张表）
-#
-#   轴1 结算落点：就地 = 只落在这栋楼与盖它的人；越界 = 落到这块地之外
-#   轴2 留不留尾：一次性 = 收完归零；留尾 = 留下一条到期或待定的东西
-#   轴3 结果由谁定：拍板 = 盖房那方当场取舍；规则 = 掷骰 / 到期那一刻的局面 / 规则直接定
-#
-#   | 席位 | 名字 | 轴1 | 轴2 | 轴3 |
-#   | ground/T1/1 | 旧坎 | 就地 | 一次性 | 拍板 |
-#   | ground/T1/2 | 曲巷 | 就地 | 一次性 | 规则（掷骰） |
-#   | ground/T1/3 | 断沟 | 越界 | 一次性 | 规则 |
-#   | ground/T2/1 | 平洼 | 就地 | 留尾 | 规则 |
-#   | ground/T2/2 | 下坡 | 越界 | 留尾 | 拍板 |
-#   | ground/T2/3 | 边渡 | 越界 | 一次性 | 拍板 |
-#   | ground/T3/1 | 断井 | 就地 | 一次性 | 拍板 |
-#   | ground/T3/2 | 曲埠 | 就地 | 留尾 | 拍板 |
-#   | ground/T3/3 | 高崖 | 越界 | 留尾 | 规则（掷骰） |
-#   | ground/T4/1 | 后滩 | 越界 | 一次性 | 规则（掷骰） |
-#   | ground/T4/2 | 旧岭 | 越界 | 留尾 | 拍板 |
-#   | ground/T5/1 | 内坞 | 就地 | 留尾 | 规则（到期局面） |
-#   | ground/T5/2 | 上堰 | 越界 | 留尾 | 规则（掷骰·两支） |
-#
-#   同档内三元组无重复；档位与轴正交，不由轴推算（grounds.md「三条轴与档位正交」）。
 #   每条与同档其他条目的差写在 `provenance.origin` 末句，逐条可核。
 #
 # ## 本批的账（对照 gates / 覆盖率，静态可查）
@@ -77,6 +55,7 @@
   rule:
     verbs: [升级, 改钱]
     timing: 建造
+    axes: [A, A, A]
     effects:
       - verb: 升级
         window: T3
@@ -120,6 +99,7 @@
   rule:
     verbs: [改钱]
     timing: 建造
+    axes: [A, A, B]
     effects:
       - verb: 改钱
         window: T3
@@ -153,6 +133,7 @@
   rule:
     verbs: [改动量]
     timing: 建造
+    axes: [B, A, B]
     effects:
       - verb: 改动量
         window: T3
@@ -186,6 +167,7 @@
   rule:
     verbs: [改状态]
     timing: 建造
+    axes: [A, B, B]
     effects:
       - verb: 改状态
         window: T3
@@ -219,6 +201,7 @@
   rule:
     verbs: [改状态, 改钱]
     timing: 建造
+    axes: [B, B, A]
     effects:
       - verb: 改状态
         window: T3
@@ -264,6 +247,7 @@
   rule:
     verbs: [登记, 改钱]
     timing: 建造
+    axes: [B, A, A]
     effects:
       - verb: 登记
         window: T3
@@ -307,6 +291,7 @@
   rule:
     verbs: [弃卡, 抽卡]
     timing: 建造
+    axes: [A, A, A]
     effects:
       - verb: 弃卡
         window: T3
@@ -347,6 +332,7 @@
   rule:
     verbs: [弃卡, 改状态]
     timing: 建造
+    axes: [A, B, A]
     effects:
       - verb: 弃卡
         window: T3
@@ -390,6 +376,7 @@
   rule:
     verbs: [换块]
     timing: 建造
+    axes: [B, B, B]
     effects:
       - verb: 换块
         window: T3
@@ -421,6 +408,7 @@
   rule:
     verbs: [登记]
     timing: 建造
+    axes: [B, A, B]
     effects:
       - verb: 登记
         window: T3
@@ -452,6 +440,7 @@
   rule:
     verbs: [换块, 改钱]
     timing: 建造
+    axes: [B, B, A]
     effects:
       - verb: 换块
         window: T3
@@ -495,6 +484,7 @@
   rule:
     verbs: [改状态, 改动量]
     timing: 建造
+    axes: [A, B, B]
     effects:
       - verb: 改状态
         window: T3
@@ -540,6 +530,7 @@
   rule:
     verbs: [换块, 改状态]
     timing: 建造
+    axes: [B, B, B]
     effects:
       - verb: 换块
         window: T3

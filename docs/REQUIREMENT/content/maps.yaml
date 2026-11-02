@@ -39,6 +39,7 @@
   rule:
     verbs: []
     timing: 开局
+    axes: [A, A, A]
     effects: []
   refs: []
   board:
@@ -79,6 +80,7 @@
   rule:
     verbs: [改动量]
     timing: W6
+    axes: [B, B, B]
     effects:
       - verb: 改动量
         window: W6
@@ -129,6 +131,7 @@
   rule:
     verbs: [换块]
     timing: W6
+    axes: [B, A, B]
     effects:
       - verb: 换块
         window: W6
@@ -179,6 +182,7 @@
   rule:
     verbs: [改朝向]
     timing: 开局
+    axes: [B, A, A]
     effects:
       - verb: 改朝向
         window: W1
@@ -228,6 +232,7 @@
   rule:
     verbs: [改动量]
     timing: 开局
+    axes: [A, B, A]
     effects:
       - verb: 改动量
         window: W4
@@ -277,6 +282,7 @@
   rule:
     verbs: [改朝向]
     timing: 开局
+    axes: [A, A, A]
     effects:
       - verb: 改朝向
         window: W1
@@ -327,6 +333,7 @@
   rule:
     verbs: [换块]
     timing: W6
+    axes: [B, A, B]
     effects:
       - verb: 换块
         window: W6
@@ -374,6 +381,7 @@
   rule:
     verbs: [改动量]
     timing: 开局
+    axes: [A, B, A]
     effects:
       - verb: 改动量
         window: W4
@@ -423,6 +431,7 @@
   rule:
     verbs: [换块]
     timing: W6
+    axes: [B, A, B]
     effects:
       - verb: 换块
         window: W6
@@ -471,6 +480,7 @@
   rule:
     verbs: [改朝向]
     timing: 开局
+    axes: [A, A, A]
     effects:
       - verb: 改朝向
         window: W1
@@ -520,6 +530,7 @@
   rule:
     verbs: [换块]
     timing: W6
+    axes: [B, A, B]
     effects:
       - verb: 换块
         window: W6
@@ -568,6 +579,7 @@
   rule:
     verbs: [挖]
     timing: 开局
+    axes: [B, A, A]
     effects:
       - verb: 挖
         window: T3
@@ -615,6 +627,7 @@
   rule:
     verbs: [改动量]
     timing: W6
+    axes: [B, B, B]
     effects:
       - verb: 改动量
         window: W6
@@ -665,6 +678,7 @@
   rule:
     verbs: [换块]
     timing: W6
+    axes: [B, A, B]
     effects:
       - verb: 换块
         window: W6
@@ -712,6 +726,7 @@
   rule:
     verbs: [挖]
     timing: 开局
+    axes: [B, A, A]
     effects:
       - verb: 挖
         window: T3

@@ -29,7 +29,7 @@ TOP = {"id", "kind", "slot", "name", "tier", "tags", "relations", "rule", "canon
        "presentation", "charm", "mastery", "provenance", "refs", "board"}
 SUB = {
     "canon": {"带", "faction", "bio", "name_reason", "hints"},
-    "rule": {"verbs", "timing", "effects"},
+    "rule": {"verbs", "timing", "effects", "axes"},   # axes: content-rules.md §3.5
     "presentation": {"silhouette", "palette", "icon", "lines", "motion"},
     "charm": {"surface", "play", "story", "table", "collection", "identity"},
     "mastery": {"learning_gate"},
@@ -41,7 +41,7 @@ REQUIRED = {"id", "kind", "slot", "name", "tier", "canon", "rule", "refs", "boar
             "presentation", "charm", "provenance"}
 REQ_SUB = {
     "canon": {"带", "bio", "name_reason"},
-    "rule": {"verbs", "timing", "effects"},
+    "rule": {"verbs", "timing", "effects", "axes"},   # axes: content-rules.md §3.5
     "presentation": {"silhouette", "palette"},
     "charm": {"story"},
     "provenance": {"origin", "references", "status"},

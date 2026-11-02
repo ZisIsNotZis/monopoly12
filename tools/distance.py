@@ -21,41 +21,34 @@ FILES = {
     "characters": "角色", "status": "状态",
 }
 
-# `mod` 的闭集 = `content-rules.md` §8.4 的十项，元组下标 + 1 就是该表的表序。
-# 文档是这条枚举的家，本元组只是它的读者：加 / 删一项先改 §8.4，再改这里。
-# 正典写法只有一个：项名（`方向`）。表序整数（`4`）是 deprecated alias——
-# `content/places.yaml` 的头注登记了这套映射，`tools/check_maps.py` 也按 0–10
-# 校验 `refs.mod`，所以这里按同一张表把它认成真值（不猜、不静默），同时在报告里
-# 打印每个文件的 alias 用量，等 W3e 裁定取值域后一起转正典。`0` 与未填都读作
-# 「缺省基线」。越域的值不当数字减，直接报出来 exit 2。
-MOD_ITEMS = ("幅度", "时限", "频次", "方向", "范围", "选择权",
-             "牌源去向", "作用层", "触发方式", "可见性")
-BASE = ""  # 规范形式：缺省基线（未填或写 0），z 轴按 0 计
+# 记录级 `refs[].mod` 是 3D 的 z 坐标：整数 0–99，0 = 基线。它的家在
+# `content-rules.md` §3.1.2；§8.4 的十项是**效果级** `rule.effects[].mod`，
+# 另一个字段，与本工具无关，这里不再登记它。
+Z_MIN, Z_MAX = 0, 99
+# §3.1.2「旧写法」：项名读到即按 §8.4 表序当 1–10 的 z。现存 13 条路仍这么写，
+# 迁移前这里认，只为读得懂它们；正典只有整数一种，项名不是第二个取值域。
+LEGACY_NAMES = ("幅度", "时限", "频次", "方向", "范围", "选择权",
+                "牌源去向", "作用层", "触发方式", "可见性")
+BASE = 0  # 缺省基线：未填读作 z=0
 
 
 class ModError(ValueError):
-    """`refs[].mod` 的值不在 §8.4 闭集里。"""
+    """`refs[].mod` 不是整数，或不在 0–99 里。"""
 
 
-def canonical_mod(value, where):
-    """§8.4 语义下的规范值：项名原样、0–10 表序（alias）换成项名、0 / 未填读作 BASE。"""
+def z_coord(value, where):
+    """把 `refs[].mod` 读成 z 坐标（整数 0–99）；非整数 / 域外 → ModError。"""
     if value is None or value == "":
         return BASE
-    if isinstance(value, bool):  # YAML 的 true/false 不是表序，别让它当 1/0
-        raise ModError(f"{where} 的 mod={value!r}，应为 §8.4 的项名或 0–10 表序")
+    if isinstance(value, bool):  # YAML 的 true/false 不是坐标
+        raise ModError(f"{where} 的 mod={value!r}，应为整数 {Z_MIN}–{Z_MAX}")
     if isinstance(value, int):
-        if value == 0:
-            return BASE
-        if 1 <= value <= len(MOD_ITEMS):
-            return MOD_ITEMS[value - 1]
-    if isinstance(value, str) and value in MOD_ITEMS:
-        return value
-    raise ModError(f"{where} 的 mod={value!r}，不在 §8.4 的十项闭集（项名或 0–10 表序）里")
-
-
-def is_alias(value):
-    """表序整数的写法（deprecated）：0 = 基线、1–10 = 表序。"""
-    return isinstance(value, int) and not isinstance(value, bool)
+        if Z_MIN <= value <= Z_MAX:
+            return value
+        raise ModError(f"{where} 的 mod={value!r}，不在 z 坐标域 {Z_MIN}–{Z_MAX} 里")
+    if isinstance(value, str) and value in LEGACY_NAMES:
+        return LEGACY_NAMES.index(value) + 1  # §3.1.2 旧写法，迁移前照读
+    raise ModError(f"{where} 的 mod={value!r}，应为整数 {Z_MIN}–{Z_MAX}")
 
 
 def list_dist(a, b):
@@ -106,8 +99,8 @@ def ref_where(item, i, ref):
 
 
 def annotate_mods(items):
-    """给每条 ref 补规范的 `_mod`；返回 (越域信息, 缺 mod 记录, alias 用量按文件)。"""
-    bad, missing, alias = [], [], {}
+    """给每条 ref 补 z 坐标 `_mod`；返回 (域外信息, 缺 mod 记录)。"""
+    bad, missing = [], []
     for item in items:
         gaps_here = False
         for i, ref in enumerate(item.get("refs") or []):
@@ -115,17 +108,15 @@ def annotate_mods(items):
                 gaps_here = True
                 ref["_mod"] = BASE
                 continue
-            if is_alias(ref["mod"]) and 0 <= ref["mod"] <= len(MOD_ITEMS):
-                alias[item["_src"]] = alias.get(item["_src"], 0) + 1
             try:
-                ref["_mod"] = canonical_mod(ref["mod"], ref_where(item, i, ref))
+                ref["_mod"] = z_coord(ref["mod"], ref_where(item, i, ref))
             except ModError as e:
                 bad.append(str(e))
                 ref["_mod"] = BASE
         if gaps_here:
             missing.append((item["_list"], item.get("slot") or item.get("id"),
                             item.get("name"), item["_src"]))
-    return bad, missing, alias
+    return bad, missing
 
 
 def item_dist(a, b):
@@ -134,10 +125,10 @@ def item_dist(a, b):
         for rb in b.get("refs") or []:
             x = EDIST.get((ra["target"], rb["target"]), 99)
             y = list_dist(a["_list"], b["_list"])
-            # z 轴是 §8.4 的枚举：同项 = 0，异项 = 1；任一侧缺 mod（基线）就没有
-            # 「差在哪一性质上」的证据，按 0 计并在「缺 mod」清单里点名。
+            # z 是记录的 z 坐标（§3.1.2）：同格 = 0，不同格 = 1。不相减——11 与
+            # 52 是两格，不是「相差 41」。缺 mod 读作基线 0，并在「缺 mod」清单里点名。
             ma, mb = ra.get("_mod", BASE), rb.get("_mod", BASE)
-            z = 0 if ma == BASE or mb == BASE or ma == mb else 1
+            z = 0 if ma == mb else 1
             cand = (x + y + z, x, y, z)
             if best is None or cand < best:
                 best = cand
@@ -171,16 +162,13 @@ def main():
         return 2
 
     items = load()
-    bad_mod, no_mod, alias = annotate_mods(items)
-    if alias:
-        used = "、".join(f"{src} {n} 处" for src, n in sorted(alias.items()))
-        print(f"mod 别名用量（0–10 表序，正典是 §8.4 项名，待裁定后转正）：{used}")
+    bad_mod, no_mod = annotate_mods(items)
     if bad_mod:
         for msg in bad_mod:
             print("MOD", msg)
-        print(f"\nmod 越域：{len(bad_mod)} 处（共加载 {len(items)} 条）。取值域是"
-              f" {rel(DATA.parent / 'content-rules.md')}"
-              f" §8.4 的十项闭集（项名或 0–10 表序，0 = 基线）")
+        print(f"\nmod 越域：{len(bad_mod)} 处（共加载 {len(items)} 条）。记录级"
+              f" `refs[].mod` 是 {rel(DATA.parent / 'content-rules.md')}"
+              f" §3.1.2 的整数 z 坐标 {Z_MIN}–{Z_MAX}（0 = 基线）")
         return 2
 
     print("## 列表距离矩阵")
