@@ -7,7 +7,8 @@
 ```text
 docs/
   STAGING.md        # 收件箱；醒来先清空
-  ROADMAP.md        # 路线、范围、非目标、里程碑
+  ROADMAP.md        # 路线、范围、非目标、设计阶段
+  CHECKLIST.md      # 从 Boot 到关闭的全量设计清单/进度
   PROBLEM.md        # 为什么玩、谁玩、承诺（待写）
   GOAL.md           # 产品是什么、优先级、边界
   REQUIREMENT/      # 事实、规则、内容、世界、平衡、数据
