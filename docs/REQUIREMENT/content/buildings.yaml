@@ -57,6 +57,32 @@
 #     {1: 28, 2: 10, 3: 5, 4: 3}（最长 4 跳，只有 3 条走到）；同档内容坐标重复 0 处；
 #     重名 0 处；新条目用途词撞已有 16 条 0 处，且两两不同。
 #
+# W8-b3 补 `presentation.motion` 后重跑（建筑 46 / 神仙 25 / 载具 5 = 76 条）：
+#   python3 tools/check_schema.py    → exit 0；「整组缺格」只剩卡的 2 组，建筑 / 神仙 /
+#     载具三类不再出现
+#   python3 tools/check_effects.py   → exit 0
+#   python3 tools/distance.py        → exit 0
+#   motion 自检（内联脚本，输入三个 yaml）→ 76 条全有 `presentation.motion`；取值频次
+#     `T2 动作` 39 / `T3 仪式` 37，越出 §0.4 三档的 0 条
+#
+# ## presentation.motion（W8-b3 补，46 条；跨 kind 的规则头注就写在这里）
+#
+# **只写档名，不写时长。** 时长 / 曲线 / 可否跳过 / reduce 分支全在 `PRODUCT.md` §0.4，
+# 本字段复述一个毫秒数就是第二份事实。
+#
+# **§0.4 只有三档（`T1 反馈` / `T2 动作` / `T3 仪式`），没有「无动效」或「静态」这一档**：
+# §0.4 的原话是「任何过渡都必须落进其中一档；落不进 = 这动效不该存在」。所以 76 条
+# （建筑 46 / 神仙 25 / 载具 5）没有一条留空、也没有一条写自创的「无」——一条料总有
+# 自己的那一次出场或位移，最弱也是一次过渡。`T1 反馈` 在本字段一次也不出现：按 §0.4
+# 它只服务按下 / 悬停 / 焦点 / 选中这类共用交互面，不是任何一条料自己的过渡。
+#
+# 取值规则（逐条可复算，不靠品味；`gods.yaml` / `vehicles.yaml` 的头注只写各自的
+# 落点，不重抄本节）：
+#   - **合成产物 → `T3 仪式`**：本栋在别人的 `relations` 里有 ≥2 条入边，且这些组件的
+#     格数之和 = 本栋格数（格数由 `balance.cost` 推出：价格带/T1=1、T2=2、T3=4、T4=8）。
+#     §0.4 把「合成 600」放在 T3。共 12 条。
+#   - **其余 → `T2 动作`**：§0.4 把「建造 / 升级 350」放在 T2。共 34 条。
+#
 # ## 条目
 
 - id: pressure-shed
@@ -94,6 +120,7 @@
     palette: warm-paper-wood
     icon: ico-pressure-shed
     lines: 押的是别人的账，记的是自己的地。
+    motion: T2 动作
   relations: [building/re-pledge-house]
   provenance:
     origin: W8-b1 首批建筑；母题「一栋为某个错误设计的楼」的壳，取最便宜的一格归位。
@@ -136,6 +163,7 @@
     palette: enamel-brick
     icon: ico-roll-house
     lines: 名字一上契，楼层就算数。
+    motion: T2 动作
   relations: [building/contract-court, building/watch-house, building/deed-court, building/transfer-court, building/loan-warehouse, building/split-inn]
   provenance:
     origin: W8-b1 首批建筑；母题「先登记后盖楼」的那类官僚楼。
@@ -180,6 +208,7 @@
     palette: warm-paper-wood
     icon: ico-keep-pavilion
     lines: 存东西的地方，从来不嫌小。
+    motion: T2 动作
   relations: [building/re-pledge-house]
   provenance:
     origin: W8-b1 首批建筑；母题「替别人保管」的小阁。
@@ -224,6 +253,7 @@
     palette: steel-ice
     icon: ico-switch-house
     lines: 少一颗骰子，换一条算得准的路。
+    motion: T2 动作
   relations: [building/contract-court, building/watch-house, building/deed-court, building/split-inn]
   provenance:
     origin: W8-b1 首批建筑；母题「把速度当零件卖」的工坊楼。
@@ -268,6 +298,7 @@
     palette: enamel-brick
     icon: ico-change-house
     lines: 零钱换整，整楼换零。
+    motion: T2 动作
   relations: [building/re-pledge-house]
   provenance:
     origin: W8-b1 首批建筑；母题「按章办事地把别人的账做小」。
@@ -312,6 +343,7 @@
     palette: warm-paper-wood
     icon: ico-watch-shed
     lines: 一更鼓，二更账，三更有人睡不着。
+    motion: T2 动作
   relations: [building/split-inn, building/transfer-court, building/loan-warehouse, building/watch-house]
   provenance:
     origin: W8-b1 首批建筑；母题「按老规矩办事的更棚」。
@@ -354,6 +386,7 @@
     palette: enamel-brick
     icon: ico-deed-court
     lines: 两张契并一张，院子就大了。
+    motion: T3 仪式
   relations: [building/street-ring]
   provenance:
     origin: W8-b1 首批建筑；母题「把两张契并成一张」的院子，T1 的过渡条目之一。
@@ -398,6 +431,7 @@
     palette: enamel-brick
     icon: ico-split-inn
     lines: 账分两本记，牌就能多留一张。
+    motion: T2 动作
   relations: [building/street-ring]
   provenance:
     origin: W8-b1 首批建筑；母题「账分两本」的栈房，T1 的过渡条目之一。
@@ -442,6 +476,7 @@
     palette: warm-paper-wood
     icon: ico-rent-court
     lines: 尺子一到，租子就长。
+    motion: T2 动作
   relations: [building/gate-court]
   provenance:
     origin: W8-b1 首批建筑；母题「一栋靠必经之路活着的楼」的最省地版本。
@@ -484,6 +519,7 @@
     palette: glass-water
     icon: ico-bridge-shed
     lines: 桥头看牌，比桥下收钱快。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b1 首批建筑；母题「先知道比先到达值钱」的桥头棚。
@@ -526,6 +562,7 @@
     palette: enamel-brick
     icon: ico-contract-court
     lines: 契一立，方格就归你。
+    motion: T3 仪式
   relations: [building/bound-court]
   provenance:
     origin: W8-b1 首批建筑；母题「一栋为某个错误设计的楼」，错误就是契立得太晚。
@@ -570,6 +607,7 @@
     palette: steel-ice
     icon: ico-re-pledge-house
     lines: 押一次，收一次；路不会跑。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b1 首批建筑；母题「靠必经之路活着」，这次收的是路的钱。
@@ -614,6 +652,7 @@
     palette: enamel-brick
     icon: ico-street-ring
     lines: 环中间那格谁都不许盖。
+    motion: T3 仪式
   relations: []
   provenance:
     origin: W8-b1 首批建筑；母题「一栋为某个错误设计的楼」，错误是把中间那格围死了。
@@ -656,6 +695,7 @@
     palette: warm-paper-wood
     icon: ico-watch-house
     lines: 鼓一响，四个人换位。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b1 首批建筑；母题「按老规矩办事的更楼」，规矩就是转一圈。
@@ -698,6 +738,7 @@
     palette: enamel-brick
     icon: ico-transfer-court
     lines: 账过完了，院子才落地。
+    motion: T3 仪式
   relations: [building/move-tower]
   provenance:
     origin: W8-b1 首批建筑；母题「把两张账过到一张纸上」的院子。
@@ -742,6 +783,7 @@
     palette: enamel-brick
     icon: ico-loan-warehouse
     lines: 仓里不放货，放的是下个月的租。
+    motion: T3 仪式
   relations: []
   provenance:
     origin: W8-b1 首批建筑；母题「把未来的租子先借出来」的仓房。
@@ -813,6 +855,7 @@
     palette: glass-water
     icon: ico-take-cut-house
     lines: 盖的时候抽一成，盖完照收。
+    motion: T2 动作
   relations: [building/seize-shed]
   provenance:
     origin: W8-b2 追加批；母题「把工钱抽一成揣进兜里的楼」。
@@ -857,6 +900,7 @@
     palette: enamel-brick
     icon: ico-levy-shed
     lines: 账不是我派的，我只是先垫。
+    motion: T2 动作
   relations: [building/seize-shed]
   provenance:
     origin: W8-b2 追加批；母题「一张派单就能敲四家门」的棚。
@@ -901,6 +945,7 @@
     palette: warm-paper-wood
     icon: ico-ward-shed
     lines: 棚顶不漏，账就不落。
+    motion: T2 动作
   relations: [building/renew-shed]
   provenance:
     origin: W8-b2 追加批；母题「一顶不漏的棚顶」。
@@ -945,6 +990,7 @@
     palette: warm-paper-wood
     icon: ico-guest-shed
     lines: 进来歇脚，出门带走一样东西。
+    motion: T2 动作
   relations: [building/renew-shed]
   provenance:
     origin: W8-b2 追加批；母题「歇脚的人总要带走点什么」。
@@ -994,6 +1040,7 @@
     palette: glass-water
     icon: ico-swap-stack
     lines: 牌还是那几张，只是换了名字。
+    motion: T2 动作
   relations: [building/card-depot]
   provenance:
     origin: W8-b2 追加批；母题「换手不换张数」的栈房。
@@ -1036,6 +1083,7 @@
     palette: enamel-brick
     icon: ico-seize-shed
     lines: 缴上来那张，登记不进任何一本账。
+    motion: T3 仪式
   relations: [building/raze-court]
   provenance:
     origin: W8-b2 追加批；母题「缴上来的牌不进账」。
@@ -1078,6 +1126,7 @@
     palette: steel-ice
     icon: ico-swap-shed
     lines: 你进来的门，就是我出去的门。
+    motion: T2 动作
   relations: [building/raze-court]
   provenance:
     origin: W8-b2 追加批；母题「两个门朝两头」的棚。
@@ -1122,6 +1171,7 @@
     palette: steel-ice
     icon: ico-slow-house
     lines: 风从这栋楼里过，腿就跟着短。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「一栋让全桌腿变短的楼」。
@@ -1166,6 +1216,7 @@
     palette: warm-paper-wood
     icon: ico-renew-shed
     lines: 日子不够，就再盖一个章。
+    motion: T3 仪式
   relations: [building/card-depot]
   provenance:
     origin: W8-b2 追加批；母题「日子不够就再盖一个章」。
@@ -1208,6 +1259,7 @@
     palette: enamel-brick
     icon: ico-raze-court
     lines: 院子圈起来，是为了让里面的东西消失。
+    motion: T3 仪式
   relations: [building/raze-ring, building/erase-ring]
   provenance:
     origin: W8-b2 追加批；母题「为了拆而围的院子」。
@@ -1252,6 +1304,7 @@
     palette: enamel-brick
     icon: ico-wall-court
     lines: 墙以内，规矩另算。
+    motion: T2 动作
   relations: [building/stock-court, building/raze-ring]
   provenance:
     origin: W8-b2 追加批；母题「墙以内另算一套规矩」。
@@ -1296,6 +1349,7 @@
     palette: steel-ice
     icon: ico-gate-court
     lines: 杆子立着，路就归它算。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「一道杆子养一条街」。
@@ -1340,6 +1394,7 @@
     palette: enamel-brick
     icon: ico-card-depot
     lines: 牌放进来，日子就不用算。
+    motion: T3 仪式
   relations: [building/stock-court, building/erase-ring]
   provenance:
     origin: W8-b2 追加批；母题「牌放进来日子就不用算」。
@@ -1382,6 +1437,7 @@
     palette: glass-water
     icon: ico-peek-shed
     lines: 看清楚一张，比收一笔稳。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「看得早比收得快值钱」。
@@ -1424,6 +1480,7 @@
     palette: enamel-brick
     icon: ico-bound-court
     lines: 圈起来那一天，街就不姓别人了。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「一条街一次圈完」。
@@ -1466,6 +1523,7 @@
     palette: enamel-brick
     icon: ico-force-raze-court
     lines: 一张判决，拆的是一整张图纸。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「一张判决拆一整张图纸」。
@@ -1510,6 +1568,7 @@
     palette: enamel-brick
     icon: ico-price-warehouse
     lines: 秤在我这里，价钱就在我这里。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「秤在谁手里价钱就归谁」。
@@ -1554,6 +1613,7 @@
     palette: glass-water
     icon: ico-stock-court
     lines: 牌价一挂，值多少就不由你说。
+    motion: T3 仪式
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「牌价一挂值多少不由你说」。
@@ -1598,6 +1658,7 @@
     palette: steel-ice
     icon: ico-turn-court
     lines: 方向一拧，路就白记了。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「方向一拧路就白记了」。
@@ -1642,6 +1703,7 @@
     palette: steel-ice
     icon: ico-dice-tower
     lines: 多一颗骰子，多一条路。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「多一颗骰子多一条路」。
@@ -1684,6 +1746,7 @@
     palette: glass-water
     icon: ico-copy-tower
     lines: 牌在哪只手里，塔上看得见。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「牌在哪只手里塔上看得见」。
@@ -1726,6 +1789,7 @@
     palette: steel-ice
     icon: ico-move-tower
     lines: 塔不动，地换一块。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「塔不动地换一块」。
@@ -1768,6 +1832,7 @@
     palette: obsidian-ember
     icon: ico-raze-ring
     lines: 环围住的地方，明年要重新量。
+    motion: T3 仪式
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「围住的地方明年重新量」。
@@ -1810,6 +1875,7 @@
     palette: obsidian-ember
     icon: ico-erase-ring
     lines: 你的院子还在，只是不在原处。
+    motion: T3 仪式
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「院子还在只是不在原处」。
@@ -1864,6 +1930,7 @@
     palette: glass-water
     icon: ico-odds-house
     lines: 两块牌子一起翻，谁都得重新算。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「两块牌子一起翻」。
@@ -1906,6 +1973,7 @@
     palette: warm-paper-wood
     icon: ico-altar-court
     lines: 坛还在，坛上那位换了。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「坛还在坛上那位换了」。
@@ -1950,6 +2018,7 @@
     palette: obsidian-ember
     icon: ico-top-cut-house
     lines: 尺子一压，屋顶都矮一寸。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「一把尺子压全场屋顶」。
@@ -1994,6 +2063,7 @@
     palette: steel-ice
     icon: ico-stall-shed
     lines: 风一挡，谁的腿都短。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「一块挡风的板子换全桌的腿」。
@@ -2036,6 +2106,7 @@
     palette: enamel-brick
     icon: ico-bound-line-house
     lines: 线从这栋楼起，画到哪里由它说。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「一格楼画出的一整片线」。
@@ -2080,6 +2151,7 @@
     palette: glass-water
     icon: ico-hold-shed
     lines: 手里留不住，牌就得当场出。
+    motion: T2 动作
   relations: []
   provenance:
     origin: W8-b2 追加批；母题「手里留不住就得当场出」。

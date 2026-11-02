@@ -44,6 +44,13 @@
 # 记录级效果组命中表（content-rules.md §3.1.2）。同一 `(kind, 组)` 竖线上两条记录取同一 z，
 # `tools/distance.py` 即判距离 0 并报 ERROR，所以每个组在本文件内按席序错开：
 #   `骰子数` 1–5、`改动量·动量` T1=1 / T3=2 / T4=3 / T5=4、`换块` T2=1。
+#
+# ## presentation.motion（W8-b3 补，5 条）
+#
+# **只写档名，不写时长**；「§0.4 只有三档、没有静态档」的理由与通用规则写在
+# `buildings.yaml` 的文件头，不在这里复述。本文件 5 条一律 `T2 动作`：载具在棋盘上
+# 自己的过渡就是每回合的「逐格换位 220/格」，§0.4 把它写在 T2；撞墙那一下是 T1 级
+# 反馈，换块是「推块 220」，两者都不越出 T2，所以没有一条升到 T3。
 
 - id: push-wheel
   kind: vehicle
@@ -84,6 +91,7 @@
     palette: warm-paper-wood
     icon: ico-push-wheel
     lines: 顶住墙，它还欠我半步。
+    motion: T2 动作
   charm:
     play: 撞墙不再是回合的终点——要不要拿剩下的动量去顶第二下，由你算。
   balance:
@@ -134,6 +142,7 @@
     palette: steel-ice
     icon: ico-plank-deck
     lines: 挡路的墙，也是能挪的板。
+    motion: T2 动作
   charm:
     play: 撞墙时先决定把正前方换成哪一种块——换路就能接着走，换别的就是替下一回合布子。
   balance:
@@ -187,6 +196,7 @@
     palette: enamel-brick
     icon: ico-ram-cart
     lines: 冲起来的路，不认墙。
+    motion: T2 动作
   charm:
     play: 长腿和停步绑在一起——越是想连吃一串结算，越要提前把撞墙那一步算进去。
   balance:
@@ -239,6 +249,7 @@
     palette: glass-water
     icon: ico-brake-wheel
     lines: 撞得越狠，账砍得越狠。
+    motion: T2 动作
   charm:
     play: 动量越长，撞墙时赔得越多——要不要在半路先改方向绕开墙，是一笔当场要算的账。
   balance:
@@ -292,6 +303,7 @@
     palette: obsidian-ember
     icon: ico-glide-sled
     lines: 滑到头，剩下几步还算我的。
+    motion: T2 动作
   charm:
     play: 撞一次只短一截，剩下的动量还够换方向——继续滑还是就此收，由你当场定。
   balance:

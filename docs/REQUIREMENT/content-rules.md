@@ -95,11 +95,11 @@
 | `refs[].target` | D2 | `refs` 有项时必填 | `content/effects.yaml` 的组名，逐字命中；解不到 = 悬空 = FAIL |
 | `refs[].mod` | A4 | `refs` 有项时必填 | z 坐标：整数 `0–99`（`0` = 基线）；§8.4 项名是旧写法，读到按表序换算。**不是** §8.4 的差项（§3.1.2） |
 | `rule.axes` | A4（设计差索引，住在 `rule` 组下） | 条件（#14 占卜条件禁填，其余 13 类必填） | 轴坐标：2–4 项，每项 ∈ `A`/`B`/`M`，项序 = guideline 的轴序；见 §3.5 |
-| `rule.constraints` | A1 | 条件 | 文本或引用；占卜条件用它绑一个可被检查的属性 |
+| `rule.constraints` | A1 | 条件 | 对本条效果的**收紧**：限次与结算范围，文本或引用。允许写：限次（「每回合一次」「同一块地一局内只被指一次」）、结算范围与例外（「圈里不含自己所在的格」）、指向已有家的引用（「天数上限按 `./status.md` 那一行」）。不允许写：效果本身（归 `rule.effects`）、新窗口 / 新动词 / 新状态、数值公式、离场后的行程、引擎规则（叠加、抽表、概率）——它只收紧这条料，不新增规则。只对 §3.2 点名的种类成立；占卜条件用它绑一个可被检查的属性（见 §3.10 R11） |
 | `rule.hidden` | A1 + A3 | 条件 | 隐藏四件套之一，见 §3.3 |
 | `canon.带` | A3 | 条件 | `world.md` §2.1 的五带枚举，一格只属一带。**空间的带**：这条料落在棋盘哪一带 |
 | `canon.faction` | A3 | 条件 | `world.md` §3.2 的九势力轴值。**社会归属**：这件事由谁办。与 `canon.带` 正交、互不代替：同一带可有多家势力，同一家势力跨带出现——带回答「在哪」，势力回答「谁」，一个字段承载不了另一个的取值域 |
-| `canon.bio` | A3 | 条件 | **世界内的来历**：它是什么、在世界里从哪来（一句，句长按 `world.md` §4.5）。与两个「为什么」字段分工——`canon.name_reason` 答**名字为什么这么叫**（构词，共用核必填），`provenance.origin` 答**这条料是谁、从哪张主题卡 / 母题写出来的**（生产溯源，共用核必填）。三者不许互相顶替：bio 写世界内的事实，name_reason 写构词，origin 写产线；同一句话同一个意思只写一处，换字段不换内容 = 第二个家 |
+| `canon.bio` | A3 | 条件 | **世界内的来历**：它是什么、在世界里从哪来（一句，句长按 `world.md` §4.5）。与两个「为什么」字段分工——`canon.name_reason` 答**名字为什么这么叫**（构词，共用核必填），`provenance.origin` 答**从哪张主题卡 / 母题写出来的**（生产溯源，共用核必填；**谁产出的**归 `provenance.author`）。三者不许互相顶替：bio 写世界内的事实，name_reason 写构词，origin 写产线；同一句话同一个意思只写一处，换字段不换内容 = 第二个家 |
 | `canon.name_reason` | A3 | 共用 | 一句话，能用 `world.md` §4.2 的槽位复现这个名字（与 `canon.bio` / `provenance.origin` 的分工见 `canon.bio` 行） |
 | `board.*` | A1（另有 B7 · D2 子键，逐键见 §3.1.1） | 条件（只对地图，§3.2） | 世界层几何组，11 个子键；每个子键的面 / 取值域 / 必填见 §3.1.1。其余 13 类禁填 |
 | `relations` | D2 | 条件 | 指向别的料的键（或版本键）的数组；空数组算填 |
@@ -110,9 +110,9 @@
 | `balance.cost` | A2 | 条件 | 价格带引用（`balance.md`），不写裸数字 |
 | `balance.power/counters/combos/niche` | A2 | 条件 | 强度档、克制、连招、成立局面 |
 | `mastery.complexity/depth/learning_gate` | A2（+B5 引 `PRODUCT.md` 节奏） | 条件 | C0–C2 口径，与 `design.md` §1.5 同一批 |
-| `provenance.origin` | D3 | 共用 | 谁写的、从哪个母题 / 参考来（与 `canon.bio` / `canon.name_reason` 的分工见 `canon.bio` 行） |
+| `provenance.origin` | D3 | 共用 | 从哪个母题 / 参考 / 主题卡写出来的（生产溯源的**内容来源**）；**不写作者**——「谁产出的」归 `provenance.author`（与 `canon.bio` / `canon.name_reason` 的分工见 `canon.bio` 行） |
 | `provenance.references` | D3 | 条件 | 含主题卡编号（`world.md` §5.1）时才算有幻想来源 |
-| `provenance.author` | D3 | 条件 | 人 / agent 标识 |
+| `provenance.author` | D3（产能口径） | 条件 | **谁产出的这一条**：人 / agent / 批次标识（现存 `worker`、`W8-char2`），一个产出者一种写法、同批同标识。D3 问的是「这条料花了谁的产出」（成本核算），不问内容从哪来——与 `provenance.origin` 的分工：author 答**谁产**（执行者），origin 答**从哪个母题 / 参考来**（内容来源），二者不许互相顶替，同一句话不许两边都写 |
 | `provenance.status` | D3 | 共用 | draft → reviewed → accepted，三值 |
 | `version` | A4 | 条件（角色必填） | v1–v3，见 §1.2 |
 
@@ -168,24 +168,26 @@
 
 | 种类 | 必填增量 | 可填（非必填） | 禁填（出现即不合格，空值也算出现） |
 |---|---|---|---|
-| 角色 | `version`、`canon.带`、`canon.bio`、`charm.play`、`charm.story`、`mastery.complexity`、`provenance.references`（含主题卡） | `canon.faction`、`relations`、`presentation.*`、`charm.surface/table/collection/identity`、`balance.power/counters/combos/niche`、`mastery.depth/learning_gate`、`rule.constraints`、`tags`、隐藏四件套 | `balance.cost` |
+| 角色 | `version`、`canon.带`、`canon.bio`、`charm.play`、`charm.story`、`mastery.complexity`、`provenance.references`（含主题卡） | `canon.faction`、`relations`、`presentation.*`、`charm.surface/table/collection/identity`、`balance.power/counters/combos/niche`、`mastery.depth/learning_gate`、`rule.constraints`、`provenance.author`、`tags`、隐藏四件套 | `balance.cost` |
 | 卡 | `balance.cost`、`charm.*`（六格整组）、`presentation.*`（五键整组）、`tags`（≥1 桶）——整组必填的理由与机检见本表下方「卡的 B6 / B7 是 B 格」段 | 其余条件字段（禁填列除外） | `canon.带`、`version`、`mastery.*` |
 | 地图 | `canon.带`、`canon.bio`、`presentation.silhouette`、`presentation.palette`、`charm.story`、`provenance.references`（含主题卡）、`board.*`（§3.1.1 全 11 键） | `canon.faction`、`relations`、`charm.*` 其余、`mastery.learning_gate`、`tags` | `balance.cost`、`version` |
-| 建筑 | `canon.带`、`canon.faction`、`canon.bio`、`balance.cost`、`presentation.*`、`charm.play`、`provenance.references`（含主题卡） | `relations`、`charm.*` 其余、`balance.power/counters/combos/niche`、`mastery.*`、`tags`、隐藏四件套 | `version` |
+| 建筑 | `canon.带`、`canon.faction`、`canon.bio`、`balance.cost`、`presentation.*`、`charm.play`、`provenance.references`（含主题卡） | `relations`、`charm.*` 其余、`balance.power/counters/combos/niche`、`mastery.*`、`provenance.author`、`tags`、隐藏四件套 | `version` |
 | 路 | `canon.带`、`presentation.icon`、`provenance.references` | `presentation.*` 其余、`relations`、`rule.constraints`、`balance.power/niche`、`tags`、隐藏四件套 | `charm.*`、`balance.cost`、`canon.faction`、`version` |
 | 地 | `canon.带`、`balance.cost`、`presentation.icon` | `canon.bio`、`presentation.*` 其余、`relations`、`balance.power/niche`、`tags`、隐藏四件套 | `charm.*`、`canon.faction`、`version` |
 | 地点 | `canon.带`、`canon.faction`、`balance.cost`、`presentation.icon` | `canon.bio`、`relations`、`balance.power/niche`、`tags`、`rule.constraints` | `charm.*`、`version` |
 | 事件 | `canon.带`、`canon.bio`、`charm.table`、`charm.story`、`provenance.references`（含主题卡） | `canon.faction`、`relations`、`presentation.icon`、`charm.*` 其余、`balance.power/niche`、`tags`、隐藏四件套 | `balance.cost`、`version` |
 | 随机事件 | `canon.带`、`canon.bio`、`charm.table` | `relations`、`presentation.icon`、`charm.*` 其余、`tags` | `balance.cost`、`version`、`provenance.references`（无主题卡——随机事件按带抽，不按母题写） |
 | 占卜效果 | `canon.bio`、`charm.story`、`provenance.references`（含主题卡） | `canon.带`、`relations`、`presentation.icon`、`charm.*` 其余、`balance.power/niche`、`mastery.learning_gate` | `balance.cost`、`version` |
-| 神仙 | `canon.带`、`canon.faction`、`canon.bio`、`presentation.*`、`charm.story`、`provenance.references`（含主题卡） | `relations`、`charm.*` 其余、`balance.power/counters`、`mastery.learning_gate`、`tags`、隐藏四件套 | `balance.cost`、`version` |
+| 神仙 | `canon.带`、`canon.faction`、`canon.bio`、`presentation.*`、`charm.story`、`provenance.references`（含主题卡） | `relations`、`charm.*` 其余、`balance.power/counters`、`mastery.learning_gate`、`rule.constraints`（带换位必写「每回合一次」，见下表后神线段）、`provenance.author`、`tags`、隐藏四件套 | `balance.cost`、`version` |
 | 状态 | `canon.bio`（谁造成的 = 出处）、`presentation.icon` | `rule.constraints`、`relations`、`balance.power/niche`、`tags` | `tier`、`charm.*`、`balance.cost`、`canon.带`、`canon.faction`、`version`、`presentation.lines/motion` |
-| 载具 | `canon.带`、`balance.cost`、`presentation.*`、`charm.play`、`provenance.references`（含主题卡） | `relations`、`charm.*` 其余、`balance.power/counters`、`mastery.*`、`tags`、隐藏四件套 | `version` |
+| 载具 | `canon.带`、`balance.cost`、`presentation.*`、`charm.play`、`provenance.references`（含主题卡） | `relations`、`charm.*` 其余、`balance.power/counters`、`mastery.*`、`provenance.author`、`tags`、隐藏四件套 | `version` |
 | 占卜条件 | `rule.constraints`（绑一个可被检查的属性） | `rule.effects`、`tags`、`relations` | `tier`、`charm.*`、`balance.*`、`presentation.*`、`canon.带`、`canon.faction`、`canon.bio`、`version`、`provenance.references` |
 
 **`board.*` 只对地图开放**：其余 13 类禁填——`board` 无论是空映射、空值还是缺省，出现即不合格。本条只写一次，各行禁填列不重复登记（同一规则两个家即违规）。
 
 **`rule.axes` 的全局一行（不在各行里重复 13 次）**：除 #14 占卜条件（无 L1、无设计轴，禁填）外 13 类**必填**，形状与取值域见 §3.5。它不进上表的「必填增量」单元格，因为它对 13 类同形且不增不减，写 13 遍即同一事实 13 个家；生成 schema 时把它当作一张全局条件行跟共用核、必填增量、可填一起并。
+
+**神仙的 `rule.constraints` 是条件必填，不是整类必填**：`content/gods.md`「容量上限」与 F6 要求**带换位**（`换位` / `远程换位`）的神仙必须在 `rule.constraints` 里写「每回合一次」——换位会让引擎按「被移走」重开移动循环，同一状态会被再结算。白名单仍然只给「可填」：25 条里 15 条写了，另外 10 条不带换位、没有重复结算的风险（逐条读数见 §3.10），升整类必填会先把那 10 条判不合格。那条条件判据的家是 `content/gods.md` F6，本文只登记字段与允许写的范围，不重抄那条判据。
 
 **卡的 B6 / B7 是 B 格，所以卡的这三组字段整组必填**：`META.md` 面表里「料」这一列 **B6 审美 = B、B7 魅力 = B**——`B` 是「必须本地决定」，只有 `－` 才是 N/A，卡是料，所以这两面**不能空**；`tags` 是 A4 的**派生**字段（面表：料 × A4 = D），值由本条料的效果碰到哪几个系统推出（§3.4 词表 × `rule.effects`），而 §3.4 唯一的豁免是「空效果、纯登记条」——卡没有这一类（`cards-rules.md` §2.1 的三种来源都靠 `rule.effects` 说话），派生结果恒非空。故：
 
@@ -329,6 +331,24 @@
 - **R9｜地点行的 `canon.bio`**：进「地点」的**可填**列（§3.2）。理由与本表第 7 行的数据一致：两条设施已经用 bio 写了地方风土（`zhexian-hang`、`qingzhai-hang`），而白名单没点它，规则与数据当场打架；bio 承载的是「这处设施在世界里是什么」，`provenance.origin` 承载产线（共用核必填），两件事不合并。不强求必填：27 条里只有 2 条写了，升必填等于先把 25 条判不合格。落选分支：改必填——比例不够，且会与随机事件 / 占卜效果那类「按带写」的行形成两套口径；落选：把 bio 的内容并进 `provenance.origin`——产线句变成世界内设定，D3 面被塞进 A3 的内容。
 - **事件行已一致，无裁定**：事件行的必填增量里已有 `canon.bio`，30 条也全在用，W3k 只把它记进上表第 8 行，不改白名单。**留档这一条是为了不再重开**：派单怀疑的「事件行同病」经查不成立，改动的只有地点行。
 
+### 3.10 W3l：两个在用但白名单没点的字段（`provenance.author` / 神仙的 `rule.constraints`）
+
+**判据同 §3.9**：一个字段在某一类里的状态只由 §3.2 该类的三列决定；「在用」是数据侧的事实，只能用来发现「在用但禁填」这种缺陷，不能反过来改白名单的取值域。本轮 `tools/check_schema.py` 报 5 条「未登记字段」/ 116 条记录，逐行查过——**数据本来就对，漏的是白名单**：
+
+| # | 种类 | 字段 | 数据侧在用（`content/*.yaml` 实查） | 本轮裁定 |
+|---|---|---|---|---|
+| 1 | 建筑 | `provenance.author` | 46/46 | 进「可填」列 |
+| 2 | 角色 | `provenance.author` | 25/25 | 进「可填」列 |
+| 3 | 神仙 | `provenance.author` | 25/25 | 进「可填」列 |
+| 4 | 载具 | `provenance.author` | 5/5 | 进「可填」列 |
+| 5 | 神仙 | `rule.constraints` | 15/25 | 进「可填」列；带换位的神仙必写「每回合一次」（条件必填，见 §3.2 表后神线段） |
+
+其余 10 类一条也没用 `provenance.author`，不动；`rule.constraints` 已在角色 / 路 / 地点 / 状态 / 占卜条件的白名单里，本轮不动。
+
+**R10｜`provenance.author` 归哪个面、与 `origin` 怎么分**：`provenance` 整组归 **D3 成本**（`META.md` 面表：旧字段表 `provenance` → D3；D3 = 美术量 / 内容量 / 实现量 / 性能预算）。所以 `author` 回答的是**产能口径**——这一条花了谁的产出——不是「出处」，也不是内容来源。与 `provenance.origin`（共用核必填）的分工：origin 答**从哪个母题 / 参考 / 主题卡写出来**，author 答**由谁 / 哪一批产出**；两者同时在用、互不承载（`origin` 里的 `W8-b1` / `W8-g2` 是批次与母题，`author` 里的 `worker` / `W8-char2` 是产出者）。落选：把作者塞进 `provenance.origin` 的第一句——一个字段两个取值域，按母题统计内容量时还得先把作者剪掉；落选：四类升**必填**——四类虽 101/101 在用，但同属「料」的卡 / 事件 / 地点等 10 类没有这一项，同一字段「10 类可缺、4 类必填」就是两套口径，而新批次若由脚本产出、作者空着就要判 FAIL，噪声大于收益；落选：改成**共用核**字段——共用核 = 14 类必填，会把 338 条没有作者的记录当场判不合格。
+
+**R11｜`rule.constraints` 允许写什么、不允许写什么**：只写**对本条效果的收紧**——限次、结算范围与例外、指向已有家的引用（三者之例见 §3.1 字典那行）。不写：效果本身（归 `rule.effects`）、新窗口 / 新动词 / 新状态、数值公式、离场后的行程、引擎规则（叠加、抽表、概率）。理由：`content/gods.md` 只说「带换位、带每回合一次的限次写在这里，不写在效果文本里」，没给它开一个写规则的口子；它一变成第二个 `rule.effects`，同一条效果就有两个家，检查器与读者都不知道该信哪个。神仙行定「可填」而非「必填」的理由见 §3.2 表后神线段。落选：整类必填——25 条里 10 条不带换位、无重复结算风险，必填先把它们判不合格；落选：把限次并进效果文本——效果是字面量（§8.1 / §8.2），没有限次字段，写进文本就是没人读的自由文本，`content/gods.md` F6 也再查不到。
+
 ## 4 槽位表（骨架：表头 + 填空规则）
 
 ### 4.1 席位总量（派生值）
@@ -451,6 +471,7 @@
 9a. 判重的两个失败例各造一次、验完恢复：同 kind 同 tier 的两个扁平记录写同一内容坐标（轴坐标 + `refs` 组类）→ FAIL，报错点出撞的两条与撞的分量；同 kind 同 tier 的两个 `versions:` 实体写同一版本序列与同一组类 → FAIL。两个不同组类、同轴坐标的扁平记录必须 PASS（否则新键退化成旧键）。
 10. §3.9 的 14 行逐行与 `content/*.yaml` 实查一致：某类「在用」而 §3.2 该行写禁填即本文缺陷；改 §3.2 白名单时同一次更新 §3.9 的核对表（规则的家仍是 §3.2，§3.9 只是这 14 行的审计快照）。
 11. `tools/check_links.py` 的 PENDING 表逐条有理由与触发条件、同一理由类 ≤2 条、已能解析的项 0 条（§9）；它的 `pending:` 行就是本项的读数，`links ok` 单独不算通过。STALE、同类 >2、理由类不在闭集、没有触发条件，四种都由检查器报出并 exit 1（W4j 实查：表为 1 条待写 + 1 条待生成，§9.2）。
+12. §3.10 的 5 行逐行与 `content/*.yaml` 实查一致，读数就是 `tools/check_schema.py` 的「未登记字段」一节（应为 0）：某类「在用」而 §3.2 该行没点即本文缺陷；改 §3.2 白名单时同一次更新 §3.10 的核对表（规则的家仍是 §3.1 / §3.2，§3.10 只是这一轮的审计快照，同 §3.9）。
 
 ## 8 效果引用语法
 
