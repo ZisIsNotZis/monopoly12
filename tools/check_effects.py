@@ -261,38 +261,77 @@ def cycle_errors(unit, j):
 
 
 def check_axes(units):
-    """rule.axes 的形状、取值域与「同 kind 同 tier 三元组不重复」（§3.5）。
+    """rule.axes 的形状、取值域与判重（§3.5）。
 
-    角色的轴住在版本层（§1.2），每个版本一个单元；同一实体的版本之间不比三元组
-    ——一个角色的三种玩法本来就同 kind 同 tier，它们的差由 content/characters.md 的
-    轴步进管，不由本节判重。重复只在**不同实体**之间算。
+    判重按记录形状分两种口径（§3.5 的判定顺序，先看 `versions` 再比）：
+
+    - 扁平记录：同 kind 同 tier 的三元组不许重复；
+    - 带 `versions:` 的记录（§1.2 的角色）：比**版本坐标签名**——同 kind 同 tier 的
+      **不同实体**，其各版 `rule.axes` 按 version 升序拼成的序列不许完全相同；同一
+      实体的三版之间不比。
+
+    为什么角色不逐版比三元组：一档 5 实体 ×3 版 = 15 条版本记录，三轴 A/B 的三元组
+    只有 8 个，逐版判重数学上不可满足。
     """
-    bad, seen, missing = [], {}, 0
+    bad, missing = [], 0
+    flat_seen = {}      # (kind, tier, tuple(axes)) -> (addr, name)
+    versioned = {}      # id(row) -> {row, parts: [(version, axes)], valid}
     for unit in units:
         r, axes = unit["row"], unit["axes"]
-        if r.get("kind") == "condition":     # §3.5：占卜条件无设计轴，禁填
+        kind, tier = r.get("kind"), r.get("tier")
+        if kind == "condition":     # §3.5：占卜条件无设计轴，禁填
             if axes is not None:
                 bad.append(f"{loc(unit)} 占卜条件禁填 rule.axes（§3.5）")
             continue
+        slot = None
+        if r.get("versions"):
+            slot = versioned.setdefault(
+                id(r), {"row": r, "parts": [], "valid": True})
         if axes is None:
             missing += 1
+            if slot is not None:
+                slot["valid"] = False
             continue
         if not isinstance(axes, list) or not AXIS_MIN <= len(axes) <= AXIS_MAX:
             bad.append(f"{loc(unit)} rule.axes={axes!r} 越域"
                        f"（§3.5：2–{AXIS_MAX} 项，项数 = 该类的轴数）")
+            if slot is not None:
+                slot["valid"] = False
             continue
         out = [a for a in axes if not isinstance(a, str) or a not in AXIS_VALUES]
         if out:
             bad.append(f"{loc(unit)} rule.axes 含域外值 {out}"
                        f"（§3.5：每项 ∈ {'/'.join(AXIS_VALUES)}）")
+            if slot is not None:
+                slot["valid"] = False
             continue
-        key = (r.get("kind"), r.get("tier"), tuple(axes))
-        owner = seen.get(key)
+        if slot is not None:            # 带版本：先收进本实体的签名，跨实体才比
+            slot["parts"].append((unit["ver"], tuple(axes)))
+            continue
+        key = (kind, tier, tuple(axes))
+        owner = flat_seen.get(key)
         if owner is None:
-            seen[key] = (unit["addr"], r.get("name"))
+            flat_seen[key] = (unit["addr"], r.get("name"))
         elif owner[1] != r.get("name"):      # 不同实体才比
             bad.append(f"{loc(unit)} 与「{owner[1]} {owner[0]}」的轴坐标 {axes} 相同"
                        f"（§3.5：同 kind 同 tier 的三元组不许重复）")
+
+    # 带版本种类：按实体签名判重（同一实体的三版之间不比）
+    sig_seen = {}       # (kind, tier, signature) -> (addr, name)
+    for entry in versioned.values():
+        if not entry["valid"]:          # 形状 / 缺填已报，签名不完整就不比
+            continue
+        r = entry["row"]
+        sig = tuple(sorted(entry["parts"]))
+        key = (r.get("kind"), r.get("tier"), sig)
+        owner = sig_seen.get(key)
+        if owner is None:
+            sig_seen[key] = (addr(r), r.get("name"))
+        elif owner[1] != r.get("name"):
+            shown = " / ".join(f"{v} {''.join(a)}" for v, a in sig)
+            bad.append(f"{addr(r)}「{r.get('name')}」的版本坐标签名 {shown} 与"
+                       f"「{owner[1]} {owner[0]}」完全相同"
+                       f"（§3.5：同 kind 同 tier 的不同实体不许同签名）")
     return bad, missing
 
 
