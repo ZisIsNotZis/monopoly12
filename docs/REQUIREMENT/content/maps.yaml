@@ -1,4 +1,4 @@
-# 地图（`kind: map`）记录清单；本轮 W6a 只写骨架 3 条（W6b 分批补齐余下 12 席）。
+# 地图（`kind: map`）记录清单；15 席已齐（每档 3 席）。
 # schema 的家：`content-rules.md` §3.1（字段字典）/ §3.2（「地图」行白名单）；
 # 五带几何的家：`world.md` §2.1（切点与四条性质）；本类 guideline：`content/maps.md`。
 #
@@ -13,13 +13,9 @@
 #   presentation.* / charm.story / provenance.*        → §3.1 各行；charm 五格的形状见 world.md §5.1，地名见 §4.2–§4.3
 #
 # 数量计划：库存目标 15 = 每档 3 席 × 五档（content-rules.md §4.1「地图位」= design.md §1.7 的席位翻译）。
-#   已占 3 席（本轮）：map/T1/1 old-flat、map/T2/1 high-terrace、map/T5/1 broken-shoal。
-#   待补 12 席：T1 → map/T1/2、map/T1/3
-#               T2 → map/T2/2、map/T2/3
-#               T3 → map/T3/1、map/T3/2、map/T3/3
-#               T4 → map/T4/1、map/T4/2、map/T4/3
-#               T5 → map/T5/2、map/T5/3
-#   补齐由 W6b 分批派，一批 6–8 张。
+#   15 席已占满：map/T1/1–3、map/T2/1–3、map/T3/1–3、map/T4/1–3、map/T5/1–3。
+#   同档三席的区分靠 content/maps.md「设计轴」的三条轴（拓扑 / 改哪一侧 / 节律），不靠主题名。
+#   同档三席各自与另十四张的差写在每条 provenance.origin 的末句：改的是签名类型 / 尺寸 / 切点 / 切点数 / 首圈中的哪一个，逐条可核。
 #
 # 待上游裁决：
 #   ① content-rules.md §3.1 的字段字典没有地图几何（尺寸 / 锚点 / max_r / 切点 / 带 / 带格数 /
@@ -166,4 +162,585 @@
   provenance:
     origin: 母题取自边缘带「越没人管越靠外」的落地规则与 §2.2 的黑曜石母题；周期改写挪到 W6 那一拍，处置出口照 content/maps.md F4 三件齐全。
     references: ["边缘带/边陲拓荒者/过口每天开一半"]
+    status: draft
+
+# ── 余下 12 席（同一批，按 T1→T5 排列） ──────────────────────────────────────
+
+- id: curling-lane
+  kind: map
+  slot: map/T1/2
+  name: 曲街
+  tier: T1
+  canon:
+    带: 原点带
+    faction: 地契行会
+    bio: 这条街被盘成一圈，最早是一户人为了让自家门口同时算街口和街尾；后来每道弯上都有人收一次摊位钱，绕完一圈谁都得认这四道弯。
+    name_reason: 「〔形貌〕曲 + 〔地形后缀〕街」——盘起来的一条街，形貌取曲，后缀取街。
+  rule:
+    verbs: [改朝向]
+    timing: 开局
+    effects:
+      - verb: 改朝向
+        window: W1
+        target: 本次触发者
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 立即
+        mod: 选择权
+  refs:
+    - {target: 改朝向, mod: 4}
+  board:
+    尺寸: {列: 8, 行: 6}
+    锚点: [0, 0]
+    max_r: 12
+    切点: []
+    带: [原点带]
+    带格数: [48]
+    签名: "路线：整张图只是一条盘起来的街，第一圈只许沿顺时针一个方向走，转过第三道弯才碰上第一条岔口。"
+    签名档: T1
+    首圈: 第一圈玩家会顺着同一条街被带着绕过三个弯，直到第四道弯口才第一次需要选左右。
+    预置:
+      - {kind: road, 块: 巷面弯道, 数量: 4, 档: T1, 待绑定: true}
+      - {kind: ground, 块: 巷底空地, 数量: 2, 档: T1, 待绑定: true}
+      - {kind: site, 块: 街角茶棚, 数量: 1, 档: T1, 待绑定: true}
+    初始局面: {起始格: [0, 0], 现金: 价格带/T1, 手牌: 2, 载具: 无, 朝向: 东}
+  presentation:
+    silhouette: map-curling-lane-silhouette
+    palette: 暖纸
+  charm:
+    story: 值得再看一眼的是第三道弯——它离起点最近，却要绕完大半个圈才碰上；谁先算清这个距离，谁就知道自己该在哪道弯蹲着。
+  provenance:
+    origin: 母题取自原点带「只要一直走，总能买到地」的信条，把「一直走」画成一条只许顺着走的街；写法照 content/maps.md 轴1 偏极 B 与 world.md §2.2 的暖纸母题；与同档另两张的差：签名类型取路线（旧原取初始局面、平渡取经济），尺寸 8×6 且锚点压在角上，同档另两张的锚点都在图心。
+    references: ["原点带/地契行会/一条盘起来的街"]
+    status: draft
+
+- id: flat-ford
+  kind: map
+  slot: map/T1/3
+  name: 平渡
+  tier: T1
+  canon:
+    带: 原点带
+    faction: 神庙
+    bio: 渡口是全图唯一要先付钱才能过去的地方，摆渡的人按离岸远近把价钱写成一张表钉在桩上；表钉死以后，离渡口最近的三格成了全图最便宜的地。
+    name_reason: 「〔形貌〕平 + 〔地形后缀〕渡」——水面平得能直接踩过去的渡口，形貌取平，后缀取渡。
+  rule:
+    verbs: [改动量]
+    timing: 开局
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 一块目标格
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T1
+        duration: 时长带/T1
+        mod: 方向
+  refs:
+    - {target: 过路费倍率, mod: 4}
+  board:
+    尺寸: {列: 7, 行: 5}
+    锚点: [3, 2]
+    max_r: 5
+    切点: [3]
+    带: [原点带, 市镇带]
+    带格数: [13, 22]
+    签名: "经济：开局按离渡口远近把过路费排成一列，最近的三格最便宜、最远的三格最贵；这一列顺序一旦被登记就锁死，之后只随归属变更换主人。"
+    签名档: T1
+    首圈: 第一圈玩家走到渡口前会看见桩上的价钱表，并被迫决定是付钱过河还是绕远路。
+    预置:
+      - {kind: road, 块: 渡板, 数量: 2, 档: T1, 待绑定: true}
+      - {kind: ground, 块: 近岸滩地, 数量: 3, 档: T1, 待绑定: true}
+      - {kind: site, 块: 摆渡桩, 数量: 1, 档: T1, 待绑定: true}
+    初始局面: {起始格: [3, 0], 现金: 价格带/T1, 手牌: 2, 载具: 无, 朝向: 南}
+  presentation:
+    silhouette: map-flat-ford-silhouette
+    palette: 暖纸
+  charm:
+    story: 值得再看一眼的是桩上那张表——它从不改数字，只改谁的名字写在最便宜的那三格后面；一局下来，这张纸比地图本身更像战绩。
+  provenance:
+    origin: 母题取自原点带「重复经过同一块地」的收益问句，把重复次数换成离渡口的远近；写法照 world.md §2.2 的暖纸母题与 content/maps.md 轴2 偏极 B（只改算账侧）；与同档另两张的差：切点数 1（旧原与曲街都是 0），全图因此切成原点带 13 格 / 市镇带 22 格，渡口近岸正好落在内段。
+    references: ["原点带/神庙/渡口桩上钉着一张价目表"]
+    status: draft
+
+- id: grid-town
+  kind: map
+  slot: map/T2/2
+  name: 平镇
+  tier: T2
+  canon:
+    带: 市镇带
+    faction: 地契行会
+    bio: 镇子是照尺子画出来的：一条主街，每隔三个路口伸出两条支路；行会当年量地按路口编号，从此每个人报地址都报「第几个路口往里第几间」。
+    name_reason: 「〔形貌〕平 + 〔地形后缀〕镇」——摊在平地上照尺子画出来的镇，形貌取平，后缀取镇。
+  rule:
+    verbs: [改朝向]
+    timing: 开局
+    effects:
+      - verb: 改朝向
+        window: W1
+        target: 本次触发者
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 立即
+        mod: 选择权
+  refs:
+    - {target: 改朝向, mod: 5}
+  board:
+    尺寸: {列: 9, 行: 7}
+    锚点: [4, 3]
+    max_r: 7
+    切点: []
+    带: [市镇带]
+    带格数: [63]
+    签名: "路线：一条主街横穿全图，每隔三个路口伸出两条支路；走哪条支路决定这一回合你从哪几家门口经过，主街本身永远直着。"
+    签名档: T2
+    首圈: 第一圈玩家在主街上遇到第一个三路口，要在两条支路里挑一条，挑完才发现两条支路的尽头各通一家门口。
+    预置:
+      - {kind: road, 块: 主街, 数量: 5, 档: T2, 待绑定: true}
+      - {kind: ground, 块: 支路空地, 数量: 2, 档: T1, 待绑定: true}
+      - {kind: building, 块: 路口铺面, 数量: 2, 档: T2, 待绑定: true}
+      - {kind: site, 块: 街口茶棚, 数量: 1, 档: T1, 待绑定: true}
+    初始局面: {起始格: [4, 0], 现金: 价格带/T2, 手牌: 3, 载具: 无, 朝向: 东}
+  presentation:
+    silhouette: map-grid-town-silhouette
+    palette: 珐琅
+  charm:
+    story: 值得再看一眼的是路口编号——它不写在牌子上，写在每个人报地址的口气里；报错一个数字，你这一圈就多走三家门口。
+  provenance:
+    origin: 母题取自市镇带「别人必须经过我这里」的判定问句，把门口写成支路二选一；写法照 content/maps.md 轴1 偏极 A（开阔、无内部墙）与轴2 偏极 A（改移动侧）；与同档另两张的差：签名取路线且节律定死（高台落在 W6 天界、曲关带周期），切点数 0（曲关是 1）。
+    references: ["市镇带/地契行会/照尺子画出来的镇"]
+    status: draft
+
+- id: bent-gate
+  kind: map
+  slot: map/T2/3
+  name: 曲关
+  tier: T2
+  canon:
+    带: 市镇带
+    faction: 道路局
+    bio: 镇口两道关卡错开半格摆着，问路的人总被指到错的那一道；收费的人说这不是刁难，是门牌每过一天要南北对调一次的老规矩。
+    name_reason: 「〔形貌〕曲 + 〔地形后缀〕关」——两道错开半格的关卡，形貌取曲，后缀取关。
+  rule:
+    verbs: [换块]
+    timing: W6
+    effects:
+      - verb: 换块
+        window: W6
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 频次
+  refs:
+    - {target: 换块, mod: 6}
+  board:
+    尺寸: {列: 6, 行: 8}
+    锚点: [0, 4]
+    max_r: 9
+    切点: [4]
+    带: [市镇带, 机械带]
+    带格数: [16, 32]
+    签名: "时间：每逢天界，镇口两道关卡的门牌南北对调一格；对调那一刻站在关上的角色先被送到最近的可通行格，再换牌。"
+    签名档: T2
+    首圈: 第一圈玩家会在第一道关前看见另一道关的门牌已经换了位置，并发现自己是从旁边绕过去的。
+    预置:
+      - {kind: road, 块: 关门道, 数量: 2, 档: T2, 待绑定: true}
+      - {kind: ground, 块: 关前空地, 数量: 2, 档: T1, 待绑定: true}
+      - {kind: site, 块: 收费站, 数量: 2, 档: T1, 待绑定: true}
+    初始局面: {起始格: [0, 4], 现金: 价格带/T2, 手牌: 3, 载具: 无, 朝向: 东}
+  presentation:
+    silhouette: map-bent-gate-silhouette
+    palette: 珐琅
+  charm:
+    story: 值得再看一眼的是两道关错开的那半格——它谁都不挡，只是让每个人在错的那道关前多站一会儿；站得久了，钱就自己出来了。
+  provenance:
+    origin: 母题取自道路局「瓶颈就是收入」的信条，把瓶颈做成会挪的关卡；周期改写照 content/maps.md F4 三件齐全（周期、格集合、有人时的处置）；与同档另两张的差：签名类型取时间（唯一按天挪关的），锚点压在列 0 的边上（另两张都在图心），切点值 4。
+    references: ["市镇带/道路局/两道错开半格的关卡"]
+    status: draft
+
+- id: gear-valley
+  kind: map
+  slot: map/T3/1
+  name: 曲谷
+  tier: T3
+  canon:
+    带: 机械带
+    faction: 工坊
+    bio: 谷里三条齿道咬在一起，动一条另外两条跟着动；工坊把每一格的价钱按齿道档位写在石壁上，从此没人记得原价，只记得自己那一格在第几档。
+    name_reason: 「〔形貌〕曲 + 〔地形后缀〕谷」——被三条齿道咬出来的弯谷，形貌取曲，后缀取谷。
+  rule:
+    verbs: [改动量]
+    timing: 开局
+    effects:
+      - verb: 改动量
+        window: W4
+        target: 地块群
+        op: 乘
+        locus: 租金
+        amount: 强度带/T3
+        duration: 时长带/T2
+        mod: 方向
+  refs:
+    - {target: 租金倍率, mod: 6}
+  board:
+    尺寸: {列: 10, 行: 8}
+    锚点: [4, 4]
+    max_r: 9
+    切点: [5]
+    带: [市镇带, 机械带]
+    带格数: [40, 40]
+    签名: "经济：全图的地分三档，同档里任何两格租金相同；抬高一格会把整档一起抬高，压低一格整档跟着跌。"
+    签名档: T3
+    首圈: 第一圈玩家抬高一格之后，会在日志里看见同一档另外几格的租金一起变了。
+    预置:
+      - {kind: road, 块: 齿道, 数量: 2, 档: T3, 待绑定: true}
+      - {kind: ground, 块: 齿间空地, 数量: 3, 档: T2, 待绑定: true}
+      - {kind: building, 块: 石壁铺面, 数量: 2, 档: T2, 待绑定: true}
+    初始局面: {起始格: [4, 4], 现金: 价格带/T3, 手牌: 3, 载具: 无, 朝向: 南}
+  presentation:
+    silhouette: map-gear-valley-silhouette
+    palette: 钢
+  charm:
+    story: 值得再看一眼的是石壁上那三行价钱——它们从不单独改，你动的那一格只是把整行往前推了一齿；真正涨价的是你没看的那几格。
+  provenance:
+    origin: 母题取自机械带「这一格会变」的价值问句，但把变化交给人而不是日历（轴3 取极 A）；写法照 world.md §2.2 的钢母题；与同档另两张的差：签名取经济且只动算账侧（高桥改移动侧、旧坞改走向），切点值 5（旧坞是 4）。
+    references: ["机械带/工坊/三条咬在一起的齿道"]
+    status: draft
+
+- id: tide-bridge
+  kind: map
+  slot: map/T3/2
+  name: 高桥
+  tier: T3
+  canon:
+    带: 潮汐带
+    faction: 新闻社
+    bio: 水涨起来时全图只剩三座栈桥，水退下去时三桥之间的滩又连成一片；新闻社每天抢在退潮前把桥头行情贴在桩上，贴早了没人信，贴晚了没人买。
+    name_reason: 「〔形貌〕高 + 〔地形后缀〕桥」——涨水时唯一露在水面上的高桥，形貌取高，后缀取桥。
+  rule:
+    verbs: [换块]
+    timing: W6
+    effects:
+      - verb: 换块
+        window: W6
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 频次
+  refs:
+    - {target: 换块, mod: 7}
+  board:
+    尺寸: {列: 9, 行: 9}
+    锚点: [4, 4]
+    max_r: 8
+    切点: [3]
+    带: [潮汐带, 边缘带]
+    带格数: [13, 68]
+    签名: "路线·时间：每逢天界，全图在「三座栈桥」与「一整片滩」之间换一次；关桥那一刻站在被淹格上的角色先被送回最近的可通行格，桥只改可走的地方，不改归属。"
+    签名档: T3
+    首圈: 第一圈玩家就会撞上一次关桥，看见自己被送回桥头，而桥头那一格的地契还挂在原主名下。
+    预置:
+      - {kind: road, 块: 栈桥, 数量: 3, 档: T3, 待绑定: true}
+      - {kind: ground, 块: 潮间滩地, 数量: 2, 档: T2, 待绑定: true}
+      - {kind: site, 块: 桥头贴桩, 数量: 1, 档: T2, 待绑定: true}
+      - {kind: event, 块: 落潮, 数量: 1, 档: T3, 待绑定: true}
+    初始局面: {起始格: [4, 4], 现金: 价格带/T3, 手牌: 4, 载具: 无, 朝向: 北}
+  presentation:
+    silhouette: map-tide-bridge-silhouette
+    palette: 玻璃
+  charm:
+    story: 值得再看一眼的是桩上那张行情纸——它写的从来不是今天的价，是「退潮之后」的价；谁先看清潮位，谁就先把纸撕下来。
+  provenance:
+    origin: 母题取自潮汐带「只在某个窗口里值钱」的判定问句，窗口写成一天一开的桥；处置出口与格集合照 content/maps.md F4 三件齐全；与同档另两张的差：签名是全库唯一拼两类的（路线·时间），切点值 3 是同档最小的一段内环。
+    references: ["潮汐带/新闻社/每天抢在退潮前贴出的桥头行情"]
+    status: draft
+
+- id: rust-dock
+  kind: map
+  slot: map/T3/3
+  name: 旧坞
+  tier: T3
+  canon:
+    带: 机械带
+    faction: 工坊
+    bio: 四座坞口锈在两两相对的角上，坞道首尾相接成一条单向环路；谁把一座坞口的传送槽反过来，整条环路这一回合就跟着倒着走，坞里的人管这叫「换季」。
+    name_reason: 「〔形貌〕旧 + 〔地形后缀〕坞」——锈住的老坞口，形貌取旧，后缀取坞。
+  rule:
+    verbs: [改朝向]
+    timing: 开局
+    effects:
+      - verb: 改朝向
+        window: W1
+        target: 本次触发者
+        op: 设为
+        locus: 朝向
+        amount: 一个
+        duration: 立即
+        mod: 选择权
+  refs:
+    - {target: 改朝向, mod: 6}
+  board:
+    尺寸: {列: 8, 行: 8}
+    锚点: [3, 3]
+    max_r: 8
+    切点: [4]
+    带: [机械带, 潮汐带]
+    带格数: [25, 39]
+    签名: "路线：全图的坞道首尾相接成一条单向环路，四座坞口只把人往下一座送；谁在坞口把传送槽反过来，整条环路这一回合的走向跟着倒。"
+    签名档: T3
+    首圈: 第一圈玩家被坞道一路送过两座坞口才停下，在第三座坞口发现方向可以被反过来。
+    预置:
+      - {kind: road, 块: 坞道, 数量: 3, 档: T3, 待绑定: true}
+      - {kind: ground, 块: 坞底空地, 数量: 2, 档: T2, 待绑定: true}
+      - {kind: building, 块: 坞棚, 数量: 2, 档: T2, 待绑定: true}
+    初始局面: {起始格: [3, 3], 现金: 价格带/T3, 手牌: 3, 载具: 无, 朝向: 西}
+  presentation:
+    silhouette: map-rust-dock-silhouette
+    palette: 钢
+  charm:
+    story: 值得再看一眼的是那座能反转的坞口——它不在环路的起点，也不在终点，恰在别人必须经过的那一段；按住它一回合，整张图的流向都替你收费。
+  provenance:
+    origin: 母题取自机械带「没有一条路是永久的」的信条，把永久性写成可以整条反转的环路；写法照 content/maps.md 轴2 偏极 A（改移动侧）与轴3 偏极 A（开局定死）；与同档另两张的差：签名取路线但节律定死（高桥按天关桥），切点值 4，尺寸 8×8 四方对称。
+    references: ["机械带/工坊/锈住的四个坞口"]
+    status: draft
+
+- id: cut-gate
+  kind: map
+  slot: map/T4/1
+  name: 断关
+  tier: T4
+  canon:
+    带: 边缘带
+    faction: 边陲拓荒者
+    bio: 外环被塌方切成四块，块与块之间只留一道过口；过口每天挪一格，挪到哪儿，哪儿的地价就当天翻倍，拓荒者把过口两侧的空地当作全图唯一的现货。
+    name_reason: 「〔形貌〕断 + 〔地形后缀〕关」——被塌方断开、只剩一道关的边地，形貌取断，后缀取关。
+  rule:
+    verbs: [换块]
+    timing: W6
+    effects:
+      - verb: 换块
+        window: W6
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 范围
+  refs:
+    - {target: 换块, mod: 8}
+  board:
+    尺寸: {列: 11, 行: 9}
+    锚点: [5, 4]
+    max_r: 9
+    切点: [6]
+    带: [潮汐带, 边缘带]
+    带格数: [59, 40]
+    签名: "棋盘结构·时间：开局把外环切成四块，块与块之间只留一道过口，别的格一律走不通；每逢天界过口换到相邻的一格，换的那一刻站在过口上的角色先被送到最近的可通行格。"
+    签名档: T4
+    首圈: 第一圈玩家走到第一个断口才发现外环被切成四块，而唯一那道过口已经挪到边上去了。
+    预置:
+      - {kind: road, 块: 过口板, 数量: 2, 档: T4, 待绑定: true}
+      - {kind: ground, 块: 断口空地, 数量: 3, 档: T3, 待绑定: true}
+      - {kind: site, 块: 补给棚, 数量: 1, 档: T3, 待绑定: true}
+      - {kind: event, 块: 塌方, 数量: 1, 档: T4, 待绑定: true}
+    初始局面: {起始格: [5, 4], 现金: 价格带/T4, 手牌: 4, 载具: 无, 朝向: 北}
+  presentation:
+    silhouette: map-cut-gate-silhouette
+    palette: 黑曜石
+  charm:
+    story: 值得再看一眼的是过口两侧那两块空地——它们今天是全图最贵的，明天可能一格都不挨着过口；抢先买下的人，赚的是记得住日子的那份钱。
+  provenance:
+    origin: 母题取自边缘带「越没人管越靠外」的落地规则与 §3.5 的边缘带摩擦「挖出来算谁的」；格集合与处置照 content/maps.md F4 三件齐全；与同档另两张的差：切点值 6 是同档最大的一段内环，首圈第一次撞上的是「外环被切成四块」，不是收费也不是落潮。
+    references: ["边缘带/边陲拓荒者/只剩一道过口的四块断地"]
+    status: draft
+
+- id: high-cave
+  kind: map
+  slot: map/T4/2
+  name: 高窟
+  tier: T4
+  canon:
+    带: 机械带
+    faction: 工坊
+    bio: 窟是隔格挖出来的：能走的只剩一半，前后左右隔一格就是空的；工坊当年嫌填平太慢，索性把没填的那几格称作窟，还把窟底的报价单钉在窟口。
+    name_reason: 「〔形貌〕高 + 〔地形后缀〕窟」——架在隔格挖空的台地上的窟群，形貌取高，后缀取窟。
+  rule:
+    verbs: [挖]
+    timing: 开局
+    effects:
+      - verb: 挖
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+  refs:
+    - {target: 挖, mod: 6}
+  board:
+    尺寸: {列: 9, 行: 7}
+    锚点: [4, 3]
+    max_r: 7
+    切点: [3]
+    带: [机械带, 边缘带]
+    带格数: [13, 50]
+    签名: "棋盘结构：开局把全图隔格写成虚空，剩下的路面连成一张跳棋盘；四邻都走不通的那几格就是窟，窟只能被挖成路，绕不过去。"
+    签名档: T4
+    首圈: 第一圈玩家一迈步就发现前后左右隔一格都是走不通的窟，只能顺着同一张跳棋盘走。
+    预置:
+      - {kind: road, 块: 跳板, 数量: 2, 档: T4, 待绑定: true}
+      - {kind: ground, 块: 窟底空地, 数量: 4, 档: T3, 待绑定: true}
+      - {kind: site, 块: 窟口工棚, 数量: 1, 档: T3, 待绑定: true}
+    初始局面: {起始格: [4, 3], 现金: 价格带/T4, 手牌: 3, 载具: 无, 朝向: 东}
+  presentation:
+    silhouette: map-high-cave-silhouette
+    palette: 钢
+  charm:
+    story: 值得再看一眼的是窟底的报价单——没人下得去，价钱却写在能被看见的地方；挖通它的那一天，报价单上的数字才第一次有人当真。
+  provenance:
+    origin: 母题取自工坊「可改写性就是价值」的轴值，把可改写写成可挖的窟；改可通行格照 content/maps.md I4 计档，所以落在 T4；与同档另两张的差：签名只取棋盘结构、节律定死（断关带周期、南滩改收费），切点值 3。
+    references: ["机械带/工坊/隔格挖开的跳棋盘"]
+    status: draft
+
+- id: south-shoal
+  kind: map
+  slot: map/T4/3
+  name: 南滩
+  tier: T4
+  canon:
+    带: 潮汐带
+    faction: 账房
+    bio: 南边那片滩的过路费不按地段算，按潮位算：涨潮那一圈收双倍，退潮那一圈分文不取；账房把这张表贴在柜台上，说这是唯一一门不用赌运气的生意。
+    name_reason: 「〔方位〕南 + 〔地形后缀〕滩」——城子南面的那片潮滩，方位取南，后缀取滩。
+  rule:
+    verbs: [改动量]
+    timing: W6
+    effects:
+      - verb: 改动量
+        window: W6
+        target: 地块群
+        op: 乘
+        locus: 过路费
+        amount: 强度带/T4
+        duration: 时长带/T3
+        mod: 方向
+  refs:
+    - {target: 过路费倍率, mod: 7}
+  board:
+    尺寸: {列: 10, 行: 10}
+    锚点: [0, 0]
+    max_r: 18
+    切点: [8]
+    带: [市镇带, 潮汐带]
+    带格数: [36, 64]
+    签名: "时间·经济：每逢天界，外环最外一圈的过路费按潮位在「收双倍」与「全免」之间整圈翻转；翻转只改收费、不改格，站在圈上的人下一格照走。"
+    签名档: T4
+    首圈: 第一圈玩家在南边滩口付了一次双倍过路费，下一次经过同一格却全免，账本上只有日志讲得清为什么。
+    预置:
+      - {kind: road, 块: 滩口板道, 数量: 2, 档: T4, 待绑定: true}
+      - {kind: ground, 块: 潮线空地, 数量: 2, 档: T3, 待绑定: true}
+      - {kind: site, 块: 滩口收费棚, 数量: 1, 档: T3, 待绑定: true}
+      - {kind: event, 块: 大潮, 数量: 1, 档: T4, 待绑定: true}
+    初始局面: {起始格: [0, 0], 现金: 价格带/T4, 手牌: 4, 载具: 无, 朝向: 南}
+  presentation:
+    silhouette: map-south-shoal-silhouette
+    palette: 玻璃
+  charm:
+    story: 值得再看一眼的是柜台上那张表——它把「运不运气」写成了「记不记得住」；全免的那一圈里，谁身上钱最少，谁最该往滩上走。
+  provenance:
+    origin: 母题取自潮汐带「错过比买贵更贵」的信条，把错过写成整圈翻转的免费窗口；轴1 取极 B（锚点压在角上，外圈离得最远），与同档开阔图分得开；与同档另两张的差：锚点压在角上、max_r 18 是同档唯一从角起算的图，签名拼时间·经济两类。
+    references: ["潮汐带/账房/整圈翻转的滩口过路费"]
+    status: draft
+
+- id: crooked-town
+  kind: map
+  slot: map/T5/2
+  name: 曲城
+  tier: T5
+  canon:
+    带: 边缘带
+    faction: 边陲拓荒者
+    bio: 城基每隔一天重写六格：昨天能走的那六格退回虚空，原来空着的六格被写成路；城里的规矩是认路不认墙，住久了的人出门先看一眼脚下。
+    name_reason: 「〔形貌〕曲 + 〔地形后缀〕城」——被重写过的城基把街道拧成弯的，形貌取曲，后缀取城。
+  rule:
+    verbs: [换块]
+    timing: W6
+    effects:
+      - verb: 换块
+        window: W6
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 频次
+  refs:
+    - {target: 换块, mod: 9}
+  board:
+    尺寸: {列: 9, 行: 11}
+    锚点: [4, 5]
+    max_r: 9
+    切点: [5]
+    带: [机械带, 边缘带]
+    带格数: [41, 58]
+    签名: "棋盘结构·时间：每逢天界，外环十二格虚空里有六格被写成路、原来那六格退回虚空；写的同时把站在退回格上的角色送到最近的可通行格。"
+    签名档: T5
+    首圈: 第一圈玩家会看见外环的六格在他面前一次换过，且有人被挪到了旁边的格上。
+    预置:
+      - {kind: road, 块: 通城道, 数量: 2, 档: T5, 待绑定: true}
+      - {kind: ground, 块: 残契空地, 数量: 3, 档: T4, 待绑定: true}
+      - {kind: event, 块: 城基塌陷, 数量: 1, 档: T4, 待绑定: true}
+    初始局面: {起始格: [4, 5], 现金: 价格带/T5, 手牌: 5, 载具: 无, 朝向: 北}
+  presentation:
+    silhouette: map-crooked-town-silhouette
+    palette: 黑曜石
+  charm:
+    story: 值得再看一眼的是那六格的分界线——它不动，动的是线两侧的身份；住在线上的人每回合搬一次家，却始终没离开同一个门牌。
+  provenance:
+    origin: 母题取自边缘带「被忘」的贬值威胁，把忘写成每天重写六格；三个量化件（周期 / 十二格里的六格 / 送到最近可通行格）照 content/maps.md F4 齐全；与同档另两张的差：尺寸 9×11 是全库最高的一张，切点值 5（断滩是 4、旧港同为 5 但尺寸 12×8）。
+    references: ["边缘带/边陲拓荒者/外环每天重写六格的城基"]
+    status: draft
+
+- id: old-harbor
+  kind: map
+  slot: map/T5/3
+  name: 旧港
+  tier: T5
+  canon:
+    带: 潮汐带
+    faction: 黑市
+    bio: 港子早就没船了，只剩下四块无主地和两处缺口；黑市认这里，是因为开局连一条能走的路都没有——第一条路是谁挖的，谁的货就先上岸。
+    name_reason: 「〔形貌〕旧 + 〔地形后缀〕港」——没有船的旧港，形貌取旧，后缀取港。
+  rule:
+    verbs: [挖]
+    timing: 开局
+    effects:
+      - verb: 挖
+        window: T3
+        target: 一块目标格
+        amount: 一格
+        duration: 永久
+        mod: 作用层
+  refs:
+    - {target: 挖, mod: 5}
+  board:
+    尺寸: {列: 12, 行: 8}
+    锚点: [6, 4]
+    max_r: 10
+    切点: [5]
+    带: [潮汐带, 边缘带]
+    带格数: [40, 56]
+    签名: "初始局面：开局全图没有一条可走的路，只摆了四块无主地和两处缺口；第一圈谁先挖出第一条路，谁就决定别人从哪个口进出。"
+    签名档: T5
+    首圈: 第一圈玩家会发现自己站在一片没有路的地上，看见的第一个人可能正在挖第一条路。
+    预置:
+      - {kind: ground, 块: 港底空地, 数量: 4, 档: T4, 待绑定: true}
+      - {kind: site, 块: 走私栈桥, 数量: 1, 档: T4, 待绑定: true}
+    初始局面: {起始格: [6, 4], 现金: 价格带/T5, 手牌: 4, 载具: 无, 朝向: 西}
+  presentation:
+    silhouette: map-old-harbor-silhouette
+    palette: 玻璃
+  charm:
+    story: 值得再看一眼的是那两处缺口——它们现在什么都通不了，等第一条路挖出来，全图只有这两个方向能听见水声。
+  provenance:
+    origin: 母题取自黑市「不可追溯才是价值」的轴值与边缘带「挖」的收入动词；开局零路是初始局面档位最重的一张，所以落在 T5；与同档另两张的差：签名取初始局面（开局零路，全库唯一），尺寸 12×8 是全库最宽的一张。
+    references: ["潮汐带/黑市/开局没有一条路的旧港"]
     status: draft
