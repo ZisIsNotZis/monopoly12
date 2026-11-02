@@ -2,13 +2,31 @@
 
 > 真实工作树。`M:` = manager（不设计），`W:` = worker（只做一个 element）。没有 reviewer/review。
 
+## 依赖 / 并行图
+
+- `dep:` = 必须先有骨架/完成；`∥` = 可并行；`→` = 串行。
+- 并行只在**不同 canonical 文件**、**依赖已 skeleton 稳定**时成立；同一文件同一时间一个 writer。
+- Worker 只做一个 element；并行由 manager 排，不由 worker 自己找。
+
+| 节点 | depends | 可并行 | 串行 |
+|---|---|---|---|
+| P0 | 无 | 无 | 全部 |
+| P1 | P0 | ENGINE / DESIGN / WORLD 骨架 | PROBLEM → GOAL；之后 → CONTENT-RULES → BALANCE band / CARDS-RULES / EFFECTS |
+| P2 | P1 | Places / Roads / Grounds（Maps 骨架后） | Maps 先出骨架 |
+| P3 | P1.BALANCE + P2 | Characters / Buildings / Cards | 经济 band 先稳 |
+| P4 | P2 + P3 | Events / Divination / Gods+Status+Vehicles | 舞台/主体 skeleton 先稳 |
+| P5 | P1 + P2–P4 skeleton | Modes / Narrative / Runtime / Postgame / Meta / UGC / Persistence / Packaging | Boot → Shell → Setup |
+| P6 | P1–P5 | Balance values 可先于 Integration | Integration 在全部之后 |
+| P7 | P6 | 无 | 全部 |
+
+
 - [ ] **L0 Meta Manager** — 不设计；维护 META/依赖/phase gate/唯一性
-  - [ ] **P0 契约阶段** — Meta Manager
+  - [ ] **P0 契约阶段** — Meta Manager · dep: 无 · serial
     - [ ] M: META 信息类型/家/依赖/唯一键
     - [ ] M: 全元素 ID/name/role slot/effect signature 骨架
     - [ ] M: 依赖图/phase gate
     - [ ] M: 并行/唯一性/旧笔记消费规则
-  - [ ] **P1 根基阶段** — Phase Manager（不设计）
+  - [ ] **P1 根基阶段** — Phase Manager（不设计） · dep: P0 · serial: PROBLEM→GOAL · ∥: ENGINE/DESIGN/WORLD · → CONTENT-RULES · ∥: BALANCE/CARDS/EFFECTS
     - [ ] **Foundation Domain Manager** — 不设计
       - [ ] W: PROBLEM 问题/受众/承诺/动机
       - [ ] W: GOAL 产品形状/优先级/边界/Out
@@ -19,7 +37,7 @@
       - [ ] W: BALANCE 经济/力量带/费用/克制/公平
       - [ ] W: CARDS-RULES 卡牌系统/合成/响应
       - [ ] W: EFFECTS/LISTS 效果库/列表权重
-  - [ ] **P2 舞台阶段** — Phase Manager（不设计）
+  - [ ] **P2 舞台阶段** — Phase Manager（不设计） · dep: P1 · serial: Maps 骨架 · ∥: Places/Roads/Grounds
     - [ ] **Maps Domain Manager** — 不设计
       - [ ] W: MAP 大平原
       - [ ] W: MAP 十字街
@@ -129,7 +147,7 @@
       - [ ] W: GROUND 天灾
       - [ ] W: GROUND 契约
       - [ ] W: GROUND 透支
-  - [ ] **P3 主体阶段** — Phase Manager（不设计）
+  - [ ] **P3 主体阶段** — Phase Manager（不设计） · dep: P1.BALANCE + P2 · ∥: Characters/Buildings/Cards
     - [ ] **Characters Domain Manager** — 不设计
       - [ ] W: CHAR 孙小美
       - [ ] W: CHAR 阿土伯
@@ -307,7 +325,7 @@
       - [ ] W: CARD 折返卡
       - [ ] W: CARD 换位链
       - [ ] W: CARD 预判卡
-  - [ ] **P4 事件/超自然阶段** — Phase Manager（不设计）
+  - [ ] **P4 事件/超自然阶段** — Phase Manager（不设计） · dep: P2 + P3 · ∥: Events/Divination/Gods+Status+Vehicles
     - [ ] **Events Domain Manager** — 不设计
       - [ ] W: EVENT 医院
       - [ ] W: EVENT 监狱
@@ -471,7 +489,7 @@
       - [ ] W: VEHICLE 汽车
       - [ ] W: VEHICLE 碰碰车
       - [ ] W: VEHICLE 挖掘车
-  - [ ] **P5 体验/模式阶段** — Phase Manager（不设计）
+  - [ ] **P5 体验/模式阶段** — Phase Manager（不设计） · dep: P1 + P2–P4 skeleton · serial: Boot→Shell→Setup · ∥: Modes/Narrative/Runtime/Postgame/Meta/UGC/Persistence/Packaging
     - [ ] **Boot Domain Manager** — 不设计
       - [ ] W: A1 URL/首帧
       - [ ] W: A2 资源加载
@@ -613,7 +631,7 @@
       - [ ] W: L5 README
       - [ ] W: L6 离线
       - [ ] W: L7 PWA
-  - [ ] **P6 集成阶段** — Phase Manager（不设计）
+  - [ ] **P6 集成阶段** — Phase Manager（不设计） · dep: P1–P5 · Balance values 可先于 Integration · serial: Integration
     - [ ] **Balance Domain Manager** — 不设计
       - [ ] W: 费用/力量/克制/经济数值
     - [ ] **Integration Manager** — 不设计
@@ -621,7 +639,7 @@
       - [ ] M: charm/motif 去重
       - [ ] M: 跨域引用
       - [ ] M: 覆盖审计
-  - [ ] **P7 冻结阶段** — Meta Manager
+  - [ ] **P7 冻结阶段** — Meta Manager · dep: P6 · serial
     - [ ] M: 所有 element 有家
     - [ ] M: 无重复/孤儿/悬空
     - [ ] M: 才谈 v1/vN/实现
