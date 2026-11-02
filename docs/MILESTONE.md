@@ -117,7 +117,7 @@ M1 → wave → 要素（一个要素 = 一次 dispatch）→ 面（该要素适
 | # | 产物 | 并行 | 依赖 |
 |---|---|---|---|
 | W0 | 工具改指向 canonical；源切片；旧路线 Out/Deferred 归入 META（已完成） | ≤8 | 无 |
-| W1 | L0-1：`design.md`（含 L1 的 6 节模板、档位=方差、覆盖下限）∥ `world.md` 骨架 ∥ `PRODUCT.md` §0 风格基座 | 3 | W0 |
+| W1 | L0-1：`design.md`（含 L1 的 6 节模板、档位=方差、覆盖下限；判据与覆盖下限取自 `tools/generated/review-brief.md`，取完删）∥ `world.md` 骨架 ∥ `PRODUCT.md` §0 风格基座 | 3 | W0 |
 | W2 | L0-2：`engine.md` | 1 | W1 |
 | W3 | L0-3：`content-rules.md`（字段、唯一键、槽位表骨架、效果语法、变种） | 1 | W2 |
 | W4 | 词表：`effects.yaml` + `lists.yaml` | 2 | W3 |
