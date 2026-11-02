@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-"""List matrix, effect graph distance, and 3D check across all content lists."""
-from collections import deque
+"""List matrix, effect graph distance, and 3D check across all content lists.
+
+3D 的账只记**不同实体**之间的重复。角色是「1 个实体 + `versions: [v1,v2,v3]`」
+（content-rules.md §1.2），三个版本是一个角色的三种玩法，不互相查重；它们的相近只
+报 WARN（见 `version_pairs`）。
+"""
+from collections import Counter, deque
 
 from paths import DATA, load_yaml, no_content, rel
 
@@ -135,6 +140,53 @@ def item_dist(a, b):
     return best
 
 
+# 版本层（content-rules.md §1.2）：一个角色 = 一条实体 + `versions: [v1, v2, v3]`，
+# 每个版本有自己的 `rule.effects`。同一实体的几个版本**不是**几条要互相查重的料——
+# 它们是一个角色的三种玩法，所以它们不进 3D 的 ERROR / RELATED 账（那本账只记不同
+# 实体之间的重复）。要看得见的只有一种：两版的效果签名完全相同，也就是只差
+# `amount` / `duration` 的数值（§1.2：不许三版只差数值），报 WARN，不报 ERROR。
+VERSION_SIG = ("verb", "window", "target", "op", "locus", "cond", "mod")
+
+
+def version_addr(item, version):
+    """版本键（§1.2）：`role/<id>#v<n>`，这里用 slot 作可读地址。"""
+    slot = item.get("slot") or item.get("id") or item.get("name") or "?"
+    return f"{slot}#{version}"
+
+
+def version_sig(version):
+    """一版的效果签名多重集：§8.4 的三根轴 + op / locus / 触发条件。
+
+    `amount` / `duration` 不在签名里：它们是带引用，也就是 §1.2 说的「数值」；两版只差
+    它们时签名相同，正是要报出来的那种「相近」。
+    """
+    effs = (version.get("rule") or {}).get("effects") or []
+    return Counter(tuple(e.get(f) for f in VERSION_SIG) for e in effs if isinstance(e, dict))
+
+
+def version_dist(a, b):
+    """两版签名多重集的差：0 = 只差数值（amount / duration），非 0 = 玩法真的换了。"""
+    sa, sb = version_sig(a), version_sig(b)
+    return sum((sa - sb).values()) + sum((sb - sa).values())
+
+
+def version_pairs(items):
+    """同一实体的版本两两对：(地址对, 距离)；跨实体的版本不比。"""
+    pairs, versions = [], []
+    for item in items:
+        vers = item.get("versions")
+        if not isinstance(vers, list):
+            continue
+        vers = [v for v in vers if isinstance(v, dict) and v.get("version")]
+        versions.extend(vers)
+        for i, a in enumerate(vers):
+            for b in vers[i + 1:]:
+                pairs.append(((version_addr(item, a["version"]),
+                               version_addr(item, b["version"])),
+                              version_dist(a, b)))
+    return versions, pairs
+
+
 def missing_axes():
     """(list, axis) pairs whose value is absent or empty in lists.yaml."""
     return [
@@ -198,6 +250,13 @@ def main():
         print(f"\n## 缺 mod：{len(no_mod)} 条（z 轴按基线 0 计，不静默）")
         for lst, slot, name, src in no_mod:
             print("NOMOD", (lst, slot, name, src))
+
+    versions, vpairs = version_pairs(items)
+    vzero = [(a, b) for (a, b), d in vpairs if d == 0]
+    print(f"\n## 版本层：{len(versions)} 个版本，同实体两版 total=0 的 {len(vzero)} 对"
+          f"（版本之间不进 ERROR 账，跨实体不比）")
+    for a, b in vzero[:60]:
+        print("WARN", (a, b, "total=0：两版效果签名相同，只差 amount / duration（§1.2）"))
     print("cards pass" if not errors else "fix the errors above")
     return 0
 
