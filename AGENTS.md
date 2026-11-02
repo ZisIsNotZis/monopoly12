@@ -43,7 +43,7 @@ README.md           # 公开首屏（待写）
 
 ## 规则
 
-- **当前阶段：全量设计**；不切 v1/vN，不写代码；切片/实现见 `ROADMAP.md` 的 Deferred。
+- **当前阶段：全量设计**；不切 v1/vN，不写代码、不建原型、不做实现。这里的“做”一律指“写设计文档”；切片/实现见 `ROADMAP.md` 的 Production-deferred。
 - **新文档用语义名**，不加 `0_`、`3_`、`5_` 之类前缀。
 - **一条事实一个家**：实体事实在 `REQUIREMENT/` 的 YAML/条目；规则在 `REQUIREMENT/engine.md`；体验在 `PRODUCT.md`；流程在 `USECASE.md`；实现细节在 `IMPLEMENTATION.md`。
 - **明确不做的事写在 `ROADMAP.md` 的“Out”**，不要只在对话里说过。覆盖矩阵里标 `rejected` 的项必须能指到那段。
