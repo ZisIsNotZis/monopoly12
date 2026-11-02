@@ -78,7 +78,7 @@
 | 广告/付费推广/KOL/analytics/社区运营/发布列车 | 营销/运营 | `ROADMAP.md` 明确不做 | rejected |
 | 在线/后端/账号/云存档/排行榜/遥测/A-B/live ops | 在线服务 | `ROADMAP.md` 明确不做 | rejected |
 | 3D/建模/粒子/骨骼/全语音/完整配乐/过场 | 高成本表现 | `ROADMAP.md` 明确不做 | rejected |
-| 插件/mod/地图编辑器/发布周期 | 平台化 | `ROADMAP.md` 明确不做 | rejected |
+| 插件/mod/地图编辑器/发布周期/DLC/续作计划 | 平台化 | `ROADMAP.md` 明确不做 | rejected |
 | 官方本地化/WCAG 认证/年龄分级/EULA/隐私政策 | 发行合规 | `ROADMAP.md` 明确不做（fan 声明除外） | rejected |
 | 团队/排期/预算/外包 | 制作规模 | `ROADMAP.md` 明确不做 | rejected |
 | 社区/粉丝运营/官方二创 | 运营粉丝 | `ROADMAP.md` 明确不做 | rejected |
