@@ -16,66 +16,66 @@
 
 ## A. 入口 / Boot（打开 URL → 首帧）
 
-- [ ] A1 **URL/首帧**：静态页直接打开；无白屏；首帧有标题/加载反馈。→ `PRODUCT` 形态/页面。
-- [ ] A2 **资源加载**：SVG/音频/字体加载状态；失败回退；不请求外部资源。→ `IMPLEMENTATION`（PROD）。
-- [ ] A3 **音频解锁**：浏览器自动播放限制；点击后解锁；静音也能玩。→ `PRODUCT` 音频。
-- [ ] A4 **首次运行/存档检测**：新局/继续/损坏存档提示；localStorage 不可用降级。→ `USECASE` 存档。
-- [ ] A5 **错误/不支持浏览器**：明确提示，不静默失败。→ `PRODUCT` 页面。
-- [ ] A6 **标题/Logo/fan 声明**：标题画面、非官方 fan 声明、LICENSE 入口。→ `PRODUCT`/`README`。
+- [x] A1 **URL/首帧**：静态页直接打开；无白屏；首帧有标题/加载反馈。→ `PRODUCT` 形态/页面。
+- [x] A2 **资源加载**：SVG/音频/字体加载状态；失败回退；不请求外部资源。→ `IMPLEMENTATION`（PROD）。
+- [x] A3 **音频解锁**：浏览器自动播放限制；点击后解锁；静音也能玩。→ `PRODUCT` 音频。
+- [x] A4 **首次运行/存档检测**：新局/继续/损坏存档提示；localStorage 不可用降级。→ `USECASE` 存档。
+- [x] A5 **错误/不支持浏览器**：明确提示，不静默失败。→ `PRODUCT` 页面。
+- [x] A6 **标题/Logo/fan 声明**：标题画面、非官方 fan 声明、LICENSE 入口。→ `PRODUCT`/`README`。
 
 ## B. Shell / 菜单（页面外壳）
 
-- [ ] B1 **标题画面**：开始、继续、设置、制作名单、退出；不要一上来就是棋盘。→ `PRODUCT` 页面。
-- [ ] B2 **主菜单**：单人/本地多人/战役/挑战/每日/种子/练习/沙盒/收藏/画廊/成就/设置/帮助/制作名单。→ `PRODUCT`/`USECASE`。
-- [ ] B3 **玩家/座位入口**：本地玩家名、队伍、人/AI、AI 性格。→ `USECASE` 选局。
-- [ ] B4 **设置**：音频、画面、操作、无障碍、数据（存档/清档）、语言。→ `PRODUCT`/`IMPLEMENTATION`。
-- [ ] B5 **帮助/规则/词汇/Codex**：可搜索的规则、关键词、角色/卡/地图图鉴入口。→ `PRODUCT`/`USECASE`。
-- [ ] B6 **制作名单/许可/fan 声明**：LGPL、素材许可、角色权利声明。→ `README`/`PRODUCT`。
-- [ ] B7 **退出/返回**：确认、保存、回到标题；浏览器关闭不丢局。→ `USECASE`/`IMPLEMENTATION`。
-- [ ] B8 **语言**：中文默认；本地化 [PROD]；文本不写死。→ `PRODUCT`。
-- [ ] B9 **首次启动引导**：fan 声明、音频解锁、基础设置、直接开一局。→ `USECASE` 教学。
+- [x] B1 **标题画面**：开始、继续、设置、制作名单、退出；不要一上来就是棋盘。→ `PRODUCT` 页面。
+- [x] B2 **主菜单**：单人/本地多人/战役/挑战/每日/种子/练习/沙盒/收藏/画廊/成就/设置/帮助/制作名单。→ `PRODUCT`/`USECASE`。
+- [x] B3 **玩家/座位入口**：本地玩家名、队伍、人/AI、AI 性格。→ `USECASE` 选局。
+- [x] B4 **设置**：音频、画面、操作、无障碍、数据（存档/清档）、语言。→ `PRODUCT`/`IMPLEMENTATION`。
+- [x] B5 **帮助/规则/词汇/Codex**：可搜索的规则、关键词、角色/卡/地图图鉴入口。→ `PRODUCT`/`USECASE`。
+- [x] B6 **制作名单/许可/fan 声明**：LGPL、素材许可、角色权利声明。→ `README`/`PRODUCT`。
+- [x] B7 **退出/返回**：确认、保存、回到标题；浏览器关闭不丢局。→ `USECASE`/`IMPLEMENTATION`。
+- [~] B8 **语言**：中文默认；本地化 [PROD]；文本不写死。→ `PRODUCT`。
+- [x] B9 **首次启动引导**：fan 声明、音频解锁、基础设置、直接开一局。→ `USECASE` 教学。
 
 ## C. 会话设置（开局前）
 
-- [ ] C1 **模式选择**：单人对 AI、本地热座、战役、挑战、每日、种子、练习、沙盒、观战/回放。→ `USECASE`/`PRODUCT`。
+- [x] C1 **模式选择**：单人对 AI、本地热座、战役、挑战、每日、种子、练习、沙盒、观战/回放。→ `USECASE`/`PRODUCT`。
 - [x] C2 **人数/队伍/座位**：2–4 人；队伍；人/AI。→ `USECASE` 已有。
-- [~] C3 **AI 配置**：性格（稳/贪/搅）、深度、是否观战。→ `PRODUCT` AI 已有部分。
+- [x] C3 **AI 配置**：性格（稳/贪/搅）、深度、是否观战。→ `PRODUCT` AI 已有部分。
 - [x] C4 **角色选择**：低/中/高版本、技能、魅力钩子、解锁状态。→ `USECASE`/`PRODUCT`。
 - [x] C5 **地图选择**：五带、缩略图、签名机制、第一圈、解锁。→ `USECASE`/`PRODUCT`。
 - [x] C6 **档位/难度/规则**：萌新…终末；公开/隐藏手牌；短局/长局。→ `USECASE`/`PRODUCT`。
-- [ ] C7 **种子**：随机/手输/分享码；显示 seed；同 seed 可复现。→ `USECASE`/`IMPLEMENTATION`。
-- [ ] C8 **自定规则/房规**：开关（无股票、无神仙、固定地图等）；不破坏引擎归约。→ `PRODUCT`/`USECASE`。
-- [ ] C9 **开始/返回/确认**：设置摘要、开始、返回。→ `USECASE`。
-- [ ] C10 **继续/读档**：最近存档、选择存档、自动存档。→ `USECASE`/`IMPLEMENTATION`。
+- [x] C7 **种子**：随机/手输/分享码；显示 seed；同 seed 可复现。→ `USECASE`/`IMPLEMENTATION`。
+- [x] C8 **自定规则/房规**：开关（无股票、无神仙、固定地图等）；不破坏引擎归约。→ `PRODUCT`/`USECASE`。
+- [x] C9 **开始/返回/确认**：设置摘要、开始、返回。→ `USECASE`。
+- [x] C10 **继续/读档**：最近存档、选择存档、自动存档。→ `USECASE`/`IMPLEMENTATION`。
 
 ## D. 模式（可玩的形态）
 
 - [x] D1 **本地热座**：2–4 人、同一屏幕。→ `USECASE` 已有。
 - [x] D2 **单人对 AI**：至少 1 个 AI 座位。→ `USECASE` 已有。
-- [ ] D3 **战役/剧情模式**：一串有叙事/目标的关卡；进度、解锁、结局。→ `PRODUCT`/`USECASE`/`world`。
-- [ ] D4 **挑战/剧本模式**：固定局面/限制/目标；不计入普通平衡。→ `PRODUCT`/`USECASE`。
-- [ ] D5 **每日挑战**：按日期 seed；本地记录；不用服务器。→ `PRODUCT`/`USECASE`。
-- [ ] D6 **种子局**：分享 seed/规则；同 seed 同局。→ `PRODUCT`/`USECASE`。
-- [~] D7 **练习/教学**：已有教学/档位弧线；缺“练习模式/可撤回/提示”。→ `PRODUCT`/`USECASE`。
-- [ ] D8 **沙盒/自由局**：全内容/无胜负/测试用；可开关。→ `PRODUCT`/`USECASE`。
-- [ ] D9 **长局/无尽**：可选长局/继续；默认短局。→ `PRODUCT`/`USECASE`。
-- [ ] D10 **房规/自定规则**：见 C8；模式层只做入口。→ `PRODUCT`/`USECASE`。
-- [ ] D11 **观战/回放**：观战全手牌；回放/复盘；不能偷看隐藏信息。→ `USECASE`/`IMPLEMENTATION`。
-- [ ] D12 **本地合作/团队**：已有队伍规则；缺合作目标/共享胜利的体验。→ `USECASE`/`PRODUCT`。
-- [ ] D13 **本地加入/离开**：中途加入/离开、AI 接管、空位、保存。→ `USECASE`/`PRODUCT`。
+- [x] D3 **战役/剧情模式**：一串有叙事/目标的关卡；进度、解锁、结局。→ `PRODUCT`/`USECASE`/`world`。
+- [x] D4 **挑战/剧本模式**：固定局面/限制/目标；不计入普通平衡。→ `PRODUCT`/`USECASE`。
+- [x] D5 **每日挑战**：按日期 seed；本地记录；不用服务器。→ `PRODUCT`/`USECASE`。
+- [x] D6 **种子局**：分享 seed/规则；同 seed 同局。→ `PRODUCT`/`USECASE`。
+- [x] D7 **练习/教学**：已有教学/档位弧线；缺“练习模式/可撤回/提示”。→ `PRODUCT`/`USECASE`。
+- [x] D8 **沙盒/自由局**：全内容/无胜负/测试用；可开关。→ `PRODUCT`/`USECASE`。
+- [x] D9 **长局/无尽**：可选长局/继续；默认短局。→ `PRODUCT`/`USECASE`。
+- [x] D10 **房规/自定规则**：见 C8；模式层只做入口。→ `PRODUCT`/`USECASE`。
+- [x] D11 **观战/回放**：观战全手牌；回放/复盘；不能偷看隐藏信息。→ `USECASE`/`IMPLEMENTATION`。
+- [x] D12 **本地合作/团队**：已有队伍规则；缺合作目标/共享胜利的体验。→ `USECASE`/`PRODUCT`。
+- [x] D13 **本地加入/离开**：中途加入/离开、AI 接管、空位、保存。→ `USECASE`/`PRODUCT`。
 
 ## E. 叙事/开场（Pre-game）
 
-- [ ] E1 **Prologue/开场视频（scripted）**：本地视频或 SVG/CSS 动画；可跳过；字幕；不请求外部。→ `PRODUCT`/`world`/`IMPLEMENTATION`。
-- [ ] E2 **标题演出/Attract mode**：标题画面循环演示/氛围；可跳过。→ `PRODUCT`。
-- [ ] E3 **角色介绍**：选角时一句话/小段台词/关系；不写论文。→ `PRODUCT`/`USECASE`。
-- [ ] E4 **地图开场**：这一带的人靠什么活、怕什么、第一圈会发生什么。→ `PRODUCT`/`world`。
+- [x] E1 **Prologue/开场视频（scripted）**：本地视频或 SVG/CSS 动画；可跳过；字幕；不请求外部。→ `PRODUCT`/`world`/`IMPLEMENTATION`。
+- [~] E2 **标题演出/Attract mode**：标题画面循环演示/氛围；可跳过。→ `PRODUCT`。
+- [~] E3 **角色介绍**：选角时一句话/小段台词/关系；不写论文。→ `PRODUCT`/`USECASE`。
+- [~] E4 **地图开场**：这一带的人靠什么活、怕什么、第一圈会发生什么。→ `PRODUCT`/`world`。
 - [~] E5 **教学/教练标记**：已有 60 秒第一回合；缺分步/跳过/重看。→ `PRODUCT`/`USECASE`。
-- [ ] E6 **对话/过场**：事件/角色对话/剧情演出；可跳过；不阻塞多人。→ `PRODUCT`/`world`。
-- [ ] E7 **加载提示/Lore**：加载时的世界小知识；不重复。→ `PRODUCT`/`world`。
-- [ ] E8 **跳过/回看/字幕**：所有演出可跳过、可回看；静音可读。→ `PRODUCT`。
-- [ ] E9 **战役 briefing/目标**：每关的目标/限制/叙事。→ `PRODUCT`/`USECASE`。
-- [ ] E10 **结局/Epilogue**：胜利/失败/战役结局；进画廊。→ `PRODUCT`/`world`。
+- [~] E6 **对话/过场**：事件/角色对话/剧情演出；可跳过；不阻塞多人。→ `PRODUCT`/`world`。
+- [~] E7 **加载提示/Lore**：加载时的世界小知识；不重复。→ `PRODUCT`/`world`。
+- [x] E8 **跳过/回看/字幕**：所有演出可跳过、可回看；静音可读。→ `PRODUCT`。
+- [~] E9 **战役 briefing/目标**：每关的目标/限制/叙事。→ `PRODUCT`/`USECASE`。
+- [~] E10 **结局/Epilogue**：胜利/失败/战役结局；进画廊。→ `PRODUCT`/`world`。
 
 ## F. 游戏运行（In-game runtime）
 
@@ -88,76 +88,76 @@
 - [x] F7 **银行/股票/乐透/物价**：现金/存款、交易、开奖、指数。→ `USECASE` 已有。
 - [x] F8 **地图机制**：15 图签名机制/地图时钟。→ `PRODUCT`/`USECASE` 已有。
 - [x] F9 **AI 回合**：性格、深度、节奏、不作弊。→ `PRODUCT` AI 已有。
-- [ ] F10 **暂停/菜单/恢复**：Esc 暂停；继续/设置/保存/退出；多人暂停规则。→ `PRODUCT`/`USECASE`。
-- [ ] F11 **局内存档/读档/检查点**：自动存档、手动存档、继续。→ `USECASE`/`IMPLEMENTATION`。
-- [ ] F12 **局内设置/无障碍**：音量、速度、减少动态、字幕、键位。→ `PRODUCT`/`IMPLEMENTATION`。
-- [ ] F13 **错误恢复**：非法状态、存档损坏、资源失败、刷新恢复；不锁死。→ `IMPLEMENTATION`。
+- [x] F10 **暂停/菜单/恢复**：Esc 暂停；继续/设置/保存/退出；多人暂停规则。→ `PRODUCT`/`USECASE`。
+- [x] F11 **局内存档/读档/检查点**：自动存档、手动存档、继续。→ `USECASE`/`IMPLEMENTATION`。
+- [x] F12 **局内设置/无障碍**：音量、速度、减少动态、字幕、键位。→ `PRODUCT`/`IMPLEMENTATION`。
+- [x] F13 **错误恢复**：非法状态、存档损坏、资源失败、刷新恢复；不锁死。→ `IMPLEMENTATION`。
 - [x] F14 **热座交接/隐私**：换人遮罩、隐藏手牌/响应。→ `PRODUCT`/`USECASE` 已有。
 - [~] F15 **观战**：观战模式入口/全手牌；缺完整流程。→ `USECASE`/`PRODUCT`。
-- [ ] F16 **回放/复盘**：动作日志、重放、关键节点、导出。→ `IMPLEMENTATION`。
-- [ ] F17 **历史/日志**：可展开的“为什么”日志；导出。→ `PRODUCT` 已有基础；缺导出。
-- [ ] F18 **提示/图鉴链接**：tooltip 嵌套、关键词、跳图鉴。→ `PRODUCT` 已有 tooltip；缺 codex 链接。
-- [ ] F19 **回合节奏/计时**：无倒计时默认；快棋可选；AI 停顿。→ `PRODUCT` 已有节奏；缺设置。
-- [ ] F20 **速度/自动播放**：动画速度、AI 速度、跳过。→ `PRODUCT`/`IMPLEMENTATION`。
+- [x] F16 **回放/复盘**：动作日志、重放、关键节点、导出。→ `IMPLEMENTATION`。
+- [~] F17 **历史/日志**：可展开的“为什么”日志；导出。→ `PRODUCT` 已有基础；缺导出。
+- [~] F18 **提示/图鉴链接**：tooltip 嵌套、关键词、跳图鉴。→ `PRODUCT` 已有 tooltip；缺 codex 链接。
+- [x] F19 **回合节奏/计时**：无倒计时默认；快棋可选；AI 停顿。→ `PRODUCT` 已有节奏；缺设置。
+- [x] F20 **速度/自动播放**：动画速度、AI 速度、跳过。→ `PRODUCT`/`IMPLEMENTATION`。
 
 ## G. 结束/结算（Post-game）
 
 - [~] G1 **结果/赢家**：已有资产/破产胜负；缺完整结算页。→ `USECASE`/`PRODUCT`。
-- [ ] G2 **统计/复盘**：资产构成、最大租金、关键转折、时间线。→ `PRODUCT`/`USECASE`。
-- [ ] G3 **奖励/解锁**：成就、图鉴、画廊、角色/地图解锁。→ `PRODUCT`/`USECASE`。
-- [ ] G4 **成就**：本地成就；条件/进度/提示；不用服务器。→ `PRODUCT`/`USECASE`。
-- [ ] G5 **画廊/图鉴解锁**：角色/卡/地图/结局/音乐条目。→ `PRODUCT`/`USECASE`。
-- [ ] G6 **再来一局**：同设置/换设置；保留/重置。→ `USECASE`/`PRODUCT`。
-- [ ] G7 **制作名单**：Credits/许可/fan 声明。→ `README`/`PRODUCT`。
-- [ ] G8 **结局/Epilogue**：战役/挑战结局；进画廊。→ `PRODUCT`/`world`。
-- [ ] G9 **分享/导出**：seed/存档/回放/结果图；本地，不上传。→ `IMPLEMENTATION`。
-- [ ] G10 **继续战役**：下一关/返回菜单/重试。→ `USECASE`。
+- [x] G2 **统计/复盘**：资产构成、最大租金、关键转折、时间线。→ `PRODUCT`/`USECASE`。
+- [x] G3 **奖励/解锁**：成就、图鉴、画廊、角色/地图解锁。→ `PRODUCT`/`USECASE`。
+- [x] G4 **成就**：本地成就；条件/进度/提示；不用服务器。→ `PRODUCT`/`USECASE`。
+- [x] G5 **画廊/图鉴解锁**：角色/卡/地图/结局/音乐条目。→ `PRODUCT`/`USECASE`。
+- [x] G6 **再来一局**：同设置/换设置；保留/重置。→ `USECASE`/`PRODUCT`。
+- [x] G7 **制作名单**：Credits/许可/fan 声明。→ `README`/`PRODUCT`。
+- [~] G8 **结局/Epilogue**：战役/挑战结局；进画廊。→ `PRODUCT`/`world`。
+- [x] G9 **分享/导出**：seed/存档/回放/结果图；本地，不上传。→ `IMPLEMENTATION`。
+- [x] G10 **继续战役**：下一关/返回菜单/重试。→ `USECASE`。
 
 ## H. 元进度（Meta/Progression）
 
-- [ ] H1 **成就**：本地成就列表、条件、进度、解锁提示。→ `PRODUCT`/`USECASE`。
-- [ ] H2 **解锁树**：角色/地图/卡/模式/难度；解锁条件。→ `PRODUCT`/`USECASE`。
-- [ ] H3 **收藏**：角色/卡/地图/载具/神仙/结局收集。→ `PRODUCT`。
-- [ ] H4 **画廊**：立绘/卡面/地图/结局/音乐/语音；解锁条件。→ `PRODUCT`。
-- [ ] H5 **Codex/图鉴**：世界/角色/地图/卡/规则/词汇；搜索。→ `PRODUCT`/`world`。
-- [ ] H6 **档案/统计**：局数、胜率、最长局、最爱角色/地图、破产次数。→ `PRODUCT`。
-- [ ] H7 **战役进度**：关卡解锁、结局分支、完成度。→ `PRODUCT`/`USECASE`。
-- [ ] H8 **每日/种子历史**：今日种子、历史结果、重玩。→ `PRODUCT`/`USECASE`。
-- [ ] H9 **挑战列表**：挑战/剧本、完成、奖励。→ `PRODUCT`/`USECASE`。
-- [ ] H10 **本地排行榜/记录**：同设备最高资产/最快胜/最长局。→ `PRODUCT`。
-- [ ] H11 **回放库**：保存/命名/重看/导出。→ `IMPLEMENTATION`。
-- [ ] H12 **New Game+**：可选；继承/重置；不破坏平衡。→ `PRODUCT`。
-- [ ] H13 **存档槽**：多槽/自动/手动/命名。→ `USECASE`/`IMPLEMENTATION`。
-- [ ] H14 **设置/档案持久化**：跨刷新保留；清档。→ `IMPLEMENTATION`。
+- [~] H1 **成就**：本地成就列表、条件、进度、解锁提示。→ `PRODUCT`/`USECASE`。
+- [~] H2 **解锁树**：角色/地图/卡/模式/难度；解锁条件。→ `PRODUCT`/`USECASE`。
+- [~] H3 **收藏**：角色/卡/地图/载具/神仙/结局收集。→ `PRODUCT`。
+- [~] H4 **画廊**：立绘/卡面/地图/结局/音乐/语音；解锁条件。→ `PRODUCT`。
+- [~] H5 **Codex/图鉴**：世界/角色/地图/卡/规则/词汇；搜索。→ `PRODUCT`/`world`。
+- [x] H6 **档案/统计**：局数、胜率、最长局、最爱角色/地图、破产次数。→ `PRODUCT`。
+- [x] H7 **战役进度**：关卡解锁、结局分支、完成度。→ `PRODUCT`/`USECASE`。
+- [x] H8 **每日/种子历史**：今日种子、历史结果、重玩。→ `PRODUCT`/`USECASE`。
+- [~] H9 **挑战列表**：挑战/剧本、完成、奖励。→ `PRODUCT`/`USECASE`。
+- [x] H10 **本地排行榜/记录**：同设备最高资产/最快胜/最长局。→ `PRODUCT`。
+- [~] H11 **回放库**：保存/命名/重看/导出。→ `IMPLEMENTATION`。
+- [x] H12 **New Game+**：可选；继承/重置；不破坏平衡。→ `PRODUCT`。
+- [x] H13 **存档槽**：多槽/自动/手动/命名。→ `USECASE`/`IMPLEMENTATION`。
+- [x] H14 **设置/档案持久化**：跨刷新保留；清档。→ `IMPLEMENTATION`。
 
 ## I. 创作 / UGC（Creation）
 
-- [ ] I1 **地图编辑器**：画格/放块/预置/验证/试玩/导出。→ `PRODUCT`/`IMPLEMENTATION`。
-- [ ] I2 **剧本/规则编辑器**：目标/限制/事件脚本；不写代码。→ `PRODUCT`/`IMPLEMENTATION`。
-- [ ] I3 **AI 脚本/自定义 AI**：可调性格/权重/简单脚本；不读隐藏信息。→ `PRODUCT`/`IMPLEMENTATION`。
-- [ ] I4 **本地 mod 导入/导出**：JSON/YAML/zip；版本/校验；不联网。→ `IMPLEMENTATION`。
-- [ ] I5 **自定义内容**：卡/角色/建筑/事件/地图；走 schema；不新增类型。→ `REQUIREMENT/content`/`IMPLEMENTATION`。
-- [ ] I6 **分享码/导入码**：seed/地图/规则/挑战；本地字符串。→ `IMPLEMENTATION`。
-- [ ] I7 **验证/错误处理**：非法内容、版本不兼容、缺失引用；给出可读错误。→ `IMPLEMENTATION`。
-- [ ] I8 **编辑器教学/帮助**：第一次打开有引导；不读文档。→ `PRODUCT`。
-- [ ] I9 **内容浏览器**：本地内容列表/启用/禁用/删除。→ `PRODUCT`/`IMPLEMENTATION`。
-- [ ] I10 **本地 mod 加载**：启动时扫描/手动导入；不自动联网。→ `IMPLEMENTATION`。
+- [~] I1 **地图编辑器**：画格/放块/预置/验证/试玩/导出。→ `PRODUCT`/`IMPLEMENTATION`。
+- [~] I2 **剧本/规则编辑器**：目标/限制/事件脚本；不写代码。→ `PRODUCT`/`IMPLEMENTATION`。
+- [~] I3 **AI 脚本/自定义 AI**：可调性格/权重/简单脚本；不读隐藏信息。→ `PRODUCT`/`IMPLEMENTATION`。
+- [~] I4 **本地 mod 导入/导出**：JSON/YAML/zip；版本/校验；不联网。→ `IMPLEMENTATION`。
+- [~] I5 **自定义内容**：卡/角色/建筑/事件/地图；走 schema；不新增类型。→ `REQUIREMENT/content`/`IMPLEMENTATION`。
+- [~] I6 **分享码/导入码**：seed/地图/规则/挑战；本地字符串。→ `IMPLEMENTATION`。
+- [~] I7 **验证/错误处理**：非法内容、版本不兼容、缺失引用；给出可读错误。→ `IMPLEMENTATION`。
+- [x] I8 **编辑器教学/帮助**：第一次打开有引导；不读文档。→ `PRODUCT`。
+- [~] I9 **内容浏览器**：本地内容列表/启用/禁用/删除。→ `PRODUCT`/`IMPLEMENTATION`。
+- [~] I10 **本地 mod 加载**：启动时扫描/手动导入；不自动联网。→ `IMPLEMENTATION`。
 
 ## J. 持久化 / 系统（Persistence/System）
 
-- [ ] J1 **存档/自动存档/多槽**：局内/局外；原子写入；版本迁移。→ `IMPLEMENTATION`。
-- [ ] J2 **继续/刷新/关闭**：刷新不丢局；关闭前提示；恢复。→ `USECASE`/`IMPLEMENTATION`。
-- [ ] J3 **设置持久化**：音频/画面/操作/无障碍/语言。→ `IMPLEMENTATION`。
+- [~] J1 **存档/自动存档/多槽**：局内/局外；原子写入；版本迁移。→ `IMPLEMENTATION`。
+- [x] J2 **继续/刷新/关闭**：刷新不丢局；关闭前提示；恢复。→ `USECASE`/`IMPLEMENTATION`。
+- [x] J3 **设置持久化**：音频/画面/操作/无障碍/语言。→ `IMPLEMENTATION`。
 - [~] J4 **输入**：鼠标/键盘/触摸/手柄；键位；焦点。→ `PRODUCT`/`IMPLEMENTATION`。
 - [~] J5 **音频系统**：解锁/混音/静音/duck/字幕。→ `PRODUCT`/`IMPLEMENTATION`。
 - [~] J6 **无障碍**：色盲/减少动态/字幕/字号/屏幕阅读/认知负荷。→ `PRODUCT`/`IMPLEMENTATION`。
-- [ ] J7 **性能**：首帧/加载/FPS/内存/SVG 数量/长局。→ `IMPLEMENTATION`。
-- [ ] J8 **浏览器生命周期**：tab 隐藏/恢复、resize、全屏、后退、关闭。→ `IMPLEMENTATION`。
-- [ ] J9 **多标签/存储冲突**：两个 tab 同时写；提示/锁。→ `IMPLEMENTATION`。
-- [ ] J10 **存储配额/损坏/导入导出**：配额、损坏恢复、备份。→ `IMPLEMENTATION`。
-- [ ] J11 **兼容性**：目标浏览器/分辨率/缩放/无 WebGL。→ `IMPLEMENTATION`。
-- [ ] J12 **本地诊断**：错误日志/导出；不联网。→ `IMPLEMENTATION`。
-- [ ] J13 **隐私/安全**：无账号/无遥测；本地数据说明。→ `README`/`PRODUCT`。
+- [~] J7 **性能**：首帧/加载/FPS/内存/SVG 数量/长局。→ `IMPLEMENTATION`。
+- [x] J8 **浏览器生命周期**：tab 隐藏/恢复、resize、全屏、后退、关闭。→ `IMPLEMENTATION`。
+- [x] J9 **多标签/存储冲突**：两个 tab 同时写；提示/锁。→ `IMPLEMENTATION`。
+- [x] J10 **存储配额/损坏/导入导出**：配额、损坏恢复、备份。→ `IMPLEMENTATION`。
+- [~] J11 **兼容性**：目标浏览器/分辨率/缩放/无 WebGL。→ `IMPLEMENTATION`。
+- [~] J12 **本地诊断**：错误日志/导出；不联网。→ `IMPLEMENTATION`。
+- [x] J13 **隐私/安全**：无账号/无遥测；本地数据说明。→ `README`/`PRODUCT`。
 
 ## K. 内容类型（全量 439 条，设计目标）
 
@@ -190,13 +190,13 @@
 
 ## L. 包装 / 触达（Packaging）
 
-- [ ] L1 **单文件/静态构建**：CSS/JS/SVG/音频内联或静态；无外部请求。→ `IMPLEMENTATION`（PROD）。
-- [ ] L2 **GitHub**：源码/README/LICENSE/fan 声明/单文件构建。→ `README`/`ROADMAP`。
-- [ ] L3 **Bilibili 视频**：60–90 秒怎么玩；开发记录/攻略。→ `ROADMAP`/`README`。
-- [ ] L4 **Bilibili 静态站**：若支持，传单文件版；不支持则只发视频+GitHub。→ `ROADMAP`。
-- [ ] L5 **README 首屏**：标题/一句话/演示/怎么跑/状态。→ `README`。
-- [ ] L6 **离线**：无网络也能玩；无外部字体/音频/CDN。→ `IMPLEMENTATION`。
-- [ ] L7 **PWA/安装**：可选 [PROD]；不是 v1 必需。→ `IMPLEMENTATION`。
+- [~] L1 **单文件/静态构建**：CSS/JS/SVG/音频内联或静态；无外部请求。→ `IMPLEMENTATION`（PROD）。
+- [~] L2 **GitHub**：源码/README/LICENSE/fan 声明/单文件构建。→ `README`/`ROADMAP`。
+- [~] L3 **Bilibili 视频**：60–90 秒怎么玩；开发记录/攻略。→ `ROADMAP`/`README`。
+- [~] L4 **Bilibili 静态站**：若支持，传单文件版；不支持则只发视频+GitHub。→ `ROADMAP`。
+- [~] L5 **README 首屏**：标题/一句话/演示/怎么跑/状态。→ `README`。
+- [~] L6 **离线**：无网络也能玩；无外部字体/音频/CDN。→ `IMPLEMENTATION`。
+- [PROD] L7 **PWA/安装**：可选 [PROD]；不是 v1 必需。→ `IMPLEMENTATION`。
 
 ## M. Out（明确不做，不在游戏内）
 
@@ -220,15 +220,15 @@
 
 ## O. 质量 / 验证（设计阶段也要有验收）
 
-- [ ] O1 **乐趣门**：再来一局/复述瞬间/因角色或卡想再选/无人闲置。
+- [~] O1 **乐趣门**：再来一局/复述瞬间/因角色或卡想再选/无人闲置。
 - [ ] O2 **平衡模型**：力量带/费用/克制/经济/追赶/随机性；先设计，后模拟。
 - [~] O3 **可读性**：因果/金额/状态/日志/公式可展开。
 - [~] O4 **无障碍**：键鼠/色盲/减少动态/字幕/日志。
-- [ ] O5 **存档完整性**：刷新/关闭/损坏/多标签。
+- [~] O5 **存档完整性**：刷新/关闭/损坏/多标签。
 - [x] O6 **内容引用**：`check_effects`/`distance` 全绿；无未知引用/孤儿。
 - [x] O7 **文档链接**：`check_links` 全绿；无待补路径。
-- [ ] O8 **浏览器兼容**：目标浏览器/分辨率/性能。
-- [ ] O9 **本地 playtest**：2–4 人实际玩；记录无聊点/翻盘点/桌聊。
+- [x] O8 **浏览器兼容**：目标浏览器/分辨率/性能。
+- [~] O9 **本地 playtest**：2–4 人实际玩；记录无聊点/翻盘点/桌聊。
 
 ## P. 追踪表（旧大清单 → 本表）
 

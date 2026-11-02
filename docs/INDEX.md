@@ -12,7 +12,7 @@
 2. `ROADMAP.md`：范围、非目标、设计阶段、触达。
 3. `CHECKLIST.md`：从 Boot 到关闭的全量设计开工表。
 4. `GOAL.md`：产品是什么、优先级、边界。
-5. `PROBLEM.md`：为什么玩、谁玩、承诺（待写）。
+5. `PROBLEM.md`：为什么玩、谁玩、承诺。
 6. `REQUIREMENT/`：规则、设计方法、内容模型、世界、平衡、数据。
 7. `USECASE.md`：玩家实际怎么走。
 8. `PRODUCT.md`：页面内体验。
@@ -26,7 +26,7 @@
 | `STAGING.md` | 还没归档的笔记 | 任何长期事实 |
 | `ROADMAP.md` | 范围、非目标、设计阶段、触达预算、决策日志 | 具体规则/内容数值 |
 | `CHECKLIST.md` | 从 Boot 到关闭的全量设计清单、当前进度、Out/Prod-deferred | 具体设计正文 |
-| `PROBLEM.md`（待建） | 痛点、受众、为什么玩、承诺 | 功能/规则 |
+| `PROBLEM.md` | 痛点、受众、为什么玩、承诺、玩家动机 | 功能/规则 |
 | `GOAL.md` | 产品形状、优先级、边界 | 实现/内容清单 |
 | `REQUIREMENT/engine.md` | 状态机、动词、结算顺序 | 体验/美术 |
 | `REQUIREMENT/design.md` | 设计公理、判据、档位、决策方法 | 具体内容数值 |
@@ -46,37 +46,37 @@
 
 | 视角/线 | 它回答 | 家 | 状态 |
 |---|---|---|---|
-| 为什么做/痛点/受众 | 为什么玩、谁玩、承诺 | `PROBLEM.md` + `GOAL.md` + `README` | 待建/待补 |
+| 为什么做/痛点/受众 | 为什么玩、谁玩、承诺 | `PROBLEM.md` + `GOAL.md` + `README` | 有家/待补 |
 | 开发路线/范围/里程碑 | 先做什么、不做什么 | `ROADMAP.md` | 有家 |
 | 玩法/回合/胜负 | 一局怎么走 | `REQUIREMENT/engine.md` + `USECASE.md` | 有家 |
 | 棋盘/块/内容类型/合成 | 世界里有什么、怎么归约 | `REQUIREMENT/design.md`、`REQUIREMENT/engine.md`、`REQUIREMENT/content.md`、`REQUIREMENT/cards-rules.md` | 有家 |
 | 世界/阵营/历史/命名 | 这是哪里、为什么叫这个 | `REQUIREMENT/world.md` + 实体 `canon` | 有家/待补 |
 | 角色/技能/关系/背景 | 这是谁、技能为什么长这样 | `REQUIREMENT/characters.*` + 实体 `canon` | 有家/待补 |
 | 隐藏设定/线索/发现 | 背景暗示的机制 | `REQUIREMENT/content.md` 隐藏设定 | 有家 |
-| 吸引/为什么点进来 | 第一眼/前 30 秒承诺 | `PROBLEM.md` + `GOAL.md` + `README` + `PRODUCT.md` | 待建/待补 |
-| 魅力/依恋/粉丝 | 为什么想选它，哪怕不强 | 实体 `charm` + `PRODUCT.md` 魅力节 | 待补 |
+| 吸引/为什么点进来 | 第一眼/前 30 秒承诺 | `PROBLEM.md` + `GOAL.md` + `README` + `PRODUCT.md` | 有家/待补 |
+| 魅力/依恋/粉丝 | 为什么想选它，哪怕不强 | 实体 `charm` + `PRODUCT.md` 魅力节 | 有家/待补 |
 | 二创/同人 | 玩家为什么愿意画/写/讨论 | `REQUIREMENT/content.md` 二创 + `REQUIREMENT/world.md` | 有家/待补 |
-| 身份/自我表达 | 玩家在说自己是什么人 | `PRODUCT.md` 身份节 + `USECASE.md` 选角 + `charm.identity` | 待补 |
+| 身份/自我表达 | 玩家在说自己是什么人 | `PRODUCT.md` 身份节 + `USECASE.md` 选角 + `charm.identity` | 有家/待补 |
 | 难度/复杂度/档位 | 要理解多少 | `REQUIREMENT/design.md` + 实体 `tier`/`complexity` | 有家/待补 |
-| 学习曲线/教学 | 怎么学会而不吓跑 | `USECASE.md` + `PRODUCT.md` + 实体 `learning_gate` | 待补 |
-| 额外空间/掌握 | 学会后还有什么 | `REQUIREMENT/design.md` + `REQUIREMENT/balance.md` + 实体 `mastery` | 待补/待建 |
+| 学习曲线/教学 | 怎么学会而不吓跑 | `USECASE.md` + `PRODUCT.md` + 实体 `learning_gate` | 有家/待补 |
+| 额外空间/掌握 | 学会后还有什么 | `REQUIREMENT/design.md` + `REQUIREMENT/balance.md` + 实体 `mastery` | 有家/待建 |
 | 权力/平衡/克制 | 什么强、什么被克制 | `REQUIREMENT/balance.md` + 实体 `balance` | 待建/待补 |
 | 经济/物价/股票/乐透 | 钱从哪来、到哪去 | `REQUIREMENT/balance.md` + `REQUIREMENT/engine.md` | 待建/有家 |
-| 随机性/公平/追赶 | 输得服不服 | `REQUIREMENT/design.md` + `REQUIREMENT/balance.md` + `PRODUCT.md` 公平节 | 待补 |
-| 社交/派对/谈判/kingmaking | 一桌人怎么互相作用 | `REQUIREMENT/design.md` + `USECASE.md` 派对 + `PRODUCT.md` 派对 | 待补 |
-| 淘汰/等待/观战 | 出局的人干什么 | `USECASE.md` + `PRODUCT.md` | 待补 |
+| 随机性/公平/追赶 | 输得服不服 | `REQUIREMENT/design.md` + `REQUIREMENT/balance.md` + `PRODUCT.md` 公平节 | 有家/待补 |
+| 社交/派对/谈判/kingmaking | 一桌人怎么互相作用 | `REQUIREMENT/design.md` + `USECASE.md` 派对 + `PRODUCT.md` 派对 | 有家/待补 |
+| 淘汰/等待/观战 | 出局的人干什么 | `USECASE.md` + `PRODUCT.md` | 有家/待补 |
 | 游戏体验/手感/音效/动效 | 轻量还是爽、多少反馈才够 | `PRODUCT.md` + `IMPLEMENTATION.md` | 有家/待建 |
 | 音频地板：SFX/氛围 loop/角色 voice identity | 动作反馈、气氛、角色存在感 | `PRODUCT.md` 音效/语音 + `IMPLEMENTATION.md` | 待补/待建 |
 | 美术/SVG/审美 | 好不好看、有没有辨识度 | `PRODUCT.md` 视觉/地图体验 + `IMPLEMENTATION.md` | 有家/待补 |
 | 无障碍/可读性 | 色盲/键盘/字幕/减少动态 | `PRODUCT.md` 无障碍 + `IMPLEMENTATION.md` | 有家/待补 |
-| 页面/单页/存档/刷新 | 一个页面能不能玩 | `PRODUCT.md` + `USECASE.md` + `IMPLEMENTATION.md` | 待补/待建 |
+| 页面/单页/存档/刷新 | 一个页面能不能玩 | `PRODUCT.md` + `USECASE.md` + `IMPLEMENTATION.md` | 有家/待建 |
 | AI 座位/决策/不作弊 | AI 怎么像玩家、怎么公平 | `PRODUCT.md` AI + `USECASE.md` AI + `IMPLEMENTATION.md` | 有家/待建 |
-| 叙事交付/图鉴/发现 | 玩家在哪遇到世界 | `PRODUCT.md` + `USECASE.md` + `REQUIREMENT/world.md` | 待补/待建 |
+| 叙事交付/图鉴/发现 | 玩家在哪遇到世界 | `PRODUCT.md` + `USECASE.md` + `REQUIREMENT/world.md` | 有家/待补 |
 | 内容量/覆盖/管线 | 够不够、怎么产 | `REQUIREMENT/content.md` + `ROADMAP.md` + `tools/` | 有家 |
 | 工艺/稳定/测试/模拟 | 会不会崩、平不平衡 | `IMPLEMENTATION.md` + `tools/` + `ROADMAP.md` | 待建/有家 |
 | 触达/GitHub/Bilibili/单文件 | 陌生人能不能打开 | `ROADMAP.md` + `IMPLEMENTATION.md` + `README` | 有家/待建 |
 | IP/法务/许可 | 能不能公开用 | `ROADMAP.md` IP 姿态 | 有家 |
-| 玩家心理/动机 | 自主/胜任/归属/损失厌恶 | `PROBLEM.md` + `PRODUCT.md` | 待建/待补 |
+| 玩家心理/动机 | 自主/胜任/归属/损失厌恶 | `PROBLEM.md` + `PRODUCT.md` | 有家/待补 |
 | 元设计/递归 | 怎么设计“怎么设计” | `REQUIREMENT/design.md` | 有家 |
 | 战役/成就/每日挑战/额外模式/皮肤/收藏/本地排行榜/回放/观战 | 内容扩展 | `ROADMAP.md` Deferred | deferred |
 | 更多 AI 性格/难度微调 | AI 扩展 | `PRODUCT.md` + `ROADMAP.md` Deferred | deferred |
@@ -98,13 +98,9 @@
 
 ## 待补/待建
 
-- `PROBLEM.md`：为什么玩、谁玩、承诺、玩家动机。
 - `REQUIREMENT/balance.md`：力量带、费用曲线、克制、经济、公平。
 - `IMPLEMENTATION.md`：单页/单文件、存档、确定性、测试、性能。
 - `README.md`：公开首屏、fan 声明、怎么跑。
-- `PRODUCT.md`：派对、魅力/依恋、身份、叙事交付、公平/信任、极简音频。
-- `USECASE.md`：派对流程、存档/刷新、叙事交付、选角/身份、失败/再来。
-- `REQUIREMENT/design.md`：派对约束、张力/翻盘、极简公理、决策日志。
 - `REQUIREMENT/content.md`：把 YAML 迁到 `canon/charm/presentation/mastery/balance` 字段。
 - `REQUIREMENT/*.yaml`：内容对齐（Gate C）。
 
