@@ -37,10 +37,14 @@ if (brokenGate === src) {
 }
 writeFileSync(SAVE, brokenGate);
 try {
-  const r = run(process.execPath, ['.scratch/660/save-probe.mjs']);
+  const r = run(process.execPath, ['game/test/save-probe.mjs']);
   checks.push({
     name: 'N2-a 拆掉「只在检查点写」⇒ save-probe 必须红',
-    ok: r.code !== 0 && /N2/.test(r.out),
+    // The predicate must be「有一行以 FAIL 开头并且点名 N2」, NOT「rc≠0 且输出里出现过 N2」.
+    // Measured 2026-11-27: the probe ships with its own C4 red, so a *healthy* probe already exits 1,
+    // and its healthy text already contains the string N2 (its passing case line is printed) — the
+    // loose predicate was therefore satisfied by an unmutated probe: green control with no teeth at all.
+    ok: r.out.split('\n').some((x) => x.startsWith('FAIL') && /N2/.test(x)),
     code: r.code,
     tail: r.out.split('\n').filter((x) => x.startsWith('FAIL')).join(' | '),
   });

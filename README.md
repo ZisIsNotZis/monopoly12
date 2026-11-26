@@ -17,7 +17,7 @@ game/dist/monopoly12.html
 | 马上开局 | 上面那个文件，双击 |
 | 看一局真玩了什么（逐字文案 + 截图 + 当时的版式） | 下面「一条完整的玩法故事」 |
 | 研究屏上的数从哪个源来 | 「这些数从哪来」（屏上读数 → 生成规则 → 规格条款） |
-| 自己在干净检出里验证/复建 | 「复建与验证」（七组命令，每组都是真入口；第 1 组里另有 1b，第 5 组里另有 5b，第 5b、6、7 组各带一支自检的牙齿测试） |
+| 自己在干净检出里验证/复建 | 「复建与验证」（七组命令，每组都是真入口；第 1 组里另有 1b，第 5 组里另有 5b，第 4、5b、6、7 组各带一支自检的牙齿测试） |
 | 知道它哪里不完整、哪里与文档不一致 | 「与文档不一致的四处」＋「M1 范围与它之外」 |
 | 看规则、数值、内容 schema | 「接下来读什么」 |
 
@@ -178,6 +178,8 @@ node game/story/compare.mjs
 # 4) 离线测试
 node game/test/engine.test.mjs      # 44 条
 node game/test/ui.smoke.mjs         # 38 条
+node game/test/save-probe.mjs       # 8 条：存档机制本身（检查点、回退、校验、槽隔离）
+python3 game/test/teeth-negctl.py    # 9 个用例：负对照 N2-a 的判据真能分辨出红（只跑临时副本，真件 sha 不变）
 
 # 5) 买地屏的最强断言：盘面角标 → 真鼠标买下（离线，两档 25 条断言）
 node game/story/decide-probe.mjs     # 390×844 的 13 条 + 1280×900 的 12 条
@@ -228,7 +230,7 @@ python3 -c "import yaml,glob,os;ys={os.path.basename(f):yaml.safe_load(open(f,en
 
 读数：`yaml 16 | record tables 15 | records 472 | effect groups 33 | entities 439 | design md 12 | views 14`。读法：16 个 yaml 里 15 张是记录表、共 472 条记录，其中 `effects.yaml` 的 33 条是效果组；**扣掉这 33 条得 439 条实体记录**，与 `docs/META.md`「唯一实体合计 439 条」对得上（角色按 25 个计、3 个版本嵌在同一条记录里，不另计）；第 16 个 `lists.yaml` 只放轴权重，不出视图。配 12 份手写设计说明，生成 14 张只读视图。这些数**不是**从任何文档抄的，是上面那条命令打印的；`python3 tools/check_all.py` 一条命令全绿。
 - **不在这批里**：编辑器、内容浏览器与教学；多人 / 网络；两套完整玩法循环；发布步骤（`README.md` 这一页本身就是发布的一部分，而发布清单位于 `docs/IMPLEMENTATION.md` §6.5，标注**不在 M1 范围**）。
-- **已知的文档债**记在 `docs/IMPLEMENTATION.md` §5（T1–T13），每条都带实测现状；原型侧的已知限制在 `game/README.md`（窄屏版式、视口假设、窄屏限高与按钮条高的绑定）。
+- **已知的文档债**记在 `docs/IMPLEMENTATION.md` §5（T1–T15），每条都带实测现状；原型侧的已知限制在 `game/README.md`（窄屏版式、视口假设、窄屏限高与按钮条高的绑定）。
 
 ## 接下来读什么
 
