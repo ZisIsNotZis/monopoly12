@@ -17,7 +17,7 @@ game/dist/monopoly12.html
 | 马上开局 | 上面那个文件，双击 |
 | 看一局真玩了什么（逐字文案 + 截图 + 当时的版式） | 下面「一条完整的玩法故事」 |
 | 研究屏上的数从哪个源来 | 「这些数从哪来」（屏上读数 → 生成规则 → 规格条款） |
-| 自己在干净检出里验证/复建 | 「复建与验证」（六条命令） |
+| 自己在干净检出里验证/复建 | 「复建与验证」（七组命令，每组都是真入口；第 1 组里另有 1b） |
 | 知道它哪里不完整、哪里与文档不一致 | 「与文档不一致的四处」＋「M1 范围与它之外」 |
 | 看规则、数值、内容 schema | 「接下来读什么」 |
 
@@ -153,6 +153,10 @@ game/dist/monopoly12.html
 # 1) 产物：从源码重建单文件，再逐模块对账（产物缺件或落后即退出 1）
 node game/tools/build_onefile.mjs
 node game/tools/check_dist.mjs
+
+# 1b) 产物里那张“哪张盘能支撑两处决策”的表，从它随源提交的测量输入重生成
+python3 game/tools/gen_mapfit.py   # 输出 game/src/mapfit.js；重跑后 git diff 应为空
+                                  # （它原先只读 .scratch/，干净检出里必然 FileNotFoundError，见 docs/IMPLEMENTATION.md §5 T10）
 
 # 2) 文档与内容：一条命令跑完六个检查器 + 两个生成器 + 「生成物与源同步」
 python3 tools/check_all.py

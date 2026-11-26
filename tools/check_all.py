@@ -45,6 +45,7 @@ run (missing python/yaml, unreadable tree).
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -69,6 +70,16 @@ CHECKERS = (
 # files (cards.md belongs to render_cards.py alone).
 GENERATORS = ("render_and_strip.py", "render_cards.py")
 
+# §4.1's third writer, and the only one outside `docs/`: `gen_mapfit.py` turns the
+# measured `game/tools/mapfit-input.json` into `game/src/mapfit.js`, which is
+# inlined into the playable artifact. Judged apart from the two above because its
+# input and output are **inside `game/`**, a directory `copy_tree` deliberately
+# skips (see SKIP_DIRS). Until this existed, the committed output was checked only
+# by `check_dist.mjs` (output vs source tree), never against its own input — and
+# the input itself lived in `.scratch/`, so from-zero regeneration was impossible
+# in any clean checkout (#3297).
+GAME_GENERATOR = ("game/tools/gen_mapfit.py", "game/tools/mapfit-input.json", "game/src/mapfit.js")
+
 # Never copied into the temp tree. `generated` is the output being judged (see
 # `copy_tree`); `game/` is the playable artifact, whose gate is
 # `game/tools/check_dist.mjs` and whose absence from the copy would break the
@@ -83,8 +94,8 @@ COPY = ("docs", "tools", "README.md", "AGENTS.md", "game/README.md")
 VERDICT_MARKS = ("FAIL", "STALE", "PEND")
 
 
-def run(argv, cwd):
-    return subprocess.run(argv, cwd=str(cwd), capture_output=True, text=True)
+def run(argv, cwd, env=None):
+    return subprocess.run(argv, cwd=str(cwd), capture_output=True, text=True, env=env)
 
 
 def verdict_of(text: str) -> str:
@@ -222,6 +233,49 @@ def judge_generation(tmp: Path) -> list[str]:
     return bad
 
 
+def judge_game_generator() -> list[str]:
+    """Judgement 4: the playable artifact's generator reproduces its committed output.
+
+    Run in a temp tree outside `game/` on purpose. `gen_mapfit.py` writes its
+    output next to the *script*, so pointing it at a copy of the script is enough
+    to keep the real `game/src/mapfit.js` untouched — the input, by contrast, is
+    located relative to ROOT, so ROOT must still resolve to the real repo. That is
+    exactly what the environment variable is for; without it this judgement would
+    silently rewrite the file it is judging.
+    """
+    script, inp, out = (ROOT / p for p in GAME_GENERATOR)
+    if missing := [p for p in (script, inp, out) if not p.exists()]:
+        names = "、".join(rel(p) for p in missing)
+        return [f"game 侧生成器缺件，判不了（§4.3 三者都要进库）：{names}"]
+    expect = out.read_bytes()
+
+    tmp = Path(tempfile.mkdtemp(prefix="m12mapfit-"))
+    try:
+        for d in ("game/tools", "game/src"):
+            (tmp / d).mkdir(parents=True, exist_ok=True)
+        shutil.copy2(script, tmp / script.relative_to(ROOT))
+        # Judged output must differ from the committed one for a red to be readable,
+        # so start from a sentinel instead of the real file.
+        (tmp / out.relative_to(ROOT)).write_bytes(b"// sentinel\n")
+        r = run([sys.executable, str(tmp / script.relative_to(ROOT))], ROOT,
+                env={**os.environ, "MAPFIT_INPUT": str(inp)})
+        if r.returncode != 0:
+            tail = r.stdout.strip() or r.stderr.strip()
+            return [f"{GAME_GENERATOR[0]} rc={r.returncode} 判词：{verdict_of(tail)}"]
+        wrote = (tmp / out.relative_to(ROOT)).read_bytes()
+        if wrote != expect:
+            # Which side moved is not observable from here — only that the pair
+            # disagrees. Do not name a direction (the teeth test in
+            # `.scratch/m1final/teeth_mapfit.py` reds this both by editing the
+            # output and by editing the input).
+            return [f"{GAME_GENERATOR[2]} 与「从 {GAME_GENERATOR[1]} 重生成」的结果不同"
+                    f"（二者之一被改过：或者输入变了而输出没重建，或者输出被手改过）"]
+        print(f"  ok  {GAME_GENERATOR[0]:20s} {GAME_GENERATOR[2]} 与输入重生成逐字节相同")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return []
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--keep", action="store_true", help="保留临时树并打印路径")
@@ -244,12 +298,15 @@ def main() -> int:
         else:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    print("game 侧生成器 vs 库里的产物：")
+    problems += judge_game_generator()
+
     if problems:
         print("\n红色（判据未过）：")
         for p in problems:
             print("  " + p)
         return 1
-    print(f"\npipeline ok（{len(CHECKERS)} 个检查器 + {len(GENERATORS)} 个生成器；生成物与源同步）")
+    print(f"\npipeline ok（{len(CHECKERS)} 个检查器 + {len(GENERATORS) + 1} 个生成器；生成物与源同步）")
     return 0
 
 

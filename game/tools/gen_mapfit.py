@@ -1,14 +1,22 @@
-# 从 .scratch/439/select.json 生成 game/src/mapfit.js。
-# 这份表是**测量结果**，不是手写常量：每张图的 step 是用真引擎跑 N 局挑出来的，
-# 可重跑命令：
-#   node .scratch/439/select.mjs 200
-#   python game/tools/gen_mapfit.py
+# 从 game/tools/mapfit-input.json 生成 game/src/mapfit.js。
+# 这份表是**测量结果**，不是手写常量：每张图的 step 是用真引擎跑 N 局挑出来的。
+#
+# 输入随源提交（`game/tools/mapfit-input.json`，sha256 b53c4ce5…），它是
+# `.scratch/439/select.json` 的逐字节副本。原先只读 `.scratch/` 那份，而 `.scratch/` 不进库，
+# 于是「从零重新生成」在任何干净检出里都是 FileNotFoundError（#3297 实测）——
+# 产物 `mapfit.js` 本身随源提交、`check_dist` 同源，坏掉的只有可复现性这一件。
+#
+# 输出头里那句 `从 .scratch/439/select.json 生成` **故意保持不变**：它记的是数据来历，
+# 改一个字节就会重打 dist、连带 README / walk.json / probe 里的 sha 全漂一次，不值。
+#
+# 重跑测量（研发期，需要 `.scratch/`）：node .scratch/439/select.mjs 200
+# 若本地有更新的测量结果，用环境变量 MAPFIT_INPUT=… 指过去。
 import json
 import hashlib
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.path.join(ROOT, '.scratch', '439', 'select.json')
+SRC = os.environ.get('MAPFIT_INPUT') or os.path.join(ROOT, 'game', 'tools', 'mapfit-input.json')
 OUT = os.path.join(ROOT, 'game', 'src', 'mapfit.js')
 
 raw = open(SRC, 'rb').read()

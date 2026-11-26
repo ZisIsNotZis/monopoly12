@@ -1,0 +1,1711 @@
+{
+ "GAMES": 200,
+ "CRIT": {
+  "dirMin": 1,
+  "optMin": 1.45,
+  "bankMax": 15,
+  "dayMin": 50
+ },
+ "picks": [
+  {
+   "id": "old-flat",
+   "usable": true,
+   "pick": {
+    "step": 2,
+    "R": 13,
+    "rent": 282
+   }
+  },
+  {
+   "id": "high-terrace",
+   "usable": false,
+   "pick": null
+  },
+  {
+   "id": "broken-shoal",
+   "usable": true,
+   "pick": {
+    "step": 5,
+    "R": 7,
+    "rent": 82
+   }
+  },
+  {
+   "id": "curling-lane",
+   "usable": false,
+   "pick": null
+  },
+  {
+   "id": "flat-ford",
+   "usable": true,
+   "pick": {
+    "step": 3,
+    "R": 6,
+    "rent": 60
+   }
+  },
+  {
+   "id": "grid-town",
+   "usable": false,
+   "pick": null
+  },
+  {
+   "id": "bent-gate",
+   "usable": true,
+   "pick": {
+    "step": 3,
+    "R": 5,
+    "rent": 42
+   }
+  },
+  {
+   "id": "gear-valley",
+   "usable": false,
+   "pick": null
+  },
+  {
+   "id": "tide-bridge",
+   "usable": false,
+   "pick": null
+  },
+  {
+   "id": "rust-dock",
+   "usable": true,
+   "pick": {
+    "step": 3,
+    "R": 15,
+    "rent": 375
+   }
+  },
+  {
+   "id": "cut-gate",
+   "usable": false,
+   "pick": null
+  },
+  {
+   "id": "high-cave",
+   "usable": true,
+   "pick": {
+    "step": 2,
+    "R": 10,
+    "rent": 167
+   }
+  },
+  {
+   "id": "south-shoal",
+   "usable": false,
+   "pick": null
+  },
+  {
+   "id": "crooked-town",
+   "usable": false,
+   "pick": null
+  },
+  {
+   "id": "old-harbor",
+   "usable": true,
+   "pick": {
+    "step": 2,
+    "R": 10,
+    "rent": 167
+   }
+  }
+ ],
+ "detail": [
+  {
+   "id": "old-flat",
+   "pick": {
+    "map": "old-flat",
+    "step": 2,
+    "R": 13,
+    "K": 49,
+    "j": 5,
+    "w": 8,
+    "rent": 282,
+    "dir": 2,
+    "opts": 1.4852320675105486,
+    "single": 55.063291139240505,
+    "bank": 11.5,
+    "days": 57.195,
+    "ok": {
+     "dir": true,
+     "opts": true,
+     "bank": true,
+     "days": true
+    },
+    "good": true
+   },
+   "cands": [
+    {
+     "map": "old-flat",
+     "step": 1,
+     "R": 43,
+     "K": 49,
+     "j": 33,
+     "w": 1,
+     "rent": 3082,
+     "dir": 13.4,
+     "opts": 1.0070339976553342,
+     "single": 99.2966002344666,
+     "bank": 94.5,
+     "days": 11.68,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "old-flat",
+     "step": 2,
+     "R": 13,
+     "K": 49,
+     "j": 5,
+     "w": 8,
+     "rent": 282,
+     "dir": 2,
+     "opts": 1.4852320675105486,
+     "single": 55.063291139240505,
+     "bank": 11.5,
+     "days": 57.195,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    },
+    {
+     "map": "old-flat",
+     "step": 3,
+     "R": 7,
+     "K": 49,
+     "j": 2,
+     "w": 5,
+     "rent": 82,
+     "dir": 0,
+     "opts": 1.630019749835418,
+     "single": 50.164581961816985,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "old-flat",
+     "step": 4,
+     "R": 8,
+     "K": 49,
+     "j": 2,
+     "w": 6,
+     "rent": 107,
+     "dir": 2,
+     "opts": 1.5252960172228203,
+     "single": 49.30032292787944,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    },
+    {
+     "map": "old-flat",
+     "step": 5,
+     "R": 6,
+     "K": 49,
+     "j": 1,
+     "w": 5,
+     "rent": 60,
+     "dir": 0,
+     "opts": 1.6939281288723669,
+     "single": 42.998760842627014,
+     "bank": 1,
+     "days": 59.685,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "high-terrace",
+   "pick": null,
+   "cands": [
+    {
+     "map": "high-terrace",
+     "step": 1,
+     "R": 42,
+     "K": 48,
+     "j": 33,
+     "w": 0,
+     "rent": 2940,
+     "dir": 7.915,
+     "opts": 1,
+     "single": 100,
+     "bank": 100,
+     "days": 13.85,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "high-terrace",
+     "step": 2,
+     "R": 12,
+     "K": 48,
+     "j": 5,
+     "w": 7,
+     "rent": 240,
+     "dir": 0,
+     "opts": 1.741427247451344,
+     "single": 44.39295644114921,
+     "bank": 2,
+     "days": 59.195,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "high-terrace",
+     "step": 3,
+     "R": 5,
+     "K": 48,
+     "j": 1,
+     "w": 4,
+     "rent": 42,
+     "dir": 0,
+     "opts": 2,
+     "single": 33.333333333333336,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "broken-shoal",
+   "pick": {
+    "map": "broken-shoal",
+    "step": 5,
+    "R": 7,
+    "K": 81,
+    "j": 1,
+    "w": 6,
+    "rent": 82,
+    "dir": 2,
+    "opts": 1.5,
+    "single": 50,
+    "bank": 0,
+    "days": 60,
+    "ok": {
+     "dir": true,
+     "opts": true,
+     "bank": true,
+     "days": true
+    },
+    "good": true
+   },
+   "cands": [
+    {
+     "map": "broken-shoal",
+     "step": 1,
+     "R": 73,
+     "K": 81,
+     "j": 61,
+     "w": 4,
+     "rent": 8882,
+     "dir": 5.375,
+     "opts": 1,
+     "single": 100,
+     "bank": 100,
+     "days": 6.21,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "broken-shoal",
+     "step": 2,
+     "R": 8,
+     "K": 81,
+     "j": 2,
+     "w": 6,
+     "rent": 107,
+     "dir": 0,
+     "opts": 1.7121661721068249,
+     "single": 43.62017804154303,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "broken-shoal",
+     "step": 3,
+     "R": 6,
+     "K": 81,
+     "j": 1,
+     "w": 5,
+     "rent": 60,
+     "dir": 0,
+     "opts": 1.6970074812967582,
+     "single": 42.768079800498754,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "broken-shoal",
+     "step": 4,
+     "R": 7,
+     "K": 81,
+     "j": 1,
+     "w": 6,
+     "rent": 82,
+     "dir": 0,
+     "opts": 1.7639919082939985,
+     "single": 37.0869858395145,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "broken-shoal",
+     "step": 5,
+     "R": 7,
+     "K": 81,
+     "j": 1,
+     "w": 6,
+     "rent": 82,
+     "dir": 2,
+     "opts": 1.5,
+     "single": 50,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    },
+    {
+     "map": "broken-shoal",
+     "step": 6,
+     "R": 5,
+     "K": 81,
+     "j": 0,
+     "w": 5,
+     "rent": 42,
+     "dir": 0,
+     "opts": 1.7476798143851509,
+     "single": 36.832946635730856,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "curling-lane",
+   "pick": null,
+   "cands": [
+    {
+     "map": "curling-lane",
+     "step": 1,
+     "R": 41,
+     "K": 48,
+     "j": 26,
+     "w": 7,
+     "rent": 2802,
+     "dir": 5.68,
+     "opts": 1.231055900621118,
+     "single": 76.8944099378882,
+     "bank": 93.5,
+     "days": 11.98,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "curling-lane",
+     "step": 2,
+     "R": 8,
+     "K": 48,
+     "j": 2,
+     "w": 3,
+     "rent": 107,
+     "dir": 0,
+     "opts": 1.3524229074889869,
+     "single": 64.75770925110132,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": false,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "curling-lane",
+     "step": 3,
+     "R": 8,
+     "K": 48,
+     "j": 1,
+     "w": 3,
+     "rent": 107,
+     "dir": 0,
+     "opts": 1.6033333333333333,
+     "single": 53.166666666666664,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "curling-lane",
+     "step": 4,
+     "R": 7,
+     "K": 48,
+     "j": 0,
+     "w": 2,
+     "rent": 82,
+     "dir": 0,
+     "opts": 1.312256049960968,
+     "single": 68.7743950039032,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": false,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "curling-lane",
+     "step": 5,
+     "R": 6,
+     "K": 48,
+     "j": 0,
+     "w": 2,
+     "rent": 60,
+     "dir": 0,
+     "opts": 1.3842459173871278,
+     "single": 61.57540826128722,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": false,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "flat-ford",
+   "pick": {
+    "map": "flat-ford",
+    "step": 3,
+    "R": 6,
+    "K": 35,
+    "j": 1,
+    "w": 5,
+    "rent": 60,
+    "dir": 2,
+    "opts": 1.75,
+    "single": 37.5,
+    "bank": 0,
+    "days": 60,
+    "ok": {
+     "dir": true,
+     "opts": true,
+     "bank": true,
+     "days": true
+    },
+    "good": true
+   },
+   "cands": [
+    {
+     "map": "flat-ford",
+     "step": 1,
+     "R": 32,
+     "K": 35,
+     "j": 24,
+     "w": 0,
+     "rent": 1707,
+     "dir": 26.275,
+     "opts": 1,
+     "single": 100,
+     "bank": 86,
+     "days": 25.455,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "flat-ford",
+     "step": 2,
+     "R": 8,
+     "K": 35,
+     "j": 2,
+     "w": 6,
+     "rent": 107,
+     "dir": 0,
+     "opts": 1.7142857142857142,
+     "single": 42.857142857142854,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "flat-ford",
+     "step": 3,
+     "R": 6,
+     "K": 35,
+     "j": 1,
+     "w": 5,
+     "rent": 60,
+     "dir": 2,
+     "opts": 1.75,
+     "single": 37.5,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    },
+    {
+     "map": "flat-ford",
+     "step": 4,
+     "R": 4,
+     "K": 35,
+     "j": 0,
+     "w": 4,
+     "rent": 27,
+     "dir": 0,
+     "opts": 1.7142857142857142,
+     "single": 42.857142857142854,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "grid-town",
+   "pick": null,
+   "cands": [
+    {
+     "map": "grid-town",
+     "step": 1,
+     "R": 56,
+     "K": 63,
+     "j": 46,
+     "w": 1,
+     "rent": 5227,
+     "dir": 6.42,
+     "opts": 1,
+     "single": 100,
+     "bank": 99.5,
+     "days": 8.83,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "grid-town",
+     "step": 2,
+     "R": 18,
+     "K": 63,
+     "j": 7,
+     "w": 10,
+     "rent": 540,
+     "dir": 0,
+     "opts": 1.4540295119182747,
+     "single": 54.59704880817253,
+     "bank": 24.5,
+     "days": 50.075,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": false,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "grid-town",
+     "step": 3,
+     "R": 5,
+     "K": 63,
+     "j": 1,
+     "w": 3,
+     "rent": 42,
+     "dir": 0,
+     "opts": 1.4140786749482401,
+     "single": 58.59213250517598,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": false,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "grid-town",
+     "step": 4,
+     "R": 5,
+     "K": 63,
+     "j": 0,
+     "w": 2,
+     "rent": 42,
+     "dir": 0,
+     "opts": 1.6144393241167434,
+     "single": 53.91705069124424,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "grid-town",
+     "step": 5,
+     "R": 3,
+     "K": 63,
+     "j": 0,
+     "w": 2,
+     "rent": 15,
+     "dir": 0,
+     "opts": 1.4926108374384237,
+     "single": 50.73891625615764,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "grid-town",
+     "step": 6,
+     "R": 4,
+     "K": 63,
+     "j": 0,
+     "w": 2,
+     "rent": 27,
+     "dir": 0,
+     "opts": 1.3524229074889869,
+     "single": 64.75770925110132,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": false,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "bent-gate",
+   "pick": {
+    "map": "bent-gate",
+    "step": 3,
+    "R": 5,
+    "K": 48,
+    "j": 1,
+    "w": 4,
+    "rent": 42,
+    "dir": 2,
+    "opts": 1.9909165978530141,
+    "single": 33.93889347646573,
+    "bank": 0,
+    "days": 60,
+    "ok": {
+     "dir": true,
+     "opts": true,
+     "bank": true,
+     "days": true
+    },
+    "good": true
+   },
+   "cands": [
+    {
+     "map": "bent-gate",
+     "step": 1,
+     "R": 42,
+     "K": 48,
+     "j": 38,
+     "w": 0,
+     "rent": 2940,
+     "dir": 17.37,
+     "opts": 1,
+     "single": 100,
+     "bank": 95.5,
+     "days": 31.995,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "bent-gate",
+     "step": 2,
+     "R": 4,
+     "K": 48,
+     "j": 1,
+     "w": 3,
+     "rent": 27,
+     "dir": 2,
+     "opts": 1.7142857142857142,
+     "single": 42.857142857142854,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    },
+    {
+     "map": "bent-gate",
+     "step": 3,
+     "R": 5,
+     "K": 48,
+     "j": 1,
+     "w": 4,
+     "rent": 42,
+     "dir": 2,
+     "opts": 1.9909165978530141,
+     "single": 33.93889347646573,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    },
+    {
+     "map": "bent-gate",
+     "step": 4,
+     "R": 3,
+     "K": 48,
+     "j": 0,
+     "w": 3,
+     "rent": 15,
+     "dir": 0,
+     "opts": 1.8023715415019763,
+     "single": 39.52569169960474,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "gear-valley",
+   "pick": null,
+   "cands": [
+    {
+     "map": "gear-valley",
+     "step": 1,
+     "R": 72,
+     "K": 80,
+     "j": 60,
+     "w": 3,
+     "rent": 8640,
+     "dir": 4.73,
+     "opts": 1.2821997105643994,
+     "single": 71.78002894356005,
+     "bank": 100,
+     "days": 7.515,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "gear-valley",
+     "step": 2,
+     "R": 8,
+     "K": 80,
+     "j": 2,
+     "w": 6,
+     "rent": 107,
+     "dir": 0,
+     "opts": 1.875,
+     "single": 37.5,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "gear-valley",
+     "step": 3,
+     "R": 11,
+     "K": 80,
+     "j": 2,
+     "w": 9,
+     "rent": 202,
+     "dir": 0,
+     "opts": 1.8628428927680798,
+     "single": 30.340814630091437,
+     "bank": 5,
+     "days": 57.3,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "gear-valley",
+     "step": 4,
+     "R": 5,
+     "K": 80,
+     "j": 0,
+     "w": 5,
+     "rent": 42,
+     "dir": 0,
+     "opts": 1.8759305210918114,
+     "single": 37.220843672456574,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "tide-bridge",
+   "pick": null,
+   "cands": [
+    {
+     "map": "tide-bridge",
+     "step": 1,
+     "R": 73,
+     "K": 81,
+     "j": 63,
+     "w": 0,
+     "rent": 8882,
+     "dir": 6.195,
+     "opts": 1,
+     "single": 100,
+     "bank": 99,
+     "days": 5.835,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "tide-bridge",
+     "step": 2,
+     "R": 8,
+     "K": 81,
+     "j": 2,
+     "w": 6,
+     "rent": 107,
+     "dir": 0,
+     "opts": 1.9626239511823036,
+     "single": 34.248665141113655,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "tide-bridge",
+     "step": 3,
+     "R": 10,
+     "K": 81,
+     "j": 2,
+     "w": 8,
+     "rent": 167,
+     "dir": 0,
+     "opts": 1.9737876802096985,
+     "single": 28.571428571428573,
+     "bank": 1.5,
+     "days": 59.365,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "tide-bridge",
+     "step": 4,
+     "R": 5,
+     "K": 81,
+     "j": 0,
+     "w": 5,
+     "rent": 42,
+     "dir": 0,
+     "opts": 1.9283256880733946,
+     "single": 30.103211009174313,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "rust-dock",
+   "pick": {
+    "map": "rust-dock",
+    "step": 3,
+    "R": 15,
+    "K": 64,
+    "j": 4,
+    "w": 11,
+    "rent": 375,
+    "dir": 2,
+    "opts": 2.2,
+    "single": 20,
+    "bank": 4,
+    "days": 57.68,
+    "ok": {
+     "dir": true,
+     "opts": true,
+     "bank": true,
+     "days": true
+    },
+    "good": true
+   },
+   "cands": [
+    {
+     "map": "rust-dock",
+     "step": 1,
+     "R": 58,
+     "K": 64,
+     "j": 48,
+     "w": 0,
+     "rent": 5607,
+     "dir": 4.115,
+     "opts": 1,
+     "single": 100,
+     "bank": 100,
+     "days": 5.275,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "rust-dock",
+     "step": 2,
+     "R": 10,
+     "K": 64,
+     "j": 4,
+     "w": 6,
+     "rent": 167,
+     "dir": 2,
+     "opts": 1.9861023373341755,
+     "single": 25.96336070751737,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    },
+    {
+     "map": "rust-dock",
+     "step": 3,
+     "R": 15,
+     "K": 64,
+     "j": 4,
+     "w": 11,
+     "rent": 375,
+     "dir": 2,
+     "opts": 2.2,
+     "single": 20,
+     "bank": 4,
+     "days": 57.68,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    },
+    {
+     "map": "rust-dock",
+     "step": 4,
+     "R": 7,
+     "K": 64,
+     "j": 1,
+     "w": 6,
+     "rent": 82,
+     "dir": 0,
+     "opts": 1.9161248374512354,
+     "single": 34.39531859557867,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "cut-gate",
+   "pick": null,
+   "cands": [
+    {
+     "map": "cut-gate",
+     "step": 1,
+     "R": 90,
+     "K": 99,
+     "j": 76,
+     "w": 7,
+     "rent": 13500,
+     "dir": 2.29,
+     "opts": 1,
+     "single": 100,
+     "bank": 100,
+     "days": 2.38,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "cut-gate",
+     "step": 2,
+     "R": 5,
+     "K": 99,
+     "j": 1,
+     "w": 4,
+     "rent": 42,
+     "dir": 0,
+     "opts": 2,
+     "single": 33.333333333333336,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "cut-gate",
+     "step": 3,
+     "R": 6,
+     "K": 99,
+     "j": 1,
+     "w": 5,
+     "rent": 60,
+     "dir": 0,
+     "opts": 1.9717391304347827,
+     "single": 31.81159420289855,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "cut-gate",
+     "step": 4,
+     "R": 3,
+     "K": 99,
+     "j": 0,
+     "w": 3,
+     "rent": 15,
+     "dir": 0,
+     "opts": 2,
+     "single": 33.00330033003301,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "high-cave",
+   "pick": {
+    "map": "high-cave",
+    "step": 2,
+    "R": 10,
+    "K": 63,
+    "j": 4,
+    "w": 6,
+    "rent": 167,
+    "dir": 4,
+    "opts": 1.74625,
+    "single": 38.5625,
+    "bank": 0,
+    "days": 60,
+    "ok": {
+     "dir": true,
+     "opts": true,
+     "bank": true,
+     "days": true
+    },
+    "good": true
+   },
+   "cands": [
+    {
+     "map": "high-cave",
+     "step": 1,
+     "R": 56,
+     "K": 63,
+     "j": 47,
+     "w": 2,
+     "rent": 5227,
+     "dir": 7.71,
+     "opts": 1,
+     "single": 100,
+     "bank": 100,
+     "days": 13.45,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "high-cave",
+     "step": 2,
+     "R": 10,
+     "K": 63,
+     "j": 4,
+     "w": 6,
+     "rent": 167,
+     "dir": 4,
+     "opts": 1.74625,
+     "single": 38.5625,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    },
+    {
+     "map": "high-cave",
+     "step": 3,
+     "R": 8,
+     "K": 63,
+     "j": 2,
+     "w": 6,
+     "rent": 107,
+     "dir": 2,
+     "opts": 1.8409090909090908,
+     "single": 42.40056818181818,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    },
+    {
+     "map": "high-cave",
+     "step": 4,
+     "R": 5,
+     "K": 63,
+     "j": 1,
+     "w": 4,
+     "rent": 42,
+     "dir": 2,
+     "opts": 1.8575478384124735,
+     "single": 42.523033309709426,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    }
+   ]
+  },
+  {
+   "id": "south-shoal",
+   "pick": null,
+   "cands": [
+    {
+     "map": "south-shoal",
+     "step": 1,
+     "R": 87,
+     "K": 100,
+     "j": 68,
+     "w": 8,
+     "rent": 12615,
+     "dir": 3.295,
+     "opts": 1,
+     "single": 100,
+     "bank": 100,
+     "days": 6.41,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "south-shoal",
+     "step": 2,
+     "R": 4,
+     "K": 100,
+     "j": 1,
+     "w": 2,
+     "rent": 27,
+     "dir": 0,
+     "opts": 1.3333333333333333,
+     "single": 66.66666666666667,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": false,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "south-shoal",
+     "step": 3,
+     "R": 5,
+     "K": 100,
+     "j": 1,
+     "w": 2,
+     "rent": 42,
+     "dir": 0,
+     "opts": 1.2577319587628866,
+     "single": 74.22680412371135,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": false,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "south-shoal",
+     "step": 4,
+     "R": 3,
+     "K": 100,
+     "j": 0,
+     "w": 1,
+     "rent": 15,
+     "dir": 0,
+     "opts": 1.326797385620915,
+     "single": 67.3202614379085,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": false,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "crooked-town",
+   "pick": null,
+   "cands": [
+    {
+     "map": "crooked-town",
+     "step": 1,
+     "R": 90,
+     "K": 99,
+     "j": 75,
+     "w": 4,
+     "rent": 13500,
+     "dir": 4.015,
+     "opts": 1,
+     "single": 100,
+     "bank": 100,
+     "days": 3.995,
+     "ok": {
+      "dir": true,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "crooked-town",
+     "step": 2,
+     "R": 10,
+     "K": 99,
+     "j": 4,
+     "w": 6,
+     "rent": 167,
+     "dir": 0,
+     "opts": 1.9991673605328892,
+     "single": 33.38884263114072,
+     "bank": 0.5,
+     "days": 59.725,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    },
+    {
+     "map": "crooked-town",
+     "step": 3,
+     "R": 15,
+     "K": 99,
+     "j": 4,
+     "w": 11,
+     "rent": 375,
+     "dir": 0,
+     "opts": 2.0949957591178965,
+     "single": 23.494486853265478,
+     "bank": 42,
+     "days": 39.715,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "crooked-town",
+     "step": 4,
+     "R": 7,
+     "K": 99,
+     "j": 1,
+     "w": 6,
+     "rent": 82,
+     "dir": 0,
+     "opts": 1.9161248374512354,
+     "single": 34.39531859557867,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": false,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": false
+    }
+   ]
+  },
+  {
+   "id": "old-harbor",
+   "pick": {
+    "map": "old-harbor",
+    "step": 2,
+    "R": 10,
+    "K": 96,
+    "j": 4,
+    "w": 6,
+    "rent": 167,
+    "dir": 2,
+    "opts": 1.9967105263157894,
+    "single": 34.12828947368421,
+    "bank": 0,
+    "days": 60,
+    "ok": {
+     "dir": true,
+     "opts": true,
+     "bank": true,
+     "days": true
+    },
+    "good": true
+   },
+   "cands": [
+    {
+     "map": "old-harbor",
+     "step": 1,
+     "R": 87,
+     "K": 96,
+     "j": 71,
+     "w": 3,
+     "rent": 12615,
+     "dir": 0.435,
+     "opts": 1,
+     "single": 100,
+     "bank": 100,
+     "days": 2.885,
+     "ok": {
+      "dir": false,
+      "opts": false,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "old-harbor",
+     "step": 2,
+     "R": 10,
+     "K": 96,
+     "j": 4,
+     "w": 6,
+     "rent": 167,
+     "dir": 2,
+     "opts": 1.9967105263157894,
+     "single": 34.12828947368421,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    },
+    {
+     "map": "old-harbor",
+     "step": 3,
+     "R": 15,
+     "K": 96,
+     "j": 4,
+     "w": 11,
+     "rent": 375,
+     "dir": 2,
+     "opts": 1.7991304347826087,
+     "single": 38.43478260869565,
+     "bank": 34,
+     "days": 42.265,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": false,
+      "days": false
+     },
+     "good": false
+    },
+    {
+     "map": "old-harbor",
+     "step": 4,
+     "R": 7,
+     "K": 96,
+     "j": 1,
+     "w": 6,
+     "rent": 82,
+     "dir": 2,
+     "opts": 1.8775641025641026,
+     "single": 38.52564102564103,
+     "bank": 0,
+     "days": 60,
+     "ok": {
+      "dir": true,
+      "opts": true,
+      "bank": true,
+      "days": true
+     },
+     "good": true
+    }
+   ]
+  }
+ ]
+}
