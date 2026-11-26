@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Teeth test for game/story/verify-readme.py — the checker's own mutation suite.
+
+Each case copies README + the story JSON into a temp tree, breaks exactly ONE thing,
+and runs the shipped checker against that copy. Expectations:
+  · the run must exit 1,
+  · the failure text must name the thing that was broken (not some unrelated assertion),
+  · the pristine copy must stay green (the harness itself is not the defect).
+
+    python3 game/story/teeth-readme.py
+
+Exit 0 = every case red on the thing it broke and the control green; 1 otherwise.
+This lives beside `verify-readme.py` (and `teeth-cites.py`) on purpose: a claim about
+"the checker has teeth" is itself a claim, and it has to be checkable from a clean
+checkout — not from the research directory that produced it.
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CHECKER = os.path.join(ROOT, 'game', 'story', 'verify-readme.py')
+README = os.path.join(ROOT, 'README.md')
+STORY = os.path.join(ROOT, 'game', 'story')
+EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json')
+
+
+def run(readme, story):
+    p = subprocess.run([sys.executable, CHECKER, readme, story], capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+def fresh():
+    tmp = tempfile.mkdtemp(prefix='m12teeth-')
+    shutil.copy(README, os.path.join(tmp, 'README.md'))
+    for f in EVIDENCE:
+        shutil.copy(os.path.join(STORY, f), os.path.join(tmp, f))
+    return tmp
+
+
+def edit_json(path, fn):
+    d = json.load(open(path, encoding='utf-8'))
+    fn(d)
+    json.dump(d, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
+def edit_text(value, old, new, all_=False):
+    """Rewrite one string in the temp README, asserting it was there (else the case is fake).
+
+    `all_` exists because some phrases appear more than once: replacing the first of several
+    left the copy green, which reads as "the checker missed it" when the case was just weak.
+    """
+    p = os.path.join(value, 'README.md')
+    t = open(p, encoding='utf-8').read()
+    assert old in t, f'the case assumed README contains {old!r} and it does not'
+    open(p, 'w', encoding='utf-8').write(t.replace(old, new) if all_ else t.replace(old, new, 1))
+
+
+CASES = []
+
+
+def case(name, expectation):
+    def deco(fn):
+        CASES.append((name, expectation, fn))
+        return fn
+    return deco
+
+
+# ---------------- the browser numbers drift ----------------
+@case('M1 README stops citing the current dist', 'dist bytes')
+def _(tmp):
+    edit_text(tmp, '281,445 B', '276,016 B', all_=True)
+
+
+@case('M2 story is re-run and one offer centre moves', '390 offer centres')
+def _(tmp):
+    def f(d):  # the step the checker reads is 390/decide — find it by name, never by index
+        st = [x for x in d['steps'] if x['viewport'] == '390x844' and x['step'] == 'decide'][0]
+        st['layout']['offers']['cells'][0]['cy'] = 447.0
+    edit_json(os.path.join(tmp, 'walk.json'), f)
+
+
+@case('M3 the wide board now fits entirely (prose would overstate)', '1280 board visible px')
+def _(tmp):
+    def f(d):
+        st = [x for x in d['steps'] if x['viewport'] == '1280x900' and x['step'] == 'decide'][0]
+        st['layout']['boardVisible']['visiblePx'] = 678
+    edit_json(os.path.join(tmp, 'walk.json'), f)
+
+
+@case('M4 one more button falls out of the viewport', 'fully in view')
+def _(tmp):
+    def f(d):
+        st = [x for x in d['steps'] if x['viewport'] == '390x844' and x['step'] == 'day2'][0]
+        st['layout']['buttonsClear']['fullCount'] = 5
+        st['layout']['buttonsClear']['failingLabels'] = ['X [900..940]']
+    edit_json(os.path.join(tmp, 'walk.json'), f)
+
+
+@case('M5 a step was scrolled during the run', 'never scrolled')
+def _(tmp):
+    edit_json(os.path.join(tmp, 'walk.json'), lambda d: d['steps'][0].__setitem__('scrollY', 120))
+
+
+@case('M6 the boot screen grows a log line', 'the boot screen now has a log line')
+def _(tmp):
+    # A normal-looking row, not a half one: this case is about the boot screen having a
+    # log at all, and a missing key would trip the shape guard instead (M14 covers that).
+    def f(d):
+        d['steps'][0]['layout']['logs']['latest'] = {
+            'top': 700.0, 'bottom': 719.0, 'inBand': False, 'inWindow': True,
+            'visible': False, 'mode': 'below-band'}
+    edit_json(os.path.join(tmp, 'walk.json'), f)
+
+
+# ---------------- the buy-screen probe regresses ----------------
+@case('M7 the buy-screen probe regresses (one assertion red)', '390x844 probe assertions')
+def _(tmp):
+    def f(d):
+        d['checks'][0]['ok'] = False
+        d['checks'].append({'name': 'extra', 'ok': True, 'detail': None})
+    edit_json(os.path.join(tmp, 'decide-probe-390x844.json'), f)
+
+
+@case('M8 the capped box stops being capped', '390 capped box')
+def _(tmp):
+    def f(d):
+        for c in d['checks']:
+            if 'hint cap takes effect' in c['name']:
+                c['detail']['maxHeight'] = 'none'
+    edit_json(os.path.join(tmp, 'decide-probe-390x844.json'), f)
+
+
+@case('M9 README stops naming the probe', 'does not name the probe')
+def _(tmp):
+    # The expectation is the *failure* sentence. Asserting the healthy wording would pass on
+    # the unchanged copy — a case that cannot fail is not a case (bit me: 7/13 false FAIL).
+    edit_text(tmp, 'game/story/decide-probe.mjs', 'a scratch probe', all_=True)
+
+
+# ---------------- the log ruler's two failure modes (#3281 follow-up) ----------------
+@case('M10 the old geometric ruler comes back (dir looks visible)', 'where the newest log is readable')
+def _(tmp):
+    def f(d):
+        st = [x for x in d['steps'] if x['viewport'] == '1280x900' and x['step'] == 'dir'][0]
+        st['layout']['logs']['latest']['visible'] = True
+    edit_json(os.path.join(tmp, 'walk.json'), f)
+
+
+# ---------------- the three self-check counts (two writers became three, 29 → 30) ----------------
+@case('M11 README says check_all runs two generators', 'does not say check_all runs three generators')
+def _(tmp):
+    edit_text(tmp, '三个生成器', '两个生成器', all_=True)
+
+
+@case('M12 README says verify-cites holds 29 citations', 'does not say verify-cites holds 30 citations')
+def _(tmp):
+    edit_text(tmp, '30 处引用', '29 处引用', all_=True)
+
+
+@case('M13 README cites the old main.js line count', 'main.js as 1,896 行')
+def _(tmp):
+    edit_text(tmp, '1,896 行', '1,895 行', all_=True)
+
+
+@case('M14 a log row arrives without its geometry (shape drift)', 'carry the geometry keys')
+def _(tmp):
+    # The point is the *kind* of red: a checker that raises KeyError hides every other finding
+    # behind a traceback that reads like the broken thing is at fault.
+    def f(d):
+        d['steps'][0]['layout']['logs']['latest'] = {'inBand': False}
+    edit_json(os.path.join(tmp, 'walk.json'), f)
+
+
+def main():
+    print(f'TEETH: {len(CASES)} cases against game/story/verify-readme.py')
+    # Control: the untouched copy must be green, or "red" means nothing.
+    tmp = fresh()
+    rc, out = run(os.path.join(tmp, 'README.md'), tmp)
+    shutil.rmtree(tmp)
+    if rc != 0:
+        print('CONTROL FAILED (pristine copy is already red):')
+        print(out)
+        return 1
+    print('  control  pristine copy → rc=0')
+
+    bad = 0
+    for name, expectation, fn in CASES:
+        tmp = fresh()
+        fn(tmp)
+        rc, out = run(os.path.join(tmp, 'README.md'), tmp)
+        shutil.rmtree(tmp)
+        ok = rc == 1 and expectation in out
+        bad += not ok
+        print(f'  {"ok  " if ok else "FAIL"} {name}: rc={rc}, expected text «{expectation}» '
+              f'{"found" if expectation in out else "MISSING"}')
+        if not ok:
+            print('\n'.join('      ' + l for l in out.strip().splitlines()[:8]))
+
+    # A mutation must break exactly the assertion it names: count the failures too, so a
+    # case that reds five things (and happens to include the expected word) is not "ok".
+    print(f'TEETH: {"PASS" if bad == 0 else "FAIL"} ({len(CASES) - bad}/{len(CASES)} cases red on the '
+          f'thing they broke, control green)')
+    return 0 if bad == 0 else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

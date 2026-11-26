@@ -194,16 +194,31 @@ def need_after_pinning(x):
     return round(max(0.0, (L['latest']['bottom'] - shift) - x['layout']['visibleBand']['bottom']), 1)
 
 
-n390 = {x['step']: need_after_pinning(x) for x in WALK['steps']
-        if x['viewport'] == '390x844' and x['layout']['logs']['latest']}
+# 形状不对要「点名红」，不能抛 KeyError：一抛，后面所有发现都没机会印出来，
+# 而「红了」看起来又像是被测那一处坏了。#3296 那一轮我就是被这种假红坑过一次。
+geometry = [x for x in WALK['steps'] if x['layout']['logs']['latest']]
+missing = [(x['viewport'], x['step'], sorted(k for k in ('bottom', 'top', 'inBand', 'inWindow',
+                                                       'visible', 'mode')
+                                           if k not in x['layout']['logs']['latest']))
+           for x in geometry]
+check('latest log rows carry the geometry keys', [m for m in missing if m[2]], [])
+
+
+# 缺键的行不进重算（那些行已经由上面那条形状断言点名），否则这里先抛 KeyError，
+# 后面的发现全部读不到，红色看起来像是「形状断言坏了」。
+rows = [x for x in WALK['steps']
+        if x['layout']['logs']['latest'] and not [k for k in ('bottom', 'top', 'inBand',
+                                                             'inWindow', 'visible', 'mode')
+                                                  if k not in x['layout']['logs']['latest']]]
+n390 = {x['step']: need_after_pinning(x) for x in rows if x['viewport'] == '390x844'}
 check('390 page scroll after pinning the log window', n390,
       {'roll': 529.4, 'decide': 529.4, 'day2': 711.9, 'dir': 618, 'rent': 764.9, 'last': 442.4})
 for y in (442.4, 618, 711.9, 764.9):
     cited(y, 'page scroll after pinning')
 # README 说「都到得了」——那就是「所需滚动 ≤ 该屏 scrollMax」。这条要是假的，
 # 「钉到底就能读到」就是空话，而上面那串数字看上去仍然合理。
-reach390 = [(x['step'], need_after_pinning(x) <= x['scrollMax']) for x in WALK['steps']
-            if x['viewport'] == '390x844' and x['layout']['logs']['latest']]
+reach390 = [(x['step'], need_after_pinning(x) <= x['scrollMax']) for x in rows
+            if x['viewport'] == '390x844']
 check('390 pinned rows reachable within page scrollMax', [ok for _, ok in reach390], [True] * len(reach390))
 check('1280 dir needs no page scroll once pinned',
       need_after_pinning(step('1280x900', 'dir')), 0.0)
@@ -255,6 +270,41 @@ cited('max-height: none', 'wide-screen cap is inert')
 # ---------------- prose that points somewhere ----------------
 need('game/story/decide-probe.mjs' in text, 'README does not name the probe that backs its strongest claim')
 need('T1–T11' in text, 'README does not point at the current debt range T1–T11')
+
+# ---------------- the self-check counts (drifted once, uncaught) ----------------
+# These three are counts of *other gates*, so no evidence JSON holds them: the number in
+# the README was simply stale (two writers had become three; 29 citations had become 30;
+# main.js had grown past what the prose said) and nothing went red. Each is now read from
+# the thing it counts, not retyped.
+import ast  # noqa: E402
+
+
+def assigned(path, name):
+    """The literal value of a module-level `name = ...`, read with ast.
+
+    Parsed, not imported: `check_all.py` imports `paths` from its own directory, and
+    `verify-cites.py` runs its whole check and sys.exits at import time. A checker that
+    executes the thing it is counting is not a checker.
+    """
+    tree = ast.parse(open(path, encoding='utf-8').read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id == name for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise AssertionError(f'{os.path.basename(path)} has no module-level {name}')
+
+gates_dir = os.path.join(ROOT, 'tools', 'check_all.py')
+wrote = len(assigned(gates_dir, 'GENERATORS')) + (1 if assigned(gates_dir, 'GAME_GENERATOR') else 0)
+check('generators check_all runs', wrote, 3)
+need('三个生成器' in text, 'README does not say check_all runs three generators')
+check('entries in verify-cites.py TABLE',
+      len(assigned(os.path.join(ROOT, 'game', 'story', 'verify-cites.py'), 'TABLE')), 30)
+need('30 处引用' in text, 'README does not say verify-cites holds 30 citations')
+with open(os.path.join(ROOT, 'game', 'src', 'main.js'), encoding='utf-8') as fh:
+    # splitlines, not wc -l: `game/src/main.js` has no trailing newline, so wc prints one
+    # fewer. Citation line numbers are counted the same way (verify-cites.py:203).
+    main_lines = len(fh.read().splitlines())
+need(f'{main_lines:,} 行' in text, f'README does not cite main.js as {main_lines:,} 行')
 
 if fails:
     print(f'README CLAIMS: FAIL ({len(fails)})')
