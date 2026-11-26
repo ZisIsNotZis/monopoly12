@@ -13,10 +13,11 @@ Each case breaks exactly ONE thing in a COPY of the probe and runs it against th
 This lives beside the probe on purpose: "this gate has teeth" is itself a claim, and it has to be
 checkable from a clean checkout, not from the research directory that produced it.
 """
-import subprocess, tempfile, sys, shutil, os
+import subprocess, tempfile, sys, shutil, os, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+started_at = time.time() - 1   # so this run's own profile dirs are distinguishable from older ones
 PROBE = ROOT / 'game/story/dblclick-probe.mjs'
 NODE = os.environ.get('NODE_BIN') or shutil.which('node') \
     or '/home/z/.fnm/node-versions/v24.22.3/installation/bin/node'
@@ -177,6 +178,16 @@ finally:
         try: p.unlink()
         except FileNotFoundError: pass
     shutil.rmtree(artdir, ignore_errors=True)
+    # M4 deliberately neutralises the removal, so that case LEAVES a profile behind — otherwise
+    # 11 /tmp/m1resume-* dirs accumulated over a few runs. Measured, not assumed: the dirs' mtimes
+    # tracked this suite's runs one-for-one. Sweep the ones the cases just made; leave older ones
+    # alone (they are somebody else's leak, and deleting them would hide that fact).
+    swept = 0
+    for d in Path('/tmp').glob('m1resume-*'):
+        try:
+            if d.stat().st_mtime >= started_at: shutil.rmtree(d); swept += 1
+        except (OSError, FileNotFoundError): pass
+    print(f'\n  swept {swept} profile dir(s) left by this run')
 
 print('\nTEETH-DBLCLICK:', 'PASS' if all(results) else 'FAIL', f'({sum(results)}/{len(results)} incl control)')
 sys.exit(0 if all(results) else 1)
