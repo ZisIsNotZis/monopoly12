@@ -172,6 +172,12 @@ def _(tmp):
     edit_text(tmp, '（4 个变异', '（5 个变异', all_=True)
 
 
+@case('M17 README points at a shorter debt range than the table has',
+      'does not point at the current debt range')
+def _(tmp):
+    edit_text(tmp, '（T1–T12）', '（T1–T11）', all_=True)
+
+
 @case('M14 a log row arrives without its geometry (shape drift)', 'carry the geometry keys')
 def _(tmp):
     # The point is the *kind* of red: a checker that raises KeyError hides every other finding

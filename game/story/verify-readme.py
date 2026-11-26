@@ -269,7 +269,13 @@ cited('max-height: none', 'wide-screen cap is inert')
 
 # ---------------- prose that points somewhere ----------------
 need('game/story/decide-probe.mjs' in text, 'README does not name the probe that backs its strongest claim')
-need('T1–T11' in text, 'README does not point at the current debt range T1–T11')
+# The debt range is the same class of number (T1–T11 drifted to T1–T12 when a row was added).
+# Read the last row id from the table rather than printing it here.
+debts = re.findall(r'^\| (T\d+) \|', open(os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md'),
+                                           encoding='utf-8').read(), re.M)
+last_debt = max(int(n[1:]) for n in debts)
+need(f'T1–T{last_debt}' in text, f'README does not point at the current debt range T1–T{last_debt}')
+check('T1 row is still the first debt', min(int(n[1:]) for n in debts), 1)
 
 # ---------------- the self-check counts (drifted once, uncaught) ----------------
 # These three are counts of *other gates*, so no evidence JSON holds them: the number in
