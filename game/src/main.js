@@ -1,0 +1,1767 @@
+// 渲染与交互。引擎在 engine.js，所有临时值在 tuning.js。
+import {
+  makeGame, advance, rollDice, chooseDir, buy, declineBuy, endTurn,
+  dirCandidates, buyableNear, assetsOf, cellAt, neighbor, botPlan, winner,
+  straightRun, roadNeighbors, previewDir, landingRent, rentIfSeated, pushForecast, autoAdvance,
+  MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast,
+  dig, diggableNear,
+  mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
+} from './engine.js';
+import { BOARD, ECON, DEFAULT_MAP, RULES } from './tuning.js';
+import { MAP_FIT } from './mapfit.js';
+import { LAND_FIT_SOURCE } from './landfit.js';
+import { restore, checkpoint, clear as clearSave } from './save.js';
+import { mountSeedBar } from './seedbar.js';
+
+const g = makeGame();
+const $ = (id) => document.getElementById(id);
+
+/* ── 读档（docs/IMPLEMENTATION.md §1 H2）───────────────────────────────
+ * H2 是构建闸门：任意时刻刷新/崩溃，重开要恢复到「不早于最后一个检查点」的状态。
+ * 在这之前本原型完全没存盘 ⇒ 刷新=整局蒸发（#560 实测），H2 是 FAIL。
+ *
+ * 三个刻意的选择：
+ *  1. **结算之后不恢复**：`phase==='over'` 的档读回来等于「刷新后只能看上一局结果」
+ *     （判据 N3 明令不许），所以遇到就丢掉、开新局。
+ *  2. **读不出要说出来**：两份都坏时不能默默开新局 —— 玩家会以为自己操作错了。
+ *  3. 恢复失败**不动** g（save.js 的 restore 保证），所以最坏情况就是等于没存盘。
+ */
+// 读档的提示**不进 g.log**：日志是存档的一部分，写进去就变成「每刷新一次日志多一行、
+// 还再次落盘」的自污染（#660 探针抓到的第一个差异就是它）。提示只活在这一次页面里。
+const restoreInfo = restore(g);
+let restoreNotice = '';
+if (restoreInfo.status === 'restored') {
+  // 退回上一份时必须说出来：C2 允许的损失上界是「一个检查点」，
+  // 但玩家有权知道自己是那个损失者（否则他会以为最后那一步是白走了的 bug）。
+  // 别拿写死的键名比：槽名带盘与种子（save.js 的 slot()），比字符串会永远不等。
+  restoreNotice = String(restoreInfo.from || '').endsWith('.prev')
+    ? `最新的存档坏了（${restoreInfo.why}），已退回上一个检查点（第 ${g.day} 天）。`
+    : `已读回上次的存档（第 ${g.day} 天），接着玩。想从头开始就点「重开一局」。`;
+} else if (restoreInfo.status === 'corrupt') {
+  restoreNotice = `上次的存档读不出（${restoreInfo.why}），已重新开局。`;
+  clearSave();
+}
+
+/* ── 布局合格闸门（#439）──────────────────────────────────────────────
+ * 背景：`?map=<id>` 从地址栏就能换图（tuning.js:23），而 15 张图里有 8 张的生成布局
+ * 支撑不了这局的两处决策（`.scratch/439/select.mjs`，每档 200 局真引擎模拟）。
+ * 在此之前它们是「能打开、但根本没得玩」：没有地块可买、或开局就付不起租。
+ *
+ * 闸门的选择：**不从 MAP_IDS 里删，而是打开时明确拦住并说明原因**。
+ * 删掉等于假装规格里没这 8 张图；拦住能让「规格缺逐格坐标」在界面上可见，
+ * 也不至于让人对着一块没有地块的盘猜自己哪里点错了。
+ */
+const FIT = MAP_FIT[BOARD.mapId];
+const PLAYABLE = !!(FIT && FIT.usable);
+
+/** 把 failedOn 的代号翻译成人能读的一句。 */
+function unfitReason(fit) {
+  if (!fit) return '这张图不在测量表里';
+  const roadPct = Math.round((100 * fit.roadCells) / (BOARD.cols * BOARD.rows));
+  const why = {
+    opts: `路上没有可买的地块（路格占 ${roadPct}%，四邻找不出无主地）`,
+    bank: `开局就付不起租（租金按本盘路格数算到 ${fit.rent}/次，初始现金 ${ECON.startCash.toLocaleString()}）`,
+    dir: '走不出「往哪拐」的决策（一格宽的通道永远只有一个方向）',
+    days: `十来天就收场（实测平均 ${fit.days} 天）`,
+  };
+  return (fit.failedOn || []).map((k) => why[k]).filter(Boolean).join('；') || '实测四项判据都不过';
+}
+const DIRS = { 东: [1, 0], 南: [0, 1], 西: [-1, 0], 北: [0, -1] };
+// #1041：盘上每种块的字符与样式类。三种块必须一眼可分 —— 合成的意义就是「它变成了另一种块」。
+// 不认识的内容（以后加的种类）回落成 ▣，不会白屏。
+const CONTENT_GLYPH = { 货: '▣', 木: '▤', 箱: '▩' };
+const CONTENT_CLASS = { 货: 'goods', 木: 'wood', 箱: 'crate' };
+const ARROW = { 东: '→', 南: '↓', 西: '←', 北: '↑' };
+let botTimer = null;
+
+/* #1240：本盘上**一站最多能挨着几块对手的地** —— 也就是一停最多付几次租。
+ * 为什么要这个数：引擎收租是「四邻每块对手的地各收一次 ECON.rent」
+ * （`engine.js` `collectRentNow()` 的 for 循环），而 idle 屏上写的是「一次租 R」。
+ * 站两片地中间时这一停是 2R（实测 seed 8：654 = 2×327，`.scratch/1240/probe/own.mjs`），
+ * 于是屏上那个「攒回一次租要几回合」的门槛比真门槛小一半。
+ * 不写死 4：站立格 = `passable()`（只有 road 能站人），按盘现算，换图自动跟着变。 */
+function maxStopLands(g) {
+  let max = 0;
+  for (const c of g.cells) {
+    if (c.kind !== 'road') continue;
+    let n = 0;
+    for (const [dc, dr] of Object.values(DIRS)) {
+      const nb = cellAt(g, c.col + dc, c.row + dr);
+      if (nb && nb.kind === 'ground') n += 1;
+    }
+    if (n > max) max = n;
+  }
+  return max;
+}
+
+// 面板显示多少行日志。与 save.js 的 LOG_KEEP 同值：两边不一致会出现「面板看得见、刷新后看不见」。
+const LOG_SHOWN = 14;
+
+/* ── #1028：选方向前的推挤预判文案 ────────────────────────────────────────
+ * 唯一一处把 `pushForecast()` 的结果变成人话。棋盘 title、候选格标记、动作区按钮
+ * 三处都调它 —— 三处文案因此不可能各说各的。
+ * 坐标全部现算：同一格换个方向结论就变，不是写死的句子。
+ */
+function pushSentence(g, dir) {
+  const f = pushForecast(g, dir);
+  if (f.kind === 'off') return '';
+  if (f.kind === 'wall') return `${ARROW[dir]}${dir}：头一格不是路面，走不过去`;
+  if (f.kind === 'clear') return `${ARROW[dir]}${dir}：头一格 (${f.from.col},${f.from.row}) 上没有货，这步不推`;
+  if (f.kind === 'blocked') {
+    return `${ARROW[dir]}${dir}：推不动 —— ${f.why}`;
+  }
+  const { content } = cellAt(g, f.from.col, f.from.row);
+  return `${ARROW[dir]}${dir}：把 (${f.from.col},${f.from.row}) 的${content}推到 (${f.to.col},${f.to.row})`;
+}
+
+/** #1116b：这一屏的总结句。
+ *  旧句写死了两件事，都能被同一屏自己的字推翻：
+ *    ① 「**两边**」——推挤模式下候选方向常常是 3 个（40 种子实测 124 屏），屏幕上却只说「两边」。
+ *    ② 「**差别只在落点**」——租金一样时，步数/合成/推挤仍可不同
+ *       （实测：推挤模式 153/153 块「租金一样」的屏都被同屏的推挤预判推翻；合成模式 8/31）。
+ *  现在：数量按真实候选数说，而且不对「还有没有别的差别」下任何结论 ——
+ *  只报这一句能验证的两件事：付租是多少、落点是不是各不相同。
+ *  每条方向行写的就是「落点 + 付租」，所以这里只说这两项；
+ *  步数/合成/推挤的差别由各自的行去说（开哪个模式才有那一行），不在这句里打包断言。
+ *  输入只能是 `known` = 那一屏已经算好、也即将印出来的租金额：**不另算一份口径**。 */
+function diffSentence(preview) {
+  if (preview.length < 2) return '';
+  const n = preview.length;
+  const who = n === 2 ? '两条' : `这 ${n} 条`;
+  const rents = preview.map((x) => x.rent);
+  const seats = new Set(preview.map((x) => x.seat));
+  // 只报能当场核实的两个量：付租是多少（全相同才这么说）、落点是否真各不相同。
+  const sameRent = new Set(rents).size === 1;
+  const seatClause = seats.size === n ? '落点各不相同。' : '有两条落点相同。';
+  if (sameRent) return `${who}付租都是 ${rents[0]}；${seatClause}`;
+  return `${who}付租不一样，按上面每条写的数挑。`;
+}
+/** #1160：这一走会走几步、有没有步数被浪费。
+ *  输入只有两个当场可核实的量：这一屏还剩几步（`g.momentum`）、这一条实际走几步
+ *  （`previewDir().steps` —— 在副本上跑 `chooseDir()+advance()` 得到的，不是推测）。
+ *  为什么只报这两个量：「这一步走不动、回合照样用掉」在引擎里有多个成因
+ *  （连撞清零 `runStraight` 的 `wallHits>=2`、推挤拒推 `step()` 返回 false、
+ *  无路可走 `advance()` 清零）—— 按成因分支写文案就是我 #1061/#1116b 被打过的病。
+ *  它们共同的可观察后果只有一个：**走了几步、剩下的步还有没有用**。
+ *  等价性实测（`.scratch/1160/probe/sweep-equiv.mjs`，40 种子×4 模式 1432 条方向句）：
+ *  `steps < momentum` 与「按下去回合就结束且还有步没用」1432/1432 一致，0 反例。
+ *  走满时返回空串：那时「还剩 N 步」本身已经说完了，再加一句是同义重复
+ *  （#1116b 的教训：句子更长 ≠ 多给了信息）。
+ *  ⚠ 这是「屏上说的事实」，不是建议 —— 不说「所以别走」。 */
+function turnPhrase(mom, steps) {
+  if (steps >= mom) return '';
+  // 0 步不能说成「走 0 步」—— 那是「一步也没走出去」，两种读法会引出相反的决定。
+  return steps === 0
+    ? `一步也没走出去，这一回合就结束，剩下的 ${mom} 步用不上`
+    : `走 ${steps} 步就结束，剩下的 ${mom - steps} 步用不上`;
+}
+
+/** #1046：把配方表变成人话。**唯一一处**：面板按钮文案与「合成开着」那一行都调它，
+ *  配方来源就是引擎的 `MERGE_RECIPES`（不在界面里另抄一份，否则迟早分家）。
+ *  GOAL 只说「建筑和卡片可以按配方合成」，没说配方长什么样 —— 所以句子只说表里那几个块。
+ *
+ *  #1061 修正（我第一版写错过，屏与代码分家）：原来写「「货」和「木」相邻会合成」，
+ *  但引擎的触发条件是「**你站定的那一格的四个相邻格里**同时有这两个块」—— 那两块彼此
+ *  不一定相邻（对角的两格也合，实测 dx=1 dy=1 合成了，`.scratch/1061/adjacency.mjs`）。
+ *  所以句子必须说**站在旁边**，不能说**两块彼此相邻**。改的是文案，不是已签收的合成语义。
+ *  怎么做那半句与条件同源：两边都从 `mergeAround()` 的实际口径来。 */
+// #1061：光写「站定」对没读过报告的人仍然是个术语 —— 它指的是「走完一步之后落到的那一格」。
+// 这句解释就是 C2 的可读性依据，不靠报告也能懂。
+// #1099 更正（屏上说了、实际不成立）：原句写的是「你停下来的那一格（这一回合走完停住的地方）」，
+// 但引擎在 `step()` 末尾**每走一步落到新格都结算一次**（`engine.js:356-386`），
+// 所以中途落点也会合。实测 40 局 36 次合成里有 29 次（80.6%）发生在**不是**回合最终停住格的位置
+// （`.scratch/1099/probe/one.mjs`）。同一屏紧接着那句本来就写着「走完一步、落到新格」——
+// 两句自相矛盾，改的是前一句的措辞，不是合成语义。
+const MERGE_TRIGGER = '你每走完一步落到的那一格（包括这一回合最后停住的地方）的四个相邻格里若有';
+
+function recipeSentence() {
+  const seen = new Set();
+  const out = [];
+  for (const r of MERGE_RECIPES) {
+    const k = [r.a, r.b].sort().join('+') + '→' + r.out;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(`${MERGE_TRIGGER}「${r.a}」和「${r.b}」，它们会合成「${r.out}」`);
+  }
+  return out.join('；');
+}
+
+/** 同一份配方表的**短式**（按钮文案用，不挤坏右栏）。同样的来源，不许另抄。 */
+function recipeShort() {
+  const seen = new Set();
+  const out = [];
+  for (const r of MERGE_RECIPES) {
+    const k = [r.a, r.b].sort().join('+') + '→' + r.out;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(`「${r.a}」+「${r.b}」→「${r.out}」`);
+  }
+  return out.join('；');
+}
+
+/** #1046：合成开着时的那一句。四项 GOAL 未定的东西**明说未定**，同时如实报现实现怎么做的 ——
+ *  不标就是悄悄替用户定了，只标不说又等于不告诉玩家会发生什么。 */
+const MERGE_UNDECIDED =
+  '结果落在哪一格、算谁的账、要不要多花动量或天数 —— GOAL 未定'
+  + '（现实现：留在下标小的那一格，谁的钱都不动，不额外耗动量/天数）';
+
+/* ── #1085：盘上此刻有没有「站上去就会合成」的位置 ─────────────────────────
+ * 为什么要这一层：`?merge=1` 下材料是按固定步长撒的，一局里配方对可能早就被合光、
+ * 也可能落在玩家一次都走不到的角落。实测（`.scratch/1085/attribute.mjs`，40 局）里
+ * 有 22 局玩家在自己回合内合过，也有整局一次都没有的局。两种情况下屏上都**一个字不提**，
+ * 玩家只能靠猜按钮是不是坏了。
+ * 这里只说**世界事实**（现在盘上还有没有能合的位置），不给建议、不动任何参数 ——
+ * 密度与撒点规则归用户（#1085 明令不改 `RULES.pushStride`）。
+ * 判定来源与真结算同一处：`mergeCandidate()`。 */
+function mergeSpots(g) {
+  let n = 0;
+  for (let i = 0; i < g.cells.length; i++) {
+    if (g.cells[i].kind !== 'road') continue;
+    if (mergeCandidate(g, i)) n++;
+  }
+  return n;
+}
+
+function mergeAvailability(g) {
+  const n = mergeSpots(g);
+  return n > 0
+    ? `盘上现在有 ${n} 处「站上去就会合成」的位置。`
+    : '盘上现在没有任何一处站上去会合成：配方对已经被合掉，或者还没摆在你走得到的地方。';
+}
+
+/** #1071/#1085：把「这一段推进里合成了几次」记成下一屏要说的一句话。
+ *  抽出这个函数的原因是它原来只写在 `takeDir()` 里 —— 而**掷骰后的自动直行**
+ *  也会在 `step()` 末尾合成，那条路上屏上一个字都不说（40 局里 22 局的合成就是这样发生的，
+ *  `.scratch/1085/attribute.mjs`）。同一个动作不许有两份记账。 */
+function captureMerges(before, who) {
+  const n = (g.mergeCount || 0) - before;
+  if (n > 0 && g.lastMerge) {
+    const m = g.lastMerge;
+    // #1099：对手回合也会合成（`step()` 对两位玩家同一套），而这条路上原来一个字都不说 ——
+    // 玩家下一回合读到的屏与没发生合成时逐字相同，却看到盘上少了一块、多了一个「箱」。
+    const by = who === 'bot' ? '对手刚才合成' : '刚才合成';
+    mergeJustNotice = { by, n, m };
+  }
+}
+
+/* ── #1071：合成预判 ────────────────────────────────────────────────────
+ * 上级点名的缺口：「他按了合成，屏上什么都没立刻变，下一次看到变化是在对手回合之后。」
+ * 根因不是合成不给玩家跑（`mergeAround()` 在 `step()` 末尾，对两位玩家同一套），
+ * 而是**结算时机**：合成在**每走一步、落到新格之后**都会结算一次 ——
+ * 所以一回合里可能在中间格就合了，也可能不止合一次，站着不动则永远不会触发。
+ * 屏上必须在玩家**按下 / 选方向之前**说出：这一走会合出什么、落在哪一格。
+ *
+ * 第一版只查了「落点那一格」，实测 406 个方向里有 145 个预判与真结算不符
+ * （`.scratch/1071/forecast.mjs` F1 红）：中间格合的没报、落点本是中间格合过之后的状态。
+ * 改法：在副本上跑真代码（`forecastMergeTurn()`），预判就是真规则的回放。
+ */
+/** 把一次合成预判变成人话：合的是哪两块、得到什么、结果留在哪一格。 */
+function mergeForecastText(hit) {
+  return `「${hit.from}」+「${hit.other}」→「${hit.out}」，留在 (${hit.keep.col},${hit.keep.row})`
+    + `，(${hit.drop.col},${hit.drop.row}) 的那块被合掉`;
+}
+
+/** 一个方向的预判整句。`fc` 来自 `forecastMergeTurn()`（真回合的回放）。
+ *  三种情况都在屏上长得不一样：不确定 / 不会合 / 会合（一次或多次）。 */
+function mergeForecastLine(d, fc) {
+  if (!fc || fc.unknown) return '';
+  if (!fc.merges.length) return '';
+  const body = fc.merges.map(mergeForecastText).join('；又一合：');
+  return `${ARROW[d]}${d} 会合成 ${fc.merges.length} 次：${body}`;
+}
+
+/** #1391：挖的按钮与提示。idle 屏和买地屏**共用这一处** —— 两个都是行动窗口，
+ *  两处各写一份就会像 #1377 那样出现同一动作两套文案。
+ *  返回给人读的一句（叠在 hint 后面）；`null` 表示这一局没开挖。
+ *  `addBtn` 必须从调用处传进来 —— 它是 `renderActions()` 里的局部函数，
+ *  在外层直接引用会 ReferenceError（真被 `digreach40.mjs` 抓到过一次）。 */
+/** #1415：挖开之后这一格的收租归属。用引擎的 `landingRent()` 现算，不另写一份四邻计数。
+ *  两个量：`pay` = 我站上去要付几次租；`recv` = 对手站上去付我几次。
+ *  只在 pay+recv > 0 时返回句子 —— 四邻没有有主地块时，挖开只有 −500，那句话已经说完了。 */
+function digRentNote(diggable) {
+  const me = g.players[0];
+  const opp = g.players.find((p) => p.id !== me.id);
+  const rows = diggable.map((c) => {
+    const idx = c.row * BOARD.cols + c.col;
+    // 两个方向都用引擎同一个函数（`rentIfSeated`，`landingRent` 就是它的一层皮）：
+    //   pay  = 我站上去付几次；recv = 对手站上去付我几次。
+    const payUnits = Math.round(rentIfSeated(g, me, idx) / ECON.rent);
+    const recvUnits = opp ? Math.round(rentIfSeated(g, opp, idx) / ECON.rent) : 0;
+    return { c, payUnits, recvUnits };
+  });
+  const hit = rows.filter((r) => r.payUnits > 0 || r.recvUnits > 0);
+  if (!hit.length) return '';
+  const one = (r) => {
+    const parts = [];
+    if (r.payUnits > 0) parts.push(`你站上去要付 ${r.payUnits * ECON.rent}（四邻 ${r.payUnits} 块对手的地）`);
+    if (r.recvUnits > 0) parts.push(`对手站上去要付你 ${r.recvUnits * ECON.rent}（四邻 ${r.recvUnits} 块你的地）`);
+    return `(${r.c.col},${r.c.row}) ${parts.join('、')}`;
+  };
+  // 一屏能选多块、且归属后果不同时，逐块报；只一块（或全部相同）时合并成一句。
+  const sigs = new Set(rows.map((r) => `${r.payUnits}/${r.recvUnits}`));
+  if (rows.length >= 2 && sigs.size >= 2) {
+    return ` 挖开之后那一格能站人了，四邻的地跟着算账：${hit.map(one).join('；')}。`;
+  }
+  return ` 挖开之后那一格能站人了，四邻的地跟着算账：${one(hit[0])}。`;
+}
+
+/* #1784：抵押 / 赎回这一组的界面（T3 动词，与挖同形：不查 README 就能发现）。
+ * 为什么要有它：诊断显示第 4 天之后零真实选择，而机制是「买地吃光现金 / 收租进存款 /
+ *   维持费从现金扣，且没有存款→现金的出口」⇒ 现金一旦归 0，买地永久不可用。
+ * 抵押是**规格里已有**的那个出口（engine.md:263），抵押额 2,000、一天利息 20，
+ *   代价是这块地停发租 ⇒ 有取舍，不是白送钱。
+ * 按钮在两个行动窗口都挂（与 dig 同一条纪律：idle 与 decide 都是 T3）。 */
+function mortgageBlock(you, addBtn, rentGap = 0) {
+  const free = mortgageableOwned(g, you);
+  const held = mortgagedOwned(g, you);
+  if (!free.length && !held.length) return '';
+  const amount = Math.round(landValue() * 0.5);
+  const coversRent = rentGap > 0 && amount >= rentGap ? ' · 可补足本次租金' : '';
+  // #3168：把这一屏日志里已经写着的「对手为哪块地付了租」贴到对应按钮上。
+  // 眼下几个抵押键只差坐标，玩家得自己把日志里的 `停在 (0,2)：四邻 (1,2)` 对回按钮。
+  // 纪律：只报本屏看得见的回执（与 renderLog 同一个窗口）；没有回执的地一个字都不写 ——
+  //   本屏没记录 ≠ 从来没收到，更不是「预计 0」。不跨行合并、不预测、不排序、不给建议。
+  const receivables = new Map();
+  for (const line of g.log.slice(-LOG_SHOWN)) {
+    const m = line.match(/^对手 停在 \((\d+,\d+)\)：四邻 \((\d+,\d+)\) 是 你 的地，付 .* = (\d+) 租金（进 你 存款）$/);
+    if (!m) continue;
+    const hit = receivables.get(m[2]) || { paid: 0, times: 0, stop: m[1] };
+    hit.paid += Number(m[3]);
+    hit.times += 1;
+    receivables.set(m[2], hit);
+  }
+  for (const c of free) {
+    const rec = receivables.get(`${c.col},${c.row}`);
+    // 有回执就照实报停在哪格、本屏合计多少；多条只补次数，不引申趋势。
+    // #3202：单次分支压到一行能放下（`本屏` + 金额 + ASCII 坐标，全角括号会多 46 px 直接翻第三行）；
+    //   第三行会把 `#actions` 顶上去盖住玩家自己脚下那格，宁可短句也不切自己的格。
+    const receipt = rec
+      ? (rec.times > 1
+        ? ` · 本屏收租 ${rec.paid.toLocaleString()}（${rec.times} 次）`
+        : ` · 本屏收 ${rec.paid.toLocaleString()} (${rec.stop})`)
+      : '';
+    addBtn(`抵押 (${c.col},${c.row}) — 拿 ${amount.toLocaleString()} 现金${coversRent}${receipt}`, 'mortgage', () => {
+      const r = mortgage(g, c.col, c.row);
+      mortgageNotice = r.ok
+        ? `刚才抵押了 (${c.col},${c.row})，拿 ${r.amount.toLocaleString()} 现金；这块地从此不收租，赎回要加利息。`
+        : `没抵押成：${r.why}。`;
+      render();
+    });
+  }
+  for (const c of held) {
+    const due = unmortgageCost(g, c);
+    const afford = you.cash >= due;
+    addBtn(`赎回 (${c.col},${c.row}) — 付 ${due.toLocaleString()}` + (afford ? '' : ' · 现金不够'), 'mortgage', () => {
+      const r = unmortgage(g, c.col, c.row);
+      mortgageNotice = r.ok
+        ? `刚才赎回 (${c.col},${c.row})，付了 ${r.due.toLocaleString()}（抵押了 ${r.days} 天）；这块地又能收租了。`
+        : `没赎回成：${r.why}。`;
+      render();
+    });
+  }
+  // 提示句只报世界事实：抵押额、今天赎回要多少、以及代价（这块地停发租）。不给建议。
+  const head = free.length
+    ? ` 你有 ${free.length} 块地可以抵押：一块换 ${amount.toLocaleString()} 现金，但这块地从此不收租；赎回额每天涨 ${Math.round(amount * 0.01)}。`
+    : '';
+  const tail = held.length
+    ? ` 抵押中的 ${held.length} 块（${held.map((c) => `(${c.col},${c.row})`).join('、')}）：今天赎回共要 `
+      + `${held.reduce((s, c) => s + unmortgageCost(g, c), 0).toLocaleString()}，这几块现在不收租。`
+    : '';
+  return head + tail;
+}
+
+function digBlock(you, addBtn) {
+  if (!RULES.dig) return null;
+  const diggable = diggableNear(g, you);
+  // #1411 §2.2 路径③（补上另一条路才发现的）：按钮在「现金 < 500」时**照样出现**、按下去引擎拒绝、
+  // 资产一分不动。实测（`.scratch/1411/probe/poorcount2.mjs`，40 种子、按屏去重）：27/40 局出现过，共 871 屏，
+  // 这 871 次按下现金与盘面零变化。〔早先写的「seed 36 有 5,910 屏」是我探针空转数出来的，已更正〕
+  // 所以「按下去你的资产就少 500」这句话不能无条件说 —— 付不起时它就是假话。
+  const canAfford = you.cash >= ECON.digCost;
+  for (const c of diggable) {
+    addBtn(
+      `挖开 (${c.col},${c.row}) 的虚空（付 ${ECON.digCost} → 变成路面）` + (canAfford ? '' : ' · 现金不够'),
+      'dig',
+      () => {
+        const r = dig(g, c.col, c.row);
+        // #1071 同一套纪律：按下去真发生了什么，必须在**这一屏**说出来，且只说一次。
+        digNotice = r.ok
+          ? `刚才挖开 (${r.col},${r.row})：付了 ${ECON.digCost}，那一格现在是路面 —— 能走进去，不能买。`
+          : `没挖成：${r.why}。`;
+        render();
+      },
+    );
+  }
+  if (diggable.length) {
+    const base = ` 你脚下四邻有 ${diggable.length} 块虚空（${diggable.map((c) => `(${c.col},${c.row})`).join('、')}）：`
+      + `挖一格付 ${ECON.digCost}，那一格变成路面（能走、不能买），虚空块本身走不进去。`
+      // #1415：挖开之后**这一格自己就成了可站人的落点**，而收租规则是「站的人为四邻每一块
+      // **别人的**地各付一次」（`collectRentNow()` / `landingRent()`）。所以挖哪一格，会决定
+      // 这一格是「我要付租的坑」还是「对手要付我的收租点」。
+      // 这句话原来一个字都没有：玩家只读到「付 500 → 变成路面」，读不到它之后属于谁。
+      // 数字全部来自引擎同一个函数（`landingRent()`，不另写一份四邻计数）：
+      //   pay  = 我站上去要付的次数  = landingRent(g, idx)
+      //   recv = 对手站上去付我的次数 = 把 active 换成对手后的同一个 landingRent()
+      // 只在**真有人付钱**时加字（判据 §1.3：没有任何归属后果的屏上不许出现这句）。
+      + digRentNote(diggable);
+    if (!canAfford) {
+      // 付不起就只说付不起 —— 不重复那句「资产少 500」，因为这次按下去什么都不会发生。
+      return `${base} 你现金 ${you.cash}，不够一格的 ${ECON.digCost}，现在挖不了。`;
+    }
+    // #1411：这一屏玩家在「挖 vs 留着现金」之间挑，原来的句子只说了付多少、变成什么，
+    // 没有一个字讲这 500 在**计分**上会怎样。实测（`.scratch/1411/probe/digarm.mjs`，
+    // 40 种子配对、同一政策只差按不按挖）：挖臂终局资产平均 −8,518，34 负 / 6 正 / 0 平，
+    // 精确二项 p = 8.4e-6 —— 不是噪声，是「按了就少赚」的那一类决定。
+    // 依据是引擎自己的 `assetsOf()`（现金 + 存款 + 有主地块 ×(地价+建造费)）：挖出的路面
+    // 无主、也不是地块 ⇒ 那 500 从按下那一刻起就不在任何一项里，永不记回。
+    // 与买地屏同一把尺子（那句写「地价会在资产里按原价计回」），这里必须写反过来的那一半。
+    // 长度纪律：初版 81 字在这里没必要。**更正**：我一开始以为它把「关掉挖」挤出了首屏，
+    // 实测（`.scratch/1411/probe/rects_before.py`，改前/改后两个单文件包、1280×720、不滚动）
+    // 两臂的按钮位置**逐像素相同**（hint 容器会长高、棋盘吸收），「关掉挖」两臂都在 768px
+    // （visible 0）—— 那是本单之前就有的，不是我造成的。句子压到 36 字只是顺手，不是修 bug。
+    return base + `挖出的路面不算资产，这 500 按下去就少 500（买地会按原价记回）。`;
+  }
+  // #1391 §1.6：这一句必须能改变玩家的决定 —— 所以不只是「脚下没有」，
+  // 而是**把虚空在哪几格报出来**，玩家才能用它去挑方向（停在它旁边才挖得到）。
+  const voids = g.cells.filter((c) => c.kind === 'void').map((c) => `(${c.col},${c.row})`);
+  if (!voids.length) return '';
+  // 单复数分开写：只有一块时说「它们」是句子层面的假话（本单自己踩到的）。
+  return ` 盘上还有 ${voids.length} 块虚空：${voids.join('、')}。${voids.length > 1 ? '它们' : '它'}走不进去；`
+    + `你要先停到${voids.length > 1 ? '其中一块' : '它'}的旁边，下一屏才能挖（挖一格付 ${ECON.digCost}）。`;
+}
+
+/** 按下某个候选方向：与棋盘候选格点一下走同一条路（不许两份执行逻辑）。
+ *  #1071：这一下真合成了就必须在**下一屏**说出来 —— 走完那一步往往直接进买地屏，
+ *  而买地屏的 hint 是「四邻有几块无主地」，与刚才合成无关，玩家只能去翻日志。
+ *  实测（`.scratch/1071/after-merge-turn.json`）：按下后 hint 里一个字都没提合成。
+ *  这里把「刚合成了什么」记下来，由 render 追加到下一屏的 hint 前面，只说一次。 */
+let mergeJustNotice = null;
+
+/** #1391：刚挖完那一格的结果，只在下一屏说一次（与 `mergeJustNotice` 同一套纪律：
+ *  不进日志（日志里已经有一行）、不进存档）。 */
+let digNotice = '';
+// #1784：抵押/赎回那一下真发生了什么，只在那一屏说一次（与 digNotice 同一套纪律）。
+let mortgageNotice = '';
+
+/** #1179：掷骰后那一段自动直行，走了几步、剩下的步去哪了。
+ *  为什么这屏需要一句：点「掷骰」后玩家常常**直接落到买地屏**（默认盘实测 2212/2251 = 98.3%
+ *  的掷骰，`.scratch/1179/probe/sweep-auto.mjs`），而买地屏原来只说「四邻有几块无主地」——
+ *  掷出 7 步只走了 2 步这件事屏上没有任何字（同批 2035/2212 = 92.0%）。
+ *  措辞纪律（#1179 判据 §1.1）：这一段玩家**没有选择**，所以这句不是「帮你选」，
+ *  是「让你看懂回合怎么走掉的」——不出现「可以停下 / 本可以不走 / 建议」这类词。
+ *  数量全部来自引擎：`mom` = `rollDice()` 的返回值（= g.momentum 初值），
+ *  `steps` = `autoAdvance().steps`（与方向屏同一个 `stepTally`），`stop` 是引擎记的停下原因。 */
+function rollSentence(mom, steps, stop, phase, left, why) {
+  if (stop === 'wall') {
+    // #1189（上级点名）：原来的「撞上第 2 次墙」是内部计数 `p.wallHits` —— 玩家得去翻日志
+    // 找「撞墙，剩 N 步」那一行才凑得出「第 2 次」。实测那行 40 种子 2035 屏都在 14 行窗口内
+    // （0 被挤出），所以不算假话；但屏上这句话本身指着一个计数器，而棋盘上看得见的是**那一格**。
+    // 现在报挡住你的格（引擎 `lastStopWhy`，与 `step()` 同一处产出）。
+    // 同时修掉一条真话病：推挤拒推也记进同一个 `wallHits`，绝不能对它说「撞墙」。
+    const where = why && why.kind === 'push'
+      ? `推不动 (${why.col},${why.row}) 的${why.content}（${why.why}）`
+      : why && why.kind === 'wall' && why.col !== null && why.col !== undefined
+        ? `被 (${why.col},${why.row}) 挡住（那一格不是路面）`
+        : '走到了棋盘边缘';
+    return steps === 0
+      ? `刚才掷出 ${mom} 步，一步也没走出去：${where}；这一回合就结束，${mom} 步都没用上。`
+      : `刚才掷出 ${mom} 步，走了 ${steps} 步后${where}；这一回合就结束，剩下的 ${mom - steps} 步没用上。`;
+  }
+  if (stop === 'nopath') {
+    return `刚才掷出 ${mom} 步，走了 ${steps} 步后无路可走，剩下的 ${mom - steps} 步没用上。`;
+  }
+  // ⚠ `advance()` 返回的是 'dir' 而不是 'moving'（engine.js 的 `return 'dir'`）—— 第一版写成
+  // 'moving'，于是这条路掉到末尾的「走满」上：真屏曾出现「刚才掷出 9 步，走满 0 步」。
+  // 由探针 `probe/ui-roll.mjs` 抓出（导入真 main.js、按真按钮），不是读代码看出来的。
+  // #1391：这一支原来写「路网在这一格就分岔了」，而它**从来不是**真实成因。
+  // 40 种子 × 两种模式各 2400 次掷骰实测（`.scratch/1391/probe/forkcause.mjs`）：
+  //   「一步没走出去又得选方向」共 80 次（默认盘 40 + 推挤 40），其中
+  //   默认盘 40/40 日志写「撞墙，剩 N 步」、推挤 40/40 日志写「推不动 (c,r) 的货，剩 N 步」，
+  //   「路网循环」0 次。也就是说这句把**撞墙/拒推**说成了**岔路**，而同屏日志写着另一件事。
+  // 改法：不再对成因下结论，只报引擎在 `lastStopWhy` 里记下的**那一格**（墙 ⇒ 挡住的格 / 边缘；
+  // 拒推 ⇒ 推不动的货与理由，与 `pushSentence()` 同一句 `whyBlocked()`）。
+  // 没有记录时只说「还没走出去就要先选方向」——不补一个我证明不了的成因。
+  if (phase === 'dir') {
+    if (steps !== 0) return `刚才掷出 ${mom} 步，已自动走了 ${steps} 步，还剩 ${left} 步要选方向。`;
+    const blocked = why && why.kind === 'push'
+      ? `推不动 (${why.col},${why.row}) 的${why.content}（${why.why}）`
+      : why && why.kind === 'wall' && why.col !== null && why.col !== undefined
+        ? `被 (${why.col},${why.row}) 挡住（那一格不是路面）`
+        : why && why.kind === 'wall' ? '走到了棋盘边缘' : null;
+    return blocked
+      ? `刚才掷出 ${mom} 步，一步也没走出去：${blocked}；这一回合还没结束，要先选方向。`
+      : `刚才掷出 ${mom} 步，一步也没走出去，要先选方向。`;
+  }
+  return `刚才掷出 ${mom} 步，走满 ${steps} 步。`;
+}
+
+/** 这一次掷骰的自动直行结果只活到下一屏（与 `mergeJustNotice` 同一套纪律：
+ *  不进日志、不进存档，否则每刷新一次日志多一行）。 */
+let rollJustNotice = '';
+
+// 玩家自己的移动结果：保留到下一次移动、结束回合或离开页面；重画同屏不消费。
+// 引擎每次实际推挤才换记录。不能从累计的 lastPush 反推是谁刚推过。
+let playerPush = null;
+function capturePlayerPush(before) {
+  playerPush = g.lastPush !== before ? g.lastPush : null;
+}
+
+function finishPlayerTurn() {
+  playerPush = null;
+  endTurn(g);
+  render();
+  maybeBot();
+}
+
+function takeDir(dir) {
+  const before = g.mergeCount || 0;
+  const pushBefore = g.lastPush;
+  chooseDir(g, dir);
+  const ph = advance(g);
+  capturePlayerPush(pushBefore);
+  captureMerges(before);
+  render();
+  if (ph === 'decide') maybeBot();
+}
+
+/* ── 渲染 ─────────────────────────────────────────────────────────────── */
+
+// #1988: same forecast as #1979; one read shared by the table and the board.
+function readDirectionCosts() {
+  if (g.active !== 0 || g.phase !== 'moving' || !g.pendingDir || RULES.pushable || RULES.merge || RULES.dig) return null;
+  return g.pendingDir.map(d => {
+    const pv = previewDir(g, d);
+    const land = pv && !pv.unknown && pv.seat !== null ? g.cells[pv.seat] : null;
+    if (!land) return { d, pv, land };
+    const rent = landingRent(g, pv.seat);
+    const options = buyableNear(g, { ...g.players[g.active], seat: pv.seat });
+    const count = options.length;
+    if (!count) return { d, pv, land, rent, count, offer: '按当前归属和现金，到站无可负担地' };
+    const left = Math.max(0, LAND_FIT_SOURCE.days - g.day + 1);
+    const need = Math.ceil((ECON.upkeepPerLand || 0) * Math.max(0, left - 1) / ECON.rent);
+    const estimates = options.map(c => ({ c, hits: Math.round(stopForecast(g, c, { turns: left, reps: 40 }).hits) }));
+    const viable = estimates.filter(x => x.hits >= need).length;
+    const best = estimates.sort((a, b) => b.hits - a.hits)[0];
+    const offer = `可买 ${count} 块，每块 ${ECON.landPrice + ECON.buildCost}；`
+      + (viable ? `${viable} 块预计覆盖持有费` : '仅有预计收不回的地')
+      + `；最高 (${best.c.col},${best.c.row}) 估收 ${best.hits} 次／需 ${need} 次`;
+    return { d, pv, land, rent, count, offer };
+  });
+}
+
+function appendDirectionCosts(costs, summary) {
+  function add(parent, tag, text) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+  const hint = $('hint');
+  const table = add(hint, 'table');
+  table.className = 'direction-costs';
+  const head = add(add(table, 'thead'), 'tr');
+  for (const label of ['方向／落点', '付租', '购地机会']) add(head, 'th', label).scope = 'col';
+  const body = add(table, 'tbody');
+  for (const { d, pv, land, rent, offer } of costs) {
+    const row = add(body, 'tr');
+    row.dataset.dir = d;
+    const place = add(row, 'th', land ? `${ARROW[d]}${d} (${land.col},${land.row})` : `${ARROW[d]}${d}`);
+    place.scope = 'row';
+    const motion = land ? turnPhrase(g.momentum, pv.steps)
+      : `${pv ? `先走 ${pv.steps} 步，` : ''}路上还会再问你一次`;
+    if (motion) add(place, 'small', motion);
+    add(row, 'td', land ? String(rent) : '—');
+    add(row, 'td', land ? offer : '落点未定');
+  }
+  const targetCount = Array.from($('board').children)
+    .filter(el => el.classList.contains('candidate') && !el.disabled).length;
+  add(hint, 'div', `${summary}${costs.some(c => c.count) ? ' 按当前局面模拟，不保证；也可不买。' : ''} 点棋盘上带箭头的 ${targetCount} 格。`);
+}
+
+function renderBoard(directionCosts) {
+  // #1391：刚挖开那一圈高亮只活一屏（否则它会一直跟着那一格，变成「这一格永久特殊」）。
+  const justDug = g.lastDig;
+  const justPushed = g.active === 0 && g.phase !== 'over' ? playerPush : null;
+  const board = $('board');
+  board.style.gridTemplateColumns = `repeat(${BOARD.cols}, 1fr)`;
+  board.innerHTML = '';
+  const you = g.players[0];
+  const active = g.players[g.active];
+  const cands = g.phase === 'moving' && g.pendingDir ? g.pendingDir : [];
+  const here = g.cells[active.seat];
+  // #1028：这一屏每个候选方向的推挤预判（坐标现算，一次算好给所有格子用）。
+  // 默认盘（pushable=false）时每一项都是 {kind:'off'}，下面的标记一个都不加。
+  const fc = cands.map((d) => ({ d, f: pushForecast(g, d) }));
+  const key = (c, r) => `${c},${r}`;
+  const pushFroms = new Map();
+  const pushTos = new Map();
+  const blocks = new Set();
+  for (const { d, f } of fc) {
+    if (!f.from) continue;
+    pushFroms.set(key(f.from.col, f.from.row), d);
+    if (f.kind === 'push') pushTos.set(key(f.to.col, f.to.row), d);
+    if (f.kind === 'blocked') blocks.add(d);
+  }
+
+  for (let r = 0; r < BOARD.rows; r++) {
+    for (let c = 0; c < BOARD.cols; c++) {
+      const cell = cellAt(g, c, r);
+      const el = document.createElement('button');
+      el.className = 'cell ' + cell.kind;
+      el.dataset.col = c;
+      el.dataset.row = r;
+      // #663 H4 判据①：49 个格子以前**每一个**都是 tab stop（`.cell` 是 button，从未 disabled），
+      // 于是按 Tab 要穿过 49 个不可操作的空格才到得到「掷骰」—— K6 实测死停点 49/51 = 96%。
+      // 改成 roving：只有**可操作**（候选）格进 Tab 序，其余 tabIndex=-1（仍可用鼠标点、
+      // 仍可被读屏按坐标找到），Tab 序因此等于「本屏真能做的事」。
+      // 没有候选格时，整个棋盘退出 Tab 序，焦点只在动作按钮之间走。
+      el.tabIndex = -1;
+      // #1391：虚空格（只在挖的试验盘上存在）。它是**第三种格**，必须一眼看得出、
+      // 且说清「走不进去、可以挖」。默认盘上 kind 只有 road/ground ⇒ 这句逐字同改前。
+      const KIND_NAME = { ground: '地块', road: '路面', void: '虚空' };
+      el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;
+      if (cell.kind === 'void') {
+        el.textContent = '▨';
+        el.title = `(${c},${r}) 虚空：走不进去；站到旁边可以挖成路面（${ECON.digCost}）`;
+      }
+      // #1391：刚挖开的那一格。挖完通常直接回掷骰屏（那一屏没有候选方向），
+      // 不标的话玩家不读日志就说不出刚才挖的是哪一格。
+      if (justDug && justDug.col === c && justDug.row === r && cell.kind === 'road') {
+        el.classList.add('dig-just');
+      }
+
+      if (cell.owner) {
+        el.classList.add('owned', cell.owner === 'you' ? 'mine' : 'theirs');
+        el.textContent = cell.owner === 'you' ? '■' : '□';
+      }
+      if (cell.kind === 'ground' && !cell.owner) el.textContent = '·';
+      // #1014：路面上的可搬内容。这一行只在有内容时生效（默认盘无内容 ⇒ 逐字节不变）。
+      // #1041：三种块各有固定字符，合成出来的第三种种能一眼认出来（不看日志也知道变了）。
+      if (cell.content) {
+        el.classList.add('has-content', 'kind-' + CONTENT_CLASS[cell.content]);
+        el.textContent = CONTENT_GLYPH[cell.content] || '▣';
+        el.title = `(${c},${r}) 路面上的${cell.content}`;
+      }
+      // #1041：刚合成出来的那一格。合成常常直接带进买地屏，没有候选方向也没有预判标记 ——
+      // 不标的话玩家不读日志就说不出刚才合成了什么。
+      // 同一段路可以先合成再推走，也可以推过去后又合掉；只标还在原处的结果。
+      const isPushResult = justPushed?.to.col === c && justPushed.to.row === r && cell.content === justPushed.content;
+      if (!isPushResult && RULES.merge && g.lastMerge?.at.col === c && g.lastMerge.at.row === r && cell.content === g.lastMerge.out) {
+        el.classList.add('merge-just');
+        el.title = `(${c},${r}) 刚合成出来的${g.lastMerge.out}`;
+      }
+
+      const occupant = g.players.find((p) => p.seat === r * BOARD.cols + c);
+      if (occupant) {
+        el.classList.add('occupied');
+        if (occupant.id === 'you') el.classList.add('you-here');
+        // #1071：站在**有块**的格子上时，早先这里把字符换成「你/对」，把那块从屏上抹掉了 ——
+        // 于是「刚合出来的箱就在自己脚下」反而看不见（实测 shot-after-merge：站着的那一格
+        // 只写「你」）。现在块仍是主字符，人用小角标（::after）标，两件事同时可见。
+        if (cell.content) {
+          el.dataset.who = occupant.id === 'you' ? '你' : '对';
+        } else {
+          el.textContent = occupant.id === 'you' ? '你' : '对';
+        }
+      }
+
+      // 选方向时候选格高亮，并且可点。候选格上直接写出「往这边还能直行几格」——
+      // 这是这一下唯一能用来比较的量（动量按步数花，走得远就是这一回合多走）。
+      for (const d of cands) {
+        const [dc, dr] = DIRS[d];
+        const nc = here.col + dc, nr = here.row + dr;
+        if (nc === c && nr === r) {
+          const run = straightRun(g, cell, d);
+          const branch = roadNeighbors(g, cell);
+          el.classList.add('candidate');
+          el.disabled = false;
+          // 候选格是本屏唯一可操作的棋盘格 ⇒ 唯一进 Tab 序的格子（见上面的 roving 说明）。
+          el.tabIndex = 0;
+          el.dataset.dir = d;
+          el.dataset.run = String(run);
+          el.dataset.branch = String(branch);
+          // 落点：这一拐之后会停在哪一格。直行格数在矩形路网上左右镜像相等
+          // （300 局实测 100% 相同）⇒ 它不能当选择依据；能比的是落点。
+          const cost = directionCosts?.find(x => x.d === d);
+          const pv = cost ? cost.pv : previewDir(g, d);
+          const land = pv && !pv.unknown && pv.seat !== null ? g.cells[pv.seat] : null;
+          const rent = land ? landingRent(g, pv.seat) : 0;
+          el.dataset.land = land ? `${land.col},${land.row}` : 'unknown';
+          el.dataset.rent = String(rent);
+          el.textContent = land ? `${ARROW[d]} →(${land.col},${land.row})` : `${ARROW[d]} …`;
+          // #1071：候选格 title 也说出「停在这里会合出什么」—— 棋盘这条路易读性最高，
+          // 与方向按钮/hint 三处同源（都过 `mergeCandidate()` 与同一句构造）。
+          const mline = RULES.merge ? mergeForecastLine(d, forecastMergeTurn(g, d)) : '';
+          // #1160：title 也带同一句 —— 与 hint 共用 turnPhrase()，不另写一份。
+          const landTxt = land
+            ? `往${d}：这一回合会停在 (${land.col},${land.row})，付租 ${rent}`
+              + (turnPhrase(g.momentum, pv.steps) ? `，${turnPhrase(g.momentum, pv.steps)}` : '')
+            : `往${d}：路上还会再问你一次，落点现在算不出来`;
+          el.title = mline ? `${landTxt} · ${mline}` : landTxt;
+          if (cost && land) {
+            el.classList.add('candidate-cost');
+            const brief = document.createElement('small');
+            brief.textContent = `租${cost.rent} · 可买${cost.count}`;
+            el.appendChild(brief);
+            el.title += `；${cost.offer}`;
+          }
+          // #1071：棋盘候选格与动作区按钮走**同一条**路（早先这里是另一份
+          // chooseDir+advance+render，于是合成提示只在按钮那条路上出现）。
+          el.addEventListener('click', () => { takeDir(d); });
+        }      }
+
+      // #1028：在停下来的方向屏或买地屏上，不用悬停也能认出刚移动的块。
+      if (isPushResult) {
+        el.classList.add('push-just');
+        el.title += ` · 你刚把 (${justPushed.from.col},${justPushed.from.row}) 的${justPushed.content}推到这里`;
+      }
+      // #1028：推挤预判的两格标记。头一格（角色会走进去的那格）与货将被推去的格
+      // 分别带 `.push-from` / `.push-to`，推不动时带 `.push-block`。
+      // 默认盘上 pushFroms/pushTos/blocks 都是空的 ⇒ 这一段不执行，棋盘与改前逐字节相同。
+      const hitsPush = pushFroms.has(key(c, r)) || pushTos.has(key(c, r));
+      if (hitsPush || blocks.size) {
+        if (pushFroms.has(key(c, r))) {
+          const d = pushFroms.get(key(c, r));
+          const f = fc.find((x) => x.d === d).f;
+          el.classList.add('push-from');
+          el.dataset.pushFrom = d;
+          if (f.kind === 'push') el.classList.add('push-to-' + 'ok');
+          if (f.kind === 'blocked') { el.classList.add('push-block'); el.dataset.pushWhy = f.why; }
+          el.title = `${el.title} · 往${d}：${pushSentence(g, d)}`;
+        }
+        if (pushTos.has(key(c, r))) {
+          const d = pushTos.get(key(c, r));
+          el.classList.add('push-to');
+          el.dataset.pushTo = d;
+          el.title = `${el.title} · 往${d} 时这块会被推到这里`;
+        }
+      }
+      board.appendChild(el);
+    }
+  }
+  // 用完即清：下一屏不再标（`g.lastDig` 只作这一屏的输入）。
+  if (justDug) g.lastDig = null;
+}
+
+function renderStats() {
+  for (const p of g.players) {
+    const key = p.id === 'you' ? 'you' : 'bot';
+    $(key + '-cash').textContent = p.cash.toLocaleString();
+    $(key + '-deposit').textContent = p.deposit.toLocaleString();
+    const n = g.cells.filter((c) => c.owner === p.id).length;
+    $(key + '-land').textContent = String(n);
+  }
+  // #1730（纯显示缺陷）：窄且矮的视口下，侧栏的「现金/存款」会整块掉出首屏。
+  // 先试过给棋盘封顶高度：6 种子 262 张 decide 屏里只修好 175 张，**87 张仍掉出**
+  // （hint 高到 258px 时，hint+棋盘+侧栏在 600px 里装不下）；改 flex 那版 262/262 全掉出，已全回退。
+  // 真正的修法不靠布局猜：顶栏 `#status` 本来就在首屏顶部、高度固定、不受 hint 影响，
+  // 而它原来只报「资产」（现金+存款合并）—— 那恰好是玩家算不出缺口的那把尺子。
+  // 现在把**两本账分开**放进顶栏；侧栏原样保留（宽屏仍然好读）。
+  const assets = g.players.map((p) => `${p.name} ${assetsOf(g, p).toLocaleString()}`).join(' · ');
+  const me = g.players[0];
+  const books = `现金 ${me.cash.toLocaleString()} · 存款 ${me.deposit.toLocaleString()}`;
+  // #1342（用户亲见的第二处事实错误）：终局时这里照样拼「X的回合」，屏上走成
+  // 「第 61 天 · 你的回合」—— 那是把结算态说成还在等谁走。
+  // 终局是**结算**，没有轮次；天数也按局上限封顶（第 60 天走完 ⇒ 计数器是 61）。
+  $('status').textContent = g.phase === 'over'
+    ? `第 ${Math.min(g.day, 60)} 天 · 本局已结束 · ${books} · 资产 ${assets}`
+    : `第 ${g.day} 天 · ${g.players[g.active].name}的回合 · ${books} · 资产 ${assets}`;
+}
+
+let lastLogPush;
+function renderLog() {
+  const ol = $('log');
+  ol.innerHTML = '';
+  // #712：窗口从 8 行改到 14 行。G03 修好之后一个回合最多写 11 行（实测 6876 回合：
+  // 中位 6、p99 10、max 11），8 行窗口会把同一回合开头的「回合收入」挤出去 ——
+  // 那就等于把刚补上的源又藏起来。存档侧 LOG_KEEP 同步改成 14，否则刷新后只剩半截。
+  for (const line of g.log.slice(-LOG_SHOWN)) {
+    const li = document.createElement('li');
+    li.textContent = line;
+    ol.appendChild(li);
+  }
+  // 新推挤发生时让日志去末尾。滚动是一次性的副作用，不决定棋盘反馈何时消失。
+  const newPush = g.lastPush && g.lastPush !== lastLogPush;
+  if (newPush || (RULES.merge && g.lastMerge)) ol.scrollTop = ol.scrollHeight;
+  lastLogPush = g.lastPush;
+}
+
+/** #1342：终局那一句的出口。刷新**不能**重开 —— `save.js` 的 `PHASES` 只存 idle/decide，
+ *  终局不入档，restore() 会把玩家送回第 60 天那个检查点（实测见 `.scratch/1342/probe/reload.mjs`）。
+ *  真出口是下面那个按钮。一处定义、三支共用，避免以后只改一两支又分家。 */
+const OVER_RESTART = '要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。';
+
+function renderActions(directionCosts) {
+  const box = $('actions');
+  box.innerHTML = '';
+  const you = g.players[0];
+  const isYourTurn = g.active === 0;
+
+  const addBtn = (label, cls, fn) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.className = 'act ' + (cls || '');
+    b.addEventListener('click', fn);
+    box.appendChild(b);
+    return b;
+  };
+
+  if (g.phase === 'over') {
+    const v = winner(g);
+    const score = v.ranked
+      .slice()
+      .sort((a, b) => b.assets - a.assets)
+      .map((r) => `${r.name} ${r.bankrupt ? '已破产' : r.assets.toLocaleString()}`)
+      .join(' · ');
+    // 两条收束路径要能读得出来（§2.4）：破产先行（判定链第 1 行）还是天数到顶（第 3 行）。
+    const whyText = v.byLine === 'survival'
+      ? `${g.players.filter((p) => p.bankrupt).map((p) => p.name).join('、')}破产，只剩 ${v.winners.map((w) => w.name).join('、')} 一个`
+      : `第 ${g.day - 1} 天走完，按资产判`;
+    // #1342（用户亲见的第一处事实错误）：三支原来都写「刷新页面可以重开」。实测（`.scratch/1342/probe/reload.mjs`，
+    // seed 25 走到 over 后读同一份 storage）：`save.js` 的 `PHASES` 只含 idle/decide ⇒ 终局从不入档，
+    // restore() 读回的是**第 60 天那个检查点**（phase=decide、active=1），再走完仍是这个结算。
+    // 真正能开新局的是下面那个按钮（`restart()` → clearSave() + reload）。所以据此改口，不按注释改。
+    if (v.byLine === 'none') {
+      $('hint').textContent = `全员破产，无胜者、平局。终局：${score}。${OVER_RESTART}`;
+    } else if (v.tied) {
+      $('hint').textContent = `${whyText}，${v.winners.map((w) => w.name).join(' 与 ')} 并列第一（资产 ${v.winners[0].assets.toLocaleString()}，现金也相同）。终局：${score}。${OVER_RESTART}`;
+    } else {
+      const w = v.winners[0];
+      $('hint').textContent = `${whyText}，${w.name} 赢（资产 ${w.assets.toLocaleString()}）。终局：${score}。${OVER_RESTART}`;
+    }
+    addBtn('重开一局', 'primary', restart);
+    return;
+  }
+  if (!isYourTurn) {
+    $('hint').textContent = '对手在想…';
+    return;
+  }
+
+  // #840：每回合开始那一屏报「收支骨架」。为什么不在买地屏：
+  // `.scratch/818/` 量出 42 个「买为死因」的局里 27 个（64%）一次买前警告也没亮，
+  // 逐个重放后死因 27/27 是租金、死时持地 2–3 块、死时现金中位 80 ⇒
+  // 不是某一屏的决定，而是**累积剪刀差**：净收入 turnIncome − upkeep×n 追不上一次租。
+  // 那个累积只能靠一个常驻的数让玩家看见，买地屏上说得再多也盖不住它。
+  // 三个量全部现算（不写死 200/40/rent），且只报量、不给建议。
+  if (g.phase === 'idle') {
+    const mine = g.cells.filter((c) => c.owner === you.id).length;
+    const upkeep = ECON.upkeepPerLand || 0;
+    const net = ECON.turnIncome - upkeep * mine;
+    // n 大到净收入 ≤ 0 时「几回合攒回一次租」没有意义（除法会出负/Infinity），单列一句。
+    // #1240（屏上说了、实际不成立）：这一段原来有两处假话，都是同一个病的两条路径：
+    //   ① 「被踩」被当成成本（「要 N 个回合不被踩才攒得回一次」「被踩也不会掉钱」）。
+    //      引擎里付款人是**停下来的人**（`collectRentNow()`：`p = g.players[g.active]`），
+    //      钱进**地主存款**。所以别人停到你的地旁边，是你**收**钱。
+    //      实测 40 种子（`.scratch/1240/probe/own.mjs`）：玩家收到租 1493 次共 490,384，
+    //      付出 1508 次共 857,565 —— 两个方向都大量发生，屏上只报了其中一个且方向说反了。
+    //   ② 「一次租 R」当一停的代价。收租是按**四邻每一块**对手的地各收一次，
+    //      站在两片地中间就是 2R（seed 8 第 3 天实测 654 = 2×327）。
+    //      40 种子 1792 个持地 idle 屏里，之后那一停是 2 块的 18 次。
+    // 现在两个方向都报、一停按本盘上限报（不写死 4），并保留原来的「攒回」算术。
+    const stopMax = maxStopLands(g);
+    const stopMaxRent = stopMax * ECON.rent;
+    const perStop = stopMax > 1
+      ? `别人停到你地旁边你收 ${ECON.rent}/块；你停到别人地旁边要付，一站最多 ${stopMax} 块（本盘四邻最多 ${stopMax} 格地）⇒ 一次最多 ${stopMaxRent}。`
+      : `别人停到你地旁边你收 ${ECON.rent}；你停到别人地旁边要付同样多（本盘一站最多挨 1 块地）。`;
+    // 第二处假话（同一段）：净收入 ≤ 0 时原句写「现金只会变少」。但收租是**收入**，
+    // 对手停到你地旁边就进账（40 种子实测玩家收到 490,384），所以现金不一定变少。
+    // 现在只说这套算术能支撑的事：光靠回合净收入追不上一次租。
+    // n=0 时玩家没有地 ⇒ 收不到租，只说付的方向；perStop 里「你收」那半句留给有地的分支。
+    const skeleton = mine === 0
+      ? `你现在没有地：每回合 +${ECON.turnIncome}，也没人付你租。` +
+        `你停到别人地旁边要付 ${ECON.rent}/块，一站最多 ${stopMax} 块（本盘四邻最多 ${stopMax} 格地）⇒ 一次最多 ${stopMaxRent}。`
+      : net > 0
+        ? `你现在 ${mine} 块地：每回合净 +${net}（收入 ${ECON.turnIncome} − 维持费 ${upkeep}×${mine}）。${perStop}` +
+          `净收入追一次租要 ${Math.ceil(ECON.rent / net)} 个回合（1 块地）/ ${Math.ceil(stopMaxRent / net)} 个回合（本盘最多 ${stopMax} 块）。`
+        : `你现在 ${mine} 块地：每回合净 ${net}（收入 ${ECON.turnIncome} − 维持费 ${upkeep}×${mine}）。${perStop}` +
+          `每回合净收入是 ${net}，光靠它追不上一次租 ${ECON.rent}。`;
+    // #1046：合成开着时，每回合开始都把「会合成什么」再说一遍（玩家不必记住按钮文案），
+    // 并明说 GOAL 未定的四项。关着时这一屏与改前逐字相同。
+    // #1071：玩家站在已有配方对的格子上时，必须说明「现在按为什么不会立刻合」——
+    // 合成只在走完一步落到新格之后结算。否则他会以为按钮坏了（那是上级点名的疙瘩）。
+    const hereHit = RULES.merge ? mergeCandidate(g, you.seat) : null;
+    const mergeNote = RULES.merge
+      ? ` 合成开着：${recipeSentence()}。${MERGE_UNDECIDED}。`
+        // #1085：这一局现在到底碰不碰得到合成 —— 不给建议、不改参数，只报世界事实。
+        + ` ${mergeAvailability(g)}`
+        + (hereHit
+          ? ` 你现在站的这一格四邻正好有配方：${mergeForecastText(hereHit)} —— 但合成只在「走完一步、落到新格」之后结算，`
+            + '站着不动永远不会合；掷骰走一步、或按某个方向的按钮，屏上会先写清这次走完会合出什么。'
+          : '')
+      : '';
+    // #1391：挖开着时，这一屏要说清「现在脚下能挖哪几格、挖完变成什么、要付多少」，
+    // 并给出按钮 —— 与推挤/合成同一条纪律：不查 README 就能发现这个动词。
+    // 关闭时这一段一个字都不加，默认盘 hint 与改前逐字相同。
+    const digNote = digBlock(you, addBtn) || '';
+    const mortNote = mortgageBlock(you, addBtn);
+    $('hint').textContent = `掷骰，看看这一回合还剩几步。${skeleton}${mergeNote}${digNote}${mortNote}`;
+    addBtn('掷骰', 'primary', () => {
+      const before = g.mergeCount || 0;
+      const pushBefore = g.lastPush;
+      const mom = rollDice(g);
+      // #1179：掷骰后的自动直行没有选择，但走了几步、剩下的步去哪了必须在下一屏读到。
+      // 步数与方向屏同源：`autoAdvance()` 用的就是 `previewDir()` 那一个 `stepTally`。
+      const r = autoAdvance(g);
+      capturePlayerPush(pushBefore);
+      rollJustNotice = rollSentence(mom, r.steps, r.stop, r.phase, g.momentum, r.why);
+      // #1085：掷骰后的**自动直行**也会合成（`step()` 末尾），这条路原来不提一句。
+      captureMerges(before);
+      render();
+    });
+    // 有存档就必须有「不开这局」的出口（IMPLEMENTATION.md §2.3 局档可被覆盖），
+    // 否则读回来的局无法结束，想重开只能去清 localStorage。
+    if (g.day > 1 || g.cells.some((c) => c.owner)) addBtn('重开一局', '', restart);
+    // #1028：玩家不查 README 也能开推挤。切换是**换一个槽**（#1029）而不是改当前局，
+    // 所以两边各自的进度都留着；按钮文案写明这一点，不让玩家以为会丢档。
+    // #1028：玩家不查 README 也能开/关推挤。切换是**换一个存档槽**（#1029）而不是改当前局，
+    // 所以两边各自的进度都留着；按钮文案写明这一点，不让玩家以为会丢档。
+    // #1046：合成也必须是不查 README 就能发现的动词。与推挤开关**同形**：默认关，
+    // 打开才进合并模式；切换是换一个存档桶（#1041 的桶拼接），两边进度各自留着。
+    // 配方那句从 MERGE_RECIPES 现算 —— 打开之前玩家就读得到「哪两种块会合成什么」。
+    addBtn(
+      RULES.merge
+        // #1061：开着的时候这个按钮也必须能读到配方 —— 玩家不一定每屏都去读 hint。
+        ? `关掉合成（现在开着：${recipeShort()}；两边进度各自留着）`
+        // #1099：默认盘上这个按钮只报**配方**（#1046 的最低要求），不复述触发时机 ——
+        // 时机那句正是本单修的那句，只在打开后的 hint 里说，避免同一件事两处各说一套。
+        : `打开合成（${recipeShort()}；两边进度各自留着）`,
+      'mode',
+      () => {
+        const u = new URL(location.href);
+        if (RULES.merge) u.searchParams.delete('merge');
+        else u.searchParams.set('merge', '1');
+        // #1046：与推挤开关同一条纪律 —— 切换只换桶，不碰任何槽里的字节。
+        location.href = u.toString();
+      },
+    ).title = `合成：${recipeSentence()}。${MERGE_UNDECIDED}。`;  // title 里保留完整解释（含时机），悬停可读
+    addBtn(
+      RULES.pushable
+        ? '关掉推挤（回到普通规则；两边进度各自留着）'
+        : '打开推挤（路面上的货会被你推走；两边进度各自留着）',
+      'mode',
+      () => {
+        const u = new URL(location.href);
+        if (RULES.pushable) {
+          u.searchParams.delete('push');
+          u.searchParams.delete('seedcontent');
+          u.searchParams.delete('onlycontent');
+        } else {
+          u.searchParams.set('push', '1');
+        }
+        location.href = u.toString();
+      },
+    );
+    // #1391：挖也必须是不查 README 就能碰到的动词（GOAL「虚空可以被挖成路或地」）。
+    // 与另两个开关同形：默认关，打开后进入**试验盘**（同一张图同一个种子，但几块地面变成虚空），
+    // 切换只换存档桶，两边进度各自留着。
+    addBtn(
+      RULES.dig
+        ? `关掉挖（回到普通盘；两边进度各自留着）`
+        // #1391：文案必须写**真的那一种格** —— 试验盘是把**路面**变虚空（不是地面）。
+        // 第一版写「几块地面变虚空」，与 `seedVoids` 实际做的事不符，当场改掉。
+        // 必须**一行装得下**：实测 1280×720 下那三个开关一路排下去，第四块一旦折成两行
+        // 就 bottom 729 > 720（可见率 0.85，末行被切）。单行版本 bottom 711，整块在屏内。
+        // 代价与效果写在按钮上（玩家按之前就要知道花多少、变成什么）；试验盘这件事在 title 里。
+        : `打开挖（花 ${ECON.digCost} 把虚空挖回路面）`,
+      'mode',
+      () => {
+        const u = new URL(location.href);
+        if (RULES.dig) u.searchParams.delete('dig');
+        else u.searchParams.set('dig', '1');
+        location.href = u.toString();
+      },
+    ).title = '挖：虚空不可通行；挖一格付 500（balance.md:263 = p0/2），换成路面（可走、不可登记）。'
+      + ' 试验盘把几块路面变虚空（只挑非割点的格，所以两边都还走得通），挖开它就重新接上。'
+      + ' 本原型只做「虚空→路面」；挖成地面、租金 K 是否随挖变 —— GOAL/规格未定，本原型不动租金（K 开局冻结）。';
+    return;
+  }
+  if (g.phase === 'moving' && g.pendingDir) {
+    // 2026-11 改：原来报「能直行几格」，实测在矩形路网上左右镜像相等（300 局 100% 相同）
+    // ⇒ 等于没给依据。改报**落点**与那一格要付的租（后者只 2.3% 的局面真不同，无差时明说）。
+    // 每个方向只推演一次，rows / 总结句 / 棋盘标记全部用这一批结果。
+    const pvs = directionCosts || g.pendingDir.map((d) => ({ d, pv: previewDir(g, d) }));
+    const rows = pvs.map(({ d, pv }) => {
+      if (!pv) return `${ARROW[d]}${d} 路上还会再问你一次`;
+      // #1160：会再问一次那支也要说「已经走了几步」，否则玩家读不出有没有往前走。
+      if (pv.unknown || pv.seat === null) {
+        return `${ARROW[d]}${d} 先走 ${pv.steps} 步，路上还会再问你一次`;
+      }
+      const land = g.cells[pv.seat];
+      const tp = turnPhrase(g.momentum, pv.steps);
+      return `${ARROW[d]}${d} 停 (${land.col},${land.row})，付租 ${landingRent(g, pv.seat)}`
+        + (tp ? `，${tp}` : '');
+    });
+    // #1071：每个方向停下的那一格会不会合、合什么、落在哪 —— 判定来自引擎的
+    // `mergeCandidate()`（与真结算同一处），配方名来自 `MERGE_RECIPES`。
+    const mergeRow = (d) => {
+      if (!RULES.merge) return '';
+      return mergeForecastLine(d, forecastMergeTurn(g, d));
+    };
+    const preview = pvs.map((x) => x.pv)
+      .filter((pv) => pv && !pv.unknown && pv.seat !== null)
+      .map((pv) => ({ rent: landingRent(g, pv.seat), seat: pv.seat }));
+    // #1028：把推挤预判写进提示条（棋盘标记之外的第二条路，读屏也能拿到）。
+    // 只在推挤开着时加这一段 —— 默认盘上 hint 与改前逐字相同。
+    const pushRows = RULES.pushable ? g.pendingDir.map((d) => pushSentence(g, d)) : [];
+    // #1071：把每个方向的合成预判拼进去。走不走得通与「会合出什么」是两件事，
+    // 因此不并到 rows 里 —— 玩家要能分别读「我停在哪」与「停下会合什么」。
+    const mergeRows = RULES.merge ? g.pendingDir.map(mergeRow).filter(Boolean) : [];
+    // #1798（屏上说了、实际不成立）：默认规则下这一屏的**动作区是空的**，唯一能点的东西是
+    // 棋盘上两个带方向箭头的候选格；而上面那句 `diffSentence()` 收口写的是「按上面每条写的数挑」
+    // —— 「上面」指的是动作区的方向按钮，那个按钮只在推挤/合成打开时才存在。
+    // 实测（`.scratch/1798/probe/`，30 种子 / 38 局 / 3581 张非终局屏；一进程一种子）：
+    //   方向屏 39 张，其中动作区为空 **39 张**（35/38 局至少撞上一次，最早第 1 天）；
+    //   候选格数最小 **2**，`nCand < 2` 的 0 张 ⇒ 这不是死路，是「有路但没说路在哪」。
+    //   真 Edge 800×600 复核：`#actions` 0 个按钮，两个候选格 1.00 / 0.35 可见，均在首屏内。
+    // 所以只在**没有方向按钮**的那条路上补一句「点棋盘上那两格」；推挤/合成开着时有按钮，
+    // 这一句一个字都不加（两种模式下的 hint 与改前逐字相同）。
+    const hasDirBtns = RULES.pushable || RULES.merge;
+    const whereToClick = hasDirBtns
+      ? ''
+      : ` 这一屏没有方向按钮 —— 直接点棋盘上标着 ${g.pendingDir.map((d) => ARROW[d]).join(' / ')} 的那 ${g.pendingDir.length} 格。`;
+    if (directionCosts) {
+      $('hint').textContent = `还剩 ${g.momentum} 步，前面走不通。`;
+      return diffSentence(preview).replace('，按上面每条写的数挑。', '。');
+    }
+    $('hint').textContent = `还剩 ${g.momentum} 步，前面走不通。${rows.join('；')}。${diffSentence(preview)}`
+      + (mergeRows.length ? ' ' + mergeRows.join('；') + '。' : '')
+      + (pushRows.length ? ' ' + pushRows.join('；') + '。' : '')
+      + whereToClick;
+    // #1028：**按方向键之前**就能读到预判 —— 动作区里每个候选方向一个按钮，文案就是
+    // `pushSentence()` 的原话（坐标现算）。改前这一屏动作区是空的，只能去棋盘上点候选格。
+    // 只在推挤开着时加：默认盘的这一屏与改前逐字逐按钮相同（默认状态不许变）。
+    // #1377：**每个方向只给一个按钮**。
+    //
+    // 改前（推挤 + 合成都开着时）每个方向有两个按钮：推挤一行、合成一行，两行都调
+    // `takeDir(d)` —— 同一个动作、两套文案。实测 40 种子 229 屏方向屏**全部**重复
+    // （582 个「方向×两按钮」），其中 552 个是同方向「警告 + 不置可否」并置：
+    //   「→东：推不动 —— 身后是棋盘外」 + 「不合成 →东」
+    // 前者说这一步走不成，后者读起来像「可以往东，只是不会合成」。按哪个都是同一个动作。
+    // 这正是本目录一直在打的病：屏上两句话对同一个动作各说一套。
+    //
+    // 修法不是删掉一条信息，而是把两条事实**并进同一个按钮**：按钮 = 方向动作，
+    // 文案 = 这一步会怎样（推挤结果 + 合成结果）。
+    // 单一模式（只推挤 / 只合成）下文案与改前**逐字相同**，默认盘更是一字不进这段。
+    const bothModes = RULES.pushable && RULES.merge;
+    if (RULES.pushable || RULES.merge) {
+      for (const d of g.pendingDir) {
+        if (bothModes) {
+          const pLine = pushSentence(g, d);
+          const mLine = mergeRow(d);
+          // 不另写方向前缀：`pushSentence()` / `mergeForecastLine()` 本身就以
+          // 「→东：」开头（同一个 ARROW 来源），再加一个就成了「→东｜→东：…」。
+          addBtn(`${pLine}｜${mLine || '不合成'}`,
+            'dirbtn merge-' + (mLine ? 'yes' : 'no'), () => takeDir(d));
+        } else if (RULES.pushable) {
+          addBtn(pushSentence(g, d), 'dirbtn', () => takeDir(d));
+        } else {
+          const line = mergeRow(d);
+          addBtn(line ? `合成 ${line}` : `不合成 ${ARROW[d]}${d}`, 'dirbtn merge-' + (line ? 'yes' : 'no'), () => takeDir(d));
+        }
+      }
+    }
+    return;
+  }
+  if (g.phase === 'decide') {
+    const opts = g.pendingBuy || [];
+    if (opts.length) {
+      const cost = ECON.landPrice + ECON.buildCost;
+      // #948（上级裁定一）：回本这把尺子必须与**计分**那把是同一把，否则同一屏会自相矛盾。
+      // 事实（`engine.js:470-474 assetsOf`）：资产 = 现金 + 存款 + 每块地 ×(地价+建造费)。
+      // ⇒ 买地**不减少**资产，地价在「买」与「不买」两侧抵消，买下后的资产变化只有
+      //     ΔA = 已收租 − 已付维持费
+      // 旧写法 need = ceil((地价+建+维持费)/租) 把地价当成已花掉的钱，门槛被抬高约 2.6 倍
+      // （第 1 天 23 次 vs 资产口径 9 次）。代价是实测的（`.scratch/925/REPORT.md`）：
+      // 9402 屏里屏幕叫「不买」的 5398 屏中 97.1% 按资产口径其实买下更好；真屏
+      // `8012/?seed=2` 第 22 天屏幕说「收不回」，实际买下 +3040。
+      // 现在 need 只算维持费：ceil(维持费合计 / 租)，地价不进门槛。
+      // 「买完还剩多少现金、够不够付一次租」是**另一个问题**（流动性），单独一行报 ——
+      // 把它混进回本门槛正是旧口径的病根。
+      // 另外：租金是按**每张盘**的路格数算的（tuning.js:95-96），表里的 `need` 只是 old-flat 的
+      // 那份读数（租 282 ⇒ 15 次），所以门槛必须按当前盘现算，不能读表。
+      // 收益怎么来的（engine.md §3.2 收租行）：触发者是地主，**付款者是停在四邻的人**。
+      // 原文案把「四邻有几格路」当收益依据 —— 已被实测否掉：默认盘上 (2,2) 四邻有 2 格路，
+      // 但 60 天里对手一次也没停在那两格上（它们是走不到的死邻）。
+      // 现在改报**实测收款次数**：买下这块地后，60 回合里对手能停它四邻几次。
+      //
+      // 折算（#456）：表里的 paysMedian 是「买下后跑满 LAND_FIT_SOURCE.days 天（现 60）能收几次」。
+      // 但玩家是**局中**买地，只剩 D 天 ⇒ 光看「60 天能收 29 次」看不出够不够（29 次是在
+      // 一整局里攒的，而现在可能只剩 10 天）。于是按**恒定速率**线性折算到剩余天数：
+      //   M = round(paysMedian × D / days),  D = days − g.day + 1（含当天，与引擎 g.day > 60 收束一致）
+      // 假设（界面里也写了，明说是期望不是保证）：① 收款速率在剩下的天数里与实测的那 60 天相同；
+      // ② 这局对手的走法与本局一致（同一个 botPlan）；③ 买下后不再买别的（表的测量臂）。
+      // 骰子是随机的 ⇒ 实收可能远低于这个数，所以文案只说「约」，不说「能」。
+      const totalDays = LAND_FIT_SOURCE.days;
+      const leftDays = Math.max(0, totalDays - g.day + 1);
+      // #794：买下后还要为这块地付维持费，它算进成本，也就算进回本次数。
+      // 还剩几个「自己的回合」要付：leftDays − 1。本回合那份已经在 rollDice 里按**买之前的**
+      // 持有数扣过了（engine.js: 收入→维持费 都在买地之前），所以不重复计。
+      const upPerLand = ECON.upkeepPerLand || 0;
+      const upkeepTurns = Math.max(0, totalDays - g.day);
+      const upkeepTotal = upPerLand * upkeepTurns;
+      // #948：门槛只算维持费。买下后资产变化 = 已收租 − 已付维持费（`engine.js:470-474`
+      // 把地价按原价记回资产 ⇒ 地价在两侧抵消）。所以「收满几次才回本」= ceil(维持费/租)。
+      // 旧写法把地价也算进去（+4000），等于按另一把尺子报，而这把尺子量不到 `winner()` 用的那个量。
+      // 维持费为 0 时 need = 0：买下不减少资产，就没有「回本」这回事，见下面的文案分岔。
+      const need = Math.ceil(upkeepTotal / ECON.rent);
+      // #1273（屏上说了、实际不成立）：这里原来读 `landfit.js` 的 paysMedian。
+      // 那张表按 `col,row` 索引，但**盘面几何随种子变化**（`board.js` 用 seed 打散辐条），
+      // 而表是在 `?seed=1` 的盘上量的（`.scratch/439/build-landfit.mjs` 不读 location）。
+      // 机械证据（`.scratch/1273/probe/nnroad-scope.mjs`，用表自带的 nnRoad 逐格比）：
+      //   seed 1 四邻路数全对；seed 2/5/9/13/25/40 各错 2/6/6/6/4/6 处。
+      // 真买下验证（`.scratch/1273/probe/buycell.mjs`）：seed 5 第 3 天买 (5,4)，屏上写
+      // 「剩 58 天约 0 次 ⚠ 收不回」，实际 58 个对手回合里收了 10 次租。
+      // 屏一级后果（`.scratch/1273/agg4.mjs`）：非 seed 1 的 108 屏里 67 屏在印这张表的数，
+      // 107 个候选格里有 19 个格子上屏说"收不回"而真实次数 ≥ 回本门槛。
+      // 现在改为**在本盘、本局面现值算**：从对手此刻站位出发走完剩下的回合，数它停在这块地
+      // 四邻几次（引擎的 `stopForecast()`，跑的是真 `rollDice()`+`advance()`+`botPlan()`）。
+      // 一屏算一次，实测 ~7 ms（`.scratch/1273/probe/timing.mjs`：2 µs/回合）。
+      // 它不读本局的骰子流，所以这不是"预知未来"，是"同一套规则下的期望"。
+      const forecast = (c) => {
+        const f = stopForecast(g, c, { turns: leftDays, reps: 40 });
+        return f ? f.hits : null;
+      };
+      const rowsFit = opts.map((c) => {
+        const m = forecast(c);
+        return { c, m: m === null ? null : Math.round(m) };
+      });
+      const each = rowsFit.map(({ c, m }) =>
+        m === null
+          ? `(${c.col},${c.row}) 四邻 ${roadNeighbors(g, c)} 格路`
+          : `(${c.col},${c.row}) 按本盘现算：剩 ${leftDays} 天预计可收租 ${m} 次`)
+        .join('；');
+      // #538：同一次决策里两块可买地的折算次数相同 ⇒ **期望收益相同**，差别只在位置。
+      // 实测依据（`.scratch/439/hub-share.mjs`）：默认盘上对手 99.7% 的落脚只在 (0,2)/(0,4)
+      // 两格，而每一对同 pays 的地恰好**共用其中一格**收租 ⇒ 两块的收款次数在机制上是
+      // 同一个随机变量（预测 29.0/29.1 与 29.8/29.9，实测均值 28.71/29.03 与 29.62/29.89）。
+      // 所以必须明说「同值」，否则那两个一样的数会被读成「我还得挑一个更划算的」——
+      // 那是提示暗示出来的假差别，不是盘面里的真差别。
+      // #948（上级裁定三）：这句降级为**估算**，并且不再顺带下判决。
+      // 旧句尾「挑哪块都不更划算」是判决，不是这条折算能支撑的东西：折算次数相同只说明在
+      // 「同一速率、同一对手走法」这两个假设下预计收的租一样；它推不出「两块对你的局等效」。
+      // 另单独处理 m === 0：两块都 0 次时不能说「期望收益相同」——那会被读成「都有收益」。
+      const mMine = rowsFit.filter((r) => r.m !== null);
+      const sameExpect = mMine.length >= 2 && new Set(mMine.map((r) => r.m)).size === 1;
+      const sameNote = !sameExpect
+        ? ''
+        : mMine[0].m === 0
+          // 数量必须跟着候选数变。真屏上抓到过硬写的「这两块」配着 3 个候选（d1：6,3/5,4/5,2）。
+          ? `这 ${mMine.length} 块折算后都是 0 次 —— 在本局剩下的 ${leftDays} 天里都预计收不到租。`
+          : `这几块折算出来的次数一样（都是 ${mMine[0].m} 次）；在同一次折算、同一种对手走法下，` +
+            `预计收到的租相同，不差在这一项上。`;
+      // #907：本屏**每一块**都 m < need 时，逐按钮的「⚠ 收不回」已经在说同一件事，但屏上没有一句
+      // 结论 ⇒ 玩家被反复问一个答案已定的问题（实测：从不买臂 200 局，d31–45 的 1815 屏 +
+      // d46–60 的 556 屏里没有一块收得回，`.scratch/880-gap/REPORT.md` §3）。
+      // 触发条件是**本屏全不可回本**，不是日期阈值：日期只是那次测量的现象。
+      // 任一候选未知（m === null：非默认盘 / offered===0）就不说 —— 不知道就别下结论。
+      const allBad = rowsFit.length > 0 && rowsFit.every((r) => r.m !== null && r.m < need);
+      // #927（用户亲见首屏）：原来这句写「「不买」是这一屏唯一不亏的选择」，而同一屏的下一行
+      // 自己写着「按恒定速率折算的期望，不是保证」—— 一个估算被当成了排他判决。
+      // 现在只说这套租金估算**能支撑**的事：给出「预计」+ 依据（余天、本盘现算的收款次数、租单价）+ 跳过的
+      // #1559：原来这里（和下面那句话）写「已测的收款次数」——#1273 之后那个数已经不是实测表、
+      // 而是 `stopForecast()` 在本盘现算的抽样期望，同屏脚注自己就说「骰子是随机的，实际会不一样」。
+      // 同一屏两处对同一个数说两种口径，属「屏上说了、实际不成立」那一族，故改为「按本盘现算」。
+      // 实际后果（保住这笔现金），不出现「唯一 / 不亏的选择 / 最优」。
+      // 为什么「跳过能保住 N 现金」不是估算：买地要付的地价 + 建造费是 `ECON` 常量（规则恒等式），
+      // 不买就确实不扣这 4000；这里不断言「不买更值」，只说它保住了哪笔钱。
+      const allNote = allBad
+        ? `这一屏每一块预计都收不回本：按本局余 ${leftDays} 天、每停一次 ${ECON.rent} 租、` +
+          `以及上面逐个候选算出的预计收款次数折算，这 ${rowsFit.length} 块收的租都盖不住维持费 ${upkeepTotal}` +
+          `（地价会按原价记回资产，不算亏）；跳过能保住这 ${cost.toLocaleString()} 现金。`
+        : '';
+      // #1575（GOAL 第三条：买地**之前**看见与这次选择有关的代价与收益）：
+      // 原主句只报「买完现金剩多少」—— 那是流动性，与「这一次买值不值」不是同一个量；
+      // 真正与这次选择有关的两个量散在后面两段里（维持费在【回本】，预计可收租次数在 `each` 那句），
+      // 玩家要自己把两处数字拼起来才知道收不收得回。这里把它们**并置到主句位置**：
+      //   ① 代价：剩余自己的回合 × 维持费（与【回本】段同一个 `upkeepTurns`/`upkeepTotal`，引擎现算）；
+      //   ② 收益：`stopForecast()` 在本盘现算的预计可收租次数，与回本门槛 `need` 并排。
+      // 只加不减：判据、按钮、`⚠ 收不回`、后面每一段原文一字未动。
+      // 不写判决词（「该买 / 不该买 / 唯一 / 应该」）—— 把这条估算升成主句判决，会被读成
+      // 「系统替我决定」，而它只是期望（同屏脚注自己说「骰子是随机的」）。用「账」这个中性的词。
+      const knownM = rowsFit.filter((r) => r.m !== null).map((r) => r.m);
+      // 同屏各候选的 m 在真盘上恒相等（200 种子的 600 屏逐屏全等，与 #538 的机制一致），
+      // 所以这里可以说一个屏一级的数；万一不等就报区间，绝不在这屏上说「这一块」。
+      const mText = knownM.length === 0
+        ? null
+        : (Math.min(...knownM) === Math.max(...knownM)
+          ? `${knownM[0]} 次`
+          : `${Math.min(...knownM)}–${Math.max(...knownM)} 次`);
+      // 工单第 2 条：这块地在这个盘的剩余天数里「能不能收回来」要能直接读出来。
+      // 判据与按钮上的 `⚠ 收不回` **同一个**（`m < need`），措辞停在估算层（「预计」），
+      // 后面脚注自己写着「骰子是随机的，实际会不一样」——这是为了不让它被读成保证。
+      // #1633（「刚好够本」那一档在赌硬币的一面）：`M` 本身无偏（#1616：未截断 2634 行
+      // A−M 均值 −0.09、85.3% 逐候选完全相等），但**这句判决**在余量最薄的地方会翻，
+      // 而且是单边翻 —— 实测 60 张不同种子 / 3271 个候选（`.scratch/1616/v6-never.jsonl`）：
+      //   余量 `M−need ≤ −2` 74 行翻 0、`= −1` 8 行翻 0、**`= 0` 146 行翻 29（19.9%）**、
+      //   **`= +1` 327 行翻 14（4.3%）**、`≥ +2` 2079 行翻 **0**；基准率 1.3%。
+      // 43 例全是「说收得回、实际差 1–3 次」，反向 0 例。⇒ 只有一种屏上这句话在赌：
+      // 全候选都过线、且**最差那块**的余量只剩 0–1 次。那一档改说「勉强」。
+      // 不改方向词、不删「估算收得回」这四个字之后的连读（`ui.smoke` 第 28 条与
+      // `gate1575.mjs` 的 G6 都锚 `/估算收(不?)得?回/`，本单不许改那两处）；
+      // 字数 10 → 9（**净减 1**，这块屏零余量）。余量 ≥ 2 的屏逐字退回原句。
+      // `need === 0`（第 60 天，维持回合为 0）不算压线：那里没有「余量」可言，且数据上不可能翻。
+      const thinMargin = need > 0 && knownM.length > 0 && Math.min(...knownM) - need <= 1;
+      const compareText = knownM.length === 0
+        ? ''
+        : knownM.every((m) => m < need)
+          ? '（按这个估算收不回）'
+          : knownM.every((m) => m >= need)
+            ? (thinMargin ? '（勉强估算收得回）' : '（按这个估算收得回）')
+            : '（有的候选按这个估计算得收得回，有的收不回）';
+      // 不重复报价（主句前一句已经报过）：这里只报**与这次选择绑定的两项**——
+      // 持续成本（引擎算的维持费）与预计收益（现算的可收租次数）对回本门槛。
+      const thisBuy = upPerLand > 0
+        ? `这一次买地的账：还要为它付 ${upkeepTurns} 个自己的回合 × 维持费 ${upPerLand}`
+          + ` = ${upkeepTotal.toLocaleString()}；`
+          + (mText === null
+            ? `剩余 ${leftDays} 天预计收租次数算不出（分不出够不够 ${need} 次）。`
+            : `剩 ${leftDays} 天预计可收租 ${mText}，回本要收租 ${need} 次${compareText}。`)
+        // 无维持费时**不给「收得回/收不回」判决**：need = 0 会让 `m >= need` 恒真，
+        // 印出一个「收得回」而同一句前半截刚说「谈不上收不回本」—— 自相矛盾。
+        // 这一支只报预计可收租次数，让读者自己看。
+        : `这一次买地的账：现在没有持有维持费，买下不减资产`
+          + (mText === null ? `。` : `；剩 ${leftDays} 天预计可收租 ${mText}。`);
+      // #818：买完连一次租都付不出 —— 这是**逐屏可算**的量，与「多久回本」是两件事：
+      // 前者决定你活不活得到回本那天。成本对所有候选相同、租金按本盘 ⇒ 屏一级的判定。
+      // 用**两本账**（现金 + 存款）而不是只比现金：引擎的付款顺序是先现金、再存款
+      // （engine.js 的 payForced），只比现金会把「存款能兜住」的局算成危险 —— 实测那样的
+      // 假警报在 600 局里占 58/60（`.scratch/818/`）。
+      // 数据（`.scratch/818/`）。样本内（种子 1–600，用来选规则）：亮 29/1628 屏，命中「买完本回合
+      // 就破产」27 次（精准 93.1%、召回 27/27），不亮的 1599 屏里同回合死 0。
+      // 样本外（种子 601–1200，阈值一字未动）：亮 28/1601 屏，召回 27/27、假阳 1（精准 96.4%）；
+      // 同一批上「两本账 < 可达格最狠一停」的假阳是 9（精准 75%）⇒ 选这个更窄的量不是拟合。
+      // 基准率（无警告时同回合死）两批都是 ~1.7%。
+      // 为什么值得进 UI（不买臂对照，同种子同骰序只把玩家改成不买）：那 27 局里 13 局整局不破产，
+      // 其余 14 局的破产从第 3–6 回合推后到第 31 回合之后 ⇒ 买这一下就是死因。
+      const potAfter = you.cash + you.deposit - cost;
+      // #1189（屏上说了、实际不成立）：这里原来只拿**一次租**（`ECON.rent`）当阈值，
+      // 而这一停真正要付的是 `landingRent(g, seat)` = 四邻对手地块数 × 租（`engine.js` 收租行）。
+      // 站在两块对手的地之间时这一停就是 2 次租，买完的钱够付 1 次却不够付 2 次 ⇒
+      // 屏上不报危险，买下当场破产。实测（`.scratch/1189/probe/sweep-buyrent.mjs`，40 种子×4 模式）：
+      // 「买下当场死、不买能活」的屏默认 22 / push 20，其中原来一声不响的 4 / 3 屏。
+      // 典型：seed 14 第 43 天站 (3,1)，四邻两块对手的地 ⇒ 这一停 564 租；买完两本账只剩 526，
+      // 屏上写的却是「能再付 1 次租」。
+      // 买地不改变这一停的租金（能买的是无主地，本来就不在付租对象里），所以这个量买前买后同值。
+      const stopRent = landingRent(g, you.seat);
+      const stopLands = stopRent > 0 ? Math.round(stopRent / ECON.rent) : 0;
+      const diesThisStop = potAfter < stopRent;
+      const cannotPayOneRent = potAfter < ECON.rent;
+      // #948（上级裁定二）：**两件事分两行报**，不再挤在一把尺子上：
+      //   第一行 = 流动性（买完手上还剩多少）；第二行 = 回本（只比租金与维持费）。
+      // 合在一句里的后果是：地价被当成「成本」又当成「已花掉的钱」，两边都不是计分用的那把。
+      $('hint').textContent =
+        `站在这里，四邻有 ${opts.length} 块无主地。买一块要 ${cost.toLocaleString()}` +
+        `（地 ${ECON.landPrice.toLocaleString()} + 建 ${ECON.buildCost.toLocaleString()}），` +
+        `买完现金剩 ${(you.cash - cost).toLocaleString()}。` +
+        thisBuy +
+        // #1450（屏上说了、实际不成立）：这一屏列了 N 块，但按任何一块（或按「不买」）
+        // 处理器都是 `buy()` 紧跟 `endTurn()`（`main.js` 的买地按钮），回合当场结束 ——
+        // 剩下那 N−1 块这一回合再也买不了。改前屏上对这件事一个字都没有。
+        // 实测（`.scratch/1450/probe/multi40.json`，40 种子、真按钮、按屏去重）：
+        // 多块可买屏 77 块（2 块 47 / 3 块 30，40 个种子全都有），其中**能读出"只能买一块"的 0 块**；
+        // 真按「买 (」112 次，112 次按完 `phase` 都不是 'decide'、`pendingBuy` 都为空。
+        // 只在 opts.length >= 2 时加这句：一块可买时它不改变任何决定，是噪声（判据 §2）。
+        (opts.length >= 2
+          ? `这一屏列了 ${opts.length} 块，但这一回合只能买一块：按任意一块买下、或按「不买」，`
+            + `这一回合就结束，剩下那 ${opts.length - 1} 块这一回合就买不到了。`
+            // #1470（屏上说了、实际不成立，第四次）：从句原来是「（下一回合要再停到旁边才买得到）」。
+            // 它把限制说成**位置**的（停在旁边就行）。但买地的第二条约束是 `buy()` 的
+            // `p.cash >= 地价+建价`，而买完这一块之后现金立刻见底。
+            // 实测（`.scratch/1470/probe/nextbuy40.mjs`，40 种子、真按钮、按屏去重）：
+            //   77 张多块可买屏里 **15 张（19.5%）下一回合也买不起**。
+            //   典型 seed 3 第 3 天：现金 4,480 → 买一块剩 480 → 下一回合 +200 再付维持费
+            //   40×3 = 560 < 4,000。玩家读那句会以为「先买这块、下回合再拿那块」。
+            //
+            // #1503（上级裁定，判据 `.scratch/1503/CRITERIA.md`）：那句虽然字面为真，但把**永久**
+            // 说成了**暂时** —— N=120 两政策合计，这句开火的 158/240 局里此后**一个买地屏都没再出现**
+            //（中位还剩 56–57 天；`m>=need` 下 119/120，`.scratch/1488/REPORT.md`）。玩家读到
+            //「下一回合」会以为还有下一次机会。
+            // 现在改成报**这本书怎么走**，而不是报一个回合的快照：
+            //   ① 每回合净进项 = 回合收入 − 维持费×买后持有数（`engine.js` rollDice 的 T1.② 与维持费段）；
+            //   ② 缺口 = 一块的价 − 下一回合到手现金；
+            //   ③ 两个只在引擎里成立、屏上从没说过的事实：买地只认**现金**（`buy()` 的门槛是
+            //      `p.cash >= cost`，存款不参与），付款与付租是**先现金后存款**（`payForced`、维持费段同序）
+            //      ⇒ 租金只会把缺口推远，不会填它。
+            // 不报预计天数：现金以后还会被租打穿，天数算不出来，写了就是第二个「下一回合」。
+            // 三个分支都有红对照（判据 §3-N2/N3/N4）：条件不成立就逐字沉默；
+            // 数字全部现算，改 `ECON.landPrice` 屏上就跟着变。
+            + (() => {
+              const ownedNext = g.cells.filter((c) => c.owner === you.id).length + 1;
+              const up = ECON.upkeepPerLand || 0;
+              const netIn = ECON.turnIncome - up * ownedNext;
+              const cashNext = Math.max(0, you.cash - cost + netIn);
+              if (cashNext >= cost) return '';
+              const gap = cost - cashNext;
+              return ` 买下这一块后，每个你自己的回合现金净增 ${netIn >= 0 ? '+' : ''}${netIn.toLocaleString()}`
+                + `（回合收入 ${ECON.turnIncome.toLocaleString()} − 维持费 ${up.toLocaleString()}×${ownedNext}），`
+                + `下一回合到手现金约 ${cashNext.toLocaleString()}，离一块的 ${cost.toLocaleString()} 还差 ${gap.toLocaleString()}。`
+                + `买地只认现金（存款不算在内）；`
+                // #1516（上级裁定）：这里原来还有一支 `netIn <= 0` 的文案「按这个数现金不会自己涨回来」。
+                // 判据 `.scratch/1516/CRITERIA.md` §A 要求：可达就留，不可达就删。实测**不可达**：
+                //   净进项 = 200 − 40×持有 ⇒ ≤0 需要买后持有 ≥ 5 块 = 20,000 现金。
+                //   200 种子 × 4 臂（含 GREEDY 买得起就买）里，买后持有数**最大只到 3**（ge5 = 0/200）；
+                //   纯囤不买（现金上界那一臂）的现金峰值 200/200 局全部 < 20,000（中位 12,800，最大 18,760）。
+                //   ⇒ 这段文案在真实局里一次也印不出来。留一段永不执行的文案是负债，故删除。
+                // 复原条件：若 `turnIncome` 抬高或 `upkeepPerLand` 降低到使「持有 ≥ 5 块」可期，
+                //   这一段必须连同它的判据一起加回来 —— 不要只在文案里加、却不再验证它可达。
+                + ` 下一回合再停到这几块旁边也一样：拦住你的是钱，不是位置。`;
+            })()
+          : '') +
+        (diesThisStop
+          ? `⚠ 这一停四邻有 ${stopLands} 块对手的地，本回合结束要付 ${stopRent.toLocaleString()} 租；` +
+            `买完你一共只剩 ${potAfter.toLocaleString()}（现金 + 存款）—— 买下这一下就当场破产。`
+          : cannotPayOneRent
+            ? `⚠ 买完之后你一共只剩 ${potAfter.toLocaleString()}（现金 + 存款），连一次租 ${ECON.rent} 都付不出 —— 下次停在对手的地上就当场破产。`
+            : '') +
+        `【流动性】` +
+        (diesThisStop || cannotPayOneRent
+          // 这里不能写 markdown 的 **加粗**：hint 是纯文本节点，符号会原样出现在玩家屏幕上。
+          ? `买下当场就撑不住（见上），这是现在的问题，与多久回本无关。`
+          // #1301（屏上说了、实际不成立，第三次）：这句原来只按**一次租**算能撑几停。
+          // 引擎收租是四邻每块对手的地各收一次（`collectRentNow()`），站在两块地之间
+          // 这一停就是 2R —— 而**同一屏的上面几行**已经用 `stopRent = landingRent()` 说了
+          // 「这一停四邻有 N 块对手的地 … 要付 2R」。同一屏两处对「一次」的口径不同。
+          // 实测（`.scratch/1301/probe/agg.mjs`，真 UI 探针 × 40 种子 × 4 模式 = 5993 张买地屏）：
+          //   这一停 0 块地 1157 屏 / 1 块 4362 屏 / **≥2 块 474 屏（7.9%，8 个种子，3–59 天）**；
+          //   474 屏上 `屏上 N / 按这一停真能撑的停数` 中位 **2.06**（min 2 / max 3）。
+          // 决定后果（`.scratch/1301/probe/arms.mjs`，同种子同骰序只换买不买判据，K=5…10）：
+          //   seed 36 第 8 天站 (5,3)，屏写「能再付 6 次租」而按这一停（480）只够 3 次 ⇒
+          //   两臂在 K=8 时买/不买分岔，终局资产 22,560 vs 21,960。
+          // 改法只补这一停的口径，不动上一行已经说过的 stopRent，也不改默认（停 1 块地时逐字不变）。
+          : stopLands >= 2
+            ? `买完两本账还有 ${potAfter.toLocaleString()}；按每停一次租 ${ECON.rent} 算是 ${Math.floor(potAfter / ECON.rent)} 次，` +
+              `但你脚下这一停要付 ${stopRent.toLocaleString()}（四邻 ${stopLands} 块对手的地，各 ${ECON.rent}）—— ` +
+              `按这一停算只够 ${Math.floor(potAfter / stopRent)} 次。`
+            : `买完两本账还有 ${potAfter.toLocaleString()}，能再付 ${Math.floor(potAfter / ECON.rent)} 次租。`) +
+        `【回本】租子 ${ECON.rent}/次；本局还剩 ${leftDays} 天。` +
+        // #794：维持费必须**在买之前**说得出来（用户验收口径）。它改变的是“成本”与“回本次数”，
+        // 所以直接报：每回合付多少 · 还要付几次 · 共多少 · 含它之后要收满多少次。
+        // #948（上级裁定一）：回本只能跟维持费比 —— 买地不减资产（engine.js:470-474 把地价按原价
+        // 记回资产）。所以「回收成本 = 地价 + 建 + 维持费」是把地价当成了花掉的钱，已改。
+        // 地价仍要说，但改在**流动性**那一侧：买完手上还剩多少现金（上一句已经报了）。
+        (upPerLand > 0
+          ? `买下后每回合还要付维持费 ${upPerLand}（这块地自己的回合，共 ${upkeepTurns} 次、${upkeepTotal}）；` +
+            `地价会在资产里按原价计回，所以回本只看维持费：收满 ${need} 次租（${(need * ECON.rent).toLocaleString()}）就盖住。`
+          : `现在没有持有维持费，买下就不减资产（地价按原价记回），谈不上「收不回本」。`) +
+        `${each}。` + sameNote + allNote +
+        // #863 回滚说明（重要，别重蹈）：我一度把这句改成「上面「剩 X 天约 M 次」的 M = …；
+        // 按钮上的 ≈收 M/need 是同一个 M」。量了一下反而更差：
+        //   原句 44 字、屏上找不到字面形态的符号 1 个（N）；
+        //   我那版 76 字、找不到字面的符号 2 个（M 和 need）。
+        // ⇒ 换了个字母没解决问题，还多引入一个占位符。已回滚到原句。
+        // 可选的无占位符版（70 字、1 个符号也不剩）要按 m 是否唯一分岔（95.5% 唯一 / 4.5% 不唯一），
+        // 属另一件事，等裁定后再做（`.scratch/863/no-placeholder.mjs`）。
+        // #1273：两种盘现在走同一条路 —— 都在**当前盘、当前局面**上现算，
+        // 所以不再分「有实测表 / 没实测表」两支。这句只解释那个数是怎么来的。
+        (`（「预计可收租 N 次」= 从对手现在的位置出发，模拟它接下来 ${leftDays} 天的走法，`
+        + `取它停在这块地上下左右相邻格的平均次数。不数经过或踩中本格，也不保证到账。）`
+        // #1391：买地屏也是行动窗口 —— 挖的提示/按钮与 idle 屏共用 `digBlock()`。
+        + (digBlock(you, addBtn) || ''));
+      for (const { c: cell, m } of rowsFit) {
+        const near = roadNeighbors(g, cell);
+        // 回不了本的选项直接标出来 —— 这是本单要回答的那个「值不值」，不是让人自己算。
+        // #456：判据从「60 天总收入 < 15」换成「**按剩余天数折算后** < 15」。
+        // 前者会把一局快收场时买的地也算成划算（60 天 29 次 ≥ 15），可那时只剩几天，收不满。
+        // #948：need 现在只括维持费（计分口径），所以这个标记与新门槛同一把尺子。
+        // 实测（`.scratch/948/recompute.mjs`，种子 1–300，9402 屏）：按新尺子标「收不回」的 157 屏里，
+        // 同骰流反事实下买下资产更高的屏数 = 0，与计分口径一致（旧尺子是 5398 屏 / 其中 5241 买下更好）。
+        const warn = m !== null && m < need ? ' ⚠ 收不回' : '';
+        // #818：付不付得出租与回不回得了本是两个判定，标在同一个按钮上要能分开读。
+        const canPay = diesThisStop ? ' ⚠ 买完当场破产' : cannotPayOneRent ? ' ⚠ 买完付不出租' : '';
+        // need === 0（没有维持费）时不写「M/0 次」——分母 0 读不成一句话，也没有回本这回事。
+        const prog = need > 0 ? `≈收 ${m}/${need} 次` : `≈收 ${m} 次（无维持费，买下不减资产）`;
+        const label = m === null
+          ? `买 (${cell.col},${cell.row}) — ${cost.toLocaleString()} · 四邻 ${near} 格路${canPay}`
+          : `买 (${cell.col},${cell.row}) — ${cost.toLocaleString()} · 剩 ${leftDays} 天${prog}${warn}${canPay}`;
+        addBtn(label, 'buy', () => {
+          buy(g, cell.col, cell.row);
+          finishPlayerTurn();
+        });
+      }
+      // 「不买」必须一直在：它是另一条分支，也是不想买贵/收不回的地时的唯一出路。
+      // （这条被覆盖写漏过一次：真按钮驱动当场报 stuck-decide，hint 说有 1 块无主地，
+      //   动作区却没任何按钮。）
+      addBtn('不买', '', () => {
+        declineBuy(g);
+        finishPlayerTurn();
+      });
+    } else {
+      // #1432（屏上说了、实际不成立）：这一支原来无条件写「四邻没有可买的地」。
+      // 但 `pendingBuy` 为空有**两条**路径，不是一条：
+      //   ① 四邻确实没有 `kind==='ground' && owner===null` 的格；
+      //   ② 四邻有那种格，只是 `buyableNear()` 的第三个条件 `player.cash >= 4000` 没过。
+      // 实测（`.scratch/1432/probe/decidegap.mjs`，40 种子一局一进程、按屏去重、政策写死）：
+      // 1850 张「没有买地按钮」的买地屏里，① 1224 屏、② **626 屏（33.8%）**，
+      // 出现在 40 个种子里的 **21 个**；③「有地且现金够却仍没列出来」0 屏（结构性异常为 0）。
+      // 典型（seed 1 第 4 天，站 (2,4)）：现金 560、存款 846，(1,4) 与 (2,5) 都是无主地块，
+      // 屏上却写「四邻没有可买的地」—— 玩家的结论会是「这里没地」，而不是「我差 3,440」。
+      // 这两件事会引出相反的下一个动作，所以必须分开说。
+      //
+      // 口径纪律（判据 §1.5）：`buy()` 的唯一门槛是 `p.cash < cost`（`engine.js` buy()），
+      // **存款不参与买地**。所以缺口的算法是 `cost - cash`，句子里也只能写「现金」，
+      // 不能写「两本账」—— 那等于告诉玩家一件引擎不认的事。
+      const hereCell = g.cells[you.seat];
+      const free = [];
+      for (const d of Object.keys(DIRS)) {
+        const c = cellAt(g, hereCell.col + DIRS[d][0], hereCell.row + DIRS[d][1]);
+        if (c && c.kind === 'ground' && c.owner === null) free.push(`(${c.col},${c.row})`);
+      }
+      const costAll = ECON.landPrice + ECON.buildCost;
+      $('hint').textContent = (free.length
+        ? `这一回合走到了头。脚下四邻有 ${free.length} 块无主地：${free.join('、')}，`
+          + `一块要 ${costAll.toLocaleString()}（地 ${ECON.landPrice.toLocaleString()} + 建 ${ECON.buildCost.toLocaleString()}）。`
+          + `你现在现金 ${you.cash.toLocaleString()}，差 ${(costAll - you.cash).toLocaleString()} —— 买地只能付现金，存款不算。`
+        : '这一回合走到了头，四邻没有可买的地。'
+          // #1730（纯显示缺口）：这一支原来把「这里没地」说成了终点。
+          // 实测（60 种子／36 张盘／真按钮，一进程一种子）：无买键 decide 屏 2880 张里
+          //   2696 张（93.6%）四邻一块无主地都没有，**可盘上还剩下 28–31 块无主地**，
+          //   其中贴着路格（⇒ 走到旁边就能买）的有 7–10 块 —— 「一块也不贴路」的屏 **0/2880**。
+          //   而原句一个字都不提别处，玩家读到的是「这里没地」，而不是「地不在这儿」。
+          // 所以补一句**只报世界事实**的话：还剩几块、其中几块贴着路、买它要走到旁边。
+          // 不报「你走得到/走不到」：可达集合每屏都是全盘路格（实测 1.000），这一层不必说。
+          // 也不给建议、不改规则 —— 那句话属产品决定（本单不裁）。
+          + (() => {
+            const rest = g.cells.filter((c) => c.kind === 'ground' && c.owner === null);
+            if (!rest.length) return ' 盘上没有无主地了，这一局不会再有买地的机会。';
+            const onRoad = rest.filter((c) => ['东', '南', '西', '北']
+              .some((d) => {
+                const n = cellAt(g, c.col + DIRS[d][0], c.row + DIRS[d][1]);
+                return n && n.kind === 'road';
+              })).length;
+            // #1771（屏上说了、实际不成立）：上面那句「要买它们，得先走到它们旁边」只报了邻接一条门，
+            // 但 `buy()` 的另一条门是现金 —— 实测 8012 真入口、种子 1–8 到第 20 天：
+            //   第 20 天 7 张 decide 屏 **7/7 是「四邻无主地 0」**，而其中现金 80–3472、**7/7 都低于**
+            //   4,000；门 C 屏共 115 张里 84 张（73.0%）现金也不够，中位现金 638（差 3,362），
+            //   而这些屏上提到「现金/差多少」的 **0 张**。
+            // 那种局面里玩家读到的是「地不在这儿」，于是下一局会去怪地图 —— 而他同时也没钱，
+            // 两件事引出相反的下一动作（攒钱 vs 换路线），必须分开说，且只报引擎真认的那条。
+            // 口径纪律：`buy()` 只看 `p.cash`（engine.js buy()），存款不参与 ⇒ 只写「现金」。
+            const costAll2 = ECON.landPrice + ECON.buildCost;
+            const short = you.cash < costAll2;
+            // #1813（「读不出要干什么」那一屏）：原句只写了「要买它们，得先走到它们旁边」，
+            // 没有一个字说**怎么走**。玩家读完之后能做的只有「结束回合」，于是「怎么才能走到
+            // 那儿」成了一个没有答案的问题 —— 屏上没写、按钮也不在。
+            // 先把这个局面量死（`.scratch/1813/`，30 种子×7 张可用图×2 臂，420 局）：
+            //   ① 「等」确实会输：纯等待 20/210 独立胜（9.5%，14 局破产），读屏 130/210（61.9%）；
+            //      配对资产差中位 +3,502（正 152 / 负 17）⇒ 这局有决策压力，不是「怎么玩都一样」。
+            //   ② 但压力全在前几天：210 局里读屏买地 1,021 次，第 7 天之后只有 32 次（3.1%）；
+            //      「>6 天一律不买」的臂与读屏臂 210 对里胜负只翻 1 例、中位资产差 0。
+            //   ③ 方向屏（唯一能选往哪走的地方）210 局合计只有 120 屏，**最晚出现在第 5 天**，
+            //      95/210 局一次都没有 ⇒ 后段根本没有「走过去」这条路，这一屏不许暗示它存在。
+            // 句子上能说的只有引擎认的两件事：买地只看脚下四邻；往哪走不在这屏上决定。
+            // 探针 `.scratch/1813/reachdecide.mjs`（3 图各 60 张 decide 屏）钉住后半句：
+            //   `g.momentum` 全部是 0 ⇒ 这一屏确实没有「拐个方向接着走」这回事。
+            //   （我第一版就在这屏上写了那句，被它当场打回。）
+            // 不暗示能走到、不给建议、不预测哪一天会有机会。
+            const head = ` 盘上还有 ${rest.length} 块无主地，其中 ${onRoad} 块贴着路；`
+              + '买地只认脚下四邻，所以要买它们得走到它们旁边 —— 但往哪走不是这一屏定的：'
+              + '平时骰子把你带到哪就是哪，只有屏幕上要你「选方向」的那一屏才由你定。';
+            // 只陈述「你现在现金多少 / 一块要多少」两个事实，**不报差额、不说原因**。
+            // 为什么不报差额：#1432 b) 定过这一屏「真没地时不许报差额」——报差额等于把这一屏的
+            //   原因归到钱上，可这一屏的按钮不在，是四邻没地，与现金无关。两个事实并列就够玩家
+            //   自己得出结论，也不给建议、不预测哪天会有机会。
+            return short
+              ? head + ` （你现在现金 ${you.cash.toLocaleString()}，一块要 ${costAll2.toLocaleString()}。）`
+              : head;
+          })()) + (digBlock(you, addBtn) || '');
+      // #1784：买地屏也是行动阶段（T3），抵押/赎回也在这里挂。
+      // 实测必要：seed 1 从第 5 天到第 60 天每天唯一停下来的屏就是这一支
+      //   （`结束回合` 一张），现金归 0 之后玩家没有任何其它可做的动作。
+      // #3124：只在这一停的租超过现金与存款之和时，提前报出破产后果。
+      const stopRent = landingRent(g, you.seat);
+      const available = you.cash + you.deposit;
+      const gap = stopRent - available;
+      let endLabel = '结束回合';
+      if (stopRent > 0 && gap > 0) {
+        endLabel = `结束回合（差 ${gap.toLocaleString()}，将破产）`;
+        const warning = `⚠ 这一停应付租金 ${stopRent.toLocaleString()}，`
+          + `现金 ${you.cash.toLocaleString()} + 存款 ${you.deposit.toLocaleString()} = ${available.toLocaleString()}，`
+          + `还差 ${gap.toLocaleString()}。现在结束回合会破产，资产归零。`;
+        $('hint').textContent = `${warning} ${$('hint').textContent}`;
+      }
+      $('hint').textContent += mortgageBlock(you, addBtn, gap);
+      addBtn(endLabel, 'primary', () => {
+        finishPlayerTurn();
+      });
+    }
+  }
+}
+
+/** 不合格的图：把原因写到脸上，并把「回默认盘」做成一个按钮。
+ *  不伪装成可玩：不渲染掷骰按钮、不渲染买地按钮，所以人不会以为是自己没找到玩法。
+ */
+function renderUnfit() {
+  renderBoard();
+  renderStats();
+  renderLog();
+  const fit = FIT || {};
+  const box = $('actions');
+  box.innerHTML = '';
+  const b = document.createElement('button');
+  b.className = 'act primary';
+  b.textContent = `回到默认图 ${DEFAULT_MAP}`;
+  b.addEventListener('click', () => {
+    const u = new URL(location.href);
+    u.searchParams.delete('map');
+    location.href = u.toString();
+  });
+  box.appendChild(b);
+  $('hint').textContent =
+    `这张图（${BOARD.mapId}）在现行规格下无法成局，所以没有开局：${unfitReason(fit)}。` +
+    ` 这不是你点错了 —— maps.yaml 只给了尺寸/锚点/max_r/预置块数，没有逐格坐标，` +
+    `路网是生成器调的，15 张图里有 8 张凑不出两侧决策。默认图不受影响。`;
+  $('status').textContent = '第 1 天 · 未开局 · 该图布局不合格';
+}
+
+/* ── #1871：短视口下方向屏的候选格会整格落在视口外 ─────────────────────
+ * 实测（真 Edge，`.scratch/1871/dir-before.json`，old-flat seed 1–10，10/10 同形）：
+ *   800×600：第一候选（北）358–458 全可见，**第二候选（南）565–665**，视口高 600
+ *            ⇒ 中心点 615 在视口外，`elementFromPoint` 命中 null；#actions 固定条还压住 583–600。
+ *   1366×768：两格都完整可见（346–440 / 540–635）⇒ 这一支在宽屏上必须一个像素都不滚。
+ *
+ * 两条试过但没用的路（数据在 `.scratch/1871/`）：
+ *   ① 整页滚 90px：两格能全进去（274–575），但 hint（正是写着「点哪两格」那句）顶 75
+ *      ⇒ 第一行被切到 −15。
+ *   ② 把棋盘限高成自滚区：两格能全进去，但**每屏**棋盘只露 362/706px —— 方向屏约 1 张/局，
+ *      拿所有屏的棋盘去换它，得不偿失。
+ *
+ * 现在的修法：整页滚（不动布局尺寸）+ `#hint` 在窄屏 sticky（`style.css` 的 860px 段）。
+ * 这样滚到候选时 hint 仍在屏顶、一直读得到「点哪两格」。本函数只负责把候选格滚进
+ * `[hint 底边 + 缝, 可用下限)` 这个区间，可用下限 = min(视口高, 固定动作条顶边)。
+ * 只改布局，不碰经济/规则/掷骰/`dataset.dir`。 */
+const REACH_GAP = 8;   // 候选格与可视区边界留的缝
+
+/** 方向屏把页面滚走了多少之前的落点。`null` = 本屏没滚过（或已还回去）。
+ * 为什么要记：scrollY 是**页面级**状态，换屏不归零。
+ * 实测（真 Edge，`.scratch/1871/cover-after.json` vs `cover-before.json`，old-flat 1–10）：
+ *   800×600、本局先出现过一张方向屏之后，买地屏停在 scrollY=191，钉住的头（底 222）
+ *   压住棋盘顶部 161px ⇒ 49 个格子中心点里 21 个被 `#hint` 顶掉；改前同一屏是 scrollY 0、0 遮挡。
+ *   ⇒ 「非方向屏 0 像素」这句只对**单次 render** 成立，对页面不是。所以滚出去的要自己还回来。 */
+let dirScrollOrigin = null;
+
+/** 把候选格滚进可视区；返回实际滚动的像素（0 = 本来就在里面，什么都没做）。
+ *
+ * `mode`：
+ *   'strict'（默认，行为与 #1871 逐字相同）—— 整个外接框落在 [ceiling, limit] 内才罢手。
+ *   'reachable' —— 只要求每格中心点落在 [ceiling, limit] 内。
+ * 为什么要有第二档（#2826/#2844 规则 2：同一张方向屏的后续重渲不许把玩家自己滚到的位置拉回去）：
+ * 真 Edge 800×600，玩家手滚 +40 后第一格上沿 216，ceiling = 钉住头底 226 + 缝 8 = 234 ⇒
+ * 旧判据认定「上沿被盖」，回滚 18px（241→223）；而两格中心 270 / 481 都在 [234, 583] 内且
+ * `hit===true`。中心点本来就是 #1871 的尺子（中心 `elementFromPoint` 命中自己 = 可点）。
+ * 中心出带时仍按原公式滚 ⇒ 规则 4「任何重渲都不许把决策控制留在窗外」由几何保证。
+ * 进入方向屏那一帧仍走 'strict'：规则 1「没动过的屏要让这一屏问的东西可见」不变。
+ * 归因：重渲前后 maxScroll / scrollHeight / 棋盘文档坐标都不变，而直接调本函数返回 −18 ⇒
+ * 页面是被这里滚走的，不是浏览器夹的、也不是滚动锚定。 */
+function ensureCandidatesVisible(mode = 'strict') {
+  const board = $('board');
+  if (!board || !board.children) return 0;
+  if (typeof window.innerHeight !== 'number' || !window.innerHeight) return 0;
+  if (typeof window.scrollTo !== 'function') return 0;
+  const rects = [];
+  for (const el of board.children) {
+    if (el.classList && el.classList.contains('candidate')
+        && typeof el.getBoundingClientRect === 'function') rects.push(el.getBoundingClientRect());
+  }
+  if (!rects.length) return 0;
+  const vh = window.innerHeight;
+  // 动作条：只有窄屏那条是 position:fixed（#1643），它压在视口底部，候选不能让到它下面。
+  let limit = vh;
+  const bar = $('actions');
+  if (bar && typeof bar.getBoundingClientRect === 'function' && typeof getComputedStyle === 'function') {
+    const cs = getComputedStyle(bar);
+    if (cs && cs.position === 'fixed') {
+      const r = bar.getBoundingClientRect();
+      if (r && r.top > 0) limit = Math.min(limit, Math.round(r.top));
+    }
+  }
+  // 窄屏上「顶栏 ＋ hint」是一整块被钉住的（`#pane-head`，sticky）⇒ 它占着屏顶那一段，
+  // 候选不能被滚到它底下。这里不写死 id：从 #hint 往上找最近的 sticky/fixed 祖先，
+  // 换了包裹结构也不用改这里。宽屏没有这种祖先 ⇒ ceiling 0（宽屏本来就该 0 像素）。
+  let ceiling = 0;
+  const hintEl = $('hint');
+  if (hintEl && typeof hintEl.getBoundingClientRect === 'function' && typeof getComputedStyle === 'function') {
+    for (let n = hintEl; n && typeof n.getBoundingClientRect === 'function'; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      const pos = cs && cs.position;
+      if (pos === 'sticky' || pos === 'fixed') {
+        const r = n.getBoundingClientRect();
+        if (r && r.top <= 1 && r.bottom > 0) ceiling = Math.round(r.bottom) + REACH_GAP;
+        break;
+      }
+    }
+  }
+  const top = Math.min(...rects.map((r) => r.top));
+  const bottom = Math.max(...rects.map((r) => r.bottom));
+  if (mode !== 'strict') {
+    // 同屏重渲：够得着就一个像素不滚。中心点在带内 ⇒ 这一屏的决策控制可点。
+    const mids = rects.map((r) => Math.round(r.top + r.height / 2));
+    if (mids.every((m) => m >= ceiling && m <= limit)) return 0;
+  } else if (top >= ceiling && bottom <= limit) return 0;   // 已经全在可视区 ⇒ 一个像素不滚
+  let dy;
+  if (bottom > limit) dy = Math.round(bottom - limit + REACH_GAP);   // 主情况：下沿被裁 / 压在条下
+  else dy = Math.round(top - ceiling);                                // 只有当上沿被 sticky hint 盖住时
+  if (!dy) return 0;
+  window.scrollTo(0, Math.max(0, (window.scrollY || 0) + dy));
+  return dy;
+}
+
+function render() {
+  // 首次进入方向屏时先取原点：后面的 DOM 更新可能让浏览器改变 scrollY。
+  const inDirection = PLAYABLE && g.phase === 'moving' && g.pendingDir;
+  // 这一帧是不是**这张方向屏的第一次**画：`dirScrollOrigin` 只在进入时从 null 变成数，
+  // 离开方向屏时又被复位成 null（见函数末尾）⇒ 用它可以分辨「进入」与「同屏重渲」，
+  // 不必新增任何全局状态。规则 1（进入时让这一屏问的东西可见）只认第一次。
+  const dirEntryFrame = inDirection && dirScrollOrigin === null;
+  if (dirEntryFrame) dirScrollOrigin = Math.round(window.scrollY || 0);
+  // 种子栏在合格与否两条分支上都挂：不合格时玩家也要能看到/换一个种子再试。
+  renderSeedBar();
+  if (!PLAYABLE) {
+    renderUnfit();
+    return;
+  }
+  const directionCosts = readDirectionCosts();
+  renderBoard(directionCosts);
+  renderStats();
+  renderLog();
+  const directionSummary = renderActions(directionCosts);
+  // #1871 的那次滚动排在**所有 hint 追加之后**（见函数末尾）：追加文字会把 hint 撑高、
+  // 棋盘跟着下移，先滚后加等于白滚。
+  // 读档提示排在正常文案**前面**；它不进日志也不进存档（见文件头）。
+  // 何时清：**轮到你的时候才清**。之前是「画一次就清」，于是读回到对手回合时，
+  // 对手 420ms 后的那次 render 就把这句话抹掉了 —— 玩家一辈子看不到「已读回存档」
+  // （#661 的 file:// 探针：reload 后 day 6→7、hint 变成「掷骰…」，读档提示消失）。
+  // 现在只在 g.active === 0 的渲染里消费它：非玩家回合的 render 不碰这句话。
+  if (restoreNotice && g.active === 0) {
+    $('hint').textContent = `${restoreNotice} ${$('hint').textContent}`;
+    restoreNotice = '';
+  }
+  // #1071：刚才那一下真合成了 ⇒ 在**这一屏**最前面说出来，只说一次。
+  // 与 restoreNotice 同一套纪律：不进日志、不进存档（否则每刷新都多一行），
+  // 且只在玩家自己的回合消费（别被对手那 420ms 的 render 抹掉）。
+  if (mergeJustNotice && g.active === 0) {
+    const { by, n, m } = mergeJustNotice;
+    const where = `(${m.at.col},${m.at.row})`;
+    const stillThere = cellAt(g, m.at.col, m.at.row)?.content === m.out;
+    const result = stillThere ? `留在 ${where}（盘上带框的那一格）` : `在 ${where} 合成，结果已不在原格`;
+    $('hint').textContent = `${by} ${n} 次：最后合出「${m.out}」，${result}。 ${$('hint').textContent}`;
+    mergeJustNotice = null;
+  }
+  if (mortgageNotice && g.active === 0) {
+    $('hint').textContent = `${mortgageNotice} ${$('hint').textContent}`;
+    mortgageNotice = '';
+  }
+  // #1179：掷骰那一下的自动直行结果。排在合成提示**之后**：合成是这一段推进里发生的事，
+  // 步数是这段推进本身 —— 两句只在同一屏出现时才有先后，那时先说「合成了什么」更贴近刚看到的盘面。
+  if (rollJustNotice && g.active === 0) {
+    $('hint').textContent = `${rollJustNotice} ${$('hint').textContent}`;
+    rollJustNotice = '';
+  }
+  // #1391：刚挖开的那一格。排在最后 ⇒ 「刚才做了什么」紧贴着当前可做的事。
+  if (digNotice && g.active === 0) {
+    $('hint').textContent = `${digNotice} ${$('hint').textContent}`;
+    digNotice = '';
+  }
+  if (directionCosts) appendDirectionCosts(directionCosts, directionSummary);
+  // #1871：方向屏上把候选格滚进视口。只在「装不下」时动手 ⇒ 宽屏与所有非方向屏 0 像素。
+  // 放在这里而不是 renderActions() 之后：上面几段 notice 会让 hint 长高，棋盘随之下移。
+  // 方向选择是临时视图：打开时可以滚动，退出时回到进入前的页面位置。
+  // 即使玩家在方向屏里手动滚过，退出时仍恢复原点（受新布局的可滚范围限制）。
+  // #2826/#2844 规则 2：同一张方向屏的**后续重渲**不再动页面 —— 玩家滚到哪就留在哪。
+  // 进入那一帧仍用 'strict'（规则 1）；中心出带时 'reachable' 也照原公式滚（规则 4）。
+  if (inDirection) {
+    ensureCandidatesVisible(dirEntryFrame ? 'strict' : 'reachable');
+  } else if (dirScrollOrigin !== null) {
+    const back = dirScrollOrigin;
+    dirScrollOrigin = null;
+    if (typeof window.scrollTo === 'function' && Math.round(window.scrollY || 0) !== back) {
+      window.scrollTo(0, back);
+    }
+  }
+  // 写盘点：render 是所有状态变化的必经之路，而 checkpoint() 自己只肯在检查点边界写、
+  // 且内容没变就不写 ⇒ 这里调用等于「每次停在检查点就落一次盘」，不是每步都写。
+  checkpoint(g);
+}
+/* ── 对手自动走 ────────────────────────────────────────────────────────── */
+
+/* ── 种子栏（G13③）─────────────────────────────────────────────────────────
+ * 「随机来源开局可见，种子可看、可手输」。改前本原型：种子只进盘面几何，
+ * 界面上一个字都没有（默认入口 1139B 全文无 seed），骰子走 Math.random。
+ * 现在：种子卡首屏写出当前种子与盘名，并能手输换局；校验与 URL 拼装在 seedbar.js。
+ * 备选入口没有这张卡 ⇒ mountSeedBar 什么也不做，不抛。 */
+let seedBar = null;
+function renderSeedBar() {
+  if (!seedBar) {
+    seedBar = mountSeedBar({
+      get: $,
+      go: (url) => { location.href = url; },
+      seed: BOARD.seed,
+      mapId: BOARD.mapId,
+    });
+  }
+}
+
+/** 重开一局：清掉三份存档再重新加载。不清就会一刷新又读回旧局（明明刚点了重开）。 */
+function restart() {
+  clearSave();
+  location.reload();
+}
+
+function maybeBot() {
+  if (g.active === 0 || g.phase === 'over') return;
+  // §5.5：已破产的座位不产生回合（endTurn 已跳过它，这里是双保险）。
+  if (g.players[g.active].bankrupt) { endTurn(g); render(); maybeBot(); return; }
+  clearTimeout(botTimer);
+  botTimer = setTimeout(botTurn, 420);
+}
+
+function botTurn() {
+  if (g.active === 0 || g.phase === 'over') return;
+  if (g.phase === 'idle') {
+    // #1099：对手回合的合成原来完全静默（玩家下一屏与没合成时逐字相同）。
+    const before = g.mergeCount || 0;
+    rollDice(g);
+    advance(g);
+    captureMerges(before, 'bot');
+    render();
+    botTurn();
+    return;
+  }
+  const plan = botPlan(g);
+  if (plan.type === 'dir') {
+    const before = g.mergeCount || 0;
+    chooseDir(g, plan.dir);
+    advance(g);
+    captureMerges(before, 'bot');
+    render();
+    botTurn();
+    return;
+  }
+  if (g.phase === 'decide') {
+    if (plan.type === 'buy') buy(g, plan.cell.col, plan.cell.row);
+    else declineBuy(g);
+    endTurn(g);
+    render();
+    return;
+  }
+}
+
+render();
+// 读档可能正好落在「轮到对手」的检查点上（save.js 的 isCheckpoint 只看 phase，不看 active）。
+// 不把对手推起来的话，页面就永远停在「对手在想…」、一个按钮都没有 ——
+// #661 用真 file:// 与 DOM 桩两条路都复现了（`.scratch/661/hang-probe.mjs`）。
+// 这段必须排在 render() 之后：对手的第一步是 rollDice，要先让界面显示出来。
+if (PLAYABLE) maybeBot();
+// 供验收脚本读状态（不影响游戏）。
+// #1048：把**读档结果**也如实报出来（只读，不参与玩法）。
+// 为什么需要：验收要能区分「这局是读回来的」与「这局是新开的」，而 g 里没有这个事实 ——
+// 只看 day 会把「一个全新的第 1 天局」当成「读档失败」。
+window.__monopoly12 = { g, render, playable: PLAYABLE, mapId: BOARD.mapId, fit: FIT || null, restored: restoreInfo,
+  // #1240：暴露给测试用 —— 「一站最多几块地」必须是**盘算的**，不是常量。
+  // 15 张现成盘的上限都是 3，所以对真盘写死 3 不会被任何断言抓到；只有拿自造小盘调用它才分得出。
+  maxStopLands,
+  // #1871：短视口下候选可达性的唯一实现。测试要能直接量它滚了多少（探针 `dirprobe.py`
+  // 在真 Edge 上量同一件事），否则「短视口不裁」只能靠截图目测。
+  ensureCandidatesVisible,
+  // #1415：把模式开关交出去。守护测试要能区分「本进程没开挖（默认盘，不该有这一段）」
+  // 与「开挖了但屏上没说」—— 否则那条断言在默认盘上会静默通过，看起来像绿的。
+  RULES };

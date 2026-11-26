@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Monopoly 12 —— 最小回合</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main id="app">
+  <section id="board-pane">
+    <!-- #1871：顶栏与 hint 包在同一个块里。800×600 上棋盘下沿的候选格要滚进来，
+         而滚出去的是「第几天 / 现金 / 资产」和「点哪两格」两句 —— 这两句正是决定时在看的。
+         包成一块后窄屏把它 sticky 在屏顶（见 style.css 的 860px 段），滚的是它下面的棋盘。
+         宽屏不进那段规则 ⇒ 结构多一层，布局逐像素不变。 -->
+    <div id="pane-head">
+      <header id="topbar">
+        <strong>Monopoly 12</strong>
+        <span id="status">第 1 天 · 轮到你</span>
+      </header>
+    <!-- #880：`#hint` 从棋盘**之后**移到棋盘**之前**（仍在 `#board-pane` 内）。
+         改前实测（.scratch/880/fold5.json，pendingBuy=3 的买地屏）：
+           1024×768 hint 只有 0.54 在首屏内，1280×800 只有 0.30
+         —— 而那一屏正是玩家要按下「买 / 不买」的地方。
+         为什么不挪去右侧栏（上级原提的 O2）：实测在 1024×768 上侧栏被撑到 1040px，
+         「不买」被挤到首屏外（btnvis 0.00→0.17），等于用一个不可按换一句可见。
+         本方案 hint 与按钮同时可见（两个按钮 1.00），代价是棋盘下移 ~4%（0.90–0.93 仍可见）。
+         只挪位置，一个字没改。 -->
+      <div id="hint">按「掷骰」开始这一回合。</div>
+    </div>
+    <div id="board" aria-label="棋盘"></div>
+  </section>
+
+  <aside id="side">
+    <div class="card">
+      <h2>你</h2>
+      <dl>
+        <dt>现金</dt><dd id="you-cash">-</dd>
+        <dt>存款</dt><dd id="you-deposit">-</dd>
+        <dt>地块</dt><dd id="you-land">-</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>对手</h2>
+      <dl>
+        <dt>现金</dt><dd id="bot-cash">-</dd>
+        <dt>存款</dt><dd id="bot-deposit">-</dd>
+        <dt>地块</dt><dd id="bot-land">-</dd>
+      </dl>
+    </div>
+
+    <div class="card" id="seed-card">
+      <h2>种子</h2>
+      <p class="seed-line">本局：<code id="seed-now">-</code> · 盘 <code id="map-now">-</code></p>
+      <p class="seed-help">同种子 + 同样的操作 ⇒ 同一局（掷骰也重放）。</p>
+      <input id="seed-in" type="text" inputmode="numeric" placeholder="输入整数种子" aria-label="种子" />
+      <button id="seed-go" class="act">用这个种子开局</button>
+      <p id="seed-note" class="seed-note"></p>
+    </div>
+
+    <div id="actions"></div>
+
+    <div class="card">
+      <h2>发生了什么</h2>
+      <ol id="log"></ol>
+    </div>
+  </aside>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

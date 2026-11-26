@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Monopoly 12 —— 备选盘 ring7</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  /* 只在本页生效：备选盘的声明条。不改 style.css，默认入口的观感一点不变。 */
+  #alt-banner {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-left: 4px solid #b8860b;
+    background: #fdf7e3;
+    color: #4a3a08;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  #alt-banner b { color: #7a5a00; }
+  #alt-banner table { border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  #alt-banner th, #alt-banner td { border: 1px solid #d9c98a; padding: 2px 8px; text-align: right; }
+  #alt-banner th:first-child, #alt-banner td:first-child { text-align: left; }
+  #alt-banner code { background: #f3e8c8; padding: 0 3px; }
+</style>
+</head>
+<body>
+<main id="app">
+  <section id="board-pane">
+    <header id="topbar">
+      <strong>Monopoly 12</strong>
+      <span id="status">第 1 天 · 轮到你</span>
+    </header>
+
+    <!-- 备选盘声明：这一页不是默认入口，盘面与默认盘不同，且实测结论写在脸上。 -->
+    <div id="alt-banner">
+      <b>备选盘：ring7</b>（7×7 外圈，24 格路，租金 960/次）—— 默认入口仍是
+      <a href="/">old-flat</a>，两者互不影响。
+      <br />
+      这张盘让一局<b>走过的格子从 4 格多变成 17 格</b>，但实测它<b>没有多出可决定的事</b>：
+      一环到底的路网上，每个格子旁边最多只有 1 块可买的地，所以买地是「买 / 不买」，
+      不是「挑哪块」；局中也不再问你往哪拐。破产<b>持平或更差</b>。想对比请回默认入口。
+      <table>
+        <tr><th>盘</th><th>你到过</th><th>对手到过</th><th>天数</th><th>破产%</th><th>局中方向/局</th><th>买地/局</th><th>两选一占比</th></tr>
+        <tr><td>old-flat（默认）</td><td>4 / 5</td><td>5 / 5</td><td>53 / 57</td><td>14.2 / 6.7</td><td>0.64 / 0.68</td><td>2.89 / 2.78</td><td>71% / 66%</td></tr>
+        <tr><td>ring7 朝东（本页）</td><td>17 / 17</td><td>18 / 18</td><td>55 / 55</td><td>15.0 / 15.8</td><td>0 / 0</td><td>4.09 / 4.08</td><td>0% / 0%</td></tr>
+        <tr><td>ring7 朝南</td><td>18 / 17</td><td>17 / 17</td><td>54 / 55</td><td>16.7 / 14.2</td><td>0 / 0</td><td>4.18 / 4.16</td><td>0% / 0%</td></tr>
+      </table>
+      <span style="font-size:12px">两族种子各 120 局（A=7+13k、B=31+101k），玩家与对手都用贪心走法；
+      数字是「族 A / 族 B」。出处 <code>.scratch/637/cmp3.mjs</code>。朝东那一档开局会被问一次方向，
+      那是起点迎面撞墙造成的伪岔口，不是局中决策。<code>?facing=south</code> 可切朝南。
+      <br />⚠ 更正：这张盘早先量出「破产 2.5/7.5%」是错的——那几轮对手起点被放在了环内地面上，
+      一步也没走过（<code>.scratch/637/botpos.mjs</code>）。本页数字是修好之后重测的。</span>
+    </div>
+
+    <!-- #880：同 index.html 的挪位（备选盘不能留着旧布局，否则两个入口说法不一）：
+         hint 从棋盘之后移到棋盘之前。理由与读数见 index.html 里那段注释。 -->
+    <p id="hint">按「掷骰」开始这一回合。</p>
+    <div id="board" aria-label="棋盘"></div>
+  </section>
+
+  <aside id="side">
+    <div class="card">
+      <h2>你</h2>
+      <dl>
+        <dt>现金</dt><dd id="you-cash">-</dd>
+        <dt>存款</dt><dd id="you-deposit">-</dd>
+        <dt>地块</dt><dd id="you-land">-</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>对手</h2>
+      <dl>
+        <dt>现金</dt><dd id="bot-cash">-</dd>
+        <dt>存款</dt><dd id="bot-deposit">-</dd>
+        <dt>地块</dt><dd id="bot-land">-</dd>
+      </dl>
+    </div>
+
+    <div id="actions"></div>
+
+    <div class="card">
+      <h2>发生了什么</h2>
+      <ol id="log"></ol>
+    </div>
+  </aside>
+</main>
+<script type="module" src="src/main-ring7.js"></script>
+</body>
+</html>

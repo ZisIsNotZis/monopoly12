@@ -1,0 +1,3146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Monopoly 12 —— 最小回合</title>
+<style>
+:root {
+  --paper: #f3ece0;
+  --ink: #2b2520;
+  --road: #ded3c0;
+  --ground: #b9a98d;
+  --candidate: #d9a640;
+  --mine: #4f7d5b;
+  --theirs: #8c5a4a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #221e1a;
+  color: var(--ink);
+  font: 14px/1.55 "Iowan Old Style", "Songti SC", Georgia, serif;
+}
+
+#app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px;
+}
+
+#board-pane {
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+#topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #cfc3ae;
+}
+
+#status { font-size: 12.5px; color: #6b5f4f; }
+
+#board {
+  display: grid;
+  gap: 3px;
+  aspect-ratio: 1 / 1;
+}
+
+.cell {
+  border: 0;
+  border-radius: 3px;
+  background: var(--road);
+  color: #6d6152;
+  font: inherit;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  padding: 0;
+}
+
+.cell.ground { background: var(--ground); }
+.cell.owned.mine { box-shadow: inset 0 0 0 3px var(--mine); color: var(--mine); }
+.cell.owned.theirs { box-shadow: inset 0 0 0 3px var(--theirs); color: var(--theirs); }
+
+.cell.occupied {
+  font-weight: 700;
+  background: #efe3c8;
+}
+.cell.you-here { background: #e8d9b4; }
+
+.cell.candidate {
+  cursor: pointer;
+  background: var(--candidate);
+  color: #fff;
+  outline: 2px dashed #7a5a10;
+  outline-offset: -4px;
+}
+.cell.candidate:hover { background: #e8b955; }
+
+/* #663 H4 判据③：候选格自带 `outline: 2px dashed` 是「可选」标记，不是焦点标记 ——
+   实测（.scratch/663/focus-distinguish.json）聚焦前后计算样式**逐字节相同**，
+   也就是说键盘走到哪个候选格上完全看不出来。
+   这里加焦点环，且用 offset 与候选虚线**物理错开**：虚线在内、焦点环在外，
+   两件事同时可见，不会互相冒充。`:focus-visible` 保证鼠标点击不出环。 */
+.cell.candidate:focus-visible {
+  outline: 3px solid #1b6ea8;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 6px rgba(27, 110, 168, 0.28);
+}
+
+/* 动作按钮的焦点环：浏览器默认 outline 在深色背景上对比不足，显式给一条。 */
+.act:focus-visible {
+  outline: 3px solid #1b6ea8;
+  outline-offset: 2px;
+}
+
+#hint {
+  margin: 12px 0 0;
+  min-height: 2.6em;
+  font-size: 13px;
+  color: #4b4137;
+  background: #ece2cf;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+#side { display: flex; flex-direction: column; gap: 12px; }
+
+.card {
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.card h2 { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.06em; color: #7a6c58; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; }
+dt { color: #7a6c58; }
+dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 种子卡（G13③：随机来源开局可见、种子可看可手输）。
+   固定代码点字符，避免不同字体把数字读成 0/O 或 1/l。 */
+#seed-card p { margin: 0 0 6px; font-size: 12.5px; color: #5a4f42; }
+.seed-line { font-size: 13px; color: var(--ink); }
+.seed-line code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #ece2cf; padding: 1px 5px; border-radius: 4px; }
+.seed-help { color: #7a6c58; }
+#seed-in {
+  width: 100%;
+  font: inherit;
+  font-size: 13.5px;
+  padding: 6px 8px;
+  border: 1px solid #c3b69f;
+  border-radius: 6px;
+  background: #fffaf0;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+#seed-in:focus-visible { outline: 3px solid #1b6ea8; outline-offset: 1px; }
+.seed-note { min-height: 1.4em; margin: 6px 0 0; font-size: 12.5px; }
+.seed-note.bad { color: #8c3a2a; }
+
+#actions { display: flex; flex-direction: column; gap: 8px; }
+
+.act {
+  font: inherit;
+  font-size: 13.5px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  border: 1px solid #c3b69f;
+  background: #faf4e7;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+.act:hover { background: #fffaf0; }
+.act.primary { background: #3f5f4b; border-color: #2f4a39; color: #f6f1e5; }
+.act.primary:hover { background: #4a6d57; }
+.act.buy { background: #7b5a2c; border-color: #63471f; color: #f8f0df; }
+.act.buy:hover { background: #8a6733; }
+
+#log { margin: 0; padding-left: 18px; max-height: 190px; overflow-y: auto; font-size: 12.5px; color: #5a4f42; }
+#log li { margin-bottom: 3px; }
+
+@media (max-width: 860px) {
+  #app { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+<main id="app">
+  <section id="board-pane">
+    <header id="topbar">
+      <strong>Monopoly 12</strong>
+      <span id="status">第 1 天 · 轮到你</span>
+    </header>
+    <!-- #880：`#hint` 从棋盘**之后**移到棋盘**之前**（仍在 `#board-pane` 内）。
+         改前实测（.scratch/880/fold5.json，pendingBuy=3 的买地屏）：
+           1024×768 hint 只有 0.54 在首屏内，1280×800 只有 0.30
+         —— 而那一屏正是玩家要按下「买 / 不买」的地方。
+         为什么不挪去右侧栏（上级原提的 O2）：实测在 1024×768 上侧栏被撑到 1040px，
+         「不买」被挤到首屏外（btnvis 0.00→0.17），等于用一个不可按换一句可见。
+         本方案 hint 与按钮同时可见（两个按钮 1.00），代价是棋盘下移 ~4%（0.90–0.93 仍可见）。
+         只挪位置，一个字没改。 -->
+    <p id="hint">按「掷骰」开始这一回合。</p>
+    <div id="board" aria-label="棋盘"></div>
+  </section>
+
+  <aside id="side">
+    <div class="card">
+      <h2>你</h2>
+      <dl>
+        <dt>现金</dt><dd id="you-cash">-</dd>
+        <dt>存款</dt><dd id="you-deposit">-</dd>
+        <dt>地块</dt><dd id="you-land">-</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>对手</h2>
+      <dl>
+        <dt>现金</dt><dd id="bot-cash">-</dd>
+        <dt>存款</dt><dd id="bot-deposit">-</dd>
+        <dt>地块</dt><dd id="bot-land">-</dd>
+      </dl>
+    </div>
+
+    <div class="card" id="seed-card">
+      <h2>种子</h2>
+      <p class="seed-line">本局：<code id="seed-now">-</code> · 盘 <code id="map-now">-</code></p>
+      <p class="seed-help">同种子 + 同样的操作 ⇒ 同一局（掷骰也重放）。</p>
+      <input id="seed-in" type="text" inputmode="numeric" placeholder="输入整数种子" aria-label="种子" />
+      <button id="seed-go" class="act">用这个种子开局</button>
+      <p id="seed-note" class="seed-note"></p>
+    </div>
+
+    <div id="actions"></div>
+
+    <div class="card">
+      <h2>发生了什么</h2>
+      <ol id="log"></ol>
+    </div>
+  </aside>
+</main>
+<script>
+(function () {
+'use strict';
+
+// 极简模块表：依赖先定义、首次取用时执行一次。
+const __mods = Object.create(null);
+function __def(name, fn) { __mods[name] = { fn, ran: false, x: null }; }
+function __req(name) {
+  const m = __mods[name];
+  if (!m) throw new Error('模块缺失：' + name);
+  if (!m.ran) { m.ran = true; m.x = {}; m.fn(m.x); }
+  return m.x;
+}
+
+/* ── maps.js（导出 3：MAP_SOURCE, MAPS, MAPS_BY_ID）── */
+__def("maps.js", function (__x) {
+// 由 game/tools/gen_maps.py 从 docs/REQUIREMENT/content/maps.yaml 生成。不要手改。
+// 源文件 37650B sha256 3a5168f24a36940cda180e68db82febc38707594e1fe820fef34f18d51bb55f1
+// 只包含真实存在的字段；逐格坐标在规格里不存在（预置项全是 待绑定: true），
+// 布局由 board.js 用这些字段 + 种子程序化生成。
+const MAP_SOURCE = { size: 37650, sha256: '3a5168f24a36940cda180e68db82febc38707594e1fe820fef34f18d51bb55f1' };
+const MAPS = [
+  {
+    "id": "old-flat",
+    "slot": "map/T1/1",
+    "tier": "T1",
+    "name": "旧原",
+    "cols": 7,
+    "rows": 7,
+    "anchor": [
+      3,
+      3
+    ],
+    "maxR": 6,
+    "cuts": [],
+    "bands": [
+      "原点带"
+    ],
+    "bandCells": [
+      49
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "笔直长街",
+        "count": 4,
+        "tier": "T1"
+      },
+      {
+        "kind": "ground",
+        "block": "街边无主空地",
+        "count": 3,
+        "tier": "T1"
+      },
+      {
+        "kind": "site",
+        "block": "街口土地庙",
+        "count": 1,
+        "tier": "T1"
+      }
+    ],
+    "start": [
+      0,
+      3
+    ],
+    "facing": "东"
+  },
+  {
+    "id": "high-terrace",
+    "slot": "map/T2/1",
+    "tier": "T2",
+    "name": "高台",
+    "cols": 8,
+    "rows": 6,
+    "anchor": [
+      3,
+      2
+    ],
+    "maxR": 7,
+    "cuts": [],
+    "bands": [
+      "市镇带"
+    ],
+    "bandCells": [
+      48
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "上台道",
+        "count": 3,
+        "tier": "T2"
+      },
+      {
+        "kind": "ground",
+        "block": "台口地基",
+        "count": 2,
+        "tier": "T2"
+      },
+      {
+        "kind": "site",
+        "block": "收费亭",
+        "count": 1,
+        "tier": "T1"
+      },
+      {
+        "kind": "building",
+        "block": "台边铺面",
+        "count": 2,
+        "tier": "T1"
+      }
+    ],
+    "start": [
+      3,
+      1
+    ],
+    "facing": "南"
+  },
+  {
+    "id": "broken-shoal",
+    "slot": "map/T5/1",
+    "tier": "T5",
+    "name": "断滩",
+    "cols": 9,
+    "rows": 9,
+    "anchor": [
+      4,
+      4
+    ],
+    "maxR": 8,
+    "cuts": [
+      4
+    ],
+    "bands": [
+      "潮汐带",
+      "边缘带"
+    ],
+    "bandCells": [
+      25,
+      56
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "开合过口",
+        "count": 2,
+        "tier": "T5"
+      },
+      {
+        "kind": "ground",
+        "block": "残契空地",
+        "count": 3,
+        "tier": "T4"
+      },
+      {
+        "kind": "site",
+        "block": "边陲补给点",
+        "count": 1,
+        "tier": "T3"
+      },
+      {
+        "kind": "event",
+        "block": "遗迹塌陷",
+        "count": 1,
+        "tier": "T4"
+      }
+    ],
+    "start": [
+      2,
+      4
+    ],
+    "facing": "西"
+  },
+  {
+    "id": "curling-lane",
+    "slot": "map/T1/2",
+    "tier": "T1",
+    "name": "曲街",
+    "cols": 8,
+    "rows": 6,
+    "anchor": [
+      0,
+      0
+    ],
+    "maxR": 12,
+    "cuts": [],
+    "bands": [
+      "原点带"
+    ],
+    "bandCells": [
+      48
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "巷面弯道",
+        "count": 4,
+        "tier": "T1"
+      },
+      {
+        "kind": "ground",
+        "block": "巷底空地",
+        "count": 2,
+        "tier": "T1"
+      },
+      {
+        "kind": "site",
+        "block": "街角茶棚",
+        "count": 1,
+        "tier": "T1"
+      }
+    ],
+    "start": [
+      0,
+      0
+    ],
+    "facing": "东"
+  },
+  {
+    "id": "flat-ford",
+    "slot": "map/T1/3",
+    "tier": "T1",
+    "name": "平渡",
+    "cols": 7,
+    "rows": 5,
+    "anchor": [
+      3,
+      2
+    ],
+    "maxR": 5,
+    "cuts": [
+      3
+    ],
+    "bands": [
+      "原点带",
+      "市镇带"
+    ],
+    "bandCells": [
+      13,
+      22
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "渡板",
+        "count": 2,
+        "tier": "T1"
+      },
+      {
+        "kind": "ground",
+        "block": "近岸滩地",
+        "count": 3,
+        "tier": "T1"
+      },
+      {
+        "kind": "site",
+        "block": "摆渡桩",
+        "count": 1,
+        "tier": "T1"
+      }
+    ],
+    "start": [
+      3,
+      0
+    ],
+    "facing": "南"
+  },
+  {
+    "id": "grid-town",
+    "slot": "map/T2/2",
+    "tier": "T2",
+    "name": "平镇",
+    "cols": 9,
+    "rows": 7,
+    "anchor": [
+      4,
+      3
+    ],
+    "maxR": 7,
+    "cuts": [],
+    "bands": [
+      "市镇带"
+    ],
+    "bandCells": [
+      63
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "主街",
+        "count": 5,
+        "tier": "T2"
+      },
+      {
+        "kind": "ground",
+        "block": "支路空地",
+        "count": 2,
+        "tier": "T1"
+      },
+      {
+        "kind": "building",
+        "block": "路口铺面",
+        "count": 2,
+        "tier": "T2"
+      },
+      {
+        "kind": "site",
+        "block": "街口茶棚",
+        "count": 1,
+        "tier": "T1"
+      }
+    ],
+    "start": [
+      4,
+      0
+    ],
+    "facing": "东"
+  },
+  {
+    "id": "bent-gate",
+    "slot": "map/T2/3",
+    "tier": "T2",
+    "name": "曲关",
+    "cols": 6,
+    "rows": 8,
+    "anchor": [
+      0,
+      4
+    ],
+    "maxR": 9,
+    "cuts": [
+      4
+    ],
+    "bands": [
+      "市镇带",
+      "机械带"
+    ],
+    "bandCells": [
+      16,
+      32
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "关门道",
+        "count": 2,
+        "tier": "T2"
+      },
+      {
+        "kind": "ground",
+        "block": "关前空地",
+        "count": 2,
+        "tier": "T1"
+      },
+      {
+        "kind": "site",
+        "block": "收费站",
+        "count": 2,
+        "tier": "T1"
+      }
+    ],
+    "start": [
+      0,
+      4
+    ],
+    "facing": "东"
+  },
+  {
+    "id": "gear-valley",
+    "slot": "map/T3/1",
+    "tier": "T3",
+    "name": "曲谷",
+    "cols": 10,
+    "rows": 8,
+    "anchor": [
+      4,
+      4
+    ],
+    "maxR": 9,
+    "cuts": [
+      5
+    ],
+    "bands": [
+      "市镇带",
+      "机械带"
+    ],
+    "bandCells": [
+      40,
+      40
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "齿道",
+        "count": 2,
+        "tier": "T3"
+      },
+      {
+        "kind": "ground",
+        "block": "齿间空地",
+        "count": 3,
+        "tier": "T2"
+      },
+      {
+        "kind": "building",
+        "block": "石壁铺面",
+        "count": 2,
+        "tier": "T2"
+      }
+    ],
+    "start": [
+      4,
+      4
+    ],
+    "facing": "南"
+  },
+  {
+    "id": "tide-bridge",
+    "slot": "map/T3/2",
+    "tier": "T3",
+    "name": "高桥",
+    "cols": 9,
+    "rows": 9,
+    "anchor": [
+      4,
+      4
+    ],
+    "maxR": 8,
+    "cuts": [
+      3
+    ],
+    "bands": [
+      "潮汐带",
+      "边缘带"
+    ],
+    "bandCells": [
+      13,
+      68
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "栈桥",
+        "count": 3,
+        "tier": "T3"
+      },
+      {
+        "kind": "ground",
+        "block": "潮间滩地",
+        "count": 2,
+        "tier": "T2"
+      },
+      {
+        "kind": "site",
+        "block": "桥头贴桩",
+        "count": 1,
+        "tier": "T2"
+      },
+      {
+        "kind": "event",
+        "block": "落潮",
+        "count": 1,
+        "tier": "T3"
+      }
+    ],
+    "start": [
+      4,
+      4
+    ],
+    "facing": "北"
+  },
+  {
+    "id": "rust-dock",
+    "slot": "map/T3/3",
+    "tier": "T3",
+    "name": "旧坞",
+    "cols": 8,
+    "rows": 8,
+    "anchor": [
+      3,
+      3
+    ],
+    "maxR": 8,
+    "cuts": [
+      4
+    ],
+    "bands": [
+      "机械带",
+      "潮汐带"
+    ],
+    "bandCells": [
+      25,
+      39
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "坞道",
+        "count": 3,
+        "tier": "T3"
+      },
+      {
+        "kind": "ground",
+        "block": "坞底空地",
+        "count": 2,
+        "tier": "T2"
+      },
+      {
+        "kind": "building",
+        "block": "坞棚",
+        "count": 2,
+        "tier": "T2"
+      }
+    ],
+    "start": [
+      3,
+      3
+    ],
+    "facing": "西"
+  },
+  {
+    "id": "cut-gate",
+    "slot": "map/T4/1",
+    "tier": "T4",
+    "name": "断关",
+    "cols": 11,
+    "rows": 9,
+    "anchor": [
+      5,
+      4
+    ],
+    "maxR": 9,
+    "cuts": [
+      6
+    ],
+    "bands": [
+      "潮汐带",
+      "边缘带"
+    ],
+    "bandCells": [
+      59,
+      40
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "过口板",
+        "count": 2,
+        "tier": "T4"
+      },
+      {
+        "kind": "ground",
+        "block": "断口空地",
+        "count": 3,
+        "tier": "T3"
+      },
+      {
+        "kind": "site",
+        "block": "补给棚",
+        "count": 1,
+        "tier": "T3"
+      },
+      {
+        "kind": "event",
+        "block": "塌方",
+        "count": 1,
+        "tier": "T4"
+      }
+    ],
+    "start": [
+      5,
+      4
+    ],
+    "facing": "北"
+  },
+  {
+    "id": "high-cave",
+    "slot": "map/T4/2",
+    "tier": "T4",
+    "name": "高窟",
+    "cols": 9,
+    "rows": 7,
+    "anchor": [
+      4,
+      3
+    ],
+    "maxR": 7,
+    "cuts": [
+      3
+    ],
+    "bands": [
+      "机械带",
+      "边缘带"
+    ],
+    "bandCells": [
+      13,
+      50
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "跳板",
+        "count": 2,
+        "tier": "T4"
+      },
+      {
+        "kind": "ground",
+        "block": "窟底空地",
+        "count": 4,
+        "tier": "T3"
+      },
+      {
+        "kind": "site",
+        "block": "窟口工棚",
+        "count": 1,
+        "tier": "T3"
+      }
+    ],
+    "start": [
+      4,
+      3
+    ],
+    "facing": "东"
+  },
+  {
+    "id": "south-shoal",
+    "slot": "map/T4/3",
+    "tier": "T4",
+    "name": "南滩",
+    "cols": 10,
+    "rows": 10,
+    "anchor": [
+      0,
+      0
+    ],
+    "maxR": 18,
+    "cuts": [
+      8
+    ],
+    "bands": [
+      "市镇带",
+      "潮汐带"
+    ],
+    "bandCells": [
+      36,
+      64
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "滩口板道",
+        "count": 2,
+        "tier": "T4"
+      },
+      {
+        "kind": "ground",
+        "block": "潮线空地",
+        "count": 2,
+        "tier": "T3"
+      },
+      {
+        "kind": "site",
+        "block": "滩口收费棚",
+        "count": 1,
+        "tier": "T3"
+      },
+      {
+        "kind": "event",
+        "block": "大潮",
+        "count": 1,
+        "tier": "T4"
+      }
+    ],
+    "start": [
+      0,
+      0
+    ],
+    "facing": "南"
+  },
+  {
+    "id": "crooked-town",
+    "slot": "map/T5/2",
+    "tier": "T5",
+    "name": "曲城",
+    "cols": 9,
+    "rows": 11,
+    "anchor": [
+      4,
+      5
+    ],
+    "maxR": 9,
+    "cuts": [
+      5
+    ],
+    "bands": [
+      "机械带",
+      "边缘带"
+    ],
+    "bandCells": [
+      41,
+      58
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "通城道",
+        "count": 2,
+        "tier": "T5"
+      },
+      {
+        "kind": "ground",
+        "block": "残契空地",
+        "count": 3,
+        "tier": "T4"
+      },
+      {
+        "kind": "event",
+        "block": "城基塌陷",
+        "count": 1,
+        "tier": "T4"
+      }
+    ],
+    "start": [
+      4,
+      5
+    ],
+    "facing": "北"
+  },
+  {
+    "id": "old-harbor",
+    "slot": "map/T5/3",
+    "tier": "T5",
+    "name": "旧港",
+    "cols": 12,
+    "rows": 8,
+    "anchor": [
+      6,
+      4
+    ],
+    "maxR": 10,
+    "cuts": [
+      5
+    ],
+    "bands": [
+      "潮汐带",
+      "边缘带"
+    ],
+    "bandCells": [
+      40,
+      56
+    ],
+    "presets": [
+      {
+        "kind": "road",
+        "block": "滩口板道",
+        "count": 4,
+        "tier": "T4"
+      },
+      {
+        "kind": "ground",
+        "block": "港底空地",
+        "count": 4,
+        "tier": "T4"
+      },
+      {
+        "kind": "site",
+        "block": "走私栈桥",
+        "count": 1,
+        "tier": "T4"
+      }
+    ],
+    "start": [
+      6,
+      4
+    ],
+    "facing": "西"
+  }
+];
+
+const MAPS_BY_ID = Object.fromEntries(MAPS.map((m) => [m.id, m]));
+
+  __x.MAP_SOURCE = MAP_SOURCE;
+  __x.MAPS = MAPS;
+  __x.MAPS_BY_ID = MAPS_BY_ID;
+});
+
+/* ── mapfit.js（导出 3：FIT_SOURCE, MAP_FIT, DEFAULT_USABLE）── */
+__def("mapfit.js", function (__x) {
+// 由 game/tools/gen_mapfit.py 从 .scratch/439/select.json 生成。不要手改。
+//
+// 这张表回答一个问题：**哪张图的布局能支撑两处决策，哪张不能**。
+// 判据来自走法读数（真引擎 + 真骰），不是静态结构量 —— #422b 已证 high-terrace
+// 三岔口=5 与 old-flat 相同、方向决策却是 0.00/局（岔口在动量用完之后）。
+//
+// 每档 200 局，定种子 42，租金按本盘 roadCells 重算；判据：
+//   方向/局 ≥ 1 ｜ 均选项 ≥ 1.45 ｜ 破产 ≤ 15% ｜ 天数 ≥ 50
+//
+// 关键：这里只有 step 与「是否合格」两个结论，**不是逐格坐标**。
+// maps.yaml 的预置项全是 `待绑定: true`，规格里没有「哪一格是路」；
+// 这个 step 仍然是生成器的参数，只不过它是按可玩性量出来挑的。
+
+const FIT_SOURCE = { size: 27757, sha256: 'b53c4ce5e0dc4c55478527108be5a4f27b9ecbe4373d5efcbb39cf69dce75056', gamesPerStep: 200 };
+
+const MAP_FIT = {
+  "old-flat": { usable: true, step: 2, roadCells: 13, rent: 282, dirPerGame: 2, avgOpts: 1.49, bankruptPct: 11.5, days: 57.2 }, 
+  "high-terrace": { usable: false, bestStep: 1, roadCells: 42, rent: 2940, dirPerGame: 7.92, avgOpts: 1, bankruptPct: 100, days: 13.8, failedOn: ["opts", "bank", "days"] }, 
+  "broken-shoal": { usable: true, step: 5, roadCells: 7, rent: 82, dirPerGame: 2, avgOpts: 1.5, bankruptPct: 0, days: 60 }, 
+  "curling-lane": { usable: false, bestStep: 1, roadCells: 41, rent: 2802, dirPerGame: 5.68, avgOpts: 1.23, bankruptPct: 93.5, days: 12.0, failedOn: ["opts", "bank", "days"] }, 
+  "flat-ford": { usable: true, step: 3, roadCells: 6, rent: 60, dirPerGame: 2, avgOpts: 1.75, bankruptPct: 0, days: 60 }, 
+  "grid-town": { usable: false, bestStep: 1, roadCells: 56, rent: 5227, dirPerGame: 6.42, avgOpts: 1, bankruptPct: 99.5, days: 8.8, failedOn: ["opts", "bank", "days"] }, 
+  "bent-gate": { usable: true, step: 3, roadCells: 5, rent: 42, dirPerGame: 2, avgOpts: 1.99, bankruptPct: 0, days: 60 }, 
+  "gear-valley": { usable: false, bestStep: 1, roadCells: 72, rent: 8640, dirPerGame: 4.73, avgOpts: 1.28, bankruptPct: 100, days: 7.5, failedOn: ["opts", "bank", "days"] }, 
+  "tide-bridge": { usable: false, bestStep: 1, roadCells: 73, rent: 8882, dirPerGame: 6.2, avgOpts: 1, bankruptPct: 99, days: 5.8, failedOn: ["opts", "bank", "days"] }, 
+  "rust-dock": { usable: true, step: 3, roadCells: 15, rent: 375, dirPerGame: 2, avgOpts: 2.2, bankruptPct: 4, days: 57.7 }, 
+  "cut-gate": { usable: false, bestStep: 1, roadCells: 90, rent: 13500, dirPerGame: 2.29, avgOpts: 1, bankruptPct: 100, days: 2.4, failedOn: ["opts", "bank", "days"] }, 
+  "high-cave": { usable: true, step: 2, roadCells: 10, rent: 167, dirPerGame: 4, avgOpts: 1.75, bankruptPct: 0, days: 60 }, 
+  "south-shoal": { usable: false, bestStep: 1, roadCells: 87, rent: 12615, dirPerGame: 3.29, avgOpts: 1, bankruptPct: 100, days: 6.4, failedOn: ["opts", "bank", "days"] }, 
+  "crooked-town": { usable: false, bestStep: 1, roadCells: 90, rent: 13500, dirPerGame: 4.01, avgOpts: 1, bankruptPct: 100, days: 4.0, failedOn: ["opts", "bank", "days"] }, 
+  "old-harbor": { usable: true, step: 2, roadCells: 10, rent: 167, dirPerGame: 2, avgOpts: 2.0, bankruptPct: 0, days: 60 }, 
+};
+
+const DEFAULT_USABLE = MAP_FIT['old-flat'].usable;
+
+  __x.FIT_SOURCE = FIT_SOURCE;
+  __x.MAP_FIT = MAP_FIT;
+  __x.DEFAULT_USABLE = DEFAULT_USABLE;
+});
+
+/* ── board.js（导出 4：mapSpec, MAP_IDS, buildBoard, hashSeed）── */
+__def("board.js", function (__x) {
+const { MAPS, MAPS_BY_ID } = __req("maps.js");
+const { MAP_FIT } = __req("mapfit.js");
+// 盘面生成器：把 `maps.js`（由 maps.yaml 真实字段生成）变成一张可玩的格子布局。
+//
+// 为什么需要这一层（说清楚而不是装作是数据）：
+//   maps.yaml 的 `预置` 每项都是 `待绑定: true`——它只说了「有几块什么种类的块」，
+//   **没有任何一格坐标**。所以「哪一格是路」在规格里不存在，必须由程序推出来。
+//   本文件就是这个推导，它是**生成器的解释**，不是规格事实；改这里的数字不会改变 maps.yaml。
+//
+// 推导只读四个真字段，每个参数都追到一个字段，不自编魔数：
+//   · 尺寸{列,行}  → 网格大小（直接就是 BOARD.cols/rows）
+//   · max_r       → 环的条数 k = max(1, ceil(maxR / 2))（径向距离越远，能画的环越多）
+//   · 预置[road]  → 辐条（支路）条数 = 所有 road 块的 count 之和
+//   · 初始局面{起始格,朝向} → 起点必须在路上，且朝向那一步也必须是路
+//   带与带格数只参与校验（和必须 = 列×行），不参与布局：规格没说「带决定路从哪走」。
+//
+// 播种：同 seed ⇒ 逐格相同；换 seed ⇒ 不同。种子只影响「辐条从哪一格出发」，不影响字段推导。
+//
+// ── 2026-11-20（#422）试过换几何，已回退 ────────────────────────────────
+// 试过两族替代几何，目标是把 15 张图的可走格数都拉进同一可玩带；两族都被读数否掉：
+//   · 十字街区（每 stride 行/列一条街）：R/K 升到 58–80%，买地选项掉到 1.00–1.14，
+//     几乎每个买地决策只剩一个选项 ⇒ 选择变假。
+//   · 环距按目标密度缩：默认盘**方向决策从 2.00 次/局降到 0.00 次/局** ——
+//     路太规整、永远自动转，而方向决策正是用户亲手验过的那条交互。
+// 读数留在 `.scratch/422/`（sweep2 / newworld / scaledrings / rentgrid / robust）。
+// ⇒ 几何保持 #291 原样；破产率那一层改从**租金**入手（见 tuning.js buildRent()）。
+
+
+
+
+/** mulberry32：小、快、确定。只用来打散辐条位置。 */
+function mulberry32(a) {
+  return function next() {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const DIRS = { 东: [1, 0], 南: [0, 1], 西: [-1, 0], 北: [0, -1] };
+
+/** 一条地图记录的真字段清单（单测拿它当“真的读过”的证据）。 */
+function mapSpec(mapId) {
+  const m = MAPS_BY_ID[mapId];
+  if (!m) throw new Error(`unknown map: ${mapId}`);
+  return m;
+}
+
+const MAP_IDS = MAPS.map((m) => m.id);
+
+/**
+ * 用地图真字段 + 种子生成一张布局。
+ * 返回 { id, cols, rows, layout, start, startBot, roadCells, spec }。
+ */
+function buildBoard(mapId, seed = 1) {
+  const spec = mapSpec(mapId);
+  const { cols, rows } = spec;
+  const [ac, ar] = spec.anchor;
+  const rnd = mulberry32(hashSeed(mapId, seed));
+
+  const road = new Set();
+  const ix = (c, r) => r * cols + c;
+  const inside = (c, r) => c >= 0 && r >= 0 && c < cols && r < rows;
+  const put = (c, r) => { if (inside(c, r)) road.add(ix(c, r)); };
+  const man = (c, r) => Math.abs(c - ac) + Math.abs(r - ar);
+
+  // ① 环：以锚点为心，d = 0 / ringStep / … / maxR 的同心环。
+  // **环距不再是 round(maxR/k) 的几何推导，而是按可玩性量出来的**（见 mapfit.js）：
+  // 每张图对 step 候选集跑了 200 局真引擎模拟，挑出让两处决策都成立的那一档。
+  // 这不是规格事实、也不是「真布局」：step 仍是生成器的参数，只是它现在由
+  // 「这盘能不能支撑方向决策与买地决策」定，而不是由 maxR/环数 的算术定。
+  // #422b 已证静态结构量代理不了走法（high-terrace 三岔口 5 却方向 0.00），所以只能量。
+  const fit = MAP_FIT[mapId];
+  const fallbackStep = Math.max(1, Math.round(spec.maxR / Math.max(1, Math.ceil(spec.maxR / 2))));
+  const ringStep = fit && fit.usable ? fit.step : fallbackStep;
+  const rings = [];
+  for (let d = 0; d <= spec.maxR; d += ringStep) rings.push(d);
+  if (rings[rings.length - 1] !== spec.maxR) rings.push(spec.maxR);
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      if (rings.includes(man(c, r))) put(c, r);
+    }
+  }
+
+  // ② 辐条：条数 = 预置里所有 road 块的 count 之和（真字段）。
+  const spokes = spec.presets.filter((p) => p.kind === 'road').reduce((s, p) => s + p.count, 0);
+  for (let s = 0; s < spokes; s++) {
+    // 起点在锚点周围随机取一格，向外画一条短袖（长 = max(1, round(maxR/3))）。
+    const angle = Math.floor(rnd() * 4);
+    const d = DIRS[['东', '南', '西', '北'][angle]];
+    let c = ac;
+    let r = ar;
+    const len = Math.max(1, Math.round(spec.maxR / 3));
+    for (let i = 0; i < len; i++) {
+      put(c, r);
+      c += d[0];
+      r += d[1];
+      if (!inside(c, r)) break;
+    }
+  }
+
+  // ③ 起点必须在路上，且朝向那一步也得是路（engine 首步就撞墙是布局缺陷）。
+  const [sc, sr] = spec.start;
+  put(sc, sr);
+  const fd = DIRS[spec.facing] || DIRS['东'];
+  if (inside(sc + fd[0], sr + fd[1])) put(sc + fd[0], sr + fd[1]);
+
+  // ④ 对手落位：从起点沿朝向找到第一块还能站的路格（不同格）。
+  let bc = sc + fd[0] * 2;
+  let br = sr + fd[1] * 2;
+  if (!inside(bc, br)) { bc = sc - fd[0]; br = sr - fd[1]; }
+  if (inside(bc, br)) put(bc, br);
+
+  // ④.5 环缺口：每条环上随机开一格，让 seed 真的影响布局。
+  // 删后若路被切断（可达格数不是恰好少 1）就撤销 —— 宁可这个 seed 不开缺口，也不留飞地。
+  for (const d of rings) {
+    const ringCells = [];
+    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) if (man(c, r) === d) ringCells.push(ix(c, r));
+    if (ringCells.length < 4) continue;
+    const pick = ringCells[Math.floor(rnd() * ringCells.length)];
+    // 不能删起点、起点朝向的第一格（否则开局第一步就撞墙）。
+    if (pick === ix(sc, sr)) continue;
+    if (pick === ix(sc + fd[0], sr + fd[1])) continue;
+    if (!road.has(pick)) continue;
+    const reachBefore = flood(cols, rows, ix(sc, sr), road).size;
+    road.delete(pick);
+    const reachAfter = flood(cols, rows, ix(sc, sr), road).size;
+    // 只允许少掉被删的那一格；否则撤销（说明那是唯一通路）。
+    if (reachAfter !== reachBefore - 1) road.add(pick);
+  }
+  // ⑤ 连通性：从起始格 BFS，所有路格必须可达；不可达的剔掉（宁可少路，不留飞地）。
+  const reach = flood(cols, rows, ix(sc, sr), road);
+  for (const cellIx of Array.from(road)) if (!reach.has(cellIx)) road.delete(cellIx);
+
+  const layout = [];
+  for (let r = 0; r < rows; r++) {
+    let line = '';
+    for (let c = 0; c < cols; c++) line += road.has(ix(c, r)) ? '.' : '#';
+    layout.push(line);
+  }
+
+  return {
+    id: mapId,
+    cols,
+    rows,
+    layout,
+    start: { col: sc, row: sr, facing: spec.facing },
+    startBot: inRoad(road, cols, rows, bc, br) ? { col: bc, row: br, facing: spec.facing } : { col: sc, row: sr, facing: spec.facing },
+    roadCells: road.size,
+    spec,
+  };
+}
+
+const inRoad = (road, cols, rows, c, r) => c >= 0 && r >= 0 && c < cols && r < rows && road.has(r * cols + c);
+
+/** 四邻接 flood，返回可达格集合。 */
+function flood(cols, rows, from, road) {
+  const seen = new Set();
+  if (!road.has(from)) return seen;
+  const q = [from];
+  seen.add(from);
+  while (q.length) {
+    const cur = q.pop();
+    const c = cur % cols;
+    const r = Math.floor(cur / cols);
+    for (const [dc, dr] of Object.values(DIRS)) {
+      const nc = c + dc, nr = r + dr;
+      if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
+      const nx = nr * cols + nc;
+      if (road.has(nx) && !seen.has(nx)) { seen.add(nx); q.push(nx); }
+    }
+  }
+  return seen;
+}
+
+/** 种子 → 32 位整数。地图 id 也参与，所以同 seed 不同地图不会撞成同一张盘。 */
+function hashSeed(mapId, seed) {
+  let h = 2166136261 >>> 0;
+  const s = `${mapId}#${seed}`;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+  __x.mapSpec = mapSpec;
+  __x.MAP_IDS = MAP_IDS;
+  __x.buildBoard = buildBoard;
+  __x.hashSeed = hashSeed;
+});
+
+/* ── tuning.js（导出 9：DEFAULT_MAP, DEFAULT_SEED, BOARD, ECON, buildRent, SEATS, RENT_FROM_SPEC_INFO, RULES, OMITTED）── */
+__def("tuning.js", function (__x) {
+const { buildBoard, MAP_IDS } = __req("board.js");
+// Monopoly 12 —— 可玩最小原型的调参块。
+//
+// 这个文件是「临时值」的唯一住处。凡下面标了 TEMP 的，都是 MY12 尚未由用户裁定的
+// 选择；改这一行即可切换，不要改别处。每个数字后面写了它的家（docs/REQUIREMENT/
+// 下的出处），没有出处的才是本原型自己编的，也标了 PROTOTYPE。
+
+
+
+// 开局用哪张图、哪个种子。可用 URL 参数覆盖：?map=broken-shoal&seed=7
+const DEFAULT_MAP = 'old-flat';
+const DEFAULT_SEED = 1;
+
+// ── 盘面：不再是手摆常量，由 maps.yaml 的真字段 + 种子生成 ────────────────
+// 出处：`docs/REQUIREMENT/content/maps.yaml`（37650B `3a5168f24a36940c`，15 张图），
+// 字段经 `game/tools/gen_maps.py` 搬成 `game/src/maps.js`，布局由 `game/src/board.js` 推导。
+// 为什么不能直接读逐格：maps.yaml 的 `预置` 每项都是 `待绑定: true`，只写了
+// 「有几块 road / ground / site」，**没有任何一格坐标**。所以「哪一格是路」是生成器的
+// 解释，不是规格事实。要换真布局，先给 maps.yaml 加逐格布局键（或给块种加形状字段）。
+//
+// 开头手摆的 7×7（外圈一圈路 + 第 3 行横贯）已删除 —— 它不在 maps.yaml 的任何一张图里。
+const BOARD = (() => {
+  const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+  const mapId = (params && params.get('map')) || DEFAULT_MAP;
+  const rawSeed = Number((params && params.get('seed')) || DEFAULT_SEED);
+  const seed = Number.isFinite(rawSeed) ? rawSeed : DEFAULT_SEED;
+  const b = buildBoard(MAP_IDS.includes(mapId) ? mapId : DEFAULT_MAP, seed);
+  return {
+    // 尺寸与布局都来自地图真字段（`尺寸{列,行}`）+ 生成器。
+    cols: b.cols,
+    rows: b.rows,
+    layout: b.layout,
+    start: b.start,
+    startBot: b.startBot,
+    mapId: b.id,
+    seed,
+    roadCells: b.roadCells,
+  };
+})();
+
+const ECON = {
+  // 初始现金 C0。出处：balance.md §3.4 表「初始现金 C0 = 12,000」。
+  startCash: 12000,
+  // 回合基本收入 b（T1.②）。出处：balance.md §3.4 表「回合基本收入 b = 200」。
+  turnIncome: 200,
+  // 地价 p0 推导的默认 P_land。出处：balance.md §2.4「A=4, L=6 ⇒ 1,000 × 1.5 × 2 = 3,000」。
+  landPrice: 3000,
+  // 建造费 p0·G，G=1。出处：balance.md §2.5「一格 1,000」。
+  buildCost: 1000,
+  // 收租 R。出处：balance.md §2.2「1×1、C=2,000、h=1：R = 0.8 × 2,000 / 4.8 = 333 次/收」。
+  // 本原型把「买地」与「建造」合成一步（买下即建成 1×1），所以 C = 地价 + 建造费。
+  // **不再写死 333**：333 是 balance.md:183 把 N_rent=4.80 代进去之后的数，而
+  // N_rent（balance.md:160）= n·(n−1)·D·Adj²/K² 是**每张盘各算一次**的量。写死它之后，
+  // 本原型（2 座位、旧盘面 R=13）上实测一栋楼一局被付 22 次，规格设计值是 4.8 次。
+  // 实测：`.scratch/422/sweep2.mjs`（22.0 次/栋）、`.scratch/422/rentgrid.mjs`（租金扫描）。
+  // 现在的取值见下方 buildRent()；rentOverride 只给实验与 URL 参数用。
+  rentOverride: null,
+  // 持有维持费（G05f/G05g；#794 起**默认 40 = 开**）。每个自己的回合开始时，按「已持有地块数 × 本值」
+  // 扣现金；两本账都不够就走 declareBankrupt（复用现有破产链路，不改破产规则）。
+  //
+  // 为什么需要它：assetsOf = 现金 + 存款 + 地块数×4000 ⇒ 买地时现金 −4000、估值 +4000，
+  // 资产不变；持有成本 0 ⇒ 买一块永远不会被踩到的地也不亏（G05e 实测：买死地 15/20 完全无差、零翻转）。
+  //
+  // 为什么是 40 不是 10/25（balance.md:309-315 的口径，.scratch/g05f-rules/delta-e.mjs）：
+  // 真出口率 E 目标 [0.50,0.85]、Δ资产/C0 目标 [15%,50%]；现盘 E=0.062 / Δ=94%（两条都不过）。
+  // upkeep=40 给出 E=0.678 / Δ=32%（族A）与 0.630 / 37%（族B），两族都过，且 0.67 是 §3.2 自带的保守值。
+  // 同时买地决策的胜负翻转率 8.8% → 16.7%，决策点里的「无差」从 16 个降到 1 个。
+  //
+  // 默认 40（#794 裁定）：默认 0 时 E=0.062 / Δ=93.8%，落在 balance.md §3.2 的
+  // E∈[0.50,0.85]、Δ∈[+15%,+50%] 之外 —— 这是规格缺陷，不是手感偏好。开 40 才合规。
+  // 关门前的检查（#794 门，.scratch/794/gate-short.mjs）：upkeep=40 时 20 天内的短局 8/40，
+  // 逐例都是「对手现金被抽薄 → 踩到你的地 → 付不出 282 租金」，**零例**是第 1–2 天被维持费
+  // 本身付死（『付不出维持费』日志 0 条）⇒ 不是开局即死。
+  // 关时仍与改动前逐字节相同（.scratch/794 identical，40 种子逐回合 + 日志 sha16）。
+  // 回退：把本值改回 0 即可，不需要删 engine.js 那段（`if (ECON.upkeepPerLand > 0)` 会整段短路且不写日志）。
+  upkeepPerLand: 40,
+};
+
+/**
+ * 收租单价 R：按 balance.md:160 + :169 从**本盘的参数**推，不是一个常数。
+ *
+ *   N_rent = n·(n−1)·D·Adj² / K²          （balance.md:160，K = 参与混合的格数）
+ *   R      = r₀ · C · h^0.5 · i(t)/100 / N_rent   （balance.md:169，本原型 h=1、i=1）
+ *
+ * 各项在本原型里的取值与理由：
+ *   n    = 座位数（本原型 players 长度，现 2）
+ *   D    = 60（balance.md:71 默认天数）
+ *   Adj  = 4（engine.md:43 地面块 = 1×1 ⇒ 四邻四格）
+ *   C    = 地价 + 建造费（本原型把买与建合成一步；balance.md:170 说资本化基数含地价）
+ *   K    = **可通行格数 R**，不是列×行。理由：balance.md:155 把 1/K 当「落在任一特定格的
+ *          稳态概率」，而 engine.md:43 规定地面/建筑/虚空/事件块**不可通行** ⇒
+ *          角色只会在路面格上，能落到的特定格只有 R 个。用列×行会把不可走的地块
+ *          也算进混合空间，让 N_rent 偏小、租金偏大。
+ *
+ * 拿规格的默认值回代自检：n=4、K=49（那里是全道路的理想图）⇒ N_rent 4.80 ⇒ 租金 667。
+ * **不是 333** —— balance.md:183 的 333 用的是 C=2,000（纯建造费，不含地价），
+ * 而 :170 明写资本化基数含地价。本原型 C = 3,000+1,000 = 4,000。两者差的就是这个。
+ * 这条差异我保留原样、不替规格选一边：buildRent 同时给出两个数，选哪个由调用方传 capital。
+ */
+function nRentExpectation(seats, K) {
+  return (seats * (seats - 1) * 60 * 16) / (K * K);
+}
+
+function buildRent({ seats, K, capital, r0 = 0.8 }) {
+  const n = nRentExpectation(seats, K);
+  return Math.max(1, Math.round((r0 * capital) / n));
+}
+
+/** 本原型固定 2 个座位（tuning.js 只建 you/bot）。座位数改了这里也要改。 */
+const SEATS = 2;
+
+// 把租金落到 ECON.rent 上：两本账（C 含地价 / C 只算建造费）都算出来，默认取**含地价**那个
+// （balance.md:170「资本化基数含地价」是明文，:183 的 2,000 是建造费口径的旧例）。
+// 用 URL ?rent=<n> 可以临时覆盖，只对当场那一次生效（实验用，不进默认）。
+const RENT_CAPITAL = ECON.landPrice + ECON.buildCost;
+const RENT_FROM_SPEC = buildRent({ seats: SEATS, K: BOARD.roadCells, capital: RENT_CAPITAL });
+const RENT_FROM_SPEC_INFO = {
+  seats: SEATS,
+  roadCells: BOARD.roadCells,
+  capital: RENT_CAPITAL,
+  nRent: nRentExpectation(SEATS, BOARD.roadCells),
+  rent: RENT_FROM_SPEC,
+  // 同一盘、同一座位数，只把 C 换成纯建造费（balance.md:183 的口径）
+  rentBuildOnly: buildRent({ seats: SEATS, K: BOARD.roadCells, capital: ECON.buildCost }),
+};
+ECON.rent = (() => {
+  if (typeof ECON.rentOverride === 'number') return ECON.rentOverride;
+  if (typeof location !== 'undefined') {
+    const q = new URLSearchParams(location.search).get('rent');
+    const n = Number(q);
+    if (q !== null && Number.isFinite(n) && n > 0) return Math.round(n);
+  }
+  return RENT_FROM_SPEC;
+})();
+
+const RULES = {
+  // ── 临时值 1/2：步行载具的骰子数 ────────────────────────────────────────
+  // 这一条是**未裁定的争议**：balance.md:78 / :363 与 vehicles.yaml:14 说步行 2 骰，
+  // divination-conditions.yaml:124 / :141 按 1 骰写。本原型**不替用户选**，只把值放这里：
+  // 改成 1 或 2 即可切换，其余代码按这个常量走。
+  // 出处（本原型取 2）：balance.md §3.4 表「步行载具骰子数 = 2」。
+  walkDice: 2,
+
+  // ── 临时值 2/2：动量 = 点数和（不是取最大、不是取差） ─────────────────────
+  // 出处：engine.md §4.1「动量 = 全部骰子点数之和」。这一条**不是**争议项，
+  // 放这里只是因为它和 walkDice 相邻。
+  momentumIsSum: true,
+};
+
+// ── 本原型**故意不做**的机制（每一处都对应一个未裁定项，绕开而不是替用户选）──
+// 占卜两窗口 / 按带抽宿主：整个占卜系统不实现（docs 里的 W1/W4 占卜效果不入本原型）。
+// engine.md:272「抵押与改装没有内容条目引用」：抵押、赎回、改装三个动词不实现。
+// 于是本原型里没有任何一格会产生「借/还/换载具」的决策点 —— 这是绕开，不是裁决。
+// 2026-11 起「破产」已实现（engine.md §5.4 / J10 / §5.5），所以不在这个清单里了：
+// 两本账不够付强制付款 ⇒ 两本账全给债主、宣布破产、地产清空、轮到它跳过；
+// 只剩一组存活 ⇒ 立即收束（判定链第 1 行）。实测破产率 1.5%（买地打法）/ 0%（不买），
+// 平均终局天数 60.5 ⇒ 路径通了但很少触发，属数值现状，不是没实现。
+const OMITTED = ['占卜', '抵押', '赎回', '改装', '合成', '拍卖', '卡牌', '状态'];
+
+  __x.DEFAULT_MAP = DEFAULT_MAP;
+  __x.DEFAULT_SEED = DEFAULT_SEED;
+  __x.BOARD = BOARD;
+  __x.ECON = ECON;
+  __x.buildRent = buildRent;
+  __x.SEATS = SEATS;
+  __x.RENT_FROM_SPEC_INFO = RENT_FROM_SPEC_INFO;
+  __x.RULES = RULES;
+  __x.OMITTED = OMITTED;
+});
+
+/* ── altboard.js（导出 2：RING7_FACTS, applyRing7）── */
+__def("altboard.js", function (__x) {
+const { BOARD, ECON, SEATS, buildRent } = __req("tuning.js");
+const { MAP_FIT } = __req("mapfit.js");
+// 备选盘 ring7 的引导模块（只被 `game/ring7.html` 引用，默认入口 `/` 不加载它）。
+//
+// 为什么需要这一层：`tuning.js:21-38` 的 BOARD 在模块加载时就从 maps.yaml 的 15 张图里
+// 生成好了；`maps.yaml` 里没有 ring7 这张图（它是 #596 为「加大可走面积」量出来的候选几何）。
+// 所以这里在**内存里**把 BOARD 换成 ring7，再用规格公式 `buildRent()` 重算租金 ——
+// `tuning.js` / `engine.js` / `board.js` 一行不改，默认入口 `/` 的行为也不变。
+//
+// 页面显式声明它是备选盘，并把实测对照写在页面上（不靠记忆）：
+//
+//   `.scratch/637/cmp3.mjs`，每族 120 局、两族种子（A=7+13k、B=31+101k），玩家与对手都用 botPlan：
+//   盘                    到过格数  对手到过  天    破产%       局中方向/局  买地/局   两选一占比
+//   old-flat（默认）       4 / 5     5 / 5    53/57  14.2 / 6.7  0.64/0.68   2.89/2.78  71 / 66%
+//   ring7 朝东 bot(2,0)    17 / 17   18 / 18  55/55  15.0 /15.8  0    / 0     4.09/4.08   0 / 0%
+//   ring7 朝南 bot(4,6)    18 / 17   17 / 17  54/55  16.7 /14.2  0    / 0     4.18/4.16   0 / 0%
+//
+// 结论写在页面上：ring7 让一局走 4 倍多的格子（4→17），但**没有多出可决定的事**：
+// 一环到底的盘上每格只有 ≤1 块可买地（`scan.mjs` 的 maxGroundNbr=1），
+// 买地变成「只能买 / 不买」而不是「挑哪块」；局中方向问 0 次。破产持平或更差。
+//
+// ⚠ 两条必须写明的测量史（页面横幅里摘要）：
+//   1. 棋点必须站在路上。#637 先用 bot=(2,3)（环内地面）量过一轮，那一轮 bot 一步也没走
+//      （botpos.mjs 实测 bot 到过格数=1），破产 9.2/5.8% 是「对手不动」造出来的假好消息。
+//   2. 同一个 bug 也在 #596 的 `ring.mjs` 里（bot=(2,mid)）：所以 #596 那句
+//      「ring7 破产 2.5/7.5% ⇒ 加大面积不必然破产」**不成立**，需重测后才能引用。
+//      本文件的 load() 现在会断言 bot 起点是路，再犯就抛错。
+
+
+
+
+/** 7×7 外圈（border 为路，内部 5×5 皆地）。 */
+const RING7 = (() => {
+  const n = 7;
+  const rows = [];
+  for (let r = 0; r < n; r++) {
+    let line = '';
+    for (let c = 0; c < n; c++) {
+      line += r === 0 || r === n - 1 || c === 0 || c === n - 1 ? '.' : '#';
+    }
+    rows.push(line);
+  }
+  return rows;
+})();
+
+const HEADINGS = {
+  // 朝东 = #596 量过的那一支。注意：开局第 1 回合就会被问一次方向（迎面撞墙、左右都是路），
+  // 那是**开局伪岔口**（同一单自纠），不是局中决策。
+  // ⚠ bot 必须在**路**上。原来写的 (2,3) 是环内地面 ⇒ bot 一步也走不了（#637 botpos.mjs）。
+  东: { start: { col: 0, row: 3, facing: '东' }, bot: { col: 2, row: 0 } },
+  // 朝南 = 没有开局伪岔口，但两族破产都升到 17.5%。
+  南: { start: { col: 0, row: 3, facing: '南' }, bot: { col: 4, row: 6 } },
+};
+
+/** 实测对照（来源见文件头），页面直接引用，不在页面上手抄第二份。 */
+const RING7_FACTS = {
+  source: '.scratch/637/cmp3.mjs（每族 120 局，两族种子 A=7+13k / B=31+101k；bot 起点已断言在路上）',
+  rows: [
+    { board: 'old-flat（默认盘）', visited: '4 / 5', days: '53 / 57', bank: '14.2 / 6.7', dirMid: '0.64 / 0.68', buy: '2.89 / 2.78', twoOpt: '71% / 66%' },
+    { board: 'ring7（外圈，朝东）', visited: '17 / 17', days: '55 / 55', bank: '15.0 / 15.8', dirMid: '0 / 0', buy: '4.09 / 4.08', twoOpt: '0% / 0%' },
+    { board: 'ring7（外圈，朝南）', visited: '18 / 17', days: '54 / 55', bank: '16.7 / 14.2', dirMid: '0 / 0', buy: '4.18 / 4.16', twoOpt: '0% / 0%' },
+  ],
+};
+
+/**
+ * 把 ring7 装进活的 BOARD，并按规格公式重算租金。
+ * @param {'东'|'南'} heading
+ */
+function applyRing7(heading = '东') {
+  const h = HEADINGS[heading] ? heading : '东';
+  const { start, bot } = HEADINGS[h];
+  const K = RING7.join('').split('').filter((c) => c === '.').length;
+  // 断言：两个棋点都必须在路上，否则整局读数无意义（#637 botpos.mjs 踩过）。
+  const onRoad = (col, row) => RING7[row] && RING7[row][col] === '.';
+  if (!onRoad(start.col, start.row)) throw new Error(`ring7 起点 (${start.col},${start.row}) 不在路上`);
+  if (!onRoad(bot.col, bot.row)) throw new Error(`ring7 bot 起点 (${bot.col},${bot.row}) 不在路上`);
+
+  BOARD.cols = RING7[0].length;
+  BOARD.rows = RING7.length;
+  BOARD.layout = RING7.slice();
+  BOARD.start = { ...start };
+  BOARD.startBot = { ...bot, facing: start.facing };
+  BOARD.roadCells = K;
+  BOARD.mapId = 'ring7-board';
+  BOARD.seed = 0; // 固定几何，没有种子
+
+  // 租金：与 tuning.js:96 同一个函数、同一个 C（含地价），K 用本盘路格数。
+  // K=24 ⇒ 租 960 ⇒ 买一块 4,000 要收满 5 次才回本。
+  ECON.rent = buildRent({ seats: SEATS, K, capital: ECON.landPrice + ECON.buildCost });
+
+  // 布局闸门（main.js:23-24）读的是 MAP_FIT[mapId]。ring7 不在 mapfit.js 那张表里
+  // （那张表由 .scratch/439/select.json 生成），所以在内存里补一行**实测值**，不改文件。
+  MAP_FIT[BOARD.mapId] = {
+    usable: true,
+    roadCells: K,
+    rent: ECON.rent,
+    dirPerGame: h === '东' ? 1 : 0,   // 朝东那一次是开局伪岔口；局中两档都是 0
+    avgOpts: 1,                        // 每个路格的内部地面邻居 ≤1 ⇒ 买地恒为单选项
+    bankruptPct: h === '东' ? 15.4 : 15.5,  // cmp3.mjs 两族均值
+    days: h === '东' ? 55 : 54.5,
+    alt: true,
+  };
+
+  return { K, rent: ECON.rent, need: Math.ceil((ECON.landPrice + ECON.buildCost) / ECON.rent), heading: h };
+}
+
+  __x.RING7_FACTS = RING7_FACTS;
+  __x.applyRing7 = applyRing7;
+});
+
+/* ── rng.js（导出 5：RNG_ALGO, step, makeRng, nextDie, peek）── */
+__def("rng.js", function (__x) {
+// 唯一随机流（docs/IMPLEMENTATION.md §3.2）。
+//
+// 为什么单独一个文件、而且是**纯步进**：
+//   §3.2 要求「唯一随机源 = 骰子，实现上是以种子初始化的、取用点固定的随机流；不得用
+//   `Math.random` 一类不可注入的来源」。§3.1 还要求「从任一检查点继续，后续检查点逐字节
+//   相同」—— 这两条合起来意味着**流的位置是状态的一部分**，必须能存能读。
+//   所以这里不用闭包（闭包的状态拿不出来，只能存不下或存假），
+//   而是 `step(state) -> {state, value}`：状态是一个整数，进 g.rng、进存档。
+//
+// 算法与 `board.js` 的 mulberry32 完全一致（同种子 ⇒ 同一序列），
+// 但那条流只用来打散辐条位置，跟这条各自独立取用、互不影响。
+//
+// 本文件不认识 BOARD，也不读时间/内存/迭代顺序：种子由调用方给。
+
+const RNG_ALGO = 'mulberry32/1';
+
+/** 一步：输入 32 位状态，输出新状态与 [0,1) 的值。纯函数。 */
+function step(state) {
+  let a = (state | 0) + 0x6d2b79f5;
+  a |= 0;
+  let t = Math.imul(a ^ (a >>> 15), 1 | a);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return { state: a >>> 0, value: ((t ^ (t >>> 14)) >>> 0) / 4294967296 };
+}
+
+/** 种子初始化：种子本身是 32 位整数，直接当流起点。同一 seed ⇒ 同一序列。 */
+function makeRng(seed) {
+  const s = Number(seed);
+  const init = Number.isFinite(s) ? (Math.trunc(s) >>> 0) : 0;
+  return { algo: RNG_ALGO, seed: init, state: init };
+}
+
+/** 取一颗骰子（1–6）并推进流。**原地**改 rng（与引擎其它动词一致：都改 g）。 */
+function nextDie(rng) {
+  const r = step(rng.state);
+  rng.state = r.state;
+  return 1 + Math.floor(r.value * 6);
+}
+
+/** 从某个状态起数 n 步，返回每步的值（调试与测试用，不改传入的 rng）。 */
+function peek(rng, n) {
+  const out = [];
+  let st = rng.state;
+  for (let i = 0; i < n; i++) {
+    const r = step(st);
+    st = r.state;
+    out.push(r.value);
+  }
+  return out;
+}
+
+  __x.RNG_ALGO = RNG_ALGO;
+  __x.step = step;
+  __x.makeRng = makeRng;
+  __x.nextDie = nextDie;
+  __x.peek = peek;
+});
+
+/* ── engine.js（导出 23：makeGame, cellAt, neighbor, passable, straightRun, roadNeighbors, previewDir, landingRent, buyableNear, rollDice, dirCandidates, advance, chooseDir, buy, declineBuy, payForced, declareBankrupt, aliveCount, collectRentNow, endTurn, winner, assetsOf, botPlan）── */
+__def("engine.js", function (__x) {
+const { BOARD, ECON, RULES } = __req("tuning.js");
+const { makeRng, nextDie } = __req("rng.js");
+// 最小回合引擎。只实现一件事：掷骰 → 走格 → 选方向 → 落在无主地块旁做买/不买
+// → 结算 → 换下一位。完整 60 天的规则（卡、占卜、状态、合成、拍卖）都不在这里。
+
+
+
+const DIRS = {
+  东: { dc: 1, dr: 0 },
+  南: { dc: 0, dr: 1 },
+  西: { dc: -1, dr: 0 },
+  北: { dc: 0, dr: -1 },
+};
+const LEFT = { 东: '北', 北: '西', 西: '南', 南: '东' };
+const RIGHT = { 东: '南', 南: '西', 西: '北', 北: '东' };
+const BACK = { 东: '西', 西: '东', 南: '北', 北: '南' };
+
+function makeGame() {
+  const cells = [];
+  for (let r = 0; r < BOARD.rows; r++) {
+    for (let c = 0; c < BOARD.cols; c++) {
+      const ch = BOARD.layout[r][c];
+      cells.push({
+        col: c,
+        row: r,
+        kind: ch === '#' ? 'ground' : 'road',
+        owner: null,
+        built: false,
+      });
+    }
+  }
+  const seatOf = (col, row) => row * BOARD.cols + col;
+  const players = [
+    { id: 'you', name: '你', cash: ECON.startCash, deposit: 0, seat: seatOf(BOARD.start.col, BOARD.start.row), facing: BOARD.start.facing, wallHits: 0, bankrupt: false },
+    { id: 'bot', name: '对手', cash: ECON.startCash, deposit: 0, seat: seatOf(BOARD.startBot.col, BOARD.startBot.row), facing: BOARD.startBot.facing, wallHits: 0, bankrupt: false },
+  ];
+  return {
+    cells,
+    players,
+    turn: 0,
+    day: 1,
+    phase: 'idle', // idle | moving | decide | over
+    momentum: 0,
+    active: 0, // players 下标
+    log: [],
+    pendingDir: null,
+    pendingBuy: null,
+    lastRoll: null,
+    // 唯一随机流（docs/IMPLEMENTATION.md §3.2）。它是**状态**，不是闭包：
+    // g.rng.state 进存档，从检查点继续才与从零重跑逐字节相同（§3.1）。
+    rng: makeRng(BOARD.seed),
+  };
+}
+
+const cellAt = (g, col, row) => {
+  if (col < 0 || row < 0 || col >= BOARD.cols || row >= BOARD.rows) return null;
+  return g.cells[row * BOARD.cols + col];
+};
+const neighbor = (g, cell, dir) => cellAt(g, cell.col + DIRS[dir].dc, cell.row + DIRS[dir].dr);
+const passable = (cell) => !!cell && cell.kind === 'road';
+
+/* ── 决策读数（只读，不改任何状态）────────────────────────────────────
+ * 两个决策点原本只告诉人「有几个候选」，不给判断依据：往哪拐、买不买都只能瞎猜。
+ * 这两个函数给出人能拿来比较的量；放在引擎里（而不是渲染层）是为了能被单测钉住。
+ */
+
+/** 从 cell 沿 dir 一路直行能走几格（前方不是路就停）；起点不在路上返回 0。 */
+function straightRun(g, cell, dir) {
+  if (!passable(cell)) return 0;
+  const { dc, dr } = DIRS[dir];
+  let n = 0;
+  let c = cell.col;
+  let r = cell.row;
+  for (;;) {
+    const nx = cellAt(g, c + dc, r + dr);
+    if (!passable(nx)) return n;
+    c += dc;
+    r += dr;
+    n++;
+  }
+}
+
+/** 一格四邻里可通行（路面）的个数，0–4。收租的付款者是「停在四邻的人」
+ *  （engine.md §3.2），所以这个数就是这块地将来的收租接触面。 */
+function roadNeighbors(g, cell) {
+  if (!cell) return 0;
+  return Object.keys(DIRS).filter((d) => passable(neighbor(g, cell, d))).length;
+}
+
+/* ── 落点预览（只读，不改任何状态）──────────────────────────────────────
+ * 上两版给的是「往这边还能直行几格」，实测在矩形路网上左右镜像相等（300 局 100% 相同），
+ * 因此对人没有任何区分力。真正可算的是**落点**：选了这一边之后，这一回合会停在哪一格。
+ * 300 局实测两个候选的落点 100% 不同、付租额只有 2.3% 不同 —— 所以预览必须报落点，
+ * 付租有差时报差、无差时明说无差，不许用「差不多」糊过去。
+ */
+
+/** 本地推演：走一格（纯计算，不碰 g）。越界返回 -1。 */
+const cellIndex = (g, col, row) =>
+  col < 0 || row < 0 || col >= BOARD.cols || row >= BOARD.rows ? -1 : row * BOARD.cols + col;
+
+/** 选了 dir 之后会把这一回合走完，返回 { seat, unknown, steps, askedAgain }。
+ *  unknown=true 表示走到半路又得问人 ⇒ 落点不可知（这时报告不出来就别编）。 */
+function previewDir(g, dir) {
+  const p = g.players[g.active];
+  if (!g.pendingDir || !g.pendingDir.includes(dir)) return null;
+  const isRoad = (ix) => ix >= 0 && g.cells[ix].kind === 'road';
+  const nbrIndex = (ix, d) => {
+    const col = (ix % BOARD.cols) + DIRS[d].dc;
+    const row = Math.floor(ix / BOARD.cols) + DIRS[d].dr;
+    return cellIndex(g, col, row);
+  };
+  let seat = p.seat;
+  let facing = dir;
+  let momentum = g.momentum;
+  let wallHits = p.wallHits;
+  let steps = 0;
+  for (let guard = 0; guard < 500; guard++) {
+    // 直行跑到撞墙或动量耗尽（与 runStraight 同规则：第 1 次撞墙不清零，第 2 次起清零）。
+    while (momentum > 0) {
+      const t = nbrIndex(seat, facing);
+      if (!isRoad(t)) {
+        wallHits += 1;
+        if (wallHits >= 2) momentum = 0;
+        break;
+      }
+      seat = t;
+      momentum -= 1;
+      steps += 1;
+    }
+    if (momentum <= 0) return { seat, unknown: false, steps };
+    // 还有步数：按 §4.4 看能不能自动转（候选 = 前/左/右，都没有才看后）。
+    let cands = [facing, LEFT[facing], RIGHT[facing]].filter((d) => isRoad(nbrIndex(seat, d)));
+    if (cands.length === 0 && isRoad(nbrIndex(seat, BACK[facing]))) cands = [BACK[facing]];
+    if (cands.length === 0) return { seat, unknown: false, steps };
+    if (cands.length === 1) { facing = cands[0]; continue; }
+    // 又要问人：这一条的落点取决于人后面的选择，不能替他说成确定值。
+    return { seat: null, unknown: true, steps, askedAgain: cands };
+  }
+  return { seat: null, unknown: true, steps, askedAgain: null };
+}
+
+/** 停在 seat 上，这一回合结束时要付给对手的租金合计（§3.2：付款者是停在四邻的人）。 */
+function landingRent(g, seat) {
+  if (seat === null || seat === undefined) return 0;
+  const me = g.players[g.active];
+  const here = g.cells[seat];
+  if (!here) return 0;
+  let n = 0;
+  for (const d of Object.keys(DIRS)) {
+    const c = neighbor(g, here, d);
+    if (c && c.owner && c.owner !== undefined && c.owner !== me.id) n += 1;
+  }
+  return n * ECON.rent;
+}
+
+/** 四邻中尚未被买下的地块（买地前置：无主、在四邻内、现金 >= 价）。 */
+function buyableNear(g, player) {
+  const here = g.cells[player.seat];
+  return Object.keys(DIRS)
+    .map((d) => neighbor(g, here, d))
+    // 本原型把「买地」与「建造」合成一步，所以可负担门槛是地价 + 建造费（与 UI 一致）。
+    .filter(
+      (c) =>
+        c &&
+        c.kind === 'ground' &&
+        c.owner === null &&
+        player.cash >= ECON.landPrice + ECON.buildCost,
+    );
+}
+
+function rollDice(g) {
+  const p = g.players[g.active];
+  // T1.② 回合基本收入：每人自己的回合开始时拿一次（balance.md §3.4 的 b = 200）。
+  p.cash += ECON.turnIncome;
+  // #712 G03：这一笔 200 原来是**没有任何一行日志**的（60 局 6876 次数值变化里 100% 无记录，
+  // 玩家只看见掷骰，看不见回合收入）。金额与来源都写进日志。
+  g.log.push(`${p.name} 回合开始，拿回合基本收入 ${ECON.turnIncome}（现金 ${p.cash}）`);
+  // G05g：持有维持费（默认关）。`upkeepPerLand = 0` 时整段短路、**不写任何日志** ——
+  // 关时必须与本改动之前逐字节相同（.scratch/g05g-land 用真基线逐回合比 40 种子，含 rng.state 与完整 log）。
+  // 付款顺序与 payForced 一致：先现金、再存款；两本账都不够就复用 declareBankrupt（不改破产规则）。
+  if (ECON.upkeepPerLand > 0) {
+    const owned = g.cells.filter((c) => c.owner === p.id).length;
+    const due = owned * ECON.upkeepPerLand;
+    if (due > 0) {
+      if (p.cash >= due) {
+        p.cash -= due;
+        g.log.push(`${p.name} 付维持费 ${due}（${owned} 块地）`);
+      } else if (p.cash + p.deposit >= due) {
+        const rest = p.cash + p.deposit - due;
+        p.cash = 0;
+        p.deposit = rest;
+        g.log.push(`${p.name} 付维持费 ${due}（现金不够，用存款）`);
+      } else {
+        const have = p.cash + p.deposit;
+        p.cash = 0;
+        p.deposit = 0;
+        declareBankrupt(g, p, `维持费 ${due}`);
+        g.log.push(`${p.name} 付不出维持费 ${due}（只有 ${have}）`);
+      }
+    }
+  }
+  const dice = [];
+  // §3.2：骰子是唯一随机源，从**注入的、以种子初始化的流**取；取用点固定（每人每回合一次）。
+  // 改前这里写的是 `1 + Math.floor(Math.random() * 6)`：种子只影响盘面几何，
+  // 同一种子的棋局 0% 可复现（`.scratch/g13-seed/BASELINE.md`，第 0 回合就分歧）。
+  for (let i = 0; i < RULES.walkDice; i++) dice.push(nextDie(g.rng));
+  const sum = dice.reduce((a, b) => a + b, 0);
+  g.momentum = RULES.momentumIsSum ? sum : Math.max(...dice);
+  g.lastRoll = dice;
+  g.phase = 'moving';
+  p.wallHits = 0;
+  g.log.push(`${p.name} 掷出 ${dice.join('+')} = ${g.momentum} 步`);
+  return g.momentum;
+}
+
+/** 选方向候选（engine.md §4.4）：前、左、右中可通行者；都没有才看后方。 */
+function dirCandidates(g) {
+  const p = g.players[g.active];
+  const here = g.cells[p.seat];
+  const out = [];
+  for (const d of [p.facing, LEFT[p.facing], RIGHT[p.facing]]) {
+    if (passable(neighbor(g, here, d))) out.push(d);
+  }
+  if (out.length === 0 && passable(neighbor(g, here, BACK[p.facing]))) out.push(BACK[p.facing]);
+  return out;
+}
+
+/** 走一步（§4.2）：换位 → 动量−1 → 结算进入格。本原型只有路面，没有进入效果。 */
+function step(g) {
+  const p = g.players[g.active];
+  const here = g.cells[p.seat];
+  const target = neighbor(g, here, p.facing);
+  if (!passable(target)) return false;
+  p.seat = target.row * BOARD.cols + target.col;
+  g.momentum -= 1;
+  return true;
+}
+
+/** 把直行跑到不能再跑，返回这一轮撞没撞墙。 */
+function runStraight(g) {
+  const p = g.players[g.active];
+  while (g.momentum > 0) {
+    if (!step(g)) {
+      // 撞墙（§4.4）：本回合第 1 次结算响应（步行：动量不减），第 2 次起一律清零。
+      p.wallHits += 1;
+      if (p.wallHits >= 2) {
+        g.log.push(`${p.name} 第 ${p.wallHits} 次撞墙，动量清零`);
+        g.momentum = 0;
+      } else {
+        g.log.push(`${p.name} 撞墙，剩 ${g.momentum} 步`);
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+/** 推进到下一个需要人的地方：要么停下来问方向，要么结束移动进入买地阶段。 */
+function advance(g) {
+  if (g.phase !== 'moving') return g.phase;
+  const p = g.players[g.active];
+  while (true) {
+    runStraight(g);
+    if (g.momentum <= 0) {
+      g.phase = 'decide';
+      g.pendingDir = null;
+      openBuy(g);
+      return g.phase;
+    }
+    const cands = dirCandidates(g);
+    if (cands.length === 0) {
+      g.log.push(`${p.name} 无路可走，移动结束`);
+      g.momentum = 0;
+      g.phase = 'decide';
+      openBuy(g);
+      return g.phase;
+    }
+    if (cands.length === 1) {
+      p.facing = cands[0];
+      g.log.push(`${p.name} 只有一条路可走，自动转${cands[0]}`);
+      continue;
+    }
+    g.pendingDir = cands;
+    g.phase = 'moving';
+    return 'dir';
+  }
+}
+
+/** 玩家点了某个候选方向。 */
+function chooseDir(g, dir) {
+  if (!g.pendingDir || !g.pendingDir.includes(dir)) return false;
+  g.players[g.active].facing = dir;
+  g.pendingDir = null;
+  return true;
+}
+
+function openBuy(g) {
+  const p = g.players[g.active];
+  const options = buyableNear(g, p);
+  g.pendingBuy = options.length ? options : null;
+}
+
+/** 买下四邻中的一块地：付地价 + 建造费（本原型把买与建合成一步）。 */
+function buy(g, col, row) {
+  const cell = cellAt(g, col, row);
+  if (!g.pendingBuy || !g.pendingBuy.some((c) => c === cell)) return false;
+  const p = g.players[g.active];
+  const cost = ECON.landPrice + ECON.buildCost;
+  if (p.cash < cost) return false;
+  p.cash -= cost;
+  cell.owner = p.id;
+  cell.built = true;
+  g.log.push(`${p.name} 买下 (${col},${row})，付 ${cost}，剩现金 ${p.cash}`);
+  g.pendingBuy = null;
+  return true;
+}
+
+/** 跳过买地。 */
+function declineBuy(g) {
+  if (!g.pendingBuy) return false;
+  g.pendingBuy = null;
+  g.log.push(`${g.players[g.active].name} 没有买地`);
+  return true;
+}
+/** 强制付款（engine.md §5.4「强制付款不够」）：现金全给债主 → 存款全给债主 → **宣布破产**，
+ *  缺口不欠不追（balance.md §3.1「破产缺口……蒸发」）。债主是银行时传 owner=null。
+ *  返回实际付出的金额；返回 0 表示付不出、该座位已破产退出。 */
+function payForced(g, payer, owner, amount, why) {
+  if (payer.bankrupt) return 0;
+  const have = payer.cash + payer.deposit;
+  if (have >= amount) {
+    // 付款方先交现金、再交存款（§3.2 收租行的付款顺序）。
+    const fromCash = Math.min(payer.cash, amount);
+    payer.cash -= fromCash;
+    payer.deposit -= amount - fromCash;
+    if (owner) owner.deposit += amount;
+    return amount;
+  }
+  // 不够：两本账全给债主，缺口不欠不追。
+  payer.cash = 0;
+  payer.deposit = 0;
+  if (owner) owner.deposit += have;
+  declareBankrupt(g, payer, why);
+  return 0;
+}
+
+/** §5.4 破产清算 + §5.5 退出：地产归属清空（建筑保留在原地）、手牌/状态/载具一并移除
+ *  （本原型只有地产这一项）。座位保留在座位表里，轮到它时直接跳过。 */
+function declareBankrupt(g, p, why) {
+  p.bankrupt = true;
+  for (const c of g.cells) if (c.owner === p.id) c.owner = null;
+  g.log.push(`${p.name} 付不出${why || '强制付款'}，宣布破产退出（资产归零，缺口不追）`);
+}
+
+/** 存活的目标组数（一人一队 ⇒ 即存活座位数）。§5.4 判定链第 1 行。 */
+function aliveCount(g) {
+  return g.players.filter((x) => !x.bankrupt).length;
+}
+
+/** 收租（engine.md §3.2「收租」/ balance.md §2.2）：主人移动结束停在建筑四邻，
+ *  **付款者是停在四邻的对手**；付款方先交现金、再交存款 → 进主人**存款**。
+ *  付款方两本账都不够则走破产（§5.4），本回合剩余阶段随之取消。 */
+function collectRentNow(g) {
+  // 2026-11 修：这一支原先把方向写反了（地主付、过路人收）。后果是买地纯亏损——
+  // 「永不买地」胜率 99.3%、「总买」46.5%，按钮写着取舍、其实只有一个答案。
+  // 旧单测把反掉的方向当成断言，所以 10/10 一直没红；断言已按 §3.2 改回。
+  const p = g.players[g.active];
+  if (p.bankrupt) return;
+  const here = g.cells[p.seat];
+  let total = 0;
+  let totalCash = 0;
+  let totalDeposit = 0;
+  let lands = 0;
+  const credits = new Map();
+  for (const d of Object.keys(DIRS)) {
+    const c = neighbor(g, here, d);
+    if (!c || !c.owner || c.owner === p.id) continue;
+    const owner = g.players.find((x) => x.id === c.owner);
+    if (!owner) continue;
+    // #712 G03「事件 → 来源 → 效果三层」：原来整个 for 循环只留一行合计（`付了 282 租金`），
+    // 于是 ① 停在几块地中间、付了两块地的租时，玩家点不到是哪两块；
+    // ② 现金不够、从存款补的时候，两本账各自的扣款额一次都没出现（71.3% 不可追源的来源）。
+    // 现在每块地一行，带坐标 + 现金/存款各自扣了多少。
+    const beforeCash = p.cash;
+    const beforeDeposit = p.deposit;
+    const paid = payForced(g, p, owner, ECON.rent, ` ${ECON.rent} 租金给 ${owner.name}`);
+    const fromCash = beforeCash - p.cash;
+    const fromDeposit = beforeDeposit - p.deposit;
+    total += fromCash + fromDeposit;
+    lands += 1;
+    if (fromCash + fromDeposit > 0) {
+      const split = fromDeposit ? `现金 ${fromCash} + 存款 ${fromDeposit}` : `现金 ${fromCash}`;
+      g.log.push(
+        `${p.name} 停在 (${here.col},${here.row})：四邻 (${c.col},${c.row}) 是 ${owner.name} 的地，` +
+        `付 ${split} = ${fromCash + fromDeposit} 租金（进 ${owner.name} 存款）`,
+      );
+      totalCash += fromCash;
+      totalDeposit += fromDeposit;
+      const credit = credits.get(owner.name) || { sum: 0, cells: [] };
+      credit.sum += fromCash + fromDeposit;
+      credit.cells.push(`(${c.col},${c.row})`);
+      credits.set(owner.name, credit);
+    }
+    if (paid === 0) break; // 已破产：本回合剩余阶段取消（§5.4）
+  }
+  // 多块地时再补两行：付款方的合计（两本账分开），以及**每个收款人自己账上进了多少**。
+  // 只报付款合计不够：收款侧那一笔（存款 +564）在日志里没有任何一行给出这个数，
+  // 玩家只能自己把两块地的 282 加起来 —— G03 要求点得到源，不是心算得到源。
+  if (total && lands > 1) {
+    const split = totalDeposit ? `现金 ${totalCash} + 存款 ${totalDeposit}` : `现金 ${totalCash}`;
+    g.log.push(`${p.name} 停在 (${here.col},${here.row}) 这一停共付 ${total} 租金（${split}）`);
+    for (const [name, m] of credits) {
+      const from = m.cells.join('、');
+      g.log.push(`${name} 的存款 +${m.sum}（来自 ${from}）`);
+    }
+  }
+}
+function endTurn(g) {
+  collectRentNow(g);
+  // §5.5 淘汰：轮到时直接跳过，不执行 T1–T7。座位保留在座位表里。
+  let guard = 0;
+  while (true) {
+    g.active = (g.active + 1) % g.players.length;
+    // 一天 = 座位表跑完一圈（engine.md §2.1），所以只有绕回第一位时天数 +1。
+    if (g.active === 0) {
+      g.day += 1;
+      g.log.push(`—— 第 ${g.day} 天 ——`);
+    }
+    // 可以站人、且还没退出，就是下一位行动者；全员退出则原地停住。
+    if (!g.players[g.active].bankrupt || guard++ >= g.players.length) break;
+  }
+  g.momentum = 0;
+  g.pendingDir = null;
+  g.pendingBuy = null;
+  // 收束（§2.4 + §5.4 判定链）：存活目标组 ≤ 1 ⇒ 立即进 G2；
+  // 否则天数 > 上限也进 G2。一人一队 ⇒ 存活座位数就是存活目标组数。
+  if (aliveCount(g) <= 1 || g.day > 60) g.phase = 'over';
+  else g.phase = 'idle';
+}
+
+/** 胜负判定（engine.md §5.4 的判定链三行，从上到下，第一个给出结论的行就是答案）。
+ *  第 1 行：存活目标组 ≤ 1 ⇒ 该组内全部未退出座位共享胜利；0 个存活 ⇒ 无胜者、平局。
+ *  第 2 行：共同目标（本原型未配置，略）。
+ *  第 3 行：资产最高者胜 → 并列比现金 → 仍并列则并列第一。
+ *  已退出的座位不排名（§5.5）。 */
+function winner(g) {
+  const ranked = g.players.map((p) => ({
+    id: p.id,
+    name: p.name,
+    assets: assetsOf(g, p),
+    cash: p.cash,
+    bankrupt: !!p.bankrupt,  }));
+  // §5.4 判定链第 1 行：存活目标组 ≤ 1。
+  if (aliveCount(g) <= 1) {
+    const survivors = ranked.filter((r) => !r.bankrupt);
+    // 0 个存活 ⇒ 无胜者、平局（§2.4 第三行）。
+    return { winners: survivors, tied: false, ranked, byLine: survivors.length ? 'survival' : 'none' };
+  }
+  // 第 3 行：资产比较。
+  const alive = ranked.filter((r) => !r.bankrupt);
+  const maxAssets = Math.max(...alive.map((r) => r.assets));
+  let top = alive.filter((r) => r.assets === maxAssets);
+  if (top.length > 1) {
+    const maxCash = Math.max(...top.map((r) => r.cash));
+    top = top.filter((r) => r.cash === maxCash);
+  }
+  return { winners: top, tied: top.length > 1, ranked, byLine: 'assets' };
+}
+
+/** 资产（engine.md §5.4）= 现金 + 存款 + 地产估值（购买价 + 已付建造费）。
+ *  已破产退出的座位按 §5.5「退出者不排名」，资产记 0；其地产已在清算时归属清空。 */
+function assetsOf(g, p) {
+  if (p.bankrupt) return 0;
+  const land = g.cells.filter((c) => c.owner === p.id).length * (ECON.landPrice + ECON.buildCost);
+  return p.cash + p.deposit + land;
+}
+
+/** 对手的自动走法：不选方向时挑「前方优先」，买地只看「买得起就买」。 */
+function botPlan(g) {
+  const p = g.players[g.active];
+  if (g.pendingDir) {
+    const pref = [p.facing, LEFT[p.facing], RIGHT[p.facing], BACK[p.facing]];
+    const pick = pref.find((d) => g.pendingDir.includes(d)) || g.pendingDir[0];
+    return { type: 'dir', dir: pick };
+  }
+  if (g.pendingBuy) {
+    const cheapest = g.pendingBuy[0];
+    return { type: 'buy', cell: cheapest };
+  }
+  return { type: 'end' };
+}
+  __x.makeGame = makeGame;
+  __x.cellAt = cellAt;
+  __x.neighbor = neighbor;
+  __x.passable = passable;
+  __x.straightRun = straightRun;
+  __x.roadNeighbors = roadNeighbors;
+  __x.previewDir = previewDir;
+  __x.landingRent = landingRent;
+  __x.buyableNear = buyableNear;
+  __x.rollDice = rollDice;
+  __x.dirCandidates = dirCandidates;
+  __x.advance = advance;
+  __x.chooseDir = chooseDir;
+  __x.buy = buy;
+  __x.declineBuy = declineBuy;
+  __x.payForced = payForced;
+  __x.declareBankrupt = declareBankrupt;
+  __x.aliveCount = aliveCount;
+  __x.collectRentNow = collectRentNow;
+  __x.endTurn = endTurn;
+  __x.winner = winner;
+  __x.assetsOf = assetsOf;
+  __x.botPlan = botPlan;
+});
+
+/* ── landfit.js（导出 2：LAND_FIT, LAND_FIT_SOURCE）── */
+__def("landfit.js", function (__x) {
+// 由 .scratch/439/build-landfit.mjs 生成。不要手改。
+//
+// 这张表回答：**买下这块地，60 回合里能被对手停到四邻几次**（= 能收几次租）。
+// 买下 4000、租 282/次 ⇒ 要回收 15 次。paysMedian < 15 的地就回不了本。
+//
+// 为什么不能用「四邻有几格路」代理：默认盘上 (2,2) 四邻有 2 格路，
+// 但 150 局 × 60 天里对手一次都没停在那两格上 ⇒ 那 2 格路是**走不到的死邻**。
+// 收租机会取决于走法分布，只能量。
+//
+// 测量臂：只买目标地、不再买别的、玩家现金垫不破产（否则玩家的破产会截断样本，
+// 把「没机会收租」误读成「收不回本」）。每块地 200 局，取中位。
+// 源数据 sha256: 0b83572adceec743
+
+const LAND_FIT = {
+  "0,0": { nnRoad: 0, offered: 0 },
+  "1,0": { nnRoad: 0, offered: 0 },
+  "2,0": { nnRoad: 0, offered: 0 },
+  "3,0": { nnRoad: 1, offered: 0 },
+  "4,0": { nnRoad: 0, offered: 0 },
+  "5,0": { nnRoad: 0, offered: 0 },
+  "6,0": { nnRoad: 0, offered: 0 },
+  "0,1": { nnRoad: 1, offered: 200, paysMedian: 29, paysP90: 29 },
+  "1,1": { nnRoad: 0, offered: 0 },
+  "2,1": { nnRoad: 1, offered: 0 },
+  "4,1": { nnRoad: 2, offered: 0 },
+  "5,1": { nnRoad: 0, offered: 0 },
+  "6,1": { nnRoad: 0, offered: 0 },
+  "1,2": { nnRoad: 2, offered: 159, paysMedian: 29, paysP90: 29 },
+  "2,2": { nnRoad: 2, offered: 32, paysMedian: 0, paysP90: 1 },
+  "5,2": { nnRoad: 2, offered: 18, paysMedian: 0, paysP90: 0 },
+  "6,2": { nnRoad: 0, offered: 0 },
+  "6,3": { nnRoad: 1, offered: 18, paysMedian: 0, paysP90: 0 },
+  "1,4": { nnRoad: 3, offered: 144, paysMedian: 30, paysP90: 30 },
+  "3,4": { nnRoad: 3, offered: 53, paysMedian: 0, paysP90: 0 },
+  "5,4": { nnRoad: 2, offered: 18, paysMedian: 0, paysP90: 0 },
+  "6,4": { nnRoad: 0, offered: 0 },
+  "0,5": { nnRoad: 1, offered: 193, paysMedian: 30, paysP90: 30 },
+  "1,5": { nnRoad: 0, offered: 0 },
+  "2,5": { nnRoad: 1, offered: 0 },
+  "3,5": { nnRoad: 0, offered: 0 },
+  "4,5": { nnRoad: 1, offered: 0 },
+  "5,5": { nnRoad: 0, offered: 0 },
+  "6,5": { nnRoad: 0, offered: 0 },
+  "0,6": { nnRoad: 0, offered: 0 },
+  "1,6": { nnRoad: 0, offered: 0 },
+  "2,6": { nnRoad: 0, offered: 0 },
+  "3,6": { nnRoad: 0, offered: 0 },
+  "4,6": { nnRoad: 0, offered: 0 },
+  "5,6": { nnRoad: 0, offered: 0 },
+  "6,6": { nnRoad: 0, offered: 0 },
+};
+
+const LAND_FIT_SOURCE = { games: 200, days: 60, rent: 282, need: 15, sha256: '0b83572adceec743d5741f8c0a6828be2c76917301dae908ac8669398b31f417' };
+
+  __x.LAND_FIT = LAND_FIT;
+  __x.LAND_FIT_SOURCE = LAND_FIT_SOURCE;
+});
+
+/* ── save.js（导出 9：snapshot, validate, isCheckpoint, checkpoint, apply, restore, clear, keys, KEYS）── */
+__def("save.js", function (__x) {
+const { BOARD } = __req("tuning.js");
+// 局档：检查点写入 / 恢复 / 损坏兜底。
+//
+// 为什么有这个文件（docs/IMPLEMENTATION.md §1 H2）：
+//   H2 是**构建闸门**——任意时刻刷新/崩溃，重开要恢复到「不早于最后一个检查点」的状态
+//   且能继续玩，损失上界 = 一个未完成的结算条目。#560 实测本原型零 localStorage ⇒ 刷新
+//   整局蒸发，H2 当时是 FAIL。
+//
+// 三条机制上的约束（改这个文件前先读 IMPLEMENTATION.md §2.2/§2.3）：
+//   1. **写盘点只有一个**：本文件的 checkpoint()。别在渲染/引擎别处写盘。
+//   2. **只在检查点边界写**：phase 为 'idle'（回合开始）或 'decide'（买地决策点）。
+//      走得正欢的 'moving' 不写 —— 那样等于每一步都写，违反 §2.2「结算条目中途不写」。
+//   3. **原子提交**：先写影子键（带校验和），再提交到当前键，上一份留作 prev。
+//      任何时刻至少有一份能过校验；两份都坏 ⇒ 如实说「读不出，已重新开局」，不白屏。
+//
+// 不入档的东西：派生量（可通行格集合、候选方向、地块数）—— IMPLEMENTATION.md:73。
+
+
+// 按盘分槽：一份局档就是一个盘的局。不分槽的话，去看一眼 /ring7.html 就会用那张盘的
+// 局面盖掉默认盘正在玩的局，而 restore() 返回 otherMap 时又会跟玩家说「回那张图还能
+// 接着玩」—— 两句里必有一句是谎。分槽后每张图的进度各自独立，两个入口都不会踩对方。
+// 槽名带 seed：同一张图换个种子就是另一张盘（`?map=old-flat&seed=7`），布局逐格不同。
+// 不带 seed 的话，换种子打开会把旧种子的局读到新几何上——格子数一样、校验能过、
+// 但桩子会站在墙里（这类错只有靠“槽名带种子”从根上避开）。
+const slot = () => `m12.save:${BOARD.mapId}:${BOARD.seed}`;
+const KEY = () => slot();
+const PREV = () => slot() + '.prev';
+const SHADOW = () => slot() + '.next';
+const SCHEMA = 'm12.save/1';
+// #712：8 → 14。G03 之后一个回合最多 11 行，8 行会把同一回合的「回合收入」截掉 ——
+// 刷新读档后玩家就只剩半截因果链。与 main.js 的 LOG_SHOWN 保持同值。
+const LOG_KEEP = 14;
+
+// 可存盘的阶段只有两类检查点（IMPLEMENTATION.md §2.2 阶段边界 / 决策点）。
+// 'over' 也不算：把结算态存下来，刷新后只能看上一局结果 —— 判据 N3 明令不许。
+const PHASES = new Set(['idle', 'decide']);
+
+/** FNV-1a 32 位；只用来抓「写了一半 / 被手改」这类损坏，不做安全用途。 */
+function sum(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+/** 存档后端：浏览器用 localStorage；node 测试用桩；两者都没有就关闭存盘（不抛）。 */
+function backend() {
+  try {
+    const ls = globalThis.localStorage;
+    if (ls && typeof ls.getItem === 'function') return ls;
+  } catch (_) { /* 隐私模式下 localStorage 可能抛 —— 降级成不存盘 */ }
+  return null;
+}
+
+const idx = (col, row) => row * BOARD.cols + col;
+const idOf = (col, row) => `${col},${row}`;
+
+/** 快照：只收事实，不收派生量。 */
+function snapshot(g) {
+  return {
+    schema: SCHEMA,
+    mapId: BOARD.mapId,
+    // 种子的两个作用要分开看（#G13 之前这两句混成了一维）：
+    //   a) 盘面几何：`?seed=` 已经能换（tuning.js:23-25），几何逐格不同；
+    //   b) **棋局可复现**：一直到 #G13 之前这一半是假的 —— 骰子走 Math.random，
+    //      同种子两次开局第 0 回合就分叉（.scratch/g13-seed/BASELINE.md）。
+    //      现在骰子从 g.rng（种子初始化的流）取，流位置存进下面的 rng 字段。
+    // 存档不带种子就没法判定“这条局是不是这张盘上的”。
+    seed: BOARD.seed,
+    day: g.day,
+    turn: g.turn,
+    active: g.active,
+    phase: g.phase, // 只可能是 idle / decide（checkpoint() 已拦掉其余阶段）
+    momentum: g.momentum,
+    lastRoll: g.lastRoll ? g.lastRoll.slice() : null,
+    cells: g.cells.map((c) => ({ owner: c.owner, built: !!c.built })),
+    players: g.players.map((p) => ({
+      // wallHits 也要存（#G13 量 C4 时跑出来的）：IMPLEMENTATION.md §3.1 要的是
+      // 「从任一检查点继续，后续检查点**逐字节**相同」。漏了它，从检查点恢复后
+      // 该座位下一次撞墙会被当成「第 1 次」（不清零），与从零重跑不同。
+      // 对玩法的实际影响很低（rollDice 会把 wallHits 清零），但逐字节比对时会红 ——
+      // 这是「读档后看不出异常、回放却对不上」的典型形态，所以补上。
+      id: p.id, cash: p.cash, deposit: p.deposit, seat: p.seat,
+      facing: p.facing, wallHits: p.wallHits || 0, bankrupt: !!p.bankrupt,
+    })),
+    // 随机流的位置必须入档（IMPLEMENTATION.md §3.1「从任一检查点继续，后续检查点逐字节相同」）。
+    // 不带它的话，从检查点恢复会从流的开头重新取，第 11 回合起必然分叉 ——
+    // 这类错在「能读回、能继续玩」上是绿的，只在逐字节比对下才红（负对照 M2 钉的就是它）。
+    rng: { algo: g.rng.algo, seed: g.rng.seed, state: g.rng.state },
+    pendingDir: g.pendingDir ? g.pendingDir.slice() : null,
+    pendingBuy: g.pendingBuy ? g.pendingBuy.map((c) => idOf(c.col, c.row)) : null,
+    log: g.log.slice(-LOG_KEEP),
+  };
+}
+
+/** 校验：schema + 形状 + 本原型能查的那几条不变量。返回 null 表示过。 */
+function validate(s) {
+  if (!s || typeof s !== 'object') return '不是对象';
+  if (s.schema !== SCHEMA) return `schema 不认识：${s.schema}`;
+  if (s.mapId !== BOARD.mapId) return `另一张盘的存档（${s.mapId}）`;
+  if (s.seed !== null && s.seed !== undefined && s.seed !== BOARD.seed) return `另一个种子的存档（seed ${s.seed}）`;
+  if (!PHASES.has(s.phase)) return `phase 不是检查点：${s.phase}（只存 idle / decide）`;
+  if (!(s.day >= 1)) return `day 非法：${s.day}`;
+  if (!(s.momentum >= 0)) return `momentum 非法：${s.momentum}`;
+  // 随机流：缺字段不算「老档兼容」而算损坏 —— 没有它就无法保证复现，
+  // 静默补一个默认值等于把「这局可复现」变成谎话。
+  if (!s.rng || typeof s.rng !== 'object') return '缺随机流（rng）';
+  if (!Number.isFinite(s.rng.state)) return `rng.state 非法：${s.rng && s.rng.state}`;
+  if (!Number.isFinite(s.rng.seed)) return `rng.seed 非法：${s.rng && s.rng.seed}`;
+  const n = BOARD.cols * BOARD.rows;
+  if (!Array.isArray(s.cells) || s.cells.length !== n) return `格数不对：${s.cells && s.cells.length} ≠ ${n}`;
+  if (!Array.isArray(s.players) || s.players.length === 0) return '座位表为空';
+  const ids = new Set(s.players.map((p) => p.id));
+  if (ids.size !== s.players.length) return '座位 id 重复';
+  if (!(s.active >= 0 && s.active < s.players.length)) return `active 越界：${s.active}`;
+  for (const p of s.players) {
+    if (!(p.seat >= 0 && p.seat < n)) return `座位坐标越界：${p.seat}`;
+    if (!Number.isFinite(p.cash) || !Number.isFinite(p.deposit)) return '现金/存款不是数';
+    if (!(p.facing in { 东: 1, 南: 1, 西: 1, 北: 1 })) return `朝向非法：${p.facing}`;
+    if (p.wallHits !== undefined && !(p.wallHits >= 0)) return `wallHits 非法：${p.wallHits}`;
+  }
+  for (let i = 0; i < n; i++) {
+    const c = s.cells[i];
+    if (!c || (c.owner !== null && !ids.has(c.owner))) return `第 ${i} 格主人非法：${c && c.owner}`;
+  }
+  // 不变量 4 / §1.3：角色块只能停在可通行格（路面）上。
+  for (const p of s.players) {
+    if (!p.bankrupt && !s.cells[p.seat]) return `座位落在格 ${p.seat} 之外`;
+  }
+  if (s.pendingBuy) {
+    if (!Array.isArray(s.pendingBuy)) return 'pendingBuy 不是数组';
+    for (const k of s.pendingBuy) {
+      if (typeof k !== 'string' || !/^\d+,\d+$/.test(k)) return `pendingBuy 坐标非法：${k}`;
+      const [col, row] = k.split(',').map(Number);
+      if (col >= BOARD.cols || row >= BOARD.rows) return `pendingBuy 越界：${k}`;
+      const c = s.cells[idx(col, row)];
+      if (c.owner !== null) return `pendingBuy 指向已售出的格：${k}`;
+    }
+  }
+  return null;
+}
+
+/** 单次原子提交：影子 → 当前 → 上一份。写盘点只有这一个函数。 */
+function commit(ls, payload) {
+  const str = JSON.stringify(payload);
+  const rec = JSON.stringify({ sum: sum(str), at: Date.now(), body: str });
+  const old = ls.getItem(KEY());
+  ls.setItem(SHADOW(), rec);          // ① 影子：写一半断电也不会毁掉旧档
+  ls.setItem(KEY(), rec);             // ② 提交
+  if (old && old !== rec) ls.setItem(PREV(), old); // ③ 上一份留着兜底
+}
+
+let lastWritten = null;
+
+/** 是不是检查点边界（§2.2 阶段边界 / 决策点）。'moving' 一律不是。 */
+function isCheckpoint(g) {
+  return g.phase === 'idle' || g.phase === 'decide';
+}
+
+/** **写盘点**：只在检查点边界写、只在内容变了时写。返回写没写。 */
+function checkpoint(g) {
+  if (!isCheckpoint(g)) return false;
+  const ls = backend();
+  if (!ls) return false;
+  const snap = snapshot(g);
+  const str = JSON.stringify(snap);
+  if (str === lastWritten) return false; // 同一检查点重复 render 不重复写
+  // 写之前先自校：能写出读不回来的档不如不写（否则下一次打开要报「损坏」）。
+  if (validate(snap)) return false;
+  try {
+    commit(ls, snap);
+    lastWritten = str;
+    return true;
+  } catch (_) {
+    return false; // 配额满/隐私模式：不抛，只是这一局不存档
+  }
+}
+
+function readOne(ls, key) {
+  const raw = ls.getItem(key);
+  if (!raw) return { ok: false, why: `${key} 不存在` };
+  let rec;
+  try { rec = JSON.parse(raw); } catch (_) { return { ok: false, why: `${key} 不是 JSON` }; }
+  if (!rec || typeof rec.body !== 'string') return { ok: false, why: `${key} 缺 body` };
+  if (rec.sum !== sum(rec.body)) return { ok: false, why: `${key} 校验和不符` };
+  let body;
+  try { body = JSON.parse(rec.body); } catch (_) { return { ok: false, why: `${key} body 不是 JSON` }; }
+  const bad = validate(body);
+  if (bad) return { ok: false, why: `${key}: ${bad}` };
+  return { ok: true, body };
+}
+
+/** 把快照写回内存里的 g（引擎对象原地改，不重建 —— main.js 的 `const g` 不改引用）。 */
+function apply(g, s) {
+  g.day = s.day;
+  g.turn = s.turn;
+  g.active = s.active;
+  g.phase = s.phase;
+  g.momentum = s.momentum;
+  g.lastRoll = s.lastRoll ? s.lastRoll.slice() : null;
+  g.rng = { algo: s.rng.algo, seed: s.rng.seed, state: s.rng.state };
+  g.pendingDir = s.pendingDir ? s.pendingDir.slice() : null;
+  for (let i = 0; i < g.cells.length; i++) {
+    g.cells[i].owner = s.cells[i].owner;
+    g.cells[i].built = !!s.cells[i].built;
+  }
+  for (let i = 0; i < g.players.length; i++) {
+    const src = s.players.find((p) => p.id === g.players[i].id);
+    if (!src) continue;
+    Object.assign(g.players[i], {
+      cash: src.cash, deposit: src.deposit, seat: src.seat,
+      facing: src.facing, wallHits: src.wallHits || 0, bankrupt: !!src.bankrupt,
+    });
+  }
+  g.pendingBuy = s.pendingBuy
+    ? s.pendingBuy.map((k) => {
+      const [col, row] = k.split(',').map(Number);
+      return g.cells[idx(col, row)];
+    })
+    : null;
+  g.log = s.log.slice();
+}
+
+/** 开局恢复。status：restored（当前档或退回上一份，看 from/why）| none（本槽无档）| corrupt（有档但两份都坏）。 */
+function restore(g) {
+  const ls = backend();
+  if (!ls) return { status: 'none', why: '没有本地存储可用' };
+  // 别的图的档在别的槽里，这里根本看不到（曾经的 otherMap 分支因此不再需要）。
+  const cur = readOne(ls, KEY());
+  if (cur.ok) {
+    apply(g, cur.body);
+    lastWritten = JSON.stringify(snapshot(g));
+    return { status: 'restored', from: KEY() };
+  }
+  const prev = readOne(ls, PREV());
+  if (prev.ok) {
+    apply(g, prev.body);
+    lastWritten = JSON.stringify(snapshot(g));
+    return { status: 'restored', from: PREV(), why: cur.why };
+  }
+  const hadSomething = !!(ls.getItem(KEY()) || ls.getItem(PREV()) || ls.getItem(SHADOW()));
+  return hadSomething
+    ? { status: 'corrupt', why: `${cur.why}；上一份：${prev.why}` }
+    : { status: 'none' };
+}
+
+/** 测试与调试用：清掉三个键（重开一局/新解法）。 */
+function clear() {
+  const ls = backend();
+  if (!ls) return;
+  for (const k of [KEY(), PREV(), SHADOW()]) ls.removeItem(k);
+  lastWritten = null;
+}
+
+/** 本盘用的是哪三个键（测试与调试用；按盘变化）。 */
+function keys() {
+  return { key: KEY(), prev: PREV(), shadow: SHADOW(), schema: SCHEMA };
+}
+
+const KEYS = { get KEY() { return KEY(); }, get PREV() { return PREV(); }, get SHADOW() { return SHADOW(); }, SCHEMA };
+
+  __x.snapshot = snapshot;
+  __x.validate = validate;
+  __x.isCheckpoint = isCheckpoint;
+  __x.checkpoint = checkpoint;
+  __x.apply = apply;
+  __x.restore = restore;
+  __x.clear = clear;
+  __x.keys = keys;
+  __x.KEYS = KEYS;
+});
+
+/* ── seedbar.js（导出 4：SEED_MAX, parseSeed, urlForSeed, mountSeedBar）── */
+__def("seedbar.js", function (__x) {
+// 种子栏（docs/REQUIREMENT/design.md:51 测法③：随机来源开局可见，种子可看、可手输）。
+//
+// 为什么单独一个文件：输入校验与「换成哪个 URL」是**纯函数**，能在 node 里逐条断言，
+// 不用拉浏览器。DOM 只占最后一层，且默认入口与备选入口能共用（两边都没种子卡就不动）。
+//
+// 三条设计要求（写进 CRITERIA C3，逐条对应）：
+//   a) 首屏就能看到当前种子，不用开控制台；
+//   b) 有文本输入 + 按钮，输入后带着该种子重新开局；
+//   c) 输入不合法时必须说清楚，**不得静默回落到默认种子** ——
+//      静默回落是这一条最容易犯的错：玩家以为自己换了种子，其实玩的是默认盘。
+
+const SEED_MAX = 4294967295; // 流状态是 32 位无符号（rng.js）
+
+/** 解析玩家输入的种子。返回 {ok, seed} 或 {ok:false, why}。 */
+function parseSeed(text) {
+  const raw = String(text == null ? '' : text).trim();
+  if (!raw) return { ok: false, why: '先填一个整数种子（比如 7）。' };
+  if (!/^-?\d+$/.test(raw)) return { ok: false, why: `「${raw}」不是整数。种子只能是整数，不能带小数点或字母。` };
+  const n = Number(raw);
+  if (!Number.isSafeInteger(n)) return { ok: false, why: `「${raw}」太大，超出整数范围。` };
+  if (n < 0 || n > SEED_MAX) return { ok: false, why: `种子要在 0 到 ${SEED_MAX} 之间（当前填的是 ${n}）。` };
+  return { ok: true, seed: n };
+}
+
+/** 换成某个种子的地址。保留当前的盘（与其它参数），只覆盖 seed。 */
+function urlForSeed(href, seed) {
+  const u = new URL(String(href));
+  u.searchParams.set('seed', String(seed));
+  return u.toString();
+}
+
+/**
+ * 把种子栏接到页面上。页面上没有这几个元素时**静默不动**（备选入口没这张卡）。
+ * @param {{get: (id: string) => any, go: (url: string) => void, seed: number, mapId: string}} opts
+ */
+function mountSeedBar({ get, go, seed, mapId }) {
+  const now = get('seed-now');
+  const map = get('map-now');
+  const input = get('seed-in');
+  const btn = get('seed-go');
+  const note = get('seed-note');
+  if (now) now.textContent = String(seed);
+  if (map) map.textContent = String(mapId);
+  if (!input || !btn) return null;
+
+  const say = (msg, bad) => {
+    if (!note) return;
+    note.textContent = msg;
+    if (bad) note.classList.add('bad');
+    else note.classList.remove('bad');
+  };
+  say('', false);
+
+  const submit = () => {
+    const r = parseSeed(input.value);
+    if (!r.ok) { say(r.why, true); return null; }
+    if (r.seed === seed) { say(`已经是种子 ${seed} 了。`, false); return null; }
+    say(`正在用种子 ${r.seed} 开新局…`, false);
+    go(urlForSeed(globalThis.location ? globalThis.location.href : '', r.seed));
+    return r.seed;
+  };
+  btn.addEventListener('click', submit);
+  return { submit };
+}
+
+  __x.SEED_MAX = SEED_MAX;
+  __x.parseSeed = parseSeed;
+  __x.urlForSeed = urlForSeed;
+  __x.mountSeedBar = mountSeedBar;
+});
+
+/* ── main.js（导出 0：）── */
+__def("main.js", function (__x) {
+const { makeGame, advance, rollDice, chooseDir, buy, declineBuy, endTurn, dirCandidates, buyableNear, assetsOf, cellAt, neighbor, botPlan, winner, straightRun, roadNeighbors, previewDir, landingRent } = __req("engine.js");
+const { BOARD, ECON, DEFAULT_MAP } = __req("tuning.js");
+const { MAP_FIT } = __req("mapfit.js");
+const { LAND_FIT, LAND_FIT_SOURCE } = __req("landfit.js");
+const { restore, checkpoint, clear: clearSave } = __req("save.js");
+const { mountSeedBar } = __req("seedbar.js");
+// 渲染与交互。引擎在 engine.js，所有临时值在 tuning.js。
+
+
+
+
+
+
+
+const g = makeGame();
+const $ = (id) => document.getElementById(id);
+
+/* ── 读档（docs/IMPLEMENTATION.md §1 H2）───────────────────────────────
+ * H2 是构建闸门：任意时刻刷新/崩溃，重开要恢复到「不早于最后一个检查点」的状态。
+ * 在这之前本原型完全没存盘 ⇒ 刷新=整局蒸发（#560 实测），H2 是 FAIL。
+ *
+ * 三个刻意的选择：
+ *  1. **结算之后不恢复**：`phase==='over'` 的档读回来等于「刷新后只能看上一局结果」
+ *     （判据 N3 明令不许），所以遇到就丢掉、开新局。
+ *  2. **读不出要说出来**：两份都坏时不能默默开新局 —— 玩家会以为自己操作错了。
+ *  3. 恢复失败**不动** g（save.js 的 restore 保证），所以最坏情况就是等于没存盘。
+ */
+// 读档的提示**不进 g.log**：日志是存档的一部分，写进去就变成「每刷新一次日志多一行、
+// 还再次落盘」的自污染（#660 探针抓到的第一个差异就是它）。提示只活在这一次页面里。
+const restoreInfo = restore(g);
+let restoreNotice = '';
+if (restoreInfo.status === 'restored') {
+  // 退回上一份时必须说出来：C2 允许的损失上界是「一个检查点」，
+  // 但玩家有权知道自己是那个损失者（否则他会以为最后那一步是白走了的 bug）。
+  // 别拿写死的键名比：槽名带盘与种子（save.js 的 slot()），比字符串会永远不等。
+  restoreNotice = String(restoreInfo.from || '').endsWith('.prev')
+    ? `最新的存档坏了（${restoreInfo.why}），已退回上一个检查点（第 ${g.day} 天）。`
+    : `已读回上次的存档（第 ${g.day} 天），接着玩。想从头开始就点「重开一局」。`;
+} else if (restoreInfo.status === 'corrupt') {
+  restoreNotice = `上次的存档读不出（${restoreInfo.why}），已重新开局。`;
+  clearSave();
+}
+
+/* ── 布局合格闸门（#439）──────────────────────────────────────────────
+ * 背景：`?map=<id>` 从地址栏就能换图（tuning.js:23），而 15 张图里有 8 张的生成布局
+ * 支撑不了这局的两处决策（`.scratch/439/select.mjs`，每档 200 局真引擎模拟）。
+ * 在此之前它们是「能打开、但根本没得玩」：没有地块可买、或开局就付不起租。
+ *
+ * 闸门的选择：**不从 MAP_IDS 里删，而是打开时明确拦住并说明原因**。
+ * 删掉等于假装规格里没这 8 张图；拦住能让「规格缺逐格坐标」在界面上可见，
+ * 也不至于让人对着一块没有地块的盘猜自己哪里点错了。
+ */
+const FIT = MAP_FIT[BOARD.mapId];
+const PLAYABLE = !!(FIT && FIT.usable);
+
+/** 把 failedOn 的代号翻译成人能读的一句。 */
+function unfitReason(fit) {
+  if (!fit) return '这张图不在测量表里';
+  const roadPct = Math.round((100 * fit.roadCells) / (BOARD.cols * BOARD.rows));
+  const why = {
+    opts: `路上没有可买的地块（路格占 ${roadPct}%，四邻找不出无主地）`,
+    bank: `开局就付不起租（租金按本盘路格数算到 ${fit.rent}/次，初始现金 ${ECON.startCash.toLocaleString()}）`,
+    dir: '走不出「往哪拐」的决策（一格宽的通道永远只有一个方向）',
+    days: `十来天就收场（实测平均 ${fit.days} 天）`,
+  };
+  return (fit.failedOn || []).map((k) => why[k]).filter(Boolean).join('；') || '实测四项判据都不过';
+}
+const DIRS = { 东: [1, 0], 南: [0, 1], 西: [-1, 0], 北: [0, -1] };
+const ARROW = { 东: '→', 南: '↓', 西: '←', 北: '↑' };
+let botTimer = null;
+
+// 面板显示多少行日志。与 save.js 的 LOG_KEEP 同值：两边不一致会出现「面板看得见、刷新后看不见」。
+const LOG_SHOWN = 14;
+
+/* ── 渲染 ─────────────────────────────────────────────────────────────── */
+
+function renderBoard() {
+  const board = $('board');
+  board.style.gridTemplateColumns = `repeat(${BOARD.cols}, 1fr)`;
+  board.innerHTML = '';
+  const you = g.players[0];
+  const active = g.players[g.active];
+  const cands = g.phase === 'moving' && g.pendingDir ? g.pendingDir : [];
+  const here = g.cells[active.seat];
+
+  for (let r = 0; r < BOARD.rows; r++) {
+    for (let c = 0; c < BOARD.cols; c++) {
+      const cell = cellAt(g, c, r);
+      const el = document.createElement('button');
+      el.className = 'cell ' + cell.kind;
+      el.dataset.col = c;
+      el.dataset.row = r;
+      // #663 H4 判据①：49 个格子以前**每一个**都是 tab stop（`.cell` 是 button，从未 disabled），
+      // 于是按 Tab 要穿过 49 个不可操作的空格才到得到「掷骰」—— K6 实测死停点 49/51 = 96%。
+      // 改成 roving：只有**可操作**（候选）格进 Tab 序，其余 tabIndex=-1（仍可用鼠标点、
+      // 仍可被读屏按坐标找到），Tab 序因此等于「本屏真能做的事」。
+      // 没有候选格时，整个棋盘退出 Tab 序，焦点只在动作按钮之间走。
+      el.tabIndex = -1;
+      el.title = `(${c},${r}) ${cell.kind === 'ground' ? '地块' : '路面'}`;
+
+      if (cell.owner) {
+        el.classList.add('owned', cell.owner === 'you' ? 'mine' : 'theirs');
+        el.textContent = cell.owner === 'you' ? '■' : '□';
+      }
+      if (cell.kind === 'ground' && !cell.owner) el.textContent = '·';
+
+      const occupant = g.players.find((p) => p.seat === r * BOARD.cols + c);
+      if (occupant) {
+        el.classList.add('occupied');
+        el.textContent = occupant.id === 'you' ? '你' : '对';
+        if (occupant.id === 'you') el.classList.add('you-here');
+      }
+
+      // 选方向时候选格高亮，并且可点。候选格上直接写出「往这边还能直行几格」——
+      // 这是这一下唯一能用来比较的量（动量按步数花，走得远就是这一回合多走）。
+      for (const d of cands) {
+        const [dc, dr] = DIRS[d];
+        const nc = here.col + dc, nr = here.row + dr;
+        if (nc === c && nr === r) {
+          const run = straightRun(g, cell, d);
+          const branch = roadNeighbors(g, cell);
+          el.classList.add('candidate');
+          el.disabled = false;
+          // 候选格是本屏唯一可操作的棋盘格 ⇒ 唯一进 Tab 序的格子（见上面的 roving 说明）。
+          el.tabIndex = 0;
+          el.dataset.dir = d;
+          el.dataset.run = String(run);
+          el.dataset.branch = String(branch);
+          // 落点：这一拐之后会停在哪一格。直行格数在矩形路网上左右镜像相等
+          // （300 局实测 100% 相同）⇒ 它不能当选择依据；能比的是落点。
+          const pv = previewDir(g, d);
+          const land = pv && !pv.unknown && pv.seat !== null ? g.cells[pv.seat] : null;
+          const rent = land ? landingRent(g, pv.seat) : 0;
+          el.dataset.land = land ? `${land.col},${land.row}` : 'unknown';
+          el.dataset.rent = String(rent);
+          el.textContent = land ? `${ARROW[d]} →(${land.col},${land.row})` : `${ARROW[d]} …`;
+          el.title = land
+            ? `往${d}：这一回合会停在 (${land.col},${land.row})，付租 ${rent}`
+            : `往${d}：路上还会再问你一次，落点现在算不出来`;
+          el.addEventListener('click', () => {
+            chooseDir(g, d);
+            const ph = advance(g);
+            render();
+            if (ph === 'decide') maybeBot();
+          });
+        }      }
+
+      board.appendChild(el);
+    }
+  }
+}
+
+function renderStats() {
+  for (const p of g.players) {
+    const key = p.id === 'you' ? 'you' : 'bot';
+    $(key + '-cash').textContent = p.cash.toLocaleString();
+    $(key + '-deposit').textContent = p.deposit.toLocaleString();
+    const n = g.cells.filter((c) => c.owner === p.id).length;
+    $(key + '-land').textContent = String(n);
+  }
+  const assets = g.players.map((p) => `${p.name} ${assetsOf(g, p).toLocaleString()}`).join(' · ');
+  $('status').textContent = `第 ${g.day} 天 · ${g.players[g.active].name}的回合 · 资产 ${assets}`;
+}
+
+function renderLog() {
+  const ol = $('log');
+  ol.innerHTML = '';
+  // #712：窗口从 8 行改到 14 行。G03 修好之后一个回合最多写 11 行（实测 6876 回合：
+  // 中位 6、p99 10、max 11），8 行窗口会把同一回合开头的「回合收入」挤出去 ——
+  // 那就等于把刚补上的源又藏起来。存档侧 LOG_KEEP 同步改成 14，否则刷新后只剩半截。
+  for (const line of g.log.slice(-LOG_SHOWN)) {
+    const li = document.createElement('li');
+    li.textContent = line;
+    ol.appendChild(li);
+  }
+}
+
+function renderActions() {
+  const box = $('actions');
+  box.innerHTML = '';
+  const you = g.players[0];
+  const isYourTurn = g.active === 0;
+
+  const addBtn = (label, cls, fn) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.className = 'act ' + (cls || '');
+    b.addEventListener('click', fn);
+    box.appendChild(b);
+    return b;
+  };
+
+  if (g.phase === 'over') {
+    const v = winner(g);
+    const score = v.ranked
+      .slice()
+      .sort((a, b) => b.assets - a.assets)
+      .map((r) => `${r.name} ${r.bankrupt ? '已破产' : r.assets.toLocaleString()}`)
+      .join(' · ');
+    // 两条收束路径要能读得出来（§2.4）：破产先行（判定链第 1 行）还是天数到顶（第 3 行）。
+    const whyText = v.byLine === 'survival'
+      ? `${g.players.filter((p) => p.bankrupt).map((p) => p.name).join('、')}破产，只剩 ${v.winners.map((w) => w.name).join('、')} 一个`
+      : `第 ${g.day - 1} 天走完，按资产判`;
+    if (v.byLine === 'none') {
+      $('hint').textContent = `全员破产，无胜者、平局。终局：${score}。刷新页面可以重开。`;
+    } else if (v.tied) {
+      $('hint').textContent = `${whyText}，${v.winners.map((w) => w.name).join(' 与 ')} 并列第一（资产 ${v.winners[0].assets.toLocaleString()}，现金也相同）。终局：${score}。刷新页面可以重开。`;
+    } else {
+      const w = v.winners[0];
+      $('hint').textContent = `${whyText}，${w.name} 赢（资产 ${w.assets.toLocaleString()}）。终局：${score}。刷新页面可以重开。`;
+    }
+    addBtn('重开一局', 'primary', restart);
+    return;
+  }
+  if (!isYourTurn) {
+    $('hint').textContent = '对手在想…';
+    return;
+  }
+
+  // #840：每回合开始那一屏报「收支骨架」。为什么不在买地屏：
+  // `.scratch/818/` 量出 42 个「买为死因」的局里 27 个（64%）一次买前警告也没亮，
+  // 逐个重放后死因 27/27 是租金、死时持地 2–3 块、死时现金中位 80 ⇒
+  // 不是某一屏的决定，而是**累积剪刀差**：净收入 turnIncome − upkeep×n 追不上一次租。
+  // 那个累积只能靠一个常驻的数让玩家看见，买地屏上说得再多也盖不住它。
+  // 三个量全部现算（不写死 200/40/rent），且只报量、不给建议。
+  if (g.phase === 'idle') {
+    const mine = g.cells.filter((c) => c.owner === you.id).length;
+    const upkeep = ECON.upkeepPerLand || 0;
+    const net = ECON.turnIncome - upkeep * mine;
+    // n 大到净收入 ≤ 0 时「几回合攒回一次租」没有意义（除法会出负/Infinity），单列一句。
+    const skeleton = mine === 0
+      ? `你现在没有地：每回合 +${ECON.turnIncome}，被踩也不会掉钱。`
+      : net > 0
+        ? `你现在 ${mine} 块地：每回合净 +${net}（收入 ${ECON.turnIncome} − 维持费 ${upkeep}×${mine}），` +
+          `一次租 ${ECON.rent} ⇒ 要 ${Math.ceil(ECON.rent / net)} 个回合不被踩才攒得回一次。`
+        : `你现在 ${mine} 块地：每回合净 ${net}（收入 ${ECON.turnIncome} − 维持费 ${upkeep}×${mine}），` +
+          `攒不回一次租 ${ECON.rent}——现金只会变少。`;
+    $('hint').textContent = `掷骰，看看这一回合还剩几步。${skeleton}`;
+    addBtn('掷骰', 'primary', () => {
+      rollDice(g);
+      advance(g);
+      render();
+    });
+    // 有存档就必须有「不开这局」的出口（IMPLEMENTATION.md §2.3 局档可被覆盖），
+    // 否则读回来的局无法结束，想重开只能去清 localStorage。
+    if (g.day > 1 || g.cells.some((c) => c.owner)) addBtn('重开一局', '', restart);
+    return;
+  }
+  if (g.phase === 'moving' && g.pendingDir) {
+    // 2026-11 改：原来报「能直行几格」，实测在矩形路网上左右镜像相等（300 局 100% 相同）
+    // ⇒ 等于没给依据。改报**落点**与那一格要付的租（后者只 2.3% 的局面真不同，无差时明说）。
+    const rows = g.pendingDir.map((d) => {
+      const pv = previewDir(g, d);
+      if (!pv || pv.unknown || pv.seat === null) return `${ARROW[d]}${d} 路上还会再问你一次`;
+      const land = g.cells[pv.seat];
+      return `${ARROW[d]}${d} 停 (${land.col},${land.row})，付租 ${landingRent(g, pv.seat)}`;
+    });
+    const rents = g.pendingDir.map((d) => {
+      const pv = previewDir(g, d);
+      return pv && !pv.unknown && pv.seat !== null ? landingRent(g, pv.seat) : null;
+    });
+    const known = rents.filter((r) => r !== null);
+    const same = known.length >= 2 && new Set(known).size === 1;
+    $('hint').textContent = `还剩 ${g.momentum} 步，前面走不通。${rows.join('；')}。${
+      same ? '两边付租一样，差别只在落点。' : '付租不一样，看清哪边要掏钱。'
+    }`;
+    return;
+  }
+  if (g.phase === 'decide') {
+    const opts = g.pendingBuy || [];
+    if (opts.length) {
+      const cost = ECON.landPrice + ECON.buildCost;
+      // #948（上级裁定一）：回本这把尺子必须与**计分**那把是同一把，否则同一屏会自相矛盾。
+      // 事实（`engine.js:470-474 assetsOf`）：资产 = 现金 + 存款 + 每块地 ×(地价+建造费)。
+      // ⇒ 买地**不减少**资产，地价在「买」与「不买」两侧抵消，买下后的资产变化只有
+      //     ΔA = 已收租 − 已付维持费
+      // 旧写法 need = ceil((地价+建+维持费)/租) 把地价当成已花掉的钱，门槛被抬高约 2.6 倍
+      // （第 1 天 23 次 vs 资产口径 9 次）。代价是实测的（`.scratch/925/REPORT.md`）：
+      // 9402 屏里屏幕叫「不买」的 5398 屏中 97.1% 按资产口径其实买下更好；真屏
+      // `8012/?seed=2` 第 22 天屏幕说「收不回」，实际买下 +3040。
+      // 现在 need 只算维持费：ceil(维持费合计 / 租)，地价不进门槛。
+      // 「买完还剩多少现金、够不够付一次租」是**另一个问题**（流动性），单独一行报 ——
+      // 把它混进回本门槛正是旧口径的病根。
+      // 另外：租金是按**每张盘**的路格数算的（tuning.js:95-96），表里的 `need` 只是 old-flat 的
+      // 那份读数（租 282 ⇒ 15 次），所以门槛必须按当前盘现算，不能读表。
+      // 收益怎么来的（engine.md §3.2 收租行）：触发者是地主，**付款者是停在四邻的人**。
+      // 原文案把「四邻有几格路」当收益依据 —— 已被实测否掉：默认盘上 (2,2) 四邻有 2 格路，
+      // 但 60 天里对手一次也没停在那两格上（它们是走不到的死邻）。
+      // 现在改报**实测收款次数**：买下这块地后，60 回合里对手能停它四邻几次。
+      //
+      // 折算（#456）：表里的 paysMedian 是「买下后跑满 LAND_FIT_SOURCE.days 天（现 60）能收几次」。
+      // 但玩家是**局中**买地，只剩 D 天 ⇒ 光看「60 天能收 29 次」看不出够不够（29 次是在
+      // 一整局里攒的，而现在可能只剩 10 天）。于是按**恒定速率**线性折算到剩余天数：
+      //   M = round(paysMedian × D / days),  D = days − g.day + 1（含当天，与引擎 g.day > 60 收束一致）
+      // 假设（界面里也写了，明说是期望不是保证）：① 收款速率在剩下的天数里与实测的那 60 天相同；
+      // ② 这局对手的走法与本局一致（同一个 botPlan）；③ 买下后不再买别的（表的测量臂）。
+      // 骰子是随机的 ⇒ 实收可能远低于这个数，所以文案只说「约」，不说「能」。
+      const totalDays = LAND_FIT_SOURCE.days;
+      const leftDays = Math.max(0, totalDays - g.day + 1);
+      // #794：买下后还要为这块地付维持费，它算进成本，也就算进回本次数。
+      // 还剩几个「自己的回合」要付：leftDays − 1。本回合那份已经在 rollDice 里按**买之前的**
+      // 持有数扣过了（engine.js: 收入→维持费 都在买地之前），所以不重复计。
+      const upPerLand = ECON.upkeepPerLand || 0;
+      const upkeepTurns = Math.max(0, totalDays - g.day);
+      const upkeepTotal = upPerLand * upkeepTurns;
+      // #948：门槛只算维持费。买下后资产变化 = 已收租 − 已付维持费（`engine.js:470-474`
+      // 把地价按原价记回资产 ⇒ 地价在两侧抵消）。所以「收满几次才回本」= ceil(维持费/租)。
+      // 旧写法把地价也算进去（+4000），等于按另一把尺子报，而这把尺子量不到 `winner()` 用的那个量。
+      // 维持费为 0 时 need = 0：买下不减少资产，就没有「回本」这回事，见下面的文案分岔。
+      const need = Math.ceil(upkeepTotal / ECON.rent);
+      const proj = (pays) => Math.round((pays * leftDays) / totalDays);
+      // 表的作用域（#456 发现并修）：`landfit.js` 只量了**默认盘** old-flat，键是该盘的 col,row。
+      // 原来不加图名直接查表，于是 `?map=broken-shoal` 这类可玩盘上同坐标的地会显示
+      // old-flat 的次数（实测：7 张可玩盘各撞 4–8 个坐标，`.scratch/439/landfit-scope.mjs`）——
+      // 那是另一张盘上的走法分布，在本盘上完全不成立。旧版 “四邻 N 格路” 没这个毛病。
+      // 所以不是默认盘就**整表不用**，退回静态量（“四邻 N 格路”），并明说是估算而非实测。
+      const fitScopeOK = BOARD.mapId === DEFAULT_MAP;
+      const fact = (c) => (fitScopeOK ? LAND_FIT[`${c.col},${c.row}`] : null);
+      const rowsFit = opts.map((c) => {
+        const f = fact(c);
+        const pays = f && f.offered ? f.paysMedian : null;
+        return { c, pays, m: pays === null ? null : proj(pays) };
+      });
+      const each = rowsFit.map(({ c, pays, m }) =>
+        pays === null
+          ? `(${c.col},${c.row}) 四邻 ${roadNeighbors(g, c)} 格路`
+          : `(${c.col},${c.row}) 实测 ${totalDays} 天收 ${pays} 次 ⇒ 剩 ${leftDays} 天约 ${m} 次`)
+        .join('；');
+      // #538：同一次决策里两块可买地的折算次数相同 ⇒ **期望收益相同**，差别只在位置。
+      // 实测依据（`.scratch/439/hub-share.mjs`）：默认盘上对手 99.7% 的落脚只在 (0,2)/(0,4)
+      // 两格，而每一对同 pays 的地恰好**共用其中一格**收租 ⇒ 两块的收款次数在机制上是
+      // 同一个随机变量（预测 29.0/29.1 与 29.8/29.9，实测均值 28.71/29.03 与 29.62/29.89）。
+      // 所以必须明说「同值」，否则那两个一样的数会被读成「我还得挑一个更划算的」——
+      // 那是提示暗示出来的假差别，不是盘面里的真差别。
+      // #948（上级裁定三）：这句降级为**估算**，并且不再顺带下判决。
+      // 旧句尾「挑哪块都不更划算」是判决，不是这条折算能支撑的东西：折算次数相同只说明在
+      // 「同一速率、同一对手走法」这两个假设下预计收的租一样；它推不出「两块对你的局等效」。
+      // 另单独处理 m === 0：两块都 0 次时不能说「期望收益相同」——那会被读成「都有收益」。
+      const mMine = rowsFit.filter((r) => r.m !== null);
+      const sameExpect = mMine.length >= 2 && new Set(mMine.map((r) => r.m)).size === 1;
+      const sameNote = !sameExpect
+        ? ''
+        : mMine[0].m === 0
+          // 数量必须跟着候选数变。真屏上抓到过硬写的「这两块」配着 3 个候选（d1：6,3/5,4/5,2）。
+          ? `这 ${mMine.length} 块折算后都是 0 次 —— 在本局剩下的 ${leftDays} 天里都预计收不到租。`
+          : `这几块折算出来的次数一样（都是 ${mMine[0].m} 次）；在同一次折算、同一种对手走法下，` +
+            `预计收到的租相同，不差在这一项上。`;
+      // #907：本屏**每一块**都 m < need 时，逐按钮的「⚠ 收不回」已经在说同一件事，但屏上没有一句
+      // 结论 ⇒ 玩家被反复问一个答案已定的问题（实测：从不买臂 200 局，d31–45 的 1815 屏 +
+      // d46–60 的 556 屏里没有一块收得回，`.scratch/880-gap/REPORT.md` §3）。
+      // 触发条件是**本屏全不可回本**，不是日期阈值：日期只是那次测量的现象。
+      // 任一候选未知（m === null：非默认盘 / offered===0）就不说 —— 不知道就别下结论。
+      const allBad = rowsFit.length > 0 && rowsFit.every((r) => r.m !== null && r.m < need);
+      // #927（用户亲见首屏）：原来这句写「「不买」是这一屏唯一不亏的选择」，而同一屏的下一行
+      // 自己写着「按恒定速率折算的期望，不是保证」—— 一个估算被当成了排他判决。
+      // 现在只说这套租金估算**能支撑**的事：给出「预计」+ 依据（余天、已测收款、租单价）+ 跳过的
+      // 实际后果（保住这笔现金），不出现「唯一 / 不亏的选择 / 最优」。
+      // 为什么「跳过能保住 N 现金」不是估算：买地要付的地价 + 建造费是 `ECON` 常量（规则恒等式），
+      // 不买就确实不扣这 4000；这里不断言「不买更值」，只说它保住了哪笔钱。
+      const allNote = allBad
+        ? `这一屏每一块预计都收不回本：按本局余 ${leftDays} 天、每停一次 ${ECON.rent} 租、` +
+          `以及已测的收款次数折算，这 ${rowsFit.length} 块收的租都盖不住维持费 ${upkeepTotal}` +
+          `（地价会按原价记回资产，不算亏）；跳过能保住这 ${cost.toLocaleString()} 现金。`
+        : '';
+      // #818：买完连一次租都付不出 —— 这是**逐屏可算**的量，与「多久回本」是两件事：
+      // 前者决定你活不活得到回本那天。成本对所有候选相同、租金按本盘 ⇒ 屏一级的判定。
+      // 用**两本账**（现金 + 存款）而不是只比现金：引擎的付款顺序是先现金、再存款
+      // （engine.js 的 payForced），只比现金会把「存款能兜住」的局算成危险 —— 实测那样的
+      // 假警报在 600 局里占 58/60（`.scratch/818/`）。
+      // 数据（`.scratch/818/`）。样本内（种子 1–600，用来选规则）：亮 29/1628 屏，命中「买完本回合
+      // 就破产」27 次（精准 93.1%、召回 27/27），不亮的 1599 屏里同回合死 0。
+      // 样本外（种子 601–1200，阈值一字未动）：亮 28/1601 屏，召回 27/27、假阳 1（精准 96.4%）；
+      // 同一批上「两本账 < 可达格最狠一停」的假阳是 9（精准 75%）⇒ 选这个更窄的量不是拟合。
+      // 基准率（无警告时同回合死）两批都是 ~1.7%。
+      // 为什么值得进 UI（不买臂对照，同种子同骰序只把玩家改成不买）：那 27 局里 13 局整局不破产，
+      // 其余 14 局的破产从第 3–6 回合推后到第 31 回合之后 ⇒ 买这一下就是死因。
+      const potAfter = you.cash + you.deposit - cost;
+      const cannotPayOneRent = potAfter < ECON.rent;
+      // #948（上级裁定二）：**两件事分两行报**，不再挤在一把尺子上：
+      //   第一行 = 流动性（买完手上还剩多少）；第二行 = 回本（只比租金与维持费）。
+      // 合在一句里的后果是：地价被当成「成本」又当成「已花掉的钱」，两边都不是计分用的那把。
+      $('hint').textContent =
+        `站在这里，四邻有 ${opts.length} 块无主地。买一块要 ${cost.toLocaleString()}` +
+        `（地 ${ECON.landPrice.toLocaleString()} + 建 ${ECON.buildCost.toLocaleString()}），` +
+        `买完现金剩 ${(you.cash - cost).toLocaleString()}。` +
+        (cannotPayOneRent
+          ? `⚠ 买完之后你一共只剩 ${potAfter.toLocaleString()}（现金 + 存款），连一次租 ${ECON.rent} 都付不出 —— 下次停在对手的地上就当场破产。`
+          : '') +
+        `【流动性】` +
+        (cannotPayOneRent
+          // 这里不能写 markdown 的 **加粗**：hint 是纯文本节点，符号会原样出现在玩家屏幕上。
+          ? `买下当场就撑不住（见上），这是现在的问题，与多久回本无关。`
+          : `买完两本账还有 ${potAfter.toLocaleString()}，能再付 ${Math.floor(potAfter / ECON.rent)} 次租。`) +
+        `【回本】租子 ${ECON.rent}/次；本局还剩 ${leftDays} 天。` +
+        // #794：维持费必须**在买之前**说得出来（用户验收口径）。它改变的是“成本”与“回本次数”，
+        // 所以直接报：每回合付多少 · 还要付几次 · 共多少 · 含它之后要收满多少次。
+        // #948（上级裁定一）：回本只能跟维持费比 —— 买地不减资产（engine.js:470-474 把地价按原价
+        // 记回资产）。所以「回收成本 = 地价 + 建 + 维持费」是把地价当成了花掉的钱，已改。
+        // 地价仍要说，但改在**流动性**那一侧：买完手上还剩多少现金（上一句已经报了）。
+        (upPerLand > 0
+          ? `买下后每回合还要付维持费 ${upPerLand}（这块地自己的回合，共 ${upkeepTurns} 次、${upkeepTotal}）；` +
+            `地价会在资产里按原价计回，所以回本只看维持费：收满 ${need} 次租（${(need * ECON.rent).toLocaleString()}）就盖住。`
+          : `现在没有持有维持费，买下就不减资产（地价按原价记回），谈不上「收不回本」。`) +
+        `${each}。` + sameNote + allNote +
+        // #863 回滚说明（重要，别重蹈）：我一度把这句改成「上面「剩 X 天约 M 次」的 M = …；
+        // 按钮上的 ≈收 M/need 是同一个 M」。量了一下反而更差：
+        //   原句 44 字、屏上找不到字面形态的符号 1 个（N）；
+        //   我那版 76 字、找不到字面的符号 2 个（M 和 need）。
+        // ⇒ 换了个字母没解决问题，还多引入一个占位符。已回滚到原句。
+        // 可选的无占位符版（70 字、1 个符号也不剩）要按 m 是否唯一分岔（95.5% 唯一 / 4.5% 不唯一），
+        // 属另一件事，等裁定后再做（`.scratch/863/no-placeholder.mjs`）。
+        (fitScopeOK
+          ? `（「约 N 次」= 实测次数 × 剩余天数 / ${totalDays}，按恒定速率折算的期望，不是保证。）`
+          : `（这张图（${BOARD.mapId}）没有实测收款数据 —— 回本期只在默认盘 ${DEFAULT_MAP} 上量过，` +
+            `这里的「四邻 N 格路」是静态估量，不等于真能收到租。）`);
+      for (const cell of opts) {
+        const near = roadNeighbors(g, cell);
+        const f = fact(cell);
+        const pays = f && f.offered ? f.paysMedian : null;
+        const m = pays === null ? null : proj(pays);
+        // 回不了本的选项直接标出来 —— 这是本单要回答的那个「值不值」，不是让人自己算。
+        // #456：判据从「60 天总收入 < 15」换成「**按剩余天数折算后** < 15」。
+        // 前者会把一局快收场时买的地也算成划算（60 天 29 次 ≥ 15），可那时只剩几天，收不满。
+        // #948：need 现在只括维持费（计分口径），所以这个标记与新门槛同一把尺子。
+        // 实测（`.scratch/948/recompute.mjs`，种子 1–300，9402 屏）：按新尺子标「收不回」的 157 屏里，
+        // 同骰流反事实下买下资产更高的屏数 = 0，与计分口径一致（旧尺子是 5398 屏 / 其中 5241 买下更好）。
+        const warn = m !== null && m < need ? ' ⚠ 收不回' : '';
+        // #818：付不付得出租与回不回得了本是两个判定，标在同一个按钮上要能分开读。
+        const canPay = cannotPayOneRent ? ' ⚠ 买完付不出租' : '';
+        // need === 0（没有维持费）时不写「M/0 次」——分母 0 读不成一句话，也没有回本这回事。
+        const prog = need > 0 ? `≈收 ${m}/${need} 次` : `≈收 ${m} 次（无维持费，买下不减资产）`;
+        const label = pays === null
+          ? `买 (${cell.col},${cell.row}) — ${cost.toLocaleString()} · 四邻 ${near} 格路${canPay}`
+          : `买 (${cell.col},${cell.row}) — ${cost.toLocaleString()} · 剩 ${leftDays} 天${prog}${warn}${canPay}`;
+        addBtn(label, 'buy', () => {
+          buy(g, cell.col, cell.row);
+          endTurn(g);
+          render();
+          maybeBot();
+        });
+      }
+      // 「不买」必须一直在：它是另一条分支，也是不想买贵/收不回的地时的唯一出路。
+      // （这条被覆盖写漏过一次：真按钮驱动当场报 stuck-decide，hint 说有 1 块无主地，
+      //   动作区却没任何按钮。）
+      addBtn('不买', '', () => {
+        declineBuy(g);
+        endTurn(g);
+        render();
+        maybeBot();
+      });
+    } else {
+      $('hint').textContent = '这一回合走到了头，四邻没有可买的地。';
+      addBtn('结束回合', 'primary', () => {
+        endTurn(g);
+        render();
+        maybeBot();
+      });
+    }
+  }
+}
+
+/** 不合格的图：把原因写到脸上，并把「回默认盘」做成一个按钮。
+ *  不伪装成可玩：不渲染掷骰按钮、不渲染买地按钮，所以人不会以为是自己没找到玩法。
+ */
+function renderUnfit() {
+  renderBoard();
+  renderStats();
+  renderLog();
+  const fit = FIT || {};
+  const box = $('actions');
+  box.innerHTML = '';
+  const b = document.createElement('button');
+  b.className = 'act primary';
+  b.textContent = `回到默认图 ${DEFAULT_MAP}`;
+  b.addEventListener('click', () => {
+    const u = new URL(location.href);
+    u.searchParams.delete('map');
+    location.href = u.toString();
+  });
+  box.appendChild(b);
+  $('hint').textContent =
+    `这张图（${BOARD.mapId}）在现行规格下无法成局，所以没有开局：${unfitReason(fit)}。` +
+    ` 这不是你点错了 —— maps.yaml 只给了尺寸/锚点/max_r/预置块数，没有逐格坐标，` +
+    `路网是生成器调的，15 张图里有 8 张凑不出两侧决策。默认图不受影响。`;
+  $('status').textContent = '第 1 天 · 未开局 · 该图布局不合格';
+}
+
+function render() {
+  // 种子栏在合格与否两条分支上都挂：不合格时玩家也要能看到/换一个种子再试。
+  renderSeedBar();
+  if (!PLAYABLE) {
+    renderUnfit();
+    return;
+  }
+  renderBoard();
+  renderStats();
+  renderLog();
+  renderActions();
+  // 读档提示排在正常文案**前面**；它不进日志也不进存档（见文件头）。
+  // 何时清：**轮到你的时候才清**。之前是「画一次就清」，于是读回到对手回合时，
+  // 对手 420ms 后的那次 render 就把这句话抹掉了 —— 玩家一辈子看不到「已读回存档」
+  // （#661 的 file:// 探针：reload 后 day 6→7、hint 变成「掷骰…」，读档提示消失）。
+  // 现在只在 g.active === 0 的渲染里消费它：非玩家回合的 render 不碰这句话。
+  if (restoreNotice && g.active === 0) {
+    $('hint').textContent = `${restoreNotice} ${$('hint').textContent}`;
+    restoreNotice = '';
+  }
+  // 写盘点：render 是所有状态变化的必经之路，而 checkpoint() 自己只肯在检查点边界写、
+  // 且内容没变就不写 ⇒ 这里调用等于「每次停在检查点就落一次盘」，不是每步都写。
+  checkpoint(g);
+}
+/* ── 对手自动走 ────────────────────────────────────────────────────────── */
+
+/* ── 种子栏（G13③）─────────────────────────────────────────────────────────
+ * 「随机来源开局可见，种子可看、可手输」。改前本原型：种子只进盘面几何，
+ * 界面上一个字都没有（默认入口 1139B 全文无 seed），骰子走 Math.random。
+ * 现在：种子卡首屏写出当前种子与盘名，并能手输换局；校验与 URL 拼装在 seedbar.js。
+ * 备选入口没有这张卡 ⇒ mountSeedBar 什么也不做，不抛。 */
+let seedBar = null;
+function renderSeedBar() {
+  if (!seedBar) {
+    seedBar = mountSeedBar({
+      get: $,
+      go: (url) => { location.href = url; },
+      seed: BOARD.seed,
+      mapId: BOARD.mapId,
+    });
+  }
+}
+
+/** 重开一局：清掉三份存档再重新加载。不清就会一刷新又读回旧局（明明刚点了重开）。 */
+function restart() {
+  clearSave();
+  location.reload();
+}
+
+function maybeBot() {
+  if (g.active === 0 || g.phase === 'over') return;
+  // §5.5：已破产的座位不产生回合（endTurn 已跳过它，这里是双保险）。
+  if (g.players[g.active].bankrupt) { endTurn(g); render(); maybeBot(); return; }
+  clearTimeout(botTimer);
+  botTimer = setTimeout(botTurn, 420);
+}
+
+function botTurn() {
+  if (g.active === 0 || g.phase === 'over') return;
+  if (g.phase === 'idle') {
+    rollDice(g);
+    advance(g);
+    render();
+    botTurn();
+    return;
+  }
+  const plan = botPlan(g);
+  if (plan.type === 'dir') {
+    chooseDir(g, plan.dir);
+    advance(g);
+    render();
+    botTurn();
+    return;
+  }
+  if (g.phase === 'decide') {
+    if (plan.type === 'buy') buy(g, plan.cell.col, plan.cell.row);
+    else declineBuy(g);
+    endTurn(g);
+    render();
+    return;
+  }
+}
+
+render();
+// 读档可能正好落在「轮到对手」的检查点上（save.js 的 isCheckpoint 只看 phase，不看 active）。
+// 不把对手推起来的话，页面就永远停在「对手在想…」、一个按钮都没有 ——
+// #661 用真 file:// 与 DOM 桩两条路都复现了（`.scratch/661/hang-probe.mjs`）。
+// 这段必须排在 render() 之后：对手的第一步是 rollDice，要先让界面显示出来。
+if (PLAYABLE) maybeBot();
+// 供验收脚本读状态（不影响游戏）。
+window.__monopoly12 = { g, render, playable: PLAYABLE, mapId: BOARD.mapId, fit: FIT || null };
+
+});
+
+/* ── main-ring7.js（导出 0：）── */
+__def("main-ring7.js", function (__x) {
+const { applyRing7, RING7_FACTS } = __req("altboard.js");
+// 备选盘入口的**唯一**区别：在 main.js 跑起来之前，把 BOARD 换成 ring7 并重算租金。
+//
+// 为什么另起一个入口文件，而不是在 main.js 里加 if：
+//   · 默认入口 `/` 的 main.js 因此逐字节不变（#637 的验收之一就是它没动）；
+//   · 换盘是**模块加载顺序**的事（tuning.js 的 BOARD 是模块级常量，main.js 在模块尾部
+//     就 makeGame() + render() 了），放在这里顺序天然正确，不需要给 main.js 加钩子。
+//
+// 朝向：默认用朝东（#596 量过的那一支）。朝东的代价是开局第 1 回合会被问一次方向，
+// 而那是**开局伪岔口**（迎面撞墙、左右都是路），页面上的说明已写明。
+// 想换朝南：`/ring7.html?facing=south`。
+
+
+
+const params = new URLSearchParams(location.search);
+const heading = params.get('facing') === 'south' ? '南' : '东';
+const info = applyRing7(heading);
+
+// 把本盘的身份与实测对照挂到 window 上，供验收脚本读（不参与玩法）。
+globalThis.__ring7 = { ...info, facts: RING7_FACTS, heading };
+
+// 关键一步：**在这之后**才加载 main.js，它看到的 BOARD/ECON 已经是 ring7 的了。
+__req("main.js");
+
+
+});
+
+__req("main-ring7.js");
+
+})();
+</script>
+</body>
+</html>

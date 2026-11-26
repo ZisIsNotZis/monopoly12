@@ -1,0 +1,5 @@
+# 打包器内联读到的字节；避免 Windows checkout 改为 CRLF。
+*.js text eol=lf
+*.mjs text eol=lf
+*.html text eol=lf
+*.css text eol=lf

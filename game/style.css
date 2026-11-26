@@ -1,0 +1,291 @@
+:root {
+  --paper: #f3ece0;
+  --ink: #2b2520;
+  --road: #ded3c0;
+  --ground: #b9a98d;
+  --void: #2b2622;
+  --candidate: #d9a640;
+  --mine: #4f7d5b;
+  --theirs: #8c5a4a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #221e1a;
+  color: var(--ink);
+  font: 14px/1.55 "Iowan Old Style", "Songti SC", Georgia, serif;
+}
+
+#app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px;
+}
+
+#board-pane {
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+#topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #cfc3ae;
+}
+
+#status { font-size: 12.5px; color: #6b5f4f; }
+
+#board {
+  display: grid;
+  gap: 3px;
+  aspect-ratio: 1 / 1;
+}
+
+.cell {
+  border: 0;
+  border-radius: 3px;
+  background: var(--road);
+  color: #6d6152;
+  font: inherit;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  padding: 0;
+}
+
+.cell.ground { background: var(--ground); }
+
+/* #1391：虚空格（只在挖的试验盘上）。目标：一眼看出「这一格走不进去」。
+   用深底 + 斜纹，与路面（浅米）、地块（土黄）两两可分；默认盘上没有任何 .void ⇒ 不改其它格。 */
+.cell.void {
+  background: repeating-linear-gradient(45deg, #2b2622, #2b2622 4px, #40382f 4px, #40382f 8px);
+  color: #cdbfa6;
+}
+/* 刚挖开的那一格：挖完通常直接回掷骰屏，那一屏没有候选方向 ⇒ 只靠这一圈标出来。 */
+.cell.dig-just { box-shadow: inset 0 0 0 3px #6fae6f; }
+.cell.owned.mine { box-shadow: inset 0 0 0 3px var(--mine); color: var(--mine); }
+.cell.owned.theirs { box-shadow: inset 0 0 0 3px var(--theirs); color: var(--theirs); }
+
+.cell.occupied {
+  font-weight: 700;
+  background: #efe3c8;
+}
+.cell.you-here { background: #e8d9b4; }
+
+.cell.candidate {
+  cursor: pointer;
+  background: var(--candidate);
+  color: #fff;
+  outline: 2px dashed #7a5a10;
+  outline-offset: -4px;
+}
+.cell.candidate:hover { background: #e8b955; }
+
+/* #663 H4 判据③：候选格自带 `outline: 2px dashed` 是「可选」标记，不是焦点标记 ——
+   实测（.scratch/663/focus-distinguish.json）聚焦前后计算样式**逐字节相同**，
+   也就是说键盘走到哪个候选格上完全看不出来。
+   这里加焦点环，且用 offset 与候选虚线**物理错开**：虚线在内、焦点环在外，
+   两件事同时可见，不会互相冒充。`:focus-visible` 保证鼠标点击不出环。 */
+.cell.candidate:focus-visible {
+  outline: 3px solid #1b6ea8;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 6px rgba(27, 110, 168, 0.28);
+}
+
+/* 动作按钮的焦点环：浏览器默认 outline 在深色背景上对比不足，显式给一条。 */
+.act:focus-visible {
+  outline: 3px solid #1b6ea8;
+  outline-offset: 2px;
+}
+
+#hint {
+  margin: 12px 0 0;
+  min-height: 2.6em;
+  font-size: 13px;
+  color: #4b4137;
+  background: #ece2cf;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+#side { display: flex; flex-direction: column; gap: 12px; }
+
+.card {
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.card h2 { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.06em; color: #7a6c58; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; }
+dt { color: #7a6c58; }
+dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 种子卡（G13③：随机来源开局可见、种子可看可手输）。
+   固定代码点字符，避免不同字体把数字读成 0/O 或 1/l。 */
+#seed-card p { margin: 0 0 6px; font-size: 12.5px; color: #5a4f42; }
+.seed-line { font-size: 13px; color: var(--ink); }
+.seed-line code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #ece2cf; padding: 1px 5px; border-radius: 4px; }
+.seed-help { color: #7a6c58; }
+#seed-in {
+  width: 100%;
+  font: inherit;
+  font-size: 13.5px;
+  padding: 6px 8px;
+  border: 1px solid #c3b69f;
+  border-radius: 6px;
+  background: #fffaf0;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+#seed-in:focus-visible { outline: 3px solid #1b6ea8; outline-offset: 1px; }
+.seed-note { min-height: 1.4em; margin: 6px 0 0; font-size: 12.5px; }
+.seed-note.bad { color: #8c3a2a; }
+
+#actions { display: flex; flex-direction: column; gap: 8px; }
+
+.act {
+  font: inherit;
+  font-size: 13.5px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  border: 1px solid #c3b69f;
+  background: #faf4e7;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+.act:hover { background: #fffaf0; }
+.act.primary { background: #3f5f4b; border-color: #2f4a39; color: #f6f1e5; }
+.act.primary:hover { background: #4a6d57; }
+.act.buy { background: #7b5a2c; border-color: #63471f; color: #f8f0df; }
+.act.buy:hover { background: #8a6733; }
+
+/* #1028：选方向前那排按钮。文案本身就是预判，所以给足行高、允许换行。 */
+.act.dirbtn {
+  background: #eadfc6;
+  border-color: #c9b891;
+  font-size: 13px;
+  line-height: 1.35;
+  padding: 8px 10px;
+}
+.act.dirbtn:hover { background: #f3e9d2; }
+.act.mode { font-size: 12.5px; color: #6b5f4f; background: #f6efe2; }
+
+/* #1028：推挤预判的两格标记（只在推挤打开且这一屏有候选方向时出现）。
+   头一格用实线框、目标格用虚线框 + 角标，两者物理区分，不会被当成同一件事。 */
+.cell.push-from { box-shadow: inset 0 0 0 2px #3f7d8c; }
+.cell.push-block { box-shadow: inset 0 0 0 2px #8c3a2a; }
+.cell.push-to { outline: 2px dashed #3f7d8c; outline-offset: -3px; }
+/* 实线是已发生的结果，虚线是还没选的预判。 */
+.cell.push-just { outline: 3px solid #255b69; outline-offset: -3px; }
+
+/* #1041：三种块的可分字符。颜色与形状双重区分（不只靠颜色）。 */
+.cell.kind-goods { color: #6b4a12; }
+.cell.kind-wood { color: #4a6338; font-weight: 700; }
+.cell.kind-crate { color: #7a2f5a; font-weight: 700; }
+/* 刚合成出来的那一格：加底纹，让「刚刚发生了什么」在盘面上留痕。 */
+.cell.merge-just { background: #f2e3f0; box-shadow: inset 0 0 0 2px #7a2f5a; }
+/* #1071：人和块同在一格时，块仍是主字符，人降为左上角的小角标。
+   否则「刚合出来的箱就在自己脚下」会因为被换成「你」而从屏上消失。 */
+.cell[data-who] { position: relative; }
+.cell[data-who]::after {
+  content: attr(data-who);
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-size: 10px;
+  line-height: 1;
+  color: #3b3125;
+  opacity: 0.85;
+}
+
+#log { margin: 0; padding-left: 18px; max-height: 190px; overflow-y: auto; font-size: 12.5px; color: #5a4f42; }
+#log li { margin-bottom: 3px; }
+
+@media (max-width: 860px) {
+  #app { grid-template-columns: 1fr; }
+
+  /* #1643：860px 以下的视口装不下「棋盘 + hint + 按钮」三件同时进首屏。
+     800×600 实测：棋盘 736px、hint 217px、四个动作按钮另要 ~190px，合计 ~1210px > 600。
+     改前这四个按钮在 top 1529–1717（整页 1.5 屏以下），玩家按不到 —— 不能靠滚动解决，
+     因为「读到账」与「按下这一屏的键」本来就是同一次决策。
+     所以窄屏把动作区钉在视口底部：按钮一直在手边，正文照原尺寸滚动、不被永久遮住
+     （body 留出与之一模一样的 padding-bottom，滚到底时最后一段内容仍完整可见）。
+     宽屏（>860px）一个像素不动 —— 1024/1280 两档实测按钮 bottom ≤ 675.3、本来就全在首屏内。 */
+  #actions {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 20;
+    margin: 0;
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #f3ece0;
+    border-top: 1px solid #c3b69f;
+    box-shadow: 0 -6px 14px rgba(0, 0, 0, 0.28);
+  }
+  /* 两列：奇数个按钮时最后那个（通常是「不买」）独占一行，不会被挤成半宽看不清。 */
+  #actions .act { text-align: center; }
+  #actions .act:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* 底部留白必须 ≥ 固定条实际高度，否则最后一段内容永远露不全。
+     #1643 初版这里写 132（按「四键两列 ~105」估的），是**猜的**；实测（probe/barheight.py，
+     四种宽度同扫同一批屏）条高随「按钮文案换行」变化：
+       700–860px 最高 148.7（5 键：掷骰/重开/合成/推挤/挖，第 5 个独占整行）
+       400–699px 最高 168
+       360–399px 最高 188.5
+     所以分档留 4px 余量。改宽屏不受影响（这些都在 860px 断点内）。 */
+  body { padding-bottom: 152px; }
+
+  /* #1871：800×600 上，棋盘 + 顶栏 + hint 合计远超 600px，而方向屏要点的两格就在棋盘下沿。
+     量到的四组数（`.scratch/1871/`，真 Edge，10 个种子同形）：
+       ① 改前：候选 2 是 565–665，视口 600 ⇒ 中心点 615 在屏外、elementFromPoint 命中 null；
+       ② 整页滚 90px 且只钉 hint：两格全可见，但**顶栏**（第几天/现金/资产）被滚出（hint 顶 0）；
+       ③ 把棋盘限高成自滚区：两格全可见，代价是**每屏**棋盘只露 362/706px；
+       ④ 不滚、只把 hint 缩短：候选 2 的中心仍在 600 下。
+     ⑧ 的代价落在所有屏上（方向屏只约 1 张/局），所以取 ②，但把**顶栏 ＋ hint 一起**钉住：
+     决定时要同时看到的正是「第几天/多少现金」与「点哪两格」。钉住的块要不要盖住棋盘，
+     由 main.js 的 `ensureCandidatesVisible()` 把它当可视区上边界算进去（不是各算一套）。
+     宽屏（>860px）不进这段查询 ⇒ 布局逐像素不变。 */
+  #pane-head {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--paper);
+    /* 顶部圆角跟着卡片走，否则滚过时四角会露出下面的棋盘 */
+    border-radius: 10px 10px 0 0;
+    padding-top: 2px;
+    margin-top: -2px;
+  }
+}
+
+@media (max-width: 699px) {
+  body { padding-bottom: 172px; }
+}
+
+@media (max-width: 399px) {
+  body { padding-bottom: 196px; }
+}
+
+
+/* #1988 comparison is non-interactive; board buttons keep their hit boxes. */
+.direction-costs { width: 100%; border-collapse: collapse; margin: 2px 0; line-height: 1.25; }
+.direction-costs th, .direction-costs td { padding: 2px 5px; text-align: left; vertical-align: top; }
+.direction-costs tbody tr { border-top: 1px solid #cbbca2; }
+.direction-costs tbody th { width: 10em; }
+.direction-costs :is(th, td):nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.direction-costs small { display: block; font-weight: normal; font-size: 0.9em; }
+.cell.candidate-cost { flex-direction: column; color: #33230a; }
+.cell.candidate-cost small { font-size: 10px; line-height: 1; pointer-events: none; }
