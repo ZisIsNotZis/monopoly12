@@ -1,6 +1,6 @@
 // Story driver: walk the real entry (game/dist/monopoly12.html) in a real browser, offline.
 //
-// One run = one viewport: 8 screens, one complete game (seed 1, script policy), PNGs + JSON.
+// One run = one viewport: 7 screens, one complete game (seed 1, script policy), PNGs + JSON.
 // Two runs + compare.mjs = the evidence `walk.json` that README.md quotes.
 //
 //   node game/story/steps.mjs 390 1
