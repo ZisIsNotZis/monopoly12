@@ -17,6 +17,7 @@ checkout — not from the research directory that produced it.
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -175,7 +176,13 @@ def _(tmp):
 @case('M17 README points at a shorter debt range than the table has',
       'does not point at the current debt range')
 def _(tmp):
-    edit_text(tmp, '（T1–T12）', '（T1–T11）', all_=True)
+    # The range must be read from the debt table, not written here as a literal: this case used to
+    # say 'T1–T12', and adding a row turned IT red while the page was still correct — the same class
+    # of defect (a hardcoded count) that debt row T12 exists for. Deriving it means the case can only
+    # red on the thing it is meant to test: the page naming a range shorter than the table.
+    impl = open(os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md'), encoding='utf-8').read()
+    last = max(int(n) for n in re.findall(r'^\| T(\d+) \|', impl, re.M))
+    edit_text(tmp, f'（T1–T{last}）', f'（T1–T{last - 1}）', all_=True)
 
 
 @case('M14 a log row arrives without its geometry (shape drift)', 'carry the geometry keys')
