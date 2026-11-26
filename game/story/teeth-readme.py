@@ -167,6 +167,11 @@ def _(tmp):
     edit_text(tmp, '1,896 行', '1,895 行', all_=True)
 
 
+@case('M15 README overstates the citation teeth', 'teeth-cites has 4 mutations')
+def _(tmp):
+    edit_text(tmp, '（4 个变异', '（5 个变异', all_=True)
+
+
 @case('M14 a log row arrives without its geometry (shape drift)', 'carry the geometry keys')
 def _(tmp):
     # The point is the *kind* of red: a checker that raises KeyError hides every other finding

@@ -306,6 +306,33 @@ with open(os.path.join(ROOT, 'game', 'src', 'main.js'), encoding='utf-8') as fh:
     main_lines = len(fh.read().splitlines())
 need(f'{main_lines:,} 行' in text, f'README does not cite main.js as {main_lines:,} 行')
 
+
+# The two teeth suites are the same kind of claim ("this checker has teeth"), so the count the
+# prose prints is read from the suite. `MUT` is appended to, not a literal, so it gets its own
+# reader: count the appends.
+def appended_cases(path, name):
+    tree = ast.parse(open(path, encoding='utf-8').read())
+    return sum(1 for n in ast.walk(tree)
+               if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+               and n.func.attr == 'append' and isinstance(n.func.value, ast.Name)
+               and n.func.value.id == name)
+
+toothy = os.path.join(ROOT, 'game', 'story')
+cites_cases = appended_cases(os.path.join(toothy, 'teeth-cites.py'), 'MUT')
+check('verify-cites teeth cases', cites_cases, 4)
+need(f'（{cites_cases} 个变异' in text,
+     f'README does not say teeth-cites has {cites_cases} mutations')
+# `CASES` is filled at import time by decorators, so the count that matters is the number of
+# `@case(...)` calls in the file — read statically, for the same reason nothing else here imports.
+teeth_cases = sum(1 for n in ast.walk(ast.parse(open(os.path.join(toothy, 'teeth-readme.py'),
+                                                       encoding='utf-8').read()))
+                  if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'case')
+# No fixed total here on purpose: this number counts this very file, so pinning it to a
+# constant would just be a third copy — and adding a case would red the suite that holds it.
+# What must hold is agreement: the page prints the count the file actually has.
+need(f'自己的 {teeth_cases} 个变异' in text,
+     f'README does not say teeth-readme has {teeth_cases} variants')
+
 if fails:
     print(f'README CLAIMS: FAIL ({len(fails)})')
     for f in fails:
