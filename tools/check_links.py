@@ -76,12 +76,10 @@ PENDING: dict[str, Pending] = {
         "待写",
         "M1 通过后的发布步骤（MILESTONE.md「唯一里程碑」：发布才写 README）",
     ),
-    "docs/REQUIREMENT/content/generated/status.md": Pending(
-        "待生成",
-        "tools/render_and_strip.py 的 preflight 改到 paths.py 的 DATA 并跑过"
-        "一次（IMPLEMENTATION.md T2）",
-    ),
 }
+
+# Delisted by §9.1 rule 2: `generated/status.md` exists once
+# `tools/render_and_strip.py` runs (IMPLEMENTATION.md T2).
 
 # A placeholder names a family of files, never one file.
 PLACEHOLDER_CHARS = "<>{}*"

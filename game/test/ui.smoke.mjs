@@ -1858,5 +1858,115 @@ t('#1871·方向屏滚走的页面位置，离开方向屏时必须还回去（�
   }
 });
 
+// ── #3259 ①：尾部留白跟着**真条高**走（不是我估的分档常量）─────────────
+// 为什么需要：`style.css` 的三档 `body{padding-bottom}`（152/172/196）是按「四键约 105」估的；
+// 真机实测（`.scratch/3256c/measure3.json`，9 存档 × 10 宽）条高最高 335.86 ⇒ 9 屏上滚到底
+// 仍有最新几条日志压在条后（`#log` 自带 `overflow-y:auto`，这是「滚到底也读不回」的那块）。
+// #3256d 的修法是照着真条高写 body 下留白；本条钉住它的**判据**，不是钉住它的实现细节。
+t('#3259·尾部留白=真条高（不是分档常量）：不够就长高、够了不写、>860 恒不写', () => {
+  const api = globalThis.__monopoly12;
+  assert.equal(typeof api.syncTailSpace, 'function', 'syncTailSpace 必须交出来量，否则这条只能靠截图猜');
+  assert.equal(typeof api.resetTailSpaceCache, 'function', '分档缓存必须能清，否则上个用例量的值会漏过来');
+  const saved = {
+    gcs: globalThis.getComputedStyle, ih: globalThis.innerHeight, sy: globalThis.scrollY,
+    iw: globalThis.innerWidth, de: globalThis.document.documentElement,
+    barRect: registry.get('actions').getBoundingClientRect,
+    barPB: registry.get('actions').style.paddingBottom,
+    bodyPB: globalThis.document.body.style.paddingBottom,
+  };
+  const bar = registry.get('actions'), body = globalThis.document.body;
+  const BAND = { 320: 196, 390: 196, 500: 172, 800: 152 };   // 与 style.css 三档逐字同值
+  const appPB = 18;                                        // #app { padding: 18px }
+  // 桩必须把**分档值**也演出来：`bandBaseOf()` 问的是 `getComputedStyle(body).paddingBottom`，
+  // 那是 CSS 层叠给的结果。桩里若返回 0，`target` 就会拿到 0 而不是真分档 —— 本条第一版就是这样
+  // 拿「84 = 102−18」骗自己（被本条自己抓到）。所以 band 按宽度给，与 `style.css` 逐字同值。
+  const setBar = (px, { fixed = true, band = 152 } = {}) => {
+    bar.getBoundingClientRect = () => ({ top: 0, bottom: px, left: 0, right: 0, width: 390, height: px });
+    // 注意：`#app` 在桩里是刚造出来的那个元素，不是 registry 里的。
+    globalThis.getComputedStyle = (el) => (el === bar ? { position: fixed ? 'fixed' : 'static', paddingBottom: '8px', paddingTop: '8px' }
+      : el && el.id === 'app' ? { paddingBottom: `${appPB}px` }
+      : el === body ? { paddingBottom: `${band}px` } : { paddingBottom: '0px' });
+  };
+  // 桩里没有布局：`#app` 的 padding 与 `documentElement.scrollHeight` 也得给出来。
+  const appEl = globalThis.document.body.appendChild(globalThis.document.createElement('div'));
+  appEl.id = 'app';
+  const realGet = globalThis.document.getElementById;
+  globalThis.document.getElementById = (id) => (id === 'app' ? appEl : realGet(id));
+  globalThis.document.documentElement = { scrollHeight: 5000 };
+  globalThis.innerHeight = 844;
+  globalThis.scrollY = 0;
+  try {
+    // ① 390 宽、真条高 314.94（`.scratch/3256d/measure-cand-v3.json` 的 13/20@390）：
+    //    分档 196 不够 ⇒ 必须写成 ceil(314.94)+2 − 18 = 299。
+    api.resetTailSpaceCache();
+    globalThis.innerWidth = 390;
+    setBar(314.9375, { band: BAND[390] });
+    body.style.paddingBottom = '';
+    api.syncTailSpace();
+    assert.equal(body.style.paddingBottom, '299px',
+      '真条高 314.94 > 分档 196 时必须长到 299，实际：' + JSON.stringify(body.style.paddingBottom));
+    // ② 反控（有牙）：分档已够的屏**一个内联值都不写** —— 写死 320 在这里会红。
+    api.resetTailSpaceCache();
+    globalThis.innerWidth = 800;
+    setBar(100, { band: BAND[800] });
+    body.style.paddingBottom = '';
+    api.syncTailSpace();
+    assert.equal(body.style.paddingBottom, '',
+      '条高 100 < 分档 152 的屏不许写内联 padding（那些屏必须逐位等于改前），实际：' + JSON.stringify(body.style.paddingBottom));
+    // ③ >860 是 `position: static`（条在流里、不盖内容）⇒ 不写，并且要把上一屏写的清掉。
+    body.style.paddingBottom = '320px';
+    globalThis.innerWidth = 900;
+    setBar(180, { fixed: false, band: BAND[800] });
+    api.syncTailSpace();
+    assert.equal(body.style.paddingBottom, '',
+      '>860（条 static）必须不写内联 padding，实际：' + JSON.stringify(body.style.paddingBottom));
+    // ④ 320 宽（分档 196）：真条高 335.86 ⇒ 320。这一档是 196 最不够的一档。
+    api.resetTailSpaceCache();
+    globalThis.innerWidth = 320;
+    setBar(335.859, { band: BAND[320] });
+    body.style.paddingBottom = '';
+    api.syncTailSpace();
+    assert.equal(body.style.paddingBottom, '320px',
+      '320 宽真条高 335.86 必须长到 320，实际：' + JSON.stringify(body.style.paddingBottom));
+  } finally {
+    globalThis.getComputedStyle = saved.gcs;
+    globalThis.innerHeight = saved.ih;
+    globalThis.scrollY = saved.sy;
+    globalThis.innerWidth = saved.iw;
+    globalThis.document.documentElement = saved.de;
+    globalThis.document.getElementById = realGet;
+    bar.getBoundingClientRect = saved.barRect;
+    bar.style.paddingBottom = saved.barPB;
+    body.style.paddingBottom = saved.bodyPB;
+    api.resetTailSpaceCache();
+  }
+});
+
+// ── #3259 ②：量不出布局的环境（`game/test/dom-stub.mjs`）不许抛、也不许改字节 ──
+// 为什么单独钉：这正是一次真的红 —— 采用 #3256d 的 v3 后 `node game/test/ui.smoke.mjs` 退出 1，
+// `ReferenceError: getComputedStyle is not defined`（main.js 加载即死）。
+// 修法不是给桩补布局，而是让被测量在「没有布局」时说「量不出来」而不是「条不在」。
+t('#3259·没有布局的环境：syncTailSpace 不抛、不写 padding（桩环境必须与改前逐位相同）', () => {
+  const api = globalThis.__monopoly12;
+  const saved = { gcs: globalThis.getComputedStyle, ih: globalThis.innerHeight, iw: globalThis.innerWidth };
+  const body = globalThis.document.body;
+  const before = body.style.paddingBottom;
+  try {
+    delete globalThis.getComputedStyle;              // 桩环境：没有布局引擎
+    delete globalThis.innerHeight;
+    api.resetTailSpaceCache();
+    let wrote = null;
+    try { api.syncTailSpace(); } catch (e) { wrote = e; }
+    assert.equal(wrote, null, '没有 getComputedStyle 时必须返回而不是抛：' + (wrote && wrote.message));
+    assert.equal(body.style.paddingBottom, before,
+      '量不出布局时不许写 padding（写了就是拿假布局改真页面），实际：' + JSON.stringify(body.style.paddingBottom));
+  } finally {
+    globalThis.getComputedStyle = saved.gcs;
+    globalThis.innerHeight = saved.ih;
+    globalThis.innerWidth = saved.iw;
+    api.resetTailSpaceCache();
+  }
+});
+
 console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);
 

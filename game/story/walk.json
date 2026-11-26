@@ -1,0 +1,2253 @@
+{
+  "entry": "game/dist/monopoly12.html (file://, offline; http/https/ws/wss blocked)",
+  "dist_sha256": "4ac5a330e2b020527d5141eefc066f41c3d73635be541599b6a0b528338eb4eb",
+  "dist_bytes": 276016,
+  "seed": "1",
+  "policy": "script policy: buy when offered, first candidate direction, else end turn (not a human)",
+  "offline": {
+    "blocked": [
+      "http://*",
+      "https://*",
+      "ws://*",
+      "wss://*"
+    ],
+    "external_requests": {
+      "390x844": [],
+      "1280x900": []
+    }
+  },
+  "actions": {
+    "390x844": 121,
+    "1280x900": 121,
+    "sample": [
+      "click 掷骰",
+      "click 买 (6,3) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+      "click 掷骰",
+      "click 结束回合",
+      "click 掷骰",
+      "click cell 北 [↑ →(0,2)租0 · 可买2] title=往北：这一回合会停在 (0,2)，付租 0，走 1 步就结束，剩下的 8 步用不上；可买 2 块，每块 4000；2 块预计覆盖持有费；最高 (1,2) 估收 29 次／需 9 次"
+    ]
+  },
+  "text_identical_across_viewports": true,
+  "dist_unchanged_by_run": {
+    "390x844": true,
+    "1280x900": true,
+    "sha_after": {
+      "390x844": "4ac5a330e2b020527d5141eefc066f41c3d73635be541599b6a0b528338eb4eb",
+      "1280x900": "4ac5a330e2b020527d5141eefc066f41c3d73635be541599b6a0b528338eb4eb"
+    },
+    "why": "both runs only read the dist; the hash is re-read after the last screenshot"
+  },
+  "layout_not_compared_as_text": {
+    "fields": [
+      "layout"
+    ],
+    "why": "layout is viewport-specific by design: at <=860px #actions is position:fixed at the viewport bottom, at >860px it stays in flow, and board height follows column width"
+  },
+  "diffs": [],
+  "steps": [
+    {
+      "order": 1,
+      "step": "boot",
+      "logTotal": 0,
+      "screenshot": "390x844-seed1-01-boot.png",
+      "viewport": "390x844",
+      "status": "第 1 天 · 你的回合 · 现金 12,000 · 存款 0 · 资产 你 12,000 · 对手 12,000",
+      "hint": "掷骰，看看这一回合还剩几步。你现在没有地：每回合 +200，也没人付你租。你停到别人地旁边要付 282/块，一站最多 3 块（本盘四邻最多 3 格地）⇒ 一次最多 846。",
+      "buttons": [
+        "掷骰",
+        "打开合成（「货」+「木」→「箱」；两边进度各自留着）",
+        "打开推挤（路面上的货会被你推走；两边进度各自留着）",
+        "打开挖（花 500 把虚空挖回路面）"
+      ],
+      "buttonTitles": [
+        "",
+        "合成：你每走完一步落到的那一格（包括这一回合最后停住的地方）的四个相邻格里若有「货」和「木」，它们会合成「箱」。结果落在哪一格、算谁的账、要不要多花动量或天数 —— GOAL 未定（现实现：留在下标小的那一格，谁的钱都不动，不额外耗动量/天数）。",
+        "",
+        "挖：虚空不可通行；挖一格付 500（balance.md:263 = p0/2），换成路面（可走、不可登记）。 试验盘把几块路面变虚空（只挑非割点的格，所以两边都还走得通），挖开它就重新接上。 本原型只做「虚空→路面」；挖成地面、租金 K 是否随挖变 —— GOAL/规格未定，本原型不动租金（K 开局冻结）。"
+      ],
+      "logLines": [],
+      "scrollY": 0,
+      "scrollMax": 421,
+      "layout": {
+        "viewport": {
+          "innerWidth": 390,
+          "innerHeight": 844
+        },
+        "bar": {
+          "top": 664.8,
+          "bottom": 844,
+          "height": 179.3,
+          "position": "fixed"
+        },
+        "board": {
+          "top": 192.9,
+          "bottom": 503.9,
+          "height": 311,
+          "width": 311,
+          "left": 32,
+          "right": 343
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 664.8
+        },
+        "boardVisible": {
+          "visiblePx": 311,
+          "ratio": 1,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 0,
+          "top": 192.9,
+          "bottom": 503.9
+        },
+        "head": {
+          "id": "pane-head",
+          "position": "sticky",
+          "rect": {
+            "top": 30,
+            "bottom": 192.9,
+            "height": 162.9,
+            "width": 311,
+            "left": 32,
+            "right": 343
+          },
+          "overBoardPx": 0
+        },
+        "offers": {
+          "total": 0,
+          "inBandCount": 0,
+          "cells": []
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 49,
+          "rowsTotal": 7,
+          "rowsInBand": 7,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "buttonsClear": {
+          "total": 4,
+          "fullCount": 4,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 1041.5,
+          "bottom": 1041.5,
+          "count": 0,
+          "latest": null
+        }
+      },
+      "phase": "idle",
+      "day": 1,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [],
+      "youSeatXY": [
+        0,
+        3
+      ],
+      "you": {
+        "cash": 12000,
+        "deposit": 0,
+        "seat": 21
+      },
+      "bot": {
+        "cash": 12000,
+        "deposit": 0,
+        "seat": 23
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "first screen, new player, file:// entry"
+    },
+    {
+      "order": 2,
+      "step": "roll",
+      "logTotal": 2,
+      "screenshot": "390x844-seed1-02-roll.png",
+      "viewport": "390x844",
+      "status": "第 1 天 · 你的回合 · 现金 12,200 · 存款 0 · 资产 你 12,200 · 对手 12,000",
+      "hint": "刚才掷出 5 步，走满 5 步。 站在这里，四邻有 3 块无主地。买一块要 4,000（地 3,000 + 建 1,000），买完现金剩 8,200。这一次买地的账：还要为它付 59 个自己的回合 × 维持费 40 = 2,360；剩 60 天预计可收租 0 次，回本要收租 9 次（按这个估算收不回）。这一屏列了 3 块，但这一回合只能买一块：按任意一块买下、或按「不买」，这一回合就结束，剩下那 2 块这一回合就买不到了。【流动性】买完两本账还有 8,200，能再付 29 次租。【回本】租子 282/次；本局还剩 60 天。买下后每回合还要付维持费 40（这块地自己的回合，共 59 次、2360）；地价会在资产里按原价计回，所以回本只看维持费：收满 9 次租（2,538）就盖住。(6,3) 按本盘现算：剩 60 天预计可收租 0 次；(5,4) 按本盘现算：剩 60 天预计可收租 0 次；(5,2) 按本盘现算：剩 60 天预计可收租 0 次。这 3 块折算后都是 0 次 —— 在本局剩下的 60 天里都预计收不到租。这一屏每一块预计都收不回本：按本局余 60 天、每停一次 282 租、以及上面逐个候选算出的预计收款次数折算，这 3 块收的租都盖不住维持费 2360（地价会按原价记回资产，不算亏）；跳过能保住这 4,000 现金。（「预计可收租 N 次」= 从对手现在的位置出发，模拟它接下来 60 天的走法，取它停在这块地上下左右相邻格的平均次数。不数经过或踩中本格，也不保证到账。）",
+      "buttons": [
+        "买 (6,3) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "买 (5,4) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "买 (5,2) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "不买"
+      ],
+      "buttonTitles": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "logLines": [
+        "你 回合开始，拿回合基本收入 200（现金 12200）",
+        "你 掷出 4+1 = 5 步"
+      ],
+      "scrollY": 0,
+      "scrollMax": 889,
+      "layout": {
+        "viewport": {
+          "innerWidth": 390,
+          "innerHeight": 844
+        },
+        "bar": {
+          "top": 697.3,
+          "bottom": 844,
+          "height": 146.7,
+          "position": "fixed"
+        },
+        "board": {
+          "top": 615.9,
+          "bottom": 926.9,
+          "height": 311,
+          "width": 311,
+          "left": 32,
+          "right": 343
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 697.3
+        },
+        "boardVisible": {
+          "visiblePx": 81.4,
+          "ratio": 0.262,
+          "coveredByBarPx": 146.7,
+          "belowViewportPx": 82.9,
+          "top": 615.9,
+          "bottom": 926.9
+        },
+        "head": {
+          "id": "pane-head",
+          "position": "sticky",
+          "rect": {
+            "top": 30,
+            "bottom": 615.9,
+            "height": 585.9,
+            "width": 311,
+            "left": 32,
+            "right": 343
+          },
+          "overBoardPx": 0
+        },
+        "offers": {
+          "total": 3,
+          "inBandCount": 0,
+          "cells": [
+            {
+              "col": 6,
+              "row": 3,
+              "cy": 771.5,
+              "inBand": false
+            },
+            {
+              "col": 5,
+              "row": 4,
+              "cy": 816.3,
+              "inBand": false
+            },
+            {
+              "col": 5,
+              "row": 2,
+              "cy": 726.6,
+              "inBand": false
+            }
+          ]
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 14,
+          "rowsTotal": 7,
+          "rowsInBand": 2,
+          "rowsInBandList": [
+            "0",
+            "1"
+          ]
+        },
+        "buttonsClear": {
+          "total": 4,
+          "fullCount": 4,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 1464.4,
+          "bottom": 1509.2,
+          "count": 2,
+          "latest": {
+            "top": 1486.8,
+            "bottom": 1506.2,
+            "inBand": false
+          }
+        }
+      },
+      "phase": "decide",
+      "day": 1,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [],
+      "youSeatXY": [
+        5,
+        3
+      ],
+      "you": {
+        "cash": 12200,
+        "deposit": 0,
+        "seat": 26
+      },
+      "bot": {
+        "cash": 12000,
+        "deposit": 0,
+        "seat": 23
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "after clicking the roll button: momentum on screen"
+    },
+    {
+      "order": 3,
+      "step": "decide",
+      "logTotal": 2,
+      "screenshot": "390x844-seed1-03-decide.png",
+      "viewport": "390x844",
+      "status": "第 1 天 · 你的回合 · 现金 12,200 · 存款 0 · 资产 你 12,200 · 对手 12,000",
+      "hint": "刚才掷出 5 步，走满 5 步。 站在这里，四邻有 3 块无主地。买一块要 4,000（地 3,000 + 建 1,000），买完现金剩 8,200。这一次买地的账：还要为它付 59 个自己的回合 × 维持费 40 = 2,360；剩 60 天预计可收租 0 次，回本要收租 9 次（按这个估算收不回）。这一屏列了 3 块，但这一回合只能买一块：按任意一块买下、或按「不买」，这一回合就结束，剩下那 2 块这一回合就买不到了。【流动性】买完两本账还有 8,200，能再付 29 次租。【回本】租子 282/次；本局还剩 60 天。买下后每回合还要付维持费 40（这块地自己的回合，共 59 次、2360）；地价会在资产里按原价计回，所以回本只看维持费：收满 9 次租（2,538）就盖住。(6,3) 按本盘现算：剩 60 天预计可收租 0 次；(5,4) 按本盘现算：剩 60 天预计可收租 0 次；(5,2) 按本盘现算：剩 60 天预计可收租 0 次。这 3 块折算后都是 0 次 —— 在本局剩下的 60 天里都预计收不到租。这一屏每一块预计都收不回本：按本局余 60 天、每停一次 282 租、以及上面逐个候选算出的预计收款次数折算，这 3 块收的租都盖不住维持费 2360（地价会按原价记回资产，不算亏）；跳过能保住这 4,000 现金。（「预计可收租 N 次」= 从对手现在的位置出发，模拟它接下来 60 天的走法，取它停在这块地上下左右相邻格的平均次数。不数经过或踩中本格，也不保证到账。）",
+      "buttons": [
+        "买 (6,3) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "买 (5,4) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "买 (5,2) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "不买"
+      ],
+      "buttonTitles": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "logLines": [
+        "你 回合开始，拿回合基本收入 200（现金 12200）",
+        "你 掷出 4+1 = 5 步"
+      ],
+      "scrollY": 0,
+      "scrollMax": 889,
+      "layout": {
+        "viewport": {
+          "innerWidth": 390,
+          "innerHeight": 844
+        },
+        "bar": {
+          "top": 697.3,
+          "bottom": 844,
+          "height": 146.7,
+          "position": "fixed"
+        },
+        "board": {
+          "top": 615.9,
+          "bottom": 926.9,
+          "height": 311,
+          "width": 311,
+          "left": 32,
+          "right": 343
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 697.3
+        },
+        "boardVisible": {
+          "visiblePx": 81.4,
+          "ratio": 0.262,
+          "coveredByBarPx": 146.7,
+          "belowViewportPx": 82.9,
+          "top": 615.9,
+          "bottom": 926.9
+        },
+        "head": {
+          "id": "pane-head",
+          "position": "sticky",
+          "rect": {
+            "top": 30,
+            "bottom": 615.9,
+            "height": 585.9,
+            "width": 311,
+            "left": 32,
+            "right": 343
+          },
+          "overBoardPx": 0
+        },
+        "offers": {
+          "total": 3,
+          "inBandCount": 0,
+          "cells": [
+            {
+              "col": 6,
+              "row": 3,
+              "cy": 771.5,
+              "inBand": false
+            },
+            {
+              "col": 5,
+              "row": 4,
+              "cy": 816.3,
+              "inBand": false
+            },
+            {
+              "col": 5,
+              "row": 2,
+              "cy": 726.6,
+              "inBand": false
+            }
+          ]
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 14,
+          "rowsTotal": 7,
+          "rowsInBand": 2,
+          "rowsInBandList": [
+            "0",
+            "1"
+          ]
+        },
+        "buttonsClear": {
+          "total": 4,
+          "fullCount": 4,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 1464.4,
+          "bottom": 1509.2,
+          "count": 2,
+          "latest": {
+            "top": 1486.8,
+            "bottom": 1506.2,
+            "inBand": false
+          }
+        }
+      },
+      "phase": "decide",
+      "day": 1,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [],
+      "youSeatXY": [
+        5,
+        3
+      ],
+      "you": {
+        "cash": 12200,
+        "deposit": 0,
+        "seat": 26
+      },
+      "bot": {
+        "cash": 12000,
+        "deposit": 0,
+        "seat": 23
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "stop screen: buy or not"
+    },
+    {
+      "order": 4,
+      "step": "day2",
+      "logTotal": 9,
+      "screenshot": "390x844-seed1-04-day2.png",
+      "viewport": "390x844",
+      "status": "第 2 天 · 你的回合 · 现金 8,200 · 存款 0 · 资产 你 12,200 · 对手 12,200",
+      "hint": "掷骰，看看这一回合还剩几步。你现在 1 块地：每回合净 +160（收入 200 − 维持费 40×1）。别人停到你地旁边你收 282/块；你停到别人地旁边要付，一站最多 3 块（本盘四邻最多 3 格地）⇒ 一次最多 846。净收入追一次租要 2 个回合（1 块地）/ 6 个回合（本盘最多 3 块）。 你有 1 块地可以抵押：一块换 2,000 现金，但这块地从此不收租；赎回额每天涨 20。",
+      "buttons": [
+        "抵押 (6,3) — 拿 2,000 现金",
+        "掷骰",
+        "重开一局",
+        "打开合成（「货」+「木」→「箱」；两边进度各自留着）",
+        "打开推挤（路面上的货会被你推走；两边进度各自留着）",
+        "打开挖（花 500 把虚空挖回路面）"
+      ],
+      "buttonTitles": [
+        "",
+        "",
+        "",
+        "合成：你每走完一步落到的那一格（包括这一回合最后停住的地方）的四个相邻格里若有「货」和「木」，它们会合成「箱」。结果落在哪一格、算谁的账、要不要多花动量或天数 —— GOAL 未定（现实现：留在下标小的那一格，谁的钱都不动，不额外耗动量/天数）。",
+        "",
+        "挖：虚空不可通行；挖一格付 500（balance.md:263 = p0/2），换成路面（可走、不可登记）。 试验盘把几块路面变虚空（只挑非割点的格，所以两边都还走得通），挖开它就重新接上。 本原型只做「虚空→路面」；挖成地面、租金 K 是否随挖变 —— GOAL/规格未定，本原型不动租金（K 开局冻结）。"
+      ],
+      "logLines": [
+        "你 回合开始，拿回合基本收入 200（现金 12200）",
+        "你 掷出 4+1 = 5 步",
+        "你 买下 (6,3)，付 4000，剩现金 8200",
+        "对手 回合开始，拿回合基本收入 200（现金 12200）",
+        "对手 掷出 4+6 = 10 步",
+        "对手 撞墙，剩 7 步",
+        "对手 只有一条路可走，自动转西",
+        "对手 第 2 次撞墙，动量清零",
+        "—— 第 2 天 ——"
+      ],
+      "scrollY": 0,
+      "scrollMax": 728,
+      "layout": {
+        "viewport": {
+          "innerWidth": 390,
+          "innerHeight": 844
+        },
+        "bar": {
+          "top": 596.9,
+          "bottom": 844,
+          "height": 247.1,
+          "position": "fixed"
+        },
+        "board": {
+          "top": 273.5,
+          "bottom": 584.5,
+          "height": 311,
+          "width": 311,
+          "left": 32,
+          "right": 343
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 596.9
+        },
+        "boardVisible": {
+          "visiblePx": 311,
+          "ratio": 1,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 0,
+          "top": 273.5,
+          "bottom": 584.5
+        },
+        "head": {
+          "id": "pane-head",
+          "position": "sticky",
+          "rect": {
+            "top": 30,
+            "bottom": 273.5,
+            "height": 243.5,
+            "width": 311,
+            "left": 32,
+            "right": 343
+          },
+          "overBoardPx": 0
+        },
+        "offers": {
+          "total": 0,
+          "inBandCount": 0,
+          "cells": []
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 49,
+          "rowsTotal": 7,
+          "rowsInBand": 7,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "buttonsClear": {
+          "total": 6,
+          "fullCount": 6,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 1122,
+          "bottom": 1312,
+          "count": 9,
+          "latest": {
+            "top": 1320.4,
+            "bottom": 1339.8,
+            "inBand": false
+          }
+        }
+      },
+      "phase": "idle",
+      "day": 2,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [
+        {
+          "col": 6,
+          "row": 3,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(6,3) 地块"
+        }
+      ],
+      "youSeatXY": [
+        5,
+        3
+      ],
+      "you": {
+        "cash": 8200,
+        "deposit": 0,
+        "seat": 26
+      },
+      "bot": {
+        "cash": 12200,
+        "deposit": 0,
+        "seat": 21
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "a turn ended: day 2 top bar, my buttons back"
+    },
+    {
+      "order": 5,
+      "step": "dir",
+      "logTotal": 25,
+      "screenshot": "390x844-seed1-05-dir.png",
+      "viewport": "390x844",
+      "status": "第 3 天 · 你的回合 · 现金 8,520 · 存款 0 · 资产 你 12,520 · 对手 12,400",
+      "hint": "刚才掷出 9 步，一步也没走出去：走到了棋盘边缘；这一回合还没结束，要先选方向。 还剩 9 步，前面走不通。方向／落点付租购地机会↓南 (0,4)走 1 步就结束，剩下的 8 步用不上282可买 1 块，每块 4000；1 块预计覆盖持有费；最高 (0,5) 估收 29 次／需 9 次↑北 (0,2)走 1 步就结束，剩下的 8 步用不上0可买 2 块，每块 4000；2 块预计覆盖持有费；最高 (1,2) 估收 29 次／需 9 次两条付租不一样。 按当前局面模拟，不保证；也可不买。 点棋盘上带箭头的 2 格。",
+      "buttons": [],
+      "buttonTitles": [],
+      "logLines": [
+        "你 掷出 6+2 = 8 步",
+        "你 撞墙，剩 8 步",
+        "你 只有一条路可走，自动转西",
+        "你 第 2 次撞墙，动量清零",
+        "对手 回合开始，拿回合基本收入 200（现金 12400）",
+        "对手 掷出 4+5 = 9 步",
+        "对手 撞墙，剩 9 步",
+        "对手 第 2 次撞墙，动量清零",
+        "对手 买下 (1,4)，付 4000，剩现金 8400",
+        "—— 第 3 天 ——",
+        "你 回合开始，拿回合基本收入 200（现金 8560）",
+        "你 付维持费 40（1 块地）",
+        "你 掷出 3+6 = 9 步",
+        "你 撞墙，剩 9 步"
+      ],
+      "scrollY": 0,
+      "scrollMax": 828,
+      "layout": {
+        "viewport": {
+          "innerWidth": 390,
+          "innerHeight": 844
+        },
+        "bar": {
+          "top": 827,
+          "bottom": 844,
+          "height": 17,
+          "position": "fixed"
+        },
+        "board": {
+          "top": 409.8,
+          "bottom": 720.8,
+          "height": 311,
+          "width": 311,
+          "left": 32,
+          "right": 343
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 827
+        },
+        "boardVisible": {
+          "visiblePx": 311,
+          "ratio": 1,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 0,
+          "top": 409.8,
+          "bottom": 720.8
+        },
+        "head": {
+          "id": "pane-head",
+          "position": "sticky",
+          "rect": {
+            "top": 30,
+            "bottom": 409.8,
+            "height": 379.8,
+            "width": 311,
+            "left": 32,
+            "right": 343
+          },
+          "overBoardPx": 0
+        },
+        "offers": {
+          "total": 0,
+          "inBandCount": 0,
+          "cells": []
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 49,
+          "rowsTotal": 7,
+          "rowsInBand": 7,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "buttonsClear": {
+          "total": 0,
+          "fullCount": 0,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 2,
+          "inBandCount": 2,
+          "failingDirs": [],
+          "cells": [
+            {
+              "dir": "北",
+              "cx": 53.6,
+              "cy": 511.9,
+              "inBand": true,
+              "inViewport": true,
+              "dyBarTop": -315.1
+            },
+            {
+              "dir": "南",
+              "cx": 53.6,
+              "cy": 618.8,
+              "inBand": true,
+              "inViewport": true,
+              "dyBarTop": -208.2
+            }
+          ]
+        },
+        "logs": {
+          "top": 1258.4,
+          "bottom": 1448.4,
+          "count": 14,
+          "latest": {
+            "top": 1568.6,
+            "bottom": 1588,
+            "inBand": false
+          }
+        }
+      },
+      "phase": "moving",
+      "day": 3,
+      "momentum": 9,
+      "candidates": [
+        {
+          "dir": "北",
+          "text": "↑ →(0,2)租0 · 可买2",
+          "title": "往北：这一回合会停在 (0,2)，付租 0，走 1 步就结束，剩下的 8 步用不上；可买 2 块，每块 4000；2 块预计覆盖持有费；最高 (1,2) 估收 29 次／需 9 次",
+          "land": "0,2",
+          "rent": "0"
+        },
+        {
+          "dir": "南",
+          "text": "↓ →(0,4)租282 · 可买1",
+          "title": "往南：这一回合会停在 (0,4)，付租 282，走 1 步就结束，剩下的 8 步用不上；可买 1 块，每块 4000；1 块预计覆盖持有费；最高 (0,5) 估收 29 次／需 9 次",
+          "land": "0,4",
+          "rent": "282"
+        }
+      ],
+      "owned": [
+        {
+          "col": 6,
+          "row": 3,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(6,3) 地块"
+        },
+        {
+          "col": 1,
+          "row": 4,
+          "owner": "bot",
+          "mortgaged": false,
+          "title": "(1,4) 地块"
+        }
+      ],
+      "youSeatXY": [
+        0,
+        3
+      ],
+      "you": {
+        "cash": 8520,
+        "deposit": 0,
+        "seat": 21
+      },
+      "bot": {
+        "cash": 8400,
+        "deposit": 0,
+        "seat": 28
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "direction screen"
+    },
+    {
+      "order": 6,
+      "step": "rent",
+      "logTotal": 52,
+      "screenshot": "390x844-seed1-06-rent.png",
+      "viewport": "390x844",
+      "status": "第 5 天 · 你的回合 · 现金 358 · 存款 564 · 资产 你 12,922 · 对手 12,398",
+      "hint": "掷骰，看看这一回合还剩几步。你现在 3 块地：每回合净 +80（收入 200 − 维持费 40×3）。别人停到你地旁边你收 282/块；你停到别人地旁边要付，一站最多 3 块（本盘四邻最多 3 格地）⇒ 一次最多 846。净收入追一次租要 4 个回合（1 块地）/ 11 个回合（本盘最多 3 块）。 你有 3 块地可以抵押：一块换 2,000 现金，但这块地从此不收租；赎回额每天涨 20。",
+      "buttons": [
+        "抵押 (1,2) — 拿 2,000 现金",
+        "抵押 (6,3) — 拿 2,000 现金",
+        "抵押 (0,5) — 拿 2,000 现金 · 本屏收 282 (0,4)",
+        "掷骰",
+        "重开一局",
+        "打开合成（「货」+「木」→「箱」；两边进度各自留着）",
+        "打开推挤（路面上的货会被你推走；两边进度各自留着）",
+        "打开挖（花 500 把虚空挖回路面）"
+      ],
+      "buttonTitles": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "合成：你每走完一步落到的那一格（包括这一回合最后停住的地方）的四个相邻格里若有「货」和「木」，它们会合成「箱」。结果落在哪一格、算谁的账、要不要多花动量或天数 —— GOAL 未定（现实现：留在下标小的那一格，谁的钱都不动，不额外耗动量/天数）。",
+        "",
+        "挖：虚空不可通行；挖一格付 500（balance.md:263 = p0/2），换成路面（可走、不可登记）。 试验盘把几块路面变虚空（只挑非割点的格，所以两边都还走得通），挖开它就重新接上。 本原型只做「虚空→路面」；挖成地面、租金 K 是否随挖变 —— GOAL/规格未定，本原型不动租金（K 开局冻结）。"
+      ],
+      "logLines": [
+        "你 掷出 1+3 = 4 步",
+        "你 撞墙，剩 4 步",
+        "你 只有一条路可走，自动转南",
+        "你 第 2 次撞墙，动量清零",
+        "你 买下 (0,5)，付 4000，剩现金 640",
+        "你 停在 (0,4)：四邻 (1,4) 是 对手 的地，付 现金 282 = 282 租金（进 对手 存款）",
+        "对手 回合开始，拿回合基本收入 200（现金 4478）",
+        "对手 付维持费 80（2 块地）",
+        "对手 掷出 2+1 = 3 步",
+        "对手 撞墙，剩 3 步",
+        "对手 只有一条路可走，自动转南",
+        "对手 第 2 次撞墙，动量清零",
+        "对手 停在 (0,4)：四邻 (0,5) 是 你 的地，付 现金 282 = 282 租金（进 你 存款）",
+        "—— 第 5 天 ——"
+      ],
+      "scrollY": 0,
+      "scrollMax": 795,
+      "layout": {
+        "viewport": {
+          "innerWidth": 390,
+          "innerHeight": 844
+        },
+        "bar": {
+          "top": 529.1,
+          "bottom": 844,
+          "height": 314.9,
+          "position": "fixed"
+        },
+        "board": {
+          "top": 273.5,
+          "bottom": 584.5,
+          "height": 311,
+          "width": 311,
+          "left": 32,
+          "right": 343
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 529.1
+        },
+        "boardVisible": {
+          "visiblePx": 255.6,
+          "ratio": 0.822,
+          "coveredByBarPx": 55.4,
+          "belowViewportPx": 0,
+          "top": 273.5,
+          "bottom": 584.5
+        },
+        "head": {
+          "id": "pane-head",
+          "position": "sticky",
+          "rect": {
+            "top": 30,
+            "bottom": 273.5,
+            "height": 243.5,
+            "width": 311,
+            "left": 32,
+            "right": 343
+          },
+          "overBoardPx": 0
+        },
+        "offers": {
+          "total": 0,
+          "inBandCount": 0,
+          "cells": []
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 42,
+          "rowsTotal": 7,
+          "rowsInBand": 6,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        "buttonsClear": {
+          "total": 8,
+          "fullCount": 8,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 1122,
+          "bottom": 1312,
+          "count": 14,
+          "latest": {
+            "top": 1451.7,
+            "bottom": 1471,
+            "inBand": false
+          }
+        }
+      },
+      "phase": "idle",
+      "day": 5,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [
+        {
+          "col": 0,
+          "row": 1,
+          "owner": "bot",
+          "mortgaged": false,
+          "title": "(0,1) 地块"
+        },
+        {
+          "col": 1,
+          "row": 2,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(1,2) 地块"
+        },
+        {
+          "col": 6,
+          "row": 3,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(6,3) 地块"
+        },
+        {
+          "col": 1,
+          "row": 4,
+          "owner": "bot",
+          "mortgaged": false,
+          "title": "(1,4) 地块"
+        },
+        {
+          "col": 0,
+          "row": 5,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(0,5) 地块"
+        }
+      ],
+      "youSeatXY": [
+        0,
+        4
+      ],
+      "you": {
+        "cash": 358,
+        "deposit": 564,
+        "seat": 28
+      },
+      "bot": {
+        "cash": 4116,
+        "deposit": 282,
+        "seat": 28
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "rent line names the cell, owner and amount"
+    },
+    {
+      "order": 7,
+      "step": "last",
+      "logTotal": 888,
+      "screenshot": "390x844-seed1-07-last.png",
+      "viewport": "390x844",
+      "status": "第 60 天 · 本局已结束 · 现金 0 · 存款 5,402 · 资产 你 17,402 · 对手 19,118",
+      "hint": "第 60 天走完，按资产判，对手 赢（资产 19,118）。终局：对手 19,118 · 你 17,402。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+      "buttons": [
+        "重开一局"
+      ],
+      "buttonTitles": [
+        ""
+      ],
+      "logLines": [
+        "你 付维持费 120（3 块地）",
+        "你 掷出 3+1 = 4 步",
+        "你 撞墙，剩 4 步",
+        "你 只有一条路可走，自动转南",
+        "你 第 2 次撞墙，动量清零",
+        "你 停在 (0,4)：四邻 (1,4) 是 对手 的地，付 现金 80 + 存款 202 = 282 租金（进 对手 存款）",
+        "对手 回合开始，拿回合基本收入 200（现金 200）",
+        "对手 付维持费 80（2 块地）",
+        "对手 掷出 1+5 = 6 步",
+        "对手 撞墙，剩 6 步",
+        "对手 只有一条路可走，自动转南",
+        "对手 第 2 次撞墙，动量清零",
+        "对手 停在 (0,4)：四邻 (0,5) 是 你 的地，付 现金 120 + 存款 162 = 282 租金（进 你 存款）",
+        "—— 第 61 天 ——"
+      ],
+      "scrollY": 0,
+      "scrollMax": 611,
+      "layout": {
+        "viewport": {
+          "innerWidth": 390,
+          "innerHeight": 844
+        },
+        "bar": {
+          "top": 786.1,
+          "bottom": 844,
+          "height": 57.9,
+          "position": "fixed"
+        },
+        "board": {
+          "top": 192.9,
+          "bottom": 503.9,
+          "height": 311,
+          "width": 311,
+          "left": 32,
+          "right": 343
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 786.1
+        },
+        "boardVisible": {
+          "visiblePx": 311,
+          "ratio": 1,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 0,
+          "top": 192.9,
+          "bottom": 503.9
+        },
+        "head": {
+          "id": "pane-head",
+          "position": "sticky",
+          "rect": {
+            "top": 30,
+            "bottom": 192.9,
+            "height": 162.9,
+            "width": 311,
+            "left": 32,
+            "right": 343
+          },
+          "overBoardPx": 0
+        },
+        "offers": {
+          "total": 0,
+          "inBandCount": 0,
+          "cells": []
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 49,
+          "rowsTotal": 7,
+          "rowsInBand": 7,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "buttonsClear": {
+          "total": 1,
+          "fullCount": 1,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 1041.5,
+          "bottom": 1231.5,
+          "count": 14,
+          "latest": {
+            "top": 1371.1,
+            "bottom": 1390.5,
+            "inBand": false
+          }
+        }
+      },
+      "phase": "over",
+      "day": 61,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [
+        {
+          "col": 0,
+          "row": 1,
+          "owner": "bot",
+          "mortgaged": false,
+          "title": "(0,1) 地块"
+        },
+        {
+          "col": 1,
+          "row": 2,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(1,2) 地块"
+        },
+        {
+          "col": 6,
+          "row": 3,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(6,3) 地块"
+        },
+        {
+          "col": 1,
+          "row": 4,
+          "owner": "bot",
+          "mortgaged": false,
+          "title": "(1,4) 地块"
+        },
+        {
+          "col": 0,
+          "row": 5,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(0,5) 地块"
+        }
+      ],
+      "youSeatXY": [
+        0,
+        4
+      ],
+      "you": {
+        "cash": 0,
+        "deposit": 5402,
+        "seat": 28
+      },
+      "bot": {
+        "cash": 0,
+        "deposit": 11118,
+        "seat": 28
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "last screen reached"
+    },
+    {
+      "order": 8,
+      "step": "boot",
+      "logTotal": 0,
+      "screenshot": "1280x900-seed1-01-boot.png",
+      "viewport": "1280x900",
+      "status": "第 1 天 · 你的回合 · 现金 12,000 · 存款 0 · 资产 你 12,000 · 对手 12,000",
+      "hint": "掷骰，看看这一回合还剩几步。你现在没有地：每回合 +200，也没人付你租。你停到别人地旁边要付 282/块，一站最多 3 块（本盘四邻最多 3 格地）⇒ 一次最多 846。",
+      "buttons": [
+        "掷骰",
+        "打开合成（「货」+「木」→「箱」；两边进度各自留着）",
+        "打开推挤（路面上的货会被你推走；两边进度各自留着）",
+        "打开挖（花 500 把虚空挖回路面）"
+      ],
+      "buttonTitles": [
+        "",
+        "合成：你每走完一步落到的那一格（包括这一回合最后停住的地方）的四个相邻格里若有「货」和「木」，它们会合成「箱」。结果落在哪一格、算谁的账、要不要多花动量或天数 —— GOAL 未定（现实现：留在下标小的那一格，谁的钱都不动，不额外耗动量/天数）。",
+        "",
+        "挖：虚空不可通行；挖一格付 500（balance.md:263 = p0/2），换成路面（可走、不可登记）。 试验盘把几块路面变虚空（只挑非割点的格，所以两边都还走得通），挖开它就重新接上。 本原型只做「虚空→路面」；挖成地面、租金 K 是否随挖变 —— GOAL/规格未定，本原型不动租金（K 开局冻结）。"
+      ],
+      "logLines": [],
+      "scrollY": 0,
+      "scrollMax": 0,
+      "layout": {
+        "viewport": {
+          "innerWidth": 1280,
+          "innerHeight": 900
+        },
+        "bar": {
+          "top": 487.4,
+          "bottom": 709.2,
+          "height": 221.8,
+          "position": "static"
+        },
+        "board": {
+          "top": 131,
+          "bottom": 809,
+          "height": 678,
+          "width": 678,
+          "left": 132,
+          "right": 810
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 900
+        },
+        "boardVisible": {
+          "visiblePx": 678,
+          "ratio": 1,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 0,
+          "top": 131,
+          "bottom": 809
+        },
+        "head": null,
+        "offers": {
+          "total": 0,
+          "inBandCount": 0,
+          "cells": []
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 49,
+          "rowsTotal": 7,
+          "rowsInBand": 7,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "buttonsClear": {
+          "total": 4,
+          "fullCount": 4,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 757.3,
+          "bottom": 757.3,
+          "count": 0,
+          "latest": null
+        }
+      },
+      "phase": "idle",
+      "day": 1,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [],
+      "youSeatXY": [
+        0,
+        3
+      ],
+      "you": {
+        "cash": 12000,
+        "deposit": 0,
+        "seat": 21
+      },
+      "bot": {
+        "cash": 12000,
+        "deposit": 0,
+        "seat": 23
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "first screen, new player, file:// entry"
+    },
+    {
+      "order": 9,
+      "step": "roll",
+      "logTotal": 2,
+      "screenshot": "1280x900-seed1-02-roll.png",
+      "viewport": "1280x900",
+      "status": "第 1 天 · 你的回合 · 现金 12,200 · 存款 0 · 资产 你 12,200 · 对手 12,000",
+      "hint": "刚才掷出 5 步，走满 5 步。 站在这里，四邻有 3 块无主地。买一块要 4,000（地 3,000 + 建 1,000），买完现金剩 8,200。这一次买地的账：还要为它付 59 个自己的回合 × 维持费 40 = 2,360；剩 60 天预计可收租 0 次，回本要收租 9 次（按这个估算收不回）。这一屏列了 3 块，但这一回合只能买一块：按任意一块买下、或按「不买」，这一回合就结束，剩下那 2 块这一回合就买不到了。【流动性】买完两本账还有 8,200，能再付 29 次租。【回本】租子 282/次；本局还剩 60 天。买下后每回合还要付维持费 40（这块地自己的回合，共 59 次、2360）；地价会在资产里按原价计回，所以回本只看维持费：收满 9 次租（2,538）就盖住。(6,3) 按本盘现算：剩 60 天预计可收租 0 次；(5,4) 按本盘现算：剩 60 天预计可收租 0 次；(5,2) 按本盘现算：剩 60 天预计可收租 0 次。这 3 块折算后都是 0 次 —— 在本局剩下的 60 天里都预计收不到租。这一屏每一块预计都收不回本：按本局余 60 天、每停一次 282 租、以及上面逐个候选算出的预计收款次数折算，这 3 块收的租都盖不住维持费 2360（地价会按原价记回资产，不算亏）；跳过能保住这 4,000 现金。（「预计可收租 N 次」= 从对手现在的位置出发，模拟它接下来 60 天的走法，取它停在这块地上下左右相邻格的平均次数。不数经过或踩中本格，也不保证到账。）",
+      "buttons": [
+        "买 (6,3) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "买 (5,4) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "买 (5,2) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "不买"
+      ],
+      "buttonTitles": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "logLines": [
+        "你 回合开始，拿回合基本收入 200（现金 12200）",
+        "你 掷出 4+1 = 5 步"
+      ],
+      "scrollY": 0,
+      "scrollMax": 122,
+      "layout": {
+        "viewport": {
+          "innerWidth": 1280,
+          "innerHeight": 900
+        },
+        "bar": {
+          "top": 487.4,
+          "bottom": 675.1,
+          "height": 187.7,
+          "position": "static"
+        },
+        "board": {
+          "top": 312.2,
+          "bottom": 990.2,
+          "height": 678,
+          "width": 678,
+          "left": 124.5,
+          "right": 802.5
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 900
+        },
+        "boardVisible": {
+          "visiblePx": 587.8,
+          "ratio": 0.867,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 90.2,
+          "top": 312.2,
+          "bottom": 990.2
+        },
+        "head": null,
+        "offers": {
+          "total": 3,
+          "inBandCount": 3,
+          "cells": [
+            {
+              "col": 6,
+              "row": 3,
+              "cy": 651.3,
+              "inBand": true
+            },
+            {
+              "col": 5,
+              "row": 4,
+              "cy": 748.6,
+              "inBand": true
+            },
+            {
+              "col": 5,
+              "row": 2,
+              "cy": 554,
+              "inBand": true
+            }
+          ]
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 42,
+          "rowsTotal": 7,
+          "rowsInBand": 6,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        "buttonsClear": {
+          "total": 4,
+          "fullCount": 4,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 723.2,
+          "bottom": 768,
+          "count": 2,
+          "latest": {
+            "top": 745.6,
+            "bottom": 765,
+            "inBand": true
+          }
+        }
+      },
+      "phase": "decide",
+      "day": 1,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [],
+      "youSeatXY": [
+        5,
+        3
+      ],
+      "you": {
+        "cash": 12200,
+        "deposit": 0,
+        "seat": 26
+      },
+      "bot": {
+        "cash": 12000,
+        "deposit": 0,
+        "seat": 23
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "after clicking the roll button: momentum on screen"
+    },
+    {
+      "order": 10,
+      "step": "decide",
+      "logTotal": 2,
+      "screenshot": "1280x900-seed1-03-decide.png",
+      "viewport": "1280x900",
+      "status": "第 1 天 · 你的回合 · 现金 12,200 · 存款 0 · 资产 你 12,200 · 对手 12,000",
+      "hint": "刚才掷出 5 步，走满 5 步。 站在这里，四邻有 3 块无主地。买一块要 4,000（地 3,000 + 建 1,000），买完现金剩 8,200。这一次买地的账：还要为它付 59 个自己的回合 × 维持费 40 = 2,360；剩 60 天预计可收租 0 次，回本要收租 9 次（按这个估算收不回）。这一屏列了 3 块，但这一回合只能买一块：按任意一块买下、或按「不买」，这一回合就结束，剩下那 2 块这一回合就买不到了。【流动性】买完两本账还有 8,200，能再付 29 次租。【回本】租子 282/次；本局还剩 60 天。买下后每回合还要付维持费 40（这块地自己的回合，共 59 次、2360）；地价会在资产里按原价计回，所以回本只看维持费：收满 9 次租（2,538）就盖住。(6,3) 按本盘现算：剩 60 天预计可收租 0 次；(5,4) 按本盘现算：剩 60 天预计可收租 0 次；(5,2) 按本盘现算：剩 60 天预计可收租 0 次。这 3 块折算后都是 0 次 —— 在本局剩下的 60 天里都预计收不到租。这一屏每一块预计都收不回本：按本局余 60 天、每停一次 282 租、以及上面逐个候选算出的预计收款次数折算，这 3 块收的租都盖不住维持费 2360（地价会按原价记回资产，不算亏）；跳过能保住这 4,000 现金。（「预计可收租 N 次」= 从对手现在的位置出发，模拟它接下来 60 天的走法，取它停在这块地上下左右相邻格的平均次数。不数经过或踩中本格，也不保证到账。）",
+      "buttons": [
+        "买 (6,3) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "买 (5,4) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "买 (5,2) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+        "不买"
+      ],
+      "buttonTitles": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "logLines": [
+        "你 回合开始，拿回合基本收入 200（现金 12200）",
+        "你 掷出 4+1 = 5 步"
+      ],
+      "scrollY": 0,
+      "scrollMax": 122,
+      "layout": {
+        "viewport": {
+          "innerWidth": 1280,
+          "innerHeight": 900
+        },
+        "bar": {
+          "top": 487.4,
+          "bottom": 675.1,
+          "height": 187.7,
+          "position": "static"
+        },
+        "board": {
+          "top": 312.2,
+          "bottom": 990.2,
+          "height": 678,
+          "width": 678,
+          "left": 124.5,
+          "right": 802.5
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 900
+        },
+        "boardVisible": {
+          "visiblePx": 587.8,
+          "ratio": 0.867,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 90.2,
+          "top": 312.2,
+          "bottom": 990.2
+        },
+        "head": null,
+        "offers": {
+          "total": 3,
+          "inBandCount": 3,
+          "cells": [
+            {
+              "col": 6,
+              "row": 3,
+              "cy": 651.3,
+              "inBand": true
+            },
+            {
+              "col": 5,
+              "row": 4,
+              "cy": 748.6,
+              "inBand": true
+            },
+            {
+              "col": 5,
+              "row": 2,
+              "cy": 554,
+              "inBand": true
+            }
+          ]
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 42,
+          "rowsTotal": 7,
+          "rowsInBand": 6,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        "buttonsClear": {
+          "total": 4,
+          "fullCount": 4,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 723.2,
+          "bottom": 768,
+          "count": 2,
+          "latest": {
+            "top": 745.6,
+            "bottom": 765,
+            "inBand": true
+          }
+        }
+      },
+      "phase": "decide",
+      "day": 1,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [],
+      "youSeatXY": [
+        5,
+        3
+      ],
+      "you": {
+        "cash": 12200,
+        "deposit": 0,
+        "seat": 26
+      },
+      "bot": {
+        "cash": 12000,
+        "deposit": 0,
+        "seat": 23
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "stop screen: buy or not"
+    },
+    {
+      "order": 11,
+      "step": "day2",
+      "logTotal": 9,
+      "screenshot": "1280x900-seed1-04-day2.png",
+      "viewport": "1280x900",
+      "status": "第 2 天 · 你的回合 · 现金 8,200 · 存款 0 · 资产 你 12,200 · 对手 12,200",
+      "hint": "掷骰，看看这一回合还剩几步。你现在 1 块地：每回合净 +160（收入 200 − 维持费 40×1）。别人停到你地旁边你收 282/块；你停到别人地旁边要付，一站最多 3 块（本盘四邻最多 3 格地）⇒ 一次最多 846。净收入追一次租要 2 个回合（1 块地）/ 6 个回合（本盘最多 3 块）。 你有 1 块地可以抵押：一块换 2,000 现金，但这块地从此不收租；赎回额每天涨 20。",
+      "buttons": [
+        "抵押 (6,3) — 拿 2,000 现金",
+        "掷骰",
+        "重开一局",
+        "打开合成（「货」+「木」→「箱」；两边进度各自留着）",
+        "打开推挤（路面上的货会被你推走；两边进度各自留着）",
+        "打开挖（花 500 把虚空挖回路面）"
+      ],
+      "buttonTitles": [
+        "",
+        "",
+        "",
+        "合成：你每走完一步落到的那一格（包括这一回合最后停住的地方）的四个相邻格里若有「货」和「木」，它们会合成「箱」。结果落在哪一格、算谁的账、要不要多花动量或天数 —— GOAL 未定（现实现：留在下标小的那一格，谁的钱都不动，不额外耗动量/天数）。",
+        "",
+        "挖：虚空不可通行；挖一格付 500（balance.md:263 = p0/2），换成路面（可走、不可登记）。 试验盘把几块路面变虚空（只挑非割点的格，所以两边都还走得通），挖开它就重新接上。 本原型只做「虚空→路面」；挖成地面、租金 K 是否随挖变 —— GOAL/规格未定，本原型不动租金（K 开局冻结）。"
+      ],
+      "logLines": [
+        "你 回合开始，拿回合基本收入 200（现金 12200）",
+        "你 掷出 4+1 = 5 步",
+        "你 买下 (6,3)，付 4000，剩现金 8200",
+        "对手 回合开始，拿回合基本收入 200（现金 12200）",
+        "对手 掷出 4+6 = 10 步",
+        "对手 撞墙，剩 7 步",
+        "对手 只有一条路可走，自动转西",
+        "对手 第 2 次撞墙，动量清零",
+        "—— 第 2 天 ——"
+      ],
+      "scrollY": 0,
+      "scrollMax": 173,
+      "layout": {
+        "viewport": {
+          "innerWidth": 1280,
+          "innerHeight": 900
+        },
+        "bar": {
+          "top": 487.4,
+          "bottom": 807,
+          "height": 319.6,
+          "position": "static"
+        },
+        "board": {
+          "top": 171.3,
+          "bottom": 849.3,
+          "height": 678,
+          "width": 678,
+          "left": 124.5,
+          "right": 802.5
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 900
+        },
+        "boardVisible": {
+          "visiblePx": 678,
+          "ratio": 1,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 0,
+          "top": 171.3,
+          "bottom": 849.3
+        },
+        "head": null,
+        "offers": {
+          "total": 0,
+          "inBandCount": 0,
+          "cells": []
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 49,
+          "rowsTotal": 7,
+          "rowsInBand": 7,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "buttonsClear": {
+          "total": 6,
+          "fullCount": 6,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 855.2,
+          "bottom": 1045.2,
+          "count": 9,
+          "latest": {
+            "top": 1072.9,
+            "bottom": 1092.3,
+            "inBand": false
+          }
+        }
+      },
+      "phase": "idle",
+      "day": 2,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [
+        {
+          "col": 6,
+          "row": 3,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(6,3) 地块"
+        }
+      ],
+      "youSeatXY": [
+        5,
+        3
+      ],
+      "you": {
+        "cash": 8200,
+        "deposit": 0,
+        "seat": 26
+      },
+      "bot": {
+        "cash": 12200,
+        "deposit": 0,
+        "seat": 21
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "a turn ended: day 2 top bar, my buttons back"
+    },
+    {
+      "order": 12,
+      "step": "dir",
+      "logTotal": 25,
+      "screenshot": "1280x900-seed1-05-dir.png",
+      "viewport": "1280x900",
+      "status": "第 3 天 · 你的回合 · 现金 8,520 · 存款 0 · 资产 你 12,520 · 对手 12,400",
+      "hint": "刚才掷出 9 步，一步也没走出去：走到了棋盘边缘；这一回合还没结束，要先选方向。 还剩 9 步，前面走不通。方向／落点付租购地机会↓南 (0,4)走 1 步就结束，剩下的 8 步用不上282可买 1 块，每块 4000；1 块预计覆盖持有费；最高 (0,5) 估收 29 次／需 9 次↑北 (0,2)走 1 步就结束，剩下的 8 步用不上0可买 2 块，每块 4000；2 块预计覆盖持有费；最高 (1,2) 估收 29 次／需 9 次两条付租不一样。 按当前局面模拟，不保证；也可不买。 点棋盘上带箭头的 2 格。",
+      "buttons": [],
+      "buttonTitles": [],
+      "logLines": [
+        "你 掷出 6+2 = 8 步",
+        "你 撞墙，剩 8 步",
+        "你 只有一条路可走，自动转西",
+        "你 第 2 次撞墙，动量清零",
+        "对手 回合开始，拿回合基本收入 200（现金 12400）",
+        "对手 掷出 4+5 = 9 步",
+        "对手 撞墙，剩 9 步",
+        "对手 第 2 次撞墙，动量清零",
+        "对手 买下 (1,4)，付 4000，剩现金 8400",
+        "—— 第 3 天 ——",
+        "你 回合开始，拿回合基本收入 200（现金 8560）",
+        "你 付维持费 40（1 块地）",
+        "你 掷出 3+6 = 9 步",
+        "你 撞墙，剩 9 步"
+      ],
+      "scrollY": 0,
+      "scrollMax": 66,
+      "layout": {
+        "viewport": {
+          "innerWidth": 1280,
+          "innerHeight": 900
+        },
+        "bar": {
+          "top": 487.4,
+          "bottom": 487.4,
+          "height": 0,
+          "position": "static"
+        },
+        "board": {
+          "top": 256.2,
+          "bottom": 934.2,
+          "height": 678,
+          "width": 678,
+          "left": 124.5,
+          "right": 802.5
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 900
+        },
+        "boardVisible": {
+          "visiblePx": 643.8,
+          "ratio": 0.95,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 34.2,
+          "top": 256.2,
+          "bottom": 934.2
+        },
+        "head": null,
+        "offers": {
+          "total": 0,
+          "inBandCount": 0,
+          "cells": []
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 49,
+          "rowsTotal": 7,
+          "rowsInBand": 7,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "buttonsClear": {
+          "total": 0,
+          "fullCount": 0,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 2,
+          "inBandCount": 2,
+          "failingDirs": [],
+          "cells": [
+            {
+              "dir": "北",
+              "cx": 171.7,
+              "cy": 495.8,
+              "inBand": true,
+              "inViewport": true,
+              "dyBarTop": 8.4
+            },
+            {
+              "dir": "南",
+              "cx": 171.7,
+              "cy": 694.6,
+              "inBand": true,
+              "inViewport": true,
+              "dyBarTop": 207.2
+            }
+          ]
+        },
+        "logs": {
+          "top": 535.5,
+          "bottom": 725.5,
+          "count": 14,
+          "latest": {
+            "top": 865.2,
+            "bottom": 884.5,
+            "inBand": true
+          }
+        }
+      },
+      "phase": "moving",
+      "day": 3,
+      "momentum": 9,
+      "candidates": [
+        {
+          "dir": "北",
+          "text": "↑ →(0,2)租0 · 可买2",
+          "title": "往北：这一回合会停在 (0,2)，付租 0，走 1 步就结束，剩下的 8 步用不上；可买 2 块，每块 4000；2 块预计覆盖持有费；最高 (1,2) 估收 29 次／需 9 次",
+          "land": "0,2",
+          "rent": "0"
+        },
+        {
+          "dir": "南",
+          "text": "↓ →(0,4)租282 · 可买1",
+          "title": "往南：这一回合会停在 (0,4)，付租 282，走 1 步就结束，剩下的 8 步用不上；可买 1 块，每块 4000；1 块预计覆盖持有费；最高 (0,5) 估收 29 次／需 9 次",
+          "land": "0,4",
+          "rent": "282"
+        }
+      ],
+      "owned": [
+        {
+          "col": 6,
+          "row": 3,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(6,3) 地块"
+        },
+        {
+          "col": 1,
+          "row": 4,
+          "owner": "bot",
+          "mortgaged": false,
+          "title": "(1,4) 地块"
+        }
+      ],
+      "youSeatXY": [
+        0,
+        3
+      ],
+      "you": {
+        "cash": 8520,
+        "deposit": 0,
+        "seat": 21
+      },
+      "bot": {
+        "cash": 8400,
+        "deposit": 0,
+        "seat": 28
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "direction screen"
+    },
+    {
+      "order": 13,
+      "step": "rent",
+      "logTotal": 52,
+      "screenshot": "1280x900-seed1-06-rent.png",
+      "viewport": "1280x900",
+      "status": "第 5 天 · 你的回合 · 现金 358 · 存款 564 · 资产 你 12,922 · 对手 12,398",
+      "hint": "掷骰，看看这一回合还剩几步。你现在 3 块地：每回合净 +80（收入 200 − 维持费 40×3）。别人停到你地旁边你收 282/块；你停到别人地旁边要付，一站最多 3 块（本盘四邻最多 3 格地）⇒ 一次最多 846。净收入追一次租要 4 个回合（1 块地）/ 11 个回合（本盘最多 3 块）。 你有 3 块地可以抵押：一块换 2,000 现金，但这块地从此不收租；赎回额每天涨 20。",
+      "buttons": [
+        "抵押 (1,2) — 拿 2,000 现金",
+        "抵押 (6,3) — 拿 2,000 现金",
+        "抵押 (0,5) — 拿 2,000 现金 · 本屏收 282 (0,4)",
+        "掷骰",
+        "重开一局",
+        "打开合成（「货」+「木」→「箱」；两边进度各自留着）",
+        "打开推挤（路面上的货会被你推走；两边进度各自留着）",
+        "打开挖（花 500 把虚空挖回路面）"
+      ],
+      "buttonTitles": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "合成：你每走完一步落到的那一格（包括这一回合最后停住的地方）的四个相邻格里若有「货」和「木」，它们会合成「箱」。结果落在哪一格、算谁的账、要不要多花动量或天数 —— GOAL 未定（现实现：留在下标小的那一格，谁的钱都不动，不额外耗动量/天数）。",
+        "",
+        "挖：虚空不可通行；挖一格付 500（balance.md:263 = p0/2），换成路面（可走、不可登记）。 试验盘把几块路面变虚空（只挑非割点的格，所以两边都还走得通），挖开它就重新接上。 本原型只做「虚空→路面」；挖成地面、租金 K 是否随挖变 —— GOAL/规格未定，本原型不动租金（K 开局冻结）。"
+      ],
+      "logLines": [
+        "你 掷出 1+3 = 4 步",
+        "你 撞墙，剩 4 步",
+        "你 只有一条路可走，自动转南",
+        "你 第 2 次撞墙，动量清零",
+        "你 买下 (0,5)，付 4000，剩现金 640",
+        "你 停在 (0,4)：四邻 (1,4) 是 对手 的地，付 现金 282 = 282 租金（进 对手 存款）",
+        "对手 回合开始，拿回合基本收入 200（现金 4478）",
+        "对手 付维持费 80（2 块地）",
+        "对手 掷出 2+1 = 3 步",
+        "对手 撞墙，剩 3 步",
+        "对手 只有一条路可走，自动转南",
+        "对手 第 2 次撞墙，动量清零",
+        "对手 停在 (0,4)：四邻 (0,5) 是 你 的地，付 现金 282 = 282 租金（进 你 存款）",
+        "—— 第 5 天 ——"
+      ],
+      "scrollY": 0,
+      "scrollMax": 271,
+      "layout": {
+        "viewport": {
+          "innerWidth": 1280,
+          "innerHeight": 900
+        },
+        "bar": {
+          "top": 487.4,
+          "bottom": 904.9,
+          "height": 417.5,
+          "position": "static"
+        },
+        "board": {
+          "top": 171.3,
+          "bottom": 849.3,
+          "height": 678,
+          "width": 678,
+          "left": 124.5,
+          "right": 802.5
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 900
+        },
+        "boardVisible": {
+          "visiblePx": 678,
+          "ratio": 1,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 0,
+          "top": 171.3,
+          "bottom": 849.3
+        },
+        "head": null,
+        "offers": {
+          "total": 0,
+          "inBandCount": 0,
+          "cells": []
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 49,
+          "rowsTotal": 7,
+          "rowsInBand": 7,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "buttonsClear": {
+          "total": 8,
+          "fullCount": 7,
+          "failingLabels": [
+            "打开挖（花 500 把虚空挖回路面） [865.5..904.9]"
+          ]
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 953,
+          "bottom": 1143,
+          "count": 14,
+          "latest": {
+            "top": 1302,
+            "bottom": 1321.4,
+            "inBand": false
+          }
+        }
+      },
+      "phase": "idle",
+      "day": 5,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [
+        {
+          "col": 0,
+          "row": 1,
+          "owner": "bot",
+          "mortgaged": false,
+          "title": "(0,1) 地块"
+        },
+        {
+          "col": 1,
+          "row": 2,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(1,2) 地块"
+        },
+        {
+          "col": 6,
+          "row": 3,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(6,3) 地块"
+        },
+        {
+          "col": 1,
+          "row": 4,
+          "owner": "bot",
+          "mortgaged": false,
+          "title": "(1,4) 地块"
+        },
+        {
+          "col": 0,
+          "row": 5,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(0,5) 地块"
+        }
+      ],
+      "youSeatXY": [
+        0,
+        4
+      ],
+      "you": {
+        "cash": 358,
+        "deposit": 564,
+        "seat": 28
+      },
+      "bot": {
+        "cash": 4116,
+        "deposit": 282,
+        "seat": 28
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "rent line names the cell, owner and amount"
+    },
+    {
+      "order": 14,
+      "step": "last",
+      "logTotal": 888,
+      "screenshot": "1280x900-seed1-07-last.png",
+      "viewport": "1280x900",
+      "status": "第 60 天 · 本局已结束 · 现金 0 · 存款 5,402 · 资产 你 17,402 · 对手 19,118",
+      "hint": "第 60 天走完，按资产判，对手 赢（资产 19,118）。终局：对手 19,118 · 你 17,402。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+      "buttons": [
+        "重开一局"
+      ],
+      "buttonTitles": [
+        ""
+      ],
+      "logLines": [
+        "你 付维持费 120（3 块地）",
+        "你 掷出 3+1 = 4 步",
+        "你 撞墙，剩 4 步",
+        "你 只有一条路可走，自动转南",
+        "你 第 2 次撞墙，动量清零",
+        "你 停在 (0,4)：四邻 (1,4) 是 对手 的地，付 现金 80 + 存款 202 = 282 租金（进 对手 存款）",
+        "对手 回合开始，拿回合基本收入 200（现金 200）",
+        "对手 付维持费 80（2 块地）",
+        "对手 掷出 1+5 = 6 步",
+        "对手 撞墙，剩 6 步",
+        "对手 只有一条路可走，自动转南",
+        "对手 第 2 次撞墙，动量清零",
+        "对手 停在 (0,4)：四邻 (0,5) 是 你 的地，付 现金 120 + 存款 162 = 282 租金（进 你 存款）",
+        "—— 第 61 天 ——"
+      ],
+      "scrollY": 0,
+      "scrollMax": 0,
+      "layout": {
+        "viewport": {
+          "innerWidth": 1280,
+          "innerHeight": 900
+        },
+        "bar": {
+          "top": 487.4,
+          "bottom": 528.3,
+          "height": 40.9,
+          "position": "static"
+        },
+        "board": {
+          "top": 131,
+          "bottom": 809,
+          "height": 678,
+          "width": 678,
+          "left": 132,
+          "right": 810
+        },
+        "visibleBand": {
+          "top": 0,
+          "bottom": 900
+        },
+        "boardVisible": {
+          "visiblePx": 678,
+          "ratio": 1,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 0,
+          "top": 131,
+          "bottom": 809
+        },
+        "head": null,
+        "offers": {
+          "total": 0,
+          "inBandCount": 0,
+          "cells": []
+        },
+        "boardCells": {
+          "total": 49,
+          "centreInBand": 49,
+          "rowsTotal": 7,
+          "rowsInBand": 7,
+          "rowsInBandList": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "buttonsClear": {
+          "total": 1,
+          "fullCount": 1,
+          "failingLabels": []
+        },
+        "candidatesClear": {
+          "total": 0,
+          "inBandCount": 0,
+          "failingDirs": [],
+          "cells": []
+        },
+        "logs": {
+          "top": 576.5,
+          "bottom": 766.5,
+          "count": 14,
+          "latest": {
+            "top": 925.5,
+            "bottom": 944.8,
+            "inBand": false
+          }
+        }
+      },
+      "phase": "over",
+      "day": 61,
+      "momentum": 0,
+      "candidates": [],
+      "owned": [
+        {
+          "col": 0,
+          "row": 1,
+          "owner": "bot",
+          "mortgaged": false,
+          "title": "(0,1) 地块"
+        },
+        {
+          "col": 1,
+          "row": 2,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(1,2) 地块"
+        },
+        {
+          "col": 6,
+          "row": 3,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(6,3) 地块"
+        },
+        {
+          "col": 1,
+          "row": 4,
+          "owner": "bot",
+          "mortgaged": false,
+          "title": "(1,4) 地块"
+        },
+        {
+          "col": 0,
+          "row": 5,
+          "owner": "you",
+          "mortgaged": false,
+          "title": "(0,5) 地块"
+        }
+      ],
+      "youSeatXY": [
+        0,
+        4
+      ],
+      "you": {
+        "cash": 0,
+        "deposit": 5402,
+        "seat": 28
+      },
+      "bot": {
+        "cash": 0,
+        "deposit": 11118,
+        "seat": 28
+      },
+      "seedNote": "",
+      "seedNow": "1",
+      "mapNow": "old-flat",
+      "note": "last screen reached"
+    }
+  ]
+}

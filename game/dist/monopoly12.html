@@ -4886,6 +4886,71 @@ function renderUnfit() {
  * 只改布局，不碰经济/规则/掷骰/`dataset.dir`。 */
 const REACH_GAP = 8;   // 候选格与可视区边界留的缝
 
+/* ── 尾部留白跟着固定条走（#3256d）──────────────────────────────────────
+ * `style.css` 的三档 `body{padding-bottom}`（152/172/196）是按「四键 ~105、五键 +、六键 +
+ * 估到 168/188.5」写的常量；真机实测（`.scratch/3256c/measure3.json`，9 存档 × 10 宽）
+ * 真条高最高 335.86，于是 9 屏上末段内容比条矮（`deficit = barH − tailSpace` 最大 122.19），
+ * 滚到底仍有最新几条日志压在条后。这里不再猜常量：fixed 时把 `body.padding-bottom` 写成
+ * `ceil(barH) + 2`，`#app` 自己的 18 px 另算。
+ * **只增不减**：`base + appPB >= barH` 的屏一个内联值都不写 ⇒ 那些屏逐位等于改前。
+ * >860 宽是 `position: static`（条在流里，不盖内容）⇒ 不写，CSS 分档原样。
+ * 首屏构图（`scrollY=0` 时条盖住棋盘下沿）**不归这里管**：调留白改不了它（#3256c §4）。 */
+const TAIL_SLACK = 2;
+/* 分档基线的测量代价（#3256d 自主发现的第一处真缺陷）：
+ * 初版每帧「清内联 → 读回 CSS 分档」。清空那一瞬文档会缩回分档高度，而 `scrollY` 由浏览器
+ * 自己夹到新的可滚上限 —— **已经滚到底的玩家每按一下键就被往上拽 padding 增量那么多**。
+ * 实测（`.scratch/3256d/jump2-*.json`，13/20 九档）：候选稳态 Δ −142/−121/−86/−48，基线 Δ0。
+ * 现在：每个断点档的基线**只量一次**并缓存（量时先把 scrollY 记下，同帧还回去），
+ * 之后稳态一个内联值都不改 ⇒ 既不夹 scrollY，也不每帧写盘。
+ * 第二处取舍：同一次页面里**只增不减**（从 8 键屏换到 4 键屏时不把 padding 收小）。
+ * 理由同样是 `scrollY`：缩文档会把在底部的玩家拽下去，这跟“修正裁切”不是同一个目标。
+ * 代价只是短条屏底部多出一块空白（下界是 CSS 分档值，不会小于改前）。 */
+const bandBases = new Map();   // 断点档 → CSS 分档的 body padding-bottom
+function bandId(w) { return w <= 399 ? 's' : w <= 699 ? 'm' : w <= 860 ? 'f' : 'wide'; }
+function bandBaseOf(body, id) {
+  if (bandBases.has(id)) return bandBases.get(id);
+  const sy = Math.round(window.scrollY || 0);
+  const prev = body.style.paddingBottom;
+  body.style.paddingBottom = '';
+  const base = parseFloat(getComputedStyle(body).paddingBottom) || 0;
+  body.style.paddingBottom = prev;
+  bandBases.set(id, base);
+  if (Math.round(window.scrollY || 0) !== sy) window.scrollTo(0, sy);   // 量基线时被夹住 ⇒ 同帧还回去
+  return base;
+}
+function syncTailSpace() {
+  const box = $('actions');
+  const body = document.body;
+  if (!box || !body || !body.style) return;
+  /* 环境自检（#3259 采用时补的）：这一段量的是**布局**，而 `game/test/dom-stub.mjs` 里没有布局 ——
+   * 没有 `getComputedStyle` / `getBoundingClientRect` / `innerHeight` 的地方，答案不是「条不在」
+   * 而是「量不出来」。直接调会抛 ReferenceError，把整个 main.js 的加载弄死（ui.smoke 首条就红）。
+   * 写法照 `ensureCandidatesVisible()`（本文件下方）与 `seedbar.js`：先问这层在不在，再动手。
+   * 量不出来就**什么都不写** ⇒ 桩环境里 `body.paddingBottom` 保持原样，与改前逐位相同。 */
+  if (typeof getComputedStyle !== 'function' || typeof window.innerHeight !== 'number'
+    || typeof box.getBoundingClientRect !== 'function') return;
+  if (getComputedStyle(box).position !== 'fixed') {       // >860：条在流里，不盖内容
+    if (body.style.paddingBottom) body.style.paddingBottom = '';
+    return;
+  }
+  const appPB = parseFloat(getComputedStyle($('app')).paddingBottom) || 0;
+  const barH = box.getBoundingClientRect().height;
+  const band = bandBaseOf(body, bandId(window.innerWidth));
+  const need = Math.ceil(barH) + TAIL_SLACK - appPB;      // 需要的 body 下留白（#app 的 18 px 另算）
+  const target = Math.max(band, need);                   // 下界永远是 CSS 分档值（不小于改前）
+  const cur = parseFloat(body.style.paddingBottom) || band;   // 没写过内联值 ⇒ 就是分档值，别拿 0 当起点
+  if (cur < target) { body.style.paddingBottom = `${target}px`; return; }   // 不够 ⇒ 长高
+  if (cur > target) {
+    // 上一屏留得更宽、本屏用不着：能收就收（否则从 8 键屏换到短条屏底部会留一块空白），
+    // 但**只在收完不会把玩家当前的读数推上去时**收。判据就是浏览器自己的夹取条件：
+    // `scrollY <= 新文档高 − 视口高`。不满足就留着宽的那份（宁多勿裁），下一次再试。
+    const shrink = cur - target;
+    if (document.documentElement.scrollHeight - shrink - window.innerHeight >= (window.scrollY || 0)) {
+      body.style.paddingBottom = `${target}px`;
+    }
+  }
+}
+
 /** 方向屏把页面滚走了多少之前的落点。`null` = 本屏没滚过（或已还回去）。
  * 为什么要记：scrollY 是**页面级**状态，换屏不归零。
  * 实测（真 Edge，`.scratch/1871/cover-after.json` vs `cover-before.json`，old-flat 1–10）：
@@ -4979,6 +5044,8 @@ function render() {
   renderStats();
   renderLog();
   const directionSummary = renderActions(directionCosts);
+  // #3256d：条高是这屏的事实（键数/文案每屏都可能变），留白跟着它走。只动 body 的内联 padding。
+  syncTailSpace();
   // #1871 的那次滚动排在**所有 hint 追加之后**（见函数末尾）：追加文字会把 hint 撑高、
   // 棋盘跟着下移，先滚后加等于白滚。
   // 读档提示排在正常文案**前面**；它不进日志也不进存档（见文件头）。
@@ -5101,6 +5168,11 @@ function botTurn() {
 }
 
 render();
+// #3256d：改窗宽会跨过 860/699/399 三档断点，条可能从 fixed 变 static（或反过来）⇒ 重算一次。
+// 只在有变化时才写（syncTailSpace 自己判「已够就不写」），所以静止时是 0 像素。
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('resize', () => { syncTailSpace(); });
+}
 // 读档可能正好落在「轮到对手」的检查点上（save.js 的 isCheckpoint 只看 phase，不看 active）。
 // 不把对手推起来的话，页面就永远停在「对手在想…」、一个按钮都没有 ——
 // #661 用真 file:// 与 DOM 桩两条路都复现了（`.scratch/661/hang-probe.mjs`）。
@@ -5114,6 +5186,11 @@ window.__monopoly12 = { g, render, playable: PLAYABLE, mapId: BOARD.mapId, fit: 
   // #1240：暴露给测试用 —— 「一站最多几块地」必须是**盘算的**，不是常量。
   // 15 张现成盘的上限都是 3，所以对真盘写死 3 不会被任何断言抓到；只有拿自造小盘调用它才分得出。
   maxStopLands,
+  // #3256d：尾部留白的唯一实现。测试要能量它「写了多少 / 为什么没写」，而不是看截图猜。
+  syncTailSpace,
+  // #3259：分档基线是**缓存**（每档只量一次）。缓存跨测试存活、而桩没有布局 ⇒ 上一个用例量的
+  // 「分档 196」会漏给下一个用例（那就是一个假读数）。测试要能清掉它，才能拿真值跑每档分支。
+  resetTailSpaceCache: () => bandBases.clear(),
   // #1871：短视口下候选可达性的唯一实现。测试要能直接量它滚了多少（探针 `dirprobe.py`
   // 在真 Edge 上量同一件事），否则「短视口不裁」只能靠截图目测。
   ensureCandidatesVisible,

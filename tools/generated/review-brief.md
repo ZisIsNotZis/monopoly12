@@ -84,7 +84,7 @@
 - 删条目后如果某档低于最低数量，补一个同档条目，或把相邻档的条目调过来。
 - 保留原有信息。删掉一个设计前，先看它能不能改成有用的东西；确实要删，在报告里写删了什么、为什么。
 - 不要为了“更整齐”而重写已经正确的段落。改动越少越好，除非它确实更对。
-- 不要运行 `tools/render_and_strip.py` 或 `tools/render_cards.py`（会写 generated 和剥所有源 MD）。可以运行 `python3 tools/check_effects.py` 和 `python3 tools/distance.py` 自检，这两个只读。
+- 不要运行 `tools/render_and_strip.py`（会写 generated 并剥源 MD 里的旧表）。`tools/render_cards.py` 自 T1 起只写 `generated/cards.md`、不碰任何源 MD，要重生成卡表可以直接跑。可以运行 `python3 tools/check_effects.py` 和 `python3 tools/distance.py` 自检，这两个只读。
 - 不要 commit，不要动 git。
 
 ## 3. 怎么报

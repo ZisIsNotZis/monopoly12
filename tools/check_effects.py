@@ -40,7 +40,7 @@ AXIS_MIN, AXIS_MAX = 2, 4       # design.md §2.1：每个种类的设计轴 2�
 
 # 效果字面量的封闭取值域（§8.2）。家是 content-rules.md §8.2，本文件是读者，
 # 加值 = 改 §8.2（§6.3：加一行 = 结构变更），先改文档再加这里。
-WINDOWS = tuple(f"W{i}" for i in range(1, 8)) + tuple(f"T{i}" for i in range(3, 8))
+WINDOWS = tuple(f"W{i}" for i in range(0, 8)) + tuple(f"T{i}" for i in range(3, 8))
 TARGETS = ("自己", "本次触发者", "本格", "前方格", "四邻格", "一块目标格", "图纸形状",
            "地块群", "街道", "一名对手", "全体座位", "区域<n×n>", "无")
 OPS = ("加", "减", "设为", "乘")
@@ -145,7 +145,7 @@ def check_effect(unit, j, eff):
         out.append(f"{at} verb={verb!r} 越域（§8.2 / §8.5：只在 effects.yaml 已登记的动词里）")
     win = eff.get("window")
     if win not in (None, "") and win not in WINDOWS:
-        out.append(f"{at} window={win!r} 越域（§8.2：W1–W7 或 T3–T7）")
+        out.append(f"{at} window={win!r} 越域（§8.2：W0–W7 或 T3–T7）")
     tgt = eff.get("target")
     if tgt not in (None, "") and tgt not in TARGETS:
         out.append(f"{at} target={tgt!r} 越域（§8.2 封闭枚举）")
@@ -447,13 +447,22 @@ def main():
         return 0
 
     unknown, back = [], {e["name"]: [] for e in EFF}
+    unknown, back = [], {e["name"]: [] for e in EFF}
+    # 悬空的 `refs` 目标是**内容缺陷**，不是统计信息：content-rules.md §3.1.2 写死
+    # 「解不到组 = 悬空 = FAIL」。这条曾经只 print 不进 `fails`，于是把卡片的
+    # `refs[].target` 改成不存在的组、重生成生成物后，六个检查器与
+    # `tools/check_all.py` 全绿（`.scratch/gates` 的 R1a 变异）。判词点名地址与坏目标。
+    ref_bad = []
     for r in rows:
-        for ref in r.get("refs") or []:
+        for i, ref in enumerate(r.get("refs") or []):
             t = ref.get("target")
             if t is None:              # 缺 target 由 check_mods 报，这里不重复也不崩
                 continue
             if t not in NAMES:
                 unknown.append((r["_list"], r["name"], t))
+                ref_bad.append(
+                    f"{where(r, f' refs[{i + 1}]')} target={t} 不在 effects.yaml 的组名里"
+                    f"（content-rules.md §3.1.2：解不到组 = 悬空 = FAIL）")
             else:
                 back[t].append(r)
 
@@ -490,11 +499,14 @@ def main():
     print(f"效果字面量：扁平记录 {flat_effs} 条、版本层 {ver_effs} 条（{len(ver_units)} 个版本）"
           f"逐条机检（§1.2：版本键 role/<id>#v<n>）")
 
-    fails = shape_bad + mod_bad + axis_bad + eff_bad + hit_bad
-    print("\n## 取值域校验")
+    # 悬空目标排最前：它是最上游的错，后面几条常常只是它的回声（版本层的
+    # `check_hit` 会因为命中组的动词集变空而连带红）。
+    fails = ref_bad + shape_bad + mod_bad + axis_bad + eff_bad + hit_bad
+    print("\n## refs 目标与取值域校验")
     for msg in fails:
         print("FAIL", msg)
-    print("mod / 轴坐标 / 版本层效果：PASS" if not fails else f"mod / 轴坐标 / 版本层效果：FAIL {len(fails)} 处")
+    print("refs 目标 / mod / 轴坐标 / 版本层效果：PASS" if not fails
+          else f"refs 目标 / mod / 轴坐标 / 版本层效果：FAIL {len(fails)} 处")
 
     print("\n## 版本层")
     for unit in ver_units:
