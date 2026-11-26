@@ -596,6 +596,28 @@ function renderBoard(directionCosts) {
   const pushFroms = new Map();
   const pushTos = new Map();
   const blocks = new Set();
+  // #3296：买地屏上「可以买的那几块」= 盘面标记的唯一来源，与动作区「买 (c,r)」按钮同一份
+  // `g.pendingBuy`（引擎 `advance()` 里那次 `buyableNear()` 的结果）。
+  // 为什么要它：这一屏问的是「买哪块 / 不买」，而三块地在这屏的盘面上**一个标记都没有**
+  // —— 候选标记只在 `phase==='moving'` 且有 `pendingDir` 时加（下面 `cands`）。
+  // 于是「三块」只是 hint 里一句文字里的三个坐标，(5,2)/(6,3)/(5,4) 彼此什么位置关系读不出来，
+  // 而那正是这个游戏最要紧的一维。390×844 实测三块格中心 726.6/771.5/816.3、
+  // 可视带 81.4 px ⇒ 连「看得见」都不成立（`.scratch/m1layout/RESULT.md`）。
+  // ≥2 块才编号：一块地不需要编号，编号会把「只有一块」读成「还有别的可选」。
+  // 默认盘、方向屏、其他任何屏：`pendingBuy` 为空 ⇒ 这张表是空的 ⇒ 一个类都不加。
+  const buyMarks = new Map();
+  if (g.phase === 'decide' && Array.isArray(g.pendingBuy) && g.pendingBuy.length) {
+    const BADGE = ['①', '②', '③', '④', '⑤'];
+    const n = g.pendingBuy.length;
+    g.pendingBuy.forEach((cell, i) => {
+      buyMarks.set(key(cell.col, cell.row), {
+        idx: i + 1,
+        n,
+        badge: n > 1 ? (BADGE[i] || String(i + 1)) : '买',
+        price: (ECON.landPrice + ECON.buildCost).toLocaleString(),
+      });
+    });
+  }
   for (const { d, f } of fc) {
     if (!f.from) continue;
     pushFroms.set(key(f.from.col, f.from.row), d);
@@ -663,6 +685,25 @@ function renderBoard(directionCosts) {
         } else {
           el.textContent = occupant.id === 'you' ? '你' : '对';
         }
+      }
+
+      // #3296：买地屏的盘面标。与动作区走**同一条**路（`buy()` + `finishPlayerTurn()`），
+      // 所以「盘上点这一格」与「按上面的买键」不可能各说一套。
+      // 排在候选方向那一段之前：两者互斥（phase 是 decide / moving 二选一），不会同时命中。
+      const mark = buyMarks.get(key(c, r));
+      if (mark) {
+        el.classList.add('buyable');
+        el.disabled = false;
+        el.tabIndex = 0;
+        el.dataset.buy = String(mark.idx);
+        el.textContent = mark.badge;
+        el.title = `(${c},${r}) 无主地，这一回合可以买下（${mark.price}：地 ${ECON.landPrice.toLocaleString()}`
+          + ` + 建 ${ECON.buildCost.toLocaleString()}）。点这一格等于按「买 (${c},${r})」。`
+          + (mark.n > 1 ? ` 这一回合只能买一块：按任意一块或按「不买」，另 ${mark.n - 1} 块这一回合就买不到了。` : '');
+        el.addEventListener('click', () => {
+          buy(g, c, r);
+          finishPlayerTurn();
+        });
       }
 
       // 选方向时候选格高亮，并且可点。候选格上直接写出「往这边还能直行几格」——
@@ -1689,6 +1730,17 @@ function render() {
   renderStats();
   renderLog();
   const directionSummary = renderActions(directionCosts);
+  // #3296：窄屏买地屏的 hint 限高（`.css` 的 `#hint.buy-capped`，240px 取档见那边的实测表）。
+  // 由这一帧的状态现算并显式 add/remove：写死一次 `add` 就会「第一张买地屏之后永久留着」，
+  // 而 `classList.toggle(x, force)` 在本仓的 DOM 桩里**不接受第二个参数**（`dom-stub.mjs:22`
+  // 只按「有没有」翻面）⇒ 用它会让重绘把类来回翻，测试与真浏览器读到两种状态。所以用 add/remove。
+  const hintEl = $('hint');
+  if (hintEl && hintEl.classList) {
+    const wantCap = PLAYABLE && g.active === 0 && g.phase === 'decide'
+      && Array.isArray(g.pendingBuy) && g.pendingBuy.length > 0;
+    if (wantCap) hintEl.classList.add('buy-capped');
+    else hintEl.classList.remove('buy-capped');
+  }
   // #3256d：条高是这屏的事实（键数/文案每屏都可能变），留白跟着它走。只动 body 的内联 padding。
   syncTailSpace();
   // #1871 的那次滚动排在**所有 hint 追加之后**（见函数末尾）：追加文字会把 hint 撑高、

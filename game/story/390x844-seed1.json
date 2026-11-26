@@ -1,8 +1,8 @@
 {
-  "sha": "4ac5a330e2b020527d5141eefc066f41c3d73635be541599b6a0b528338eb4eb",
-  "shaAfter": "4ac5a330e2b020527d5141eefc066f41c3d73635be541599b6a0b528338eb4eb",
+  "sha": "3fe8d9868a6b7466752c60b090c6b7a01cc11cd217bd85498fb9843d9c47b81c",
+  "shaAfter": "3fe8d9868a6b7466752c60b090c6b7a01cc11cd217bd85498fb9843d9c47b81c",
   "distSame": true,
-  "distBytes": 276016,
+  "distBytes": 281445,
   "viewport": [
     390,
     844
@@ -298,7 +298,7 @@
         "你 掷出 4+1 = 5 步"
       ],
       "scrollY": 0,
-      "scrollMax": 889,
+      "scrollMax": 610,
       "layout": {
         "viewport": {
           "innerWidth": 390,
@@ -311,8 +311,8 @@
           "position": "fixed"
         },
         "board": {
-          "top": 615.9,
-          "bottom": 926.9,
+          "top": 336.4,
+          "bottom": 647.4,
           "height": 311,
           "width": 311,
           "left": 32,
@@ -323,20 +323,20 @@
           "bottom": 697.3
         },
         "boardVisible": {
-          "visiblePx": 81.4,
-          "ratio": 0.262,
-          "coveredByBarPx": 146.7,
-          "belowViewportPx": 82.9,
-          "top": 615.9,
-          "bottom": 926.9
+          "visiblePx": 311,
+          "ratio": 1,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 0,
+          "top": 336.4,
+          "bottom": 647.4
         },
         "head": {
           "id": "pane-head",
           "position": "sticky",
           "rect": {
             "top": 30,
-            "bottom": 615.9,
-            "height": 585.9,
+            "bottom": 336.4,
+            "height": 306.4,
             "width": 311,
             "left": 32,
             "right": 343
@@ -345,36 +345,41 @@
         },
         "offers": {
           "total": 3,
-          "inBandCount": 0,
+          "inBandCount": 3,
           "cells": [
             {
               "col": 6,
               "row": 3,
-              "cy": 771.5,
-              "inBand": false
+              "cy": 491.8,
+              "inBand": true
             },
             {
               "col": 5,
               "row": 4,
-              "cy": 816.3,
-              "inBand": false
+              "cy": 538.5,
+              "inBand": true
             },
             {
               "col": 5,
               "row": 2,
-              "cy": 726.6,
-              "inBand": false
+              "cy": 445.2,
+              "inBand": true
             }
           ]
         },
         "boardCells": {
           "total": 49,
-          "centreInBand": 14,
+          "centreInBand": 49,
           "rowsTotal": 7,
-          "rowsInBand": 2,
+          "rowsInBand": 7,
           "rowsInBandList": [
             "0",
-            "1"
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
           ]
         },
         "buttonsClear": {
@@ -389,12 +394,12 @@
           "cells": []
         },
         "logs": {
-          "top": 1464.4,
-          "bottom": 1509.2,
+          "top": 1184.9,
+          "bottom": 1229.7,
           "count": 2,
           "latest": {
-            "top": 1486.8,
-            "bottom": 1506.2,
+            "top": 1207.3,
+            "bottom": 1226.7,
             "inBand": false
           }
         }
@@ -453,7 +458,7 @@
         "你 掷出 4+1 = 5 步"
       ],
       "scrollY": 0,
-      "scrollMax": 889,
+      "scrollMax": 610,
       "layout": {
         "viewport": {
           "innerWidth": 390,
@@ -466,8 +471,8 @@
           "position": "fixed"
         },
         "board": {
-          "top": 615.9,
-          "bottom": 926.9,
+          "top": 336.4,
+          "bottom": 647.4,
           "height": 311,
           "width": 311,
           "left": 32,
@@ -478,20 +483,20 @@
           "bottom": 697.3
         },
         "boardVisible": {
-          "visiblePx": 81.4,
-          "ratio": 0.262,
-          "coveredByBarPx": 146.7,
-          "belowViewportPx": 82.9,
-          "top": 615.9,
-          "bottom": 926.9
+          "visiblePx": 311,
+          "ratio": 1,
+          "coveredByBarPx": 0,
+          "belowViewportPx": 0,
+          "top": 336.4,
+          "bottom": 647.4
         },
         "head": {
           "id": "pane-head",
           "position": "sticky",
           "rect": {
             "top": 30,
-            "bottom": 615.9,
-            "height": 585.9,
+            "bottom": 336.4,
+            "height": 306.4,
             "width": 311,
             "left": 32,
             "right": 343
@@ -500,36 +505,41 @@
         },
         "offers": {
           "total": 3,
-          "inBandCount": 0,
+          "inBandCount": 3,
           "cells": [
             {
               "col": 6,
               "row": 3,
-              "cy": 771.5,
-              "inBand": false
+              "cy": 491.8,
+              "inBand": true
             },
             {
               "col": 5,
               "row": 4,
-              "cy": 816.3,
-              "inBand": false
+              "cy": 538.5,
+              "inBand": true
             },
             {
               "col": 5,
               "row": 2,
-              "cy": 726.6,
-              "inBand": false
+              "cy": 445.2,
+              "inBand": true
             }
           ]
         },
         "boardCells": {
           "total": 49,
-          "centreInBand": 14,
+          "centreInBand": 49,
           "rowsTotal": 7,
-          "rowsInBand": 2,
+          "rowsInBand": 7,
           "rowsInBandList": [
             "0",
-            "1"
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
           ]
         },
         "buttonsClear": {
@@ -544,12 +554,12 @@
           "cells": []
         },
         "logs": {
-          "top": 1464.4,
-          "bottom": 1509.2,
+          "top": 1184.9,
+          "bottom": 1229.7,
           "count": 2,
           "latest": {
-            "top": 1486.8,
-            "bottom": 1506.2,
+            "top": 1207.3,
+            "bottom": 1226.7,
             "inBand": false
           }
         }

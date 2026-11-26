@@ -1968,5 +1968,80 @@ t('#3259·没有布局的环境：syncTailSpace 不抛、不写 padding（桩环
   }
 });
 
+// ── #3296：买地屏的盘面标 = 真的能买下（不只是画个框）────────────────────────
+// 缺口（上级 2026-11-26 验收口径）：390×844 买地屏上「三块待买地」只以三个坐标出现在
+// hint 的文字里，盘面上一个标记都没有；三块格中心 726.6/771.5/816.3、可视带 81.4 px
+// ⇒ 连「看得见」都不成立（`.scratch/m1layout/RESULT.md`）。空间关系读不出来。
+// 有牙的臂（改完各跑一次都应当红，实测结果写在 `.scratch/buy-board/RESULT.md`）：
+//   ① 清空 `buyMarks`（标记不复存在）→ 第一段红；
+//   ② 编号写死 1（不按 pendingBuy 顺序）→ 第二段红；
+//   ③ 点击只 `render()` 不 `buy()`（画得像按钮、按下去什么也不发生）→ 第三段红；
+//   ④ 把标记加到所有 ground 上（不看 pendingBuy）→ 第四段（负对照）红。
+t('#3296·买地屏：待买地在盘面上有标、编号按 pendingBuy 顺序、盘上一点真买下，其它屏一格不标', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  const free = g.cells.filter((c) => c.kind === 'ground' && !c.owner).slice(0, 3);
+  assert.ok(free.length >= 2, '默认盘上应当至少有 2 块无主地（断言输入前提）');
+  const me = g.players[0];
+  const save = { day: g.day, phase: g.phase, active: g.active, seat: me.seat, cash: me.cash,
+    pendingBuy: g.pendingBuy, pendingDir: g.pendingDir, own: g.cells.map((c) => c.owner) };
+  const boardCells = () => registry.get('board').children;
+  const marked = () => boardCells().filter((el) => el.classList.contains('buyable'));
+  try {
+    g.active = 0; g.phase = 'decide'; g.pendingDir = null; me.cash = 99999;
+
+    // ① 三块地各自带标、编号 1..3、角标是 ①②③、可进 Tab 序
+    g.pendingBuy = free.slice(0, 3);
+    api.render();
+    const ms = marked();
+    assert.equal(ms.length, 3, '三块待买地必须各有一个盘面标，实际：' + ms.length);
+    assert.deepEqual(ms.map((el) => el.dataset.buy), ['1', '2', '3'],
+      '编号必须按 pendingBuy 顺序 1..3，实际：' + JSON.stringify(ms.map((el) => el.dataset.buy)));
+    assert.deepEqual(ms.map((el) => el.textContent), ['①', '②', '③'],
+      '角标必须是 ①②③，实际：' + JSON.stringify(ms.map((el) => el.textContent)));
+    assert.deepEqual(ms.map((el) => [el.dataset.col, el.dataset.row].join(',')),
+      free.slice(0, 3).map((c) => `${c.col},${c.row}`),
+      '标记必须落在 pendingBuy 那三格上（坐标不许错位），实际：'
+      + JSON.stringify(ms.map((el) => [el.dataset.col, el.dataset.row].join(','))));
+    assert.ok(ms.every((el) => el.tabIndex === 0 && el.disabled === false),
+      '盘面标必须可点、可进 Tab 序（roving 里它是本屏唯一可操作的格子）');
+
+    // 单块屏：不编号（把「只有一块」读成「还有别的可选」会误导）
+    g.pendingBuy = free.slice(0, 1);
+    api.render();
+    const one = marked();
+    assert.equal(one.length, 1, '单块可买时应当只有一个标，实际：' + one.length);
+    assert.equal(one[0].textContent, '买', '单块不许编号，实际：' + JSON.stringify(one[0].textContent));
+
+    // ② 盘上点这一格 = 真买下（与「买 (c,r)」按钮同一条路）
+    const target = free[0];
+    const beforeOwn = g.cells.filter((c) => c.owner === 'you').length;
+    g.pendingBuy = [target];
+    api.render();
+    const cell = marked().find((el) => Number(el.dataset.col) === target.col
+      && Number(el.dataset.row) === target.row);
+    assert.ok(cell, '要点的那一格必须有标');
+    cell.fire('click');
+    assert.equal(g.cells.filter((c) => c.owner === 'you').length, beforeOwn + 1,
+      '盘上点这一格必须真的买下（只画不点 = 空按钮），实际占地：'
+      + g.cells.filter((c) => c.owner === 'you').length);
+    assert.equal(target.owner, 'you', '点的必须是那一格，实际 owner：' + target.owner);
+    assert.equal(g.pendingBuy, null, '买完之后 pendingBuy 必须清空');
+    assert.notEqual(g.phase, 'decide', '买完之后这一回合必须结束（phase 不再是 decide），实际：' + g.phase);
+
+    // ③ 负对照：非买地屏一个标都没有，且 49 格的 Tab 序仍是全 −1
+    g.phase = 'decide'; g.pendingBuy = null; api.render();
+    assert.equal(marked().length, 0,
+      '没有可买地的屏不许出现盘面标（标记必须只来自 pendingBuy），实际：' + marked().length);
+    assert.ok(boardCells().every((el) => el.tabIndex === -1),
+      '没有可操作格时整个棋盘必须退出 Tab 序（默认盘的 roving 不许被这段破坏）');
+  } finally {
+    g.day = save.day; g.phase = save.phase; g.active = save.active; me.seat = save.seat;
+    me.cash = save.cash; g.pendingBuy = save.pendingBuy; g.pendingDir = save.pendingDir;
+    g.cells.forEach((c, i) => { c.owner = save.own[i]; });
+    api.render();
+  }
+});
+
 console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);
 

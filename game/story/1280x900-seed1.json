@@ -1,8 +1,8 @@
 {
-  "sha": "4ac5a330e2b020527d5141eefc066f41c3d73635be541599b6a0b528338eb4eb",
-  "shaAfter": "4ac5a330e2b020527d5141eefc066f41c3d73635be541599b6a0b528338eb4eb",
+  "sha": "3fe8d9868a6b7466752c60b090c6b7a01cc11cd217bd85498fb9843d9c47b81c",
+  "shaAfter": "3fe8d9868a6b7466752c60b090c6b7a01cc11cd217bd85498fb9843d9c47b81c",
   "distSame": true,
-  "distBytes": 276016,
+  "distBytes": 281445,
   "viewport": [
     1280,
     900
@@ -332,13 +332,13 @@
             {
               "col": 5,
               "row": 4,
-              "cy": 748.6,
+              "cy": 750.3,
               "inBand": true
             },
             {
               "col": 5,
               "row": 2,
-              "cy": 554,
+              "cy": 552.2,
               "inBand": true
             }
           ]
@@ -479,13 +479,13 @@
             {
               "col": 5,
               "row": 4,
-              "cy": 748.6,
+              "cy": 750.3,
               "inBand": true
             },
             {
               "col": 5,
               "row": 2,
-              "cy": 554,
+              "cy": 552.2,
               "inBand": true
             }
           ]

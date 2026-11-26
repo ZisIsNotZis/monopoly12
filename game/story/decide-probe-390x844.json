@@ -1,0 +1,300 @@
+{
+  "entry": "game/dist/monopoly12.html (file://, offline; http/https/ws/wss blocked)",
+  "seed": 1,
+  "viewport": [
+    390,
+    844
+  ],
+  "dist_before": {
+    "sha256": "3fe8d9868a6b7466752c60b090c6b7a01cc11cd217bd85498fb9843d9c47b81c",
+    "bytes": 281445
+  },
+  "dist_after": {
+    "sha256": "3fe8d9868a6b7466752c60b090c6b7a01cc11cd217bd85498fb9843d9c47b81c",
+    "bytes": 281445
+  },
+  "external_requests": [],
+  "before": {
+    "phase": "decide",
+    "day": 1,
+    "cash": 12200,
+    "myId": "you",
+    "pendingBuy": [
+      {
+        "col": 6,
+        "row": 3
+      },
+      {
+        "col": 5,
+        "row": 4
+      },
+      {
+        "col": 5,
+        "row": 2
+      }
+    ],
+    "actionLabels": [
+      "买 (6,3) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+      "买 (5,4) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+      "买 (5,2) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回",
+      "不买"
+    ],
+    "badges": [
+      {
+        "col": 5,
+        "row": 2,
+        "idx": 3,
+        "badge": "③",
+        "tabIndex": 0,
+        "title": "(5,2) 无主地，这一回合可以买下（4,000：地 3,000 + 建 1,000）。点这一格等于按「买 (5,2)」。 这一回合只能买一块：按任意一块或按「不买」，另 2 块这一回合就买不到了。"
+      },
+      {
+        "col": 6,
+        "row": 3,
+        "idx": 1,
+        "badge": "①",
+        "tabIndex": 0,
+        "title": "(6,3) 无主地，这一回合可以买下（4,000：地 3,000 + 建 1,000）。点这一格等于按「买 (6,3)」。 这一回合只能买一块：按任意一块或按「不买」，另 2 块这一回合就买不到了。"
+      },
+      {
+        "col": 5,
+        "row": 4,
+        "idx": 2,
+        "badge": "②",
+        "tabIndex": 0,
+        "title": "(5,4) 无主地，这一回合可以买下（4,000：地 3,000 + 建 1,000）。点这一格等于按「买 (5,4)」。 这一回合只能买一块：按任意一块或按「不买」，另 2 块这一回合就买不到了。"
+      }
+    ],
+    "tabStops": 3,
+    "offers": [
+      {
+        "col": 6,
+        "row": 3,
+        "cy": 491.9,
+        "inBand": true
+      },
+      {
+        "col": 5,
+        "row": 4,
+        "cy": 538.5,
+        "inBand": true
+      },
+      {
+        "col": 5,
+        "row": 2,
+        "cy": 445.2,
+        "inBand": true
+      }
+    ],
+    "boardVisiblePx": 311,
+    "boardRect": {
+      "top": 336.4,
+      "bottom": 647.4,
+      "height": 311,
+      "width": 311,
+      "left": 32,
+      "right": 343
+    },
+    "bandBottom": 697.3,
+    "barPos": "fixed",
+    "bar": {
+      "top": 697.3,
+      "bottom": 844,
+      "height": 146.7,
+      "width": 375,
+      "left": 0,
+      "right": 375
+    },
+    "hint": {
+      "hasCapClass": true,
+      "maxHeight": "240px",
+      "overflowY": "auto",
+      "clientHeight": 240,
+      "scrollHeight": 560,
+      "needScrollPx": 320,
+      "sentences": [
+        {
+          "needle": "这一次买地的账",
+          "top": 48.3,
+          "bottom": 67.3,
+          "inBox": true
+        },
+        {
+          "needle": "这一屏列了 3 块",
+          "top": 108.7,
+          "bottom": 127.7,
+          "inBox": true
+        },
+        {
+          "needle": "【流动性】",
+          "top": 169.1,
+          "bottom": 188.1,
+          "inBox": true
+        },
+        {
+          "needle": "【回本】",
+          "top": 189.3,
+          "bottom": 208.3,
+          "inBox": true
+        },
+        {
+          "needle": "（「预计可收租 N 次」",
+          "top": 451.1,
+          "bottom": 490.2,
+          "inBox": false
+        }
+      ]
+    },
+    "logLines": [
+      "你 回合开始，拿回合基本收入 200（现金 12200）",
+      "你 掷出 4+1 = 5 步"
+    ]
+  },
+  "after": {
+    "phase": "idle",
+    "cash": 8200,
+    "myId": "you",
+    "ownerIsMine": true,
+    "owner": "you",
+    "pendingBuy": null,
+    "buyableCount": 0,
+    "hintCapped": false,
+    "logLines": [
+      "你 回合开始，拿回合基本收入 200（现金 12200）",
+      "你 掷出 4+1 = 5 步",
+      "你 买下 (5,4)，付 4000，剩现金 8200"
+    ]
+  },
+  "checks": [
+    {
+      "name": "reached the buy screen with three offers",
+      "ok": true,
+      "detail": {
+        "phase": "decide",
+        "pendingBuy": [
+          "6,3",
+          "5,4",
+          "5,2"
+        ]
+      }
+    },
+    {
+      "name": "exactly the offered lots carry a badge (set equality, any DOM order)",
+      "ok": true,
+      "detail": {
+        "badges": [
+          "5,2",
+          "5,4",
+          "6,3"
+        ],
+        "offers": [
+          "5,2",
+          "5,4",
+          "6,3"
+        ]
+      }
+    },
+    {
+      "name": "each badge number maps to the offer row with that number",
+      "ok": true,
+      "detail": [
+        "③(5,2)=offer#3",
+        "①(6,3)=offer#1",
+        "②(5,4)=offer#2"
+      ]
+    },
+    {
+      "name": "badge glyphs are ①②③ in number order (not bare dots)",
+      "ok": true,
+      "detail": [
+        "③",
+        "①",
+        "②"
+      ]
+    },
+    {
+      "name": "the badge cells are the only Tab stops on the board",
+      "ok": true,
+      "detail": {
+        "tabStops": 3,
+        "badges": 3
+      }
+    },
+    {
+      "name": "all three offers fall inside the visible band",
+      "ok": true,
+      "detail": {
+        "offers": [
+          "6,3@491.9",
+          "5,4@538.5",
+          "5,2@445.2"
+        ],
+        "bandBottom": 697.3
+      }
+    },
+    {
+      "name": "at 390×844 the whole board is in the visible band",
+      "ok": true,
+      "detail": {
+        "visiblePx": 311,
+        "height": 311,
+        "top": 336.4,
+        "bottom": 647.4
+      }
+    },
+    {
+      "name": "the hint cap takes effect only below 860px",
+      "ok": true,
+      "detail": {
+        "hasCapClass": true,
+        "maxHeight": "240px",
+        "overflowY": "auto",
+        "clientHeight": 240
+      }
+    },
+    {
+      "name": "those four sentences are readable at scrollTop=0 inside the capped box",
+      "ok": true,
+      "detail": [
+        "这一次买地的账@48.3",
+        "这一屏列了 3 块@108.7",
+        "【流动性】@169.1",
+        "【回本】@189.3",
+        "（「预计可收租 N 次」@451.1(needs scroll)"
+      ]
+    },
+    {
+      "name": "the footnote is honestly below the box (the docs say it needs a scroll)",
+      "ok": true,
+      "detail": {
+        "footnoteTop": 451.1,
+        "boxHeight": 240,
+        "needScrollPx": 320
+      }
+    },
+    {
+      "name": "clicking badge ② buys that lot (the log names the cell, the price and the cash left)",
+      "ok": true,
+      "detail": "你 买下 (5,4)，付 4000，剩现金 8200"
+    },
+    {
+      "name": "…and it is the same buy path: cash drops by 4,000 and the lot becomes yours",
+      "ok": true,
+      "detail": {
+        "cashBefore": 12200,
+        "cashAfter": 8200,
+        "owner": "you",
+        "myId": "you"
+      }
+    },
+    {
+      "name": "…and the screen leaves the buy phase with badges cleared",
+      "ok": true,
+      "detail": {
+        "phase": "idle",
+        "pendingBuy": null,
+        "buyableCount": 0
+      }
+    }
+  ]
+}

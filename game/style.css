@@ -93,6 +93,29 @@ body {
 }
 .cell.candidate:hover { background: #e8b955; }
 
+/* #3296：买地屏上「这一格现在可以买下」。
+   与 `.cell.candidate` 必须物理可分，因为两件事不一样：候选 = 往这边走（虚线内框），
+   买 = 这一格是你的（实线内框 + 高亮底 + 角标）。390×844 的格宽约 42px ⇒ 角标用 15px 的
+   ①②③，不写坐标（坐标在 title 与动作区按钮上）。
+   只有 `renderBoard()` 的 `buyMarks` 命中时才加这个类 ⇒ 默认盘一个格子都不受影响。 */
+.cell.buyable {
+  cursor: pointer;
+  background: #e7bd63;
+  color: #3b2c0a;
+  font-weight: 700;
+  font-size: 15px;
+  outline: 2px solid #7a5a10;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 6px rgba(255, 251, 240, 0.4);
+}
+.cell.buyable:hover { background: #f0cd80; }
+/* 焦点环与候选格同一套：实线内框在内、焦点环在外，两件事同时可见。 */
+.cell.buyable:focus-visible {
+  outline: 3px solid #1b6ea8;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 6px rgba(27, 110, 168, 0.28);
+}
+
 /* #663 H4 判据③：候选格自带 `outline: 2px dashed` 是「可选」标记，不是焦点标记 ——
    实测（.scratch/663/focus-distinguish.json）聚焦前后计算样式**逐字节相同**，
    也就是说键盘走到哪个候选格上完全看不出来。
@@ -269,6 +292,16 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
     padding-top: 2px;
     margin-top: -2px;
   }
+  /* #3296：买地屏的 hint 限高。这屏在 390×844 上原来高 519.5px ⇒ 钉住的头块 585.9px，
+     棋盘被推到 615.9，可视带只剩 81.4px，三块待买地的格中心 724.7/771.3/818.0 全在带底之下。
+     限高 240 后头块 306.4、带 336.4–697.3 = 360.9px ⇒ 三块 3/3、整块棋盘 49/49 格都在带内
+     （实测四档见 `.scratch/buyslice-measure/measure-390.json`，本文件头的表是那张表的摘要）。
+     **只挂 `#hint.buy-capped`，不挂 `#hint`**：同一断点里方向屏的 hint 以「点棋盘上带箭头的 N 格」
+     收尾（`main.js` 的 `whereToClick`），一刀切会把它裁掉 —— 拿买地屏的修法弄坏方向屏。
+     `overflow-y: auto` 让被折起来的后半段（脚注与「每块地各几次」）仍然读得到：
+     240 档实测三段账（这一次买地的账 /【流动性】/【回本】）`minScrollToReveal` 全是 0。
+     >860px 不进这段 ⇒ 宽屏布局逐像素不变（`#pane-head` 在那段外没有 sticky）。 */
+  #hint.buy-capped { max-height: 240px; overflow-y: auto; }
 }
 
 @media (max-width: 699px) {
