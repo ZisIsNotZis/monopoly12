@@ -158,7 +158,61 @@ check('390 screens whose latest log is out of band', out390,
       ['roll', 'decide', 'day2', 'dir', 'rent', 'last'])
 in1280 = [x['step'] for x in WALK['steps'] if x['viewport'] == '1280x900'
           and x['layout']['logs']['latest'] and x['layout']['logs']['latest']['inBand']]
-check('1280 screens whose latest log is in band', in1280, ['roll', 'decide', 'dir'])
+check('1280 screens whose latest log is geometrically in band', in1280, ['roll', 'decide', 'dir'])
+
+# 几何在带内 ≠ 读得到：1280 的 dir 那一行在它自己的日志窗可视区之外（只圆钳在窗里才看得见）。
+# 这两条一起钉，是因为 README 把「2/6 可见」与「dir 的 159 px」写成了同一段的分界线；
+# 只钉 visible 而不管 mode，量具退回去报 inBand 也仍然绿。
+vis1280 = [x['step'] for x in WALK['steps'] if x['viewport'] == '1280x900'
+           and x['layout']['logs']['latest'] and x['layout']['logs']['latest']['visible']]
+check('1280 screens where the newest log is readable', vis1280, ['roll', 'decide'])
+check('1280 dir log row is clipped by its own window',
+      step('1280x900', 'dir')['layout']['logs']['latest']['mode'], 'clipped-by-window')
+d = step('1280x900', 'dir')['layout']['logs']
+check('1280 dir log window geometry',
+      {'client': d['window']['clientHeight'], 'scrollTop': d['window']['scrollTop'],
+       'scrollMax': d['window']['scrollMax'], 'windowTop': d['window']['top'],
+       'liTop': d['latest']['top']},
+      {'client': 190, 'scrollTop': 0, 'scrollMax': 162, 'windowTop': 535.5, 'liTop': 865.2})
+for y in (535.5, 865.2, 884.5, 162, 159, 190):
+    cited(y, 'dir log-window geometry')
+need(step('1280x900', 'dir')['layout']['logs']['latest']['mode'] == 'clipped-by-window'
+     and 'clipped-by-window' in text,
+     'README does not name the clipped-by-window mode it points at')
+
+# 「日志窗从不钉到底」这条：溢出时 scrollTop 必须是 0 才能说「读者看到的是最旧那几行」。
+over = [x for x in WALK['steps']
+        if x['layout']['logs']['window'] and not x['layout']['logs']['window']['fits']]
+check('log windows that overflow', len(over), 8)
+check('overflowing log windows pinned to bottom',
+      [x['layout']['logs']['window']['scrollTop'] for x in over], [0.0] * len(over))
+# 钉窗后再滚页面的代价：钉窗会把最新一行上移 `scrollMax - scrollTop`，剩下与可见带比。
+# README 用这几个数说「到得了，但要越过整块盘面」，所以在这里逐屏重算。
+def need_after_pinning(x):
+    L, w = x['layout']['logs'], x['layout']['logs']['window']
+    shift = w['scrollMax'] - w['scrollTop']
+    return round(max(0.0, (L['latest']['bottom'] - shift) - x['layout']['visibleBand']['bottom']), 1)
+
+
+n390 = {x['step']: need_after_pinning(x) for x in WALK['steps']
+        if x['viewport'] == '390x844' and x['layout']['logs']['latest']}
+check('390 page scroll after pinning the log window', n390,
+      {'roll': 529.4, 'decide': 529.4, 'day2': 711.9, 'dir': 618, 'rent': 764.9, 'last': 442.4})
+for y in (442.4, 618, 711.9, 764.9):
+    cited(y, 'page scroll after pinning')
+# README 说「都到得了」——那就是「所需滚动 ≤ 该屏 scrollMax」。这条要是假的，
+# 「钉到底就能读到」就是空话，而上面那串数字看上去仍然合理。
+reach390 = [(x['step'], need_after_pinning(x) <= x['scrollMax']) for x in WALK['steps']
+            if x['viewport'] == '390x844' and x['layout']['logs']['latest']]
+check('390 pinned rows reachable within page scrollMax', [ok for _, ok in reach390], [True] * len(reach390))
+check('1280 dir needs no page scroll once pinned',
+      need_after_pinning(step('1280x900', 'dir')), 0.0)
+check('1280 last needs no page scroll once pinned',
+      need_after_pinning(step('1280x900', 'last')), 0.0)
+check('1280 day2 / rent page scroll after pinning',
+      [need_after_pinning(step('1280x900', n)) for n in ('day2', 'rent')], [142.3, 240.4])
+for y in (142.3, 240.4):
+    cited(y, 'page scroll after pinning')
 r = step('390x844', 'rent')['layout']['boardVisible']
 check('390 rent board visible px', r['visiblePx'], 255.6)
 check('390 rent board ratio', r['ratio'], 0.822)
@@ -200,7 +254,7 @@ cited('max-height: none', 'wide-screen cap is inert')
 
 # ---------------- prose that points somewhere ----------------
 need('game/story/decide-probe.mjs' in text, 'README does not name the probe that backs its strongest claim')
-need('T1–T9' in text, 'README does not point at the current debt range T1–T9')
+need('T1–T11' in text, 'README does not point at the current debt range T1–T11')
 
 if fails:
     print(f'README CLAIMS: FAIL ({len(fails)})')

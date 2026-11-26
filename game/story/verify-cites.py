@@ -113,6 +113,10 @@ TABLE = {
         (78, '负责人坐在浏览器前，从按下「掷骰」到这一回合结束，要经历三件事：', 'the three-beat turn text the run contradicts'),
     ('game/src/main.js', 803, 808):
         (808, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
+    # -- 可读（整屏）: 日志窗从不钉底
+    ('game/src/main.js', 824, 827):
+        (826, 'if (newPush || (RULES.merge && g.lastMerge)) ol.scrollTop = ol.scrollHeight;',
+         'the only place that pins the log window, and only on a new push / merge'),
 }
 
 fails = []

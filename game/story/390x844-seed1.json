@@ -241,6 +241,15 @@
           "top": 1041.5,
           "bottom": 1041.5,
           "count": 0,
+          "window": {
+            "top": 1041.5,
+            "bottom": 1041.5,
+            "clientHeight": 0,
+            "scrollHeight": 0,
+            "scrollTop": 0,
+            "scrollMax": 0,
+            "fits": true
+          },
           "latest": null
         }
       },
@@ -397,10 +406,22 @@
           "top": 1184.9,
           "bottom": 1229.7,
           "count": 2,
+          "window": {
+            "top": 1184.9,
+            "bottom": 1229.9,
+            "clientHeight": 45,
+            "scrollHeight": 45,
+            "scrollTop": 0,
+            "scrollMax": 0,
+            "fits": true
+          },
           "latest": {
             "top": 1207.3,
             "bottom": 1226.7,
-            "inBand": false
+            "inBand": false,
+            "inWindow": true,
+            "visible": false,
+            "mode": "below-band"
           }
         }
       },
@@ -557,10 +578,22 @@
           "top": 1184.9,
           "bottom": 1229.7,
           "count": 2,
+          "window": {
+            "top": 1184.9,
+            "bottom": 1229.9,
+            "clientHeight": 45,
+            "scrollHeight": 45,
+            "scrollTop": 0,
+            "scrollMax": 0,
+            "fits": true
+          },
           "latest": {
             "top": 1207.3,
             "bottom": 1226.7,
-            "inBand": false
+            "inBand": false,
+            "inWindow": true,
+            "visible": false,
+            "mode": "below-band"
           }
         }
       },
@@ -713,10 +746,22 @@
           "top": 1122,
           "bottom": 1312,
           "count": 9,
+          "window": {
+            "top": 1122,
+            "bottom": 1312,
+            "clientHeight": 190,
+            "scrollHeight": 221,
+            "scrollTop": 0,
+            "scrollMax": 31,
+            "fits": false
+          },
           "latest": {
             "top": 1320.4,
             "bottom": 1339.8,
-            "inBand": false
+            "inBand": false,
+            "inWindow": false,
+            "visible": false,
+            "mode": "below-band"
           }
         }
       },
@@ -874,10 +919,22 @@
           "top": 1258.4,
           "bottom": 1448.4,
           "count": 14,
+          "window": {
+            "top": 1258.4,
+            "bottom": 1448.4,
+            "clientHeight": 190,
+            "scrollHeight": 333,
+            "scrollTop": 0,
+            "scrollMax": 143,
+            "fits": false
+          },
           "latest": {
             "top": 1568.6,
             "bottom": 1588,
-            "inBand": false
+            "inBand": false,
+            "inWindow": false,
+            "visible": false,
+            "mode": "below-band"
           }
         }
       },
@@ -1072,10 +1129,22 @@
           "top": 1122,
           "bottom": 1312,
           "count": 14,
+          "window": {
+            "top": 1122,
+            "bottom": 1297,
+            "clientHeight": 175,
+            "scrollHeight": 352,
+            "scrollTop": 0,
+            "scrollMax": 177,
+            "fits": false
+          },
           "latest": {
             "top": 1451.7,
             "bottom": 1471,
-            "inBand": false
+            "inBand": false,
+            "inWindow": false,
+            "visible": false,
+            "mode": "below-band"
           }
         }
       },
@@ -1249,10 +1318,22 @@
           "top": 1041.5,
           "bottom": 1231.5,
           "count": 14,
+          "window": {
+            "top": 1041.5,
+            "bottom": 1231.5,
+            "clientHeight": 190,
+            "scrollHeight": 352,
+            "scrollTop": 0,
+            "scrollMax": 162,
+            "fits": false
+          },
           "latest": {
             "top": 1371.1,
             "bottom": 1390.5,
-            "inBand": false
+            "inBand": false,
+            "inWindow": false,
+            "visible": false,
+            "mode": "below-band"
           }
         }
       },

@@ -144,9 +144,33 @@ try {
         inViewport: cy !== null && cy >= 0 && cy <= vh && cx >= 0 && cx <= vw,
         dyBarTop: bar && cy !== null ? Math.round((cy - bar.top) * 10) / 10 : null};
     });
-    const logR = r1(document.querySelector('#log'));
+    const logEl = document.querySelector('#log');
+    const logR = r1(logEl);
     const lis = [...document.querySelectorAll('#log li')];
     const lastLi = lis.length ? r1(lis[lis.length - 1]) : null;
+    // 日志窗口自己也会裁：getBoundingClientRect 对内层 li 返回的是**未裁**位置，所以
+    // 「几何在带内」不等于「读得到」。滚动容器的滚动口是它的 padding box（高 clientHeight）。
+    // 不加这一条，1280 的 dir 屏会被记成 in-band —— 那一行其实在窗口可视区之下（实测 159 px）。
+    const logBorderTop = (logEl && typeof getComputedStyle === 'function')
+      ? (parseFloat(getComputedStyle(logEl).borderTopWidth) || 0) : 0;
+    const winTop = logR ? Math.round((logR.top + logBorderTop) * 10) / 10 : null;
+    const winBottom = (logEl && winTop !== null) ? Math.round((winTop + logEl.clientHeight) * 10) / 10 : null;
+    const win = logEl ? {
+      top: winTop, bottom: winBottom,
+      clientHeight: logEl.clientHeight, scrollHeight: logEl.scrollHeight,
+      scrollTop: Math.round(logEl.scrollTop * 10) / 10,
+      scrollMax: Math.max(0, logEl.scrollHeight - logEl.clientHeight),
+      fits: logEl.scrollHeight <= logEl.clientHeight,
+    } : null;
+    const inWindow = (lastLi && winTop !== null && winBottom !== null)
+      ? (lastLi.bottom > winTop && lastLi.top < winBottom) : null;
+    const geoInBand = lastLi ? (lastLi.top >= 0 && lastLi.bottom <= bandBottom) : null;
+    // 坏法要分开，因为修法不同：below-band / above-band 是整条日志卡在折线外（布局问题，滚日志窗口救不了）；
+    // out-of-window / clipped-by-window 是窗口没滚到底，最新一行在自己窗口的可视区之外
+    // （renderLog() 只在「新推挤 / 合并」时钉底，见 main.js:824-827）。只看 inBand 会把 1280 的 dir 屏报成好屏。
+    const logMode = lastLi ? (geoInBand === false ? (lastLi.top < 0 ? 'above-band' : 'below-band')
+        : (inWindow === true ? 'in-band' : (lastLi.top > winBottom ? 'clipped-by-window' : 'out-of-window'))
+    ) : 'no-log';
     const layout = {
       viewport: {innerWidth: vw, innerHeight: vh},
       bar: bar ? {top: bar.top, bottom: bar.bottom, height: bar.height, position: barPos} : null,
@@ -169,7 +193,9 @@ try {
         failingDirs: candGeom.filter((c) => !(c.inBand && c.inViewport)).map((c) => c.dir + ' (cy=' + c.cy + ', cy-barTop=' + c.dyBarTop + ')'),
         cells: candGeom},
       logs: {top: logR ? logR.top : null, bottom: logR ? logR.bottom : null, count: lis.length,
-        latest: lastLi ? {top: lastLi.top, bottom: lastLi.bottom, inBand: lastLi.top >= 0 && lastLi.bottom <= bandBottom} : null},
+        window: win,
+        latest: lastLi ? {top: lastLi.top, bottom: lastLi.bottom, inBand: geoInBand,
+          inWindow, visible: geoInBand === true && inWindow === true, mode: logMode} : null},
     };
     const cand = [...document.querySelectorAll('#board .cell.candidate')].map(c => ({dir: c.dataset.dir, text: c.textContent.trim(), title: c.title, land: c.dataset.land, rent: c.dataset.rent}));
     return {

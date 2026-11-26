@@ -229,6 +229,15 @@
           "top": 757.3,
           "bottom": 757.3,
           "count": 0,
+          "window": {
+            "top": 757.3,
+            "bottom": 757.3,
+            "clientHeight": 0,
+            "scrollHeight": 0,
+            "scrollTop": 0,
+            "scrollMax": 0,
+            "fits": true
+          },
           "latest": null
         }
       },
@@ -372,10 +381,22 @@
           "top": 723.2,
           "bottom": 768,
           "count": 2,
+          "window": {
+            "top": 723.2,
+            "bottom": 768.2,
+            "clientHeight": 45,
+            "scrollHeight": 45,
+            "scrollTop": 0,
+            "scrollMax": 0,
+            "fits": true
+          },
           "latest": {
             "top": 745.6,
             "bottom": 765,
-            "inBand": true
+            "inBand": true,
+            "inWindow": true,
+            "visible": true,
+            "mode": "in-band"
           }
         }
       },
@@ -519,10 +540,22 @@
           "top": 723.2,
           "bottom": 768,
           "count": 2,
+          "window": {
+            "top": 723.2,
+            "bottom": 768.2,
+            "clientHeight": 45,
+            "scrollHeight": 45,
+            "scrollTop": 0,
+            "scrollMax": 0,
+            "fits": true
+          },
           "latest": {
             "top": 745.6,
             "bottom": 765,
-            "inBand": true
+            "inBand": true,
+            "inWindow": true,
+            "visible": true,
+            "mode": "in-band"
           }
         }
       },
@@ -663,10 +696,22 @@
           "top": 855.2,
           "bottom": 1045.2,
           "count": 9,
+          "window": {
+            "top": 855.2,
+            "bottom": 1045.2,
+            "clientHeight": 190,
+            "scrollHeight": 240,
+            "scrollTop": 0,
+            "scrollMax": 50,
+            "fits": false
+          },
           "latest": {
             "top": 1072.9,
             "bottom": 1092.3,
-            "inBand": false
+            "inBand": false,
+            "inWindow": false,
+            "visible": false,
+            "mode": "below-band"
           }
         }
       },
@@ -812,10 +857,22 @@
           "top": 535.5,
           "bottom": 725.5,
           "count": 14,
+          "window": {
+            "top": 535.5,
+            "bottom": 725.5,
+            "clientHeight": 190,
+            "scrollHeight": 352,
+            "scrollTop": 0,
+            "scrollMax": 162,
+            "fits": false
+          },
           "latest": {
             "top": 865.2,
             "bottom": 884.5,
-            "inBand": true
+            "inBand": true,
+            "inWindow": false,
+            "visible": false,
+            "mode": "clipped-by-window"
           }
         }
       },
@@ -1001,10 +1058,22 @@
           "top": 953,
           "bottom": 1143,
           "count": 14,
+          "window": {
+            "top": 953,
+            "bottom": 1143,
+            "clientHeight": 190,
+            "scrollHeight": 371,
+            "scrollTop": 0,
+            "scrollMax": 181,
+            "fits": false
+          },
           "latest": {
             "top": 1302,
             "bottom": 1321.4,
-            "inBand": false
+            "inBand": false,
+            "inWindow": false,
+            "visible": false,
+            "mode": "below-band"
           }
         }
       },
@@ -1166,10 +1235,22 @@
           "top": 576.5,
           "bottom": 766.5,
           "count": 14,
+          "window": {
+            "top": 576.5,
+            "bottom": 766.5,
+            "clientHeight": 190,
+            "scrollHeight": 371,
+            "scrollTop": 0,
+            "scrollMax": 181,
+            "fits": false
+          },
           "latest": {
             "top": 925.5,
             "bottom": 944.8,
-            "inBand": false
+            "inBand": false,
+            "inWindow": false,
+            "visible": false,
+            "mode": "below-band"
           }
         }
       },
