@@ -28,16 +28,21 @@ CHECKER = os.path.join(ROOT, 'game', 'story', 'verify-readme.py')
 README = os.path.join(ROOT, 'README.md')
 STORY = os.path.join(ROOT, 'game', 'story')
 EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json')
+IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 
 
-def run(readme, story):
-    p = subprocess.run([sys.executable, CHECKER, readme, story], capture_output=True, text=True)
+def run(readme, story, impl=None):
+    env = dict(os.environ)
+    if impl:
+        env['M12_IMPL'] = impl
+    p = subprocess.run([sys.executable, CHECKER, readme, story], capture_output=True, text=True, env=env)
     return p.returncode, p.stdout + p.stderr
 
 
 def fresh():
     tmp = tempfile.mkdtemp(prefix='m12teeth-')
     shutil.copy(README, os.path.join(tmp, 'README.md'))
+    shutil.copy(IMPL_DOC, os.path.join(tmp, 'IMPLEMENTATION.md'))
     for f in EVIDENCE:
         shutil.copy(os.path.join(STORY, f), os.path.join(tmp, f))
     return tmp
@@ -180,9 +185,36 @@ def _(tmp):
     # say 'T1–T12', and adding a row turned IT red while the page was still correct — the same class
     # of defect (a hardcoded count) that debt row T12 exists for. Deriving it means the case can only
     # red on the thing it is meant to test: the page naming a range shorter than the table.
-    impl = open(os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md'), encoding='utf-8').read()
+    impl = open(os.path.join(tmp, 'IMPLEMENTATION.md'), encoding='utf-8').read()
     last = max(int(n) for n in re.findall(r'^\| T(\d+) \|', impl, re.M))
     edit_text(tmp, f'（T1–T{last}）', f'（T1–T{last - 1}）', all_=True)
+
+
+@case('M18 the debt table is split by a blank line (tail rows render outside it)',
+      'debt rows are not contiguous')
+def _(tmp):
+    # The exact defect that was live until 2026-11-27: two blank lines between T11 and T12 pushed
+    # T12/T13/T14 out of the table while every gate stayed green. Pins that only read "which row
+    # ids exist" cannot see it, so the structural assertion is mutated here directly.
+    p = os.path.join(tmp, 'IMPLEMENTATION.md')
+    t = open(p, encoding='utf-8').read()
+    assert '\n| T12 |' in t, 'the case assumed a T12 row and it is not there'
+    open(p, 'w', encoding='utf-8').write(t.replace('\n| T12 |', '\n\n| T12 |', 1))
+
+
+@case('M19 a debt row loses a cell (wrong pipe count)', 'wrong number of cells')
+def _(tmp):
+    p = os.path.join(tmp, 'IMPLEMENTATION.md')
+    t = open(p, encoding='utf-8').read()
+    line = [l for l in t.split('\n') if l.startswith('| T1 |')][0]
+    assert line, 'the case assumed a T1 row and it is not there'
+    # Merge the LAST two cells (drop a trailing ' | '), not the first: removing the leading pipe
+    # stops the row being a row at all and the gap check fires first, so the case would pass for
+    # the wrong reason — measured 2026-11-27, that is exactly what my first version did.
+    cut = line.rfind(' | ')
+    assert cut > len('| T1 |'), 'the row is too short to drop a trailing cell'
+    broken = line[:cut] + ' ' + line[cut + 3:]
+    open(p, 'w', encoding='utf-8').write(t.replace(line, broken, 1))
 
 
 @case('M14 a log row arrives without its geometry (shape drift)', 'carry the geometry keys')
@@ -198,7 +230,7 @@ def main():
     print(f'TEETH: {len(CASES)} cases against game/story/verify-readme.py')
     # Control: the untouched copy must be green, or "red" means nothing.
     tmp = fresh()
-    rc, out = run(os.path.join(tmp, 'README.md'), tmp)
+    rc, out = run(os.path.join(tmp, 'README.md'), tmp, os.path.join(tmp, 'IMPLEMENTATION.md'))
     shutil.rmtree(tmp)
     if rc != 0:
         print('CONTROL FAILED (pristine copy is already red):')
@@ -210,7 +242,7 @@ def main():
     for name, expectation, fn in CASES:
         tmp = fresh()
         fn(tmp)
-        rc, out = run(os.path.join(tmp, 'README.md'), tmp)
+        rc, out = run(os.path.join(tmp, 'README.md'), tmp, os.path.join(tmp, 'IMPLEMENTATION.md'))
         shutil.rmtree(tmp)
         ok = rc == 1 and expectation in out
         bad += not ok

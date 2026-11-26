@@ -19,6 +19,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 README = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'README.md')
 STORY = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'game', 'story')
+# The debt table lives outside this page. `M12_IMPL` exists ONLY so teeth-readme.py can mutate a
+# COPY of it (the table's own structure is now pinned here, and a pin nobody can mutate is a pin
+# nobody has tested). Normal runs never set it and read the real document.
+IMPL = os.environ.get('M12_IMPL') or os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 
 text = open(README, encoding='utf-8').read()
 WALK = json.load(open(os.path.join(STORY, 'walk.json'), encoding='utf-8'))
@@ -271,11 +275,27 @@ cited('max-height: none', 'wide-screen cap is inert')
 need('game/story/decide-probe.mjs' in text, 'README does not name the probe that backs its strongest claim')
 # The debt range is the same class of number (T1–T11 drifted to T1–T12 when a row was added).
 # Read the last row id from the table rather than printing it here.
-debts = re.findall(r'^\| (T\d+) \|', open(os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md'),
-                                           encoding='utf-8').read(), re.M)
+debts = re.findall(r'^\| (T\d+) \|', open(IMPL, encoding='utf-8').read(), re.M)
 last_debt = max(int(n[1:]) for n in debts)
 need(f'T1–T{last_debt}' in text, f'README does not point at the current debt range T1–T{last_debt}')
 check('T1 row is still the first debt', min(int(n[1:]) for n in debts), 1)
+
+# The rows must be CONTIGUOUS and structurally identical, not merely present.
+# Measured 2026-11-27: two blank lines between T11 and T12 split the table, so T12/T13/T14
+# rendered as stray text outside the table in every Markdown renderer — and every gate stayed
+# green, because the regex above only asks which row ids exist, never whether they form a table.
+# A reader following a debt id would have found nothing to click.
+_impl_lines = open(IMPL, encoding='utf-8').read().split('\n')
+_row_ato = [i for i, l in enumerate(_impl_lines) if re.match(r'^\| T\d+ \|', l)]
+need([b - a for a, b in zip(_row_ato, _row_ato[1:])] == [1] * (len(_row_ato) - 1),
+     'the §5 debt rows are not contiguous: a blank line or prose sits between two rows '
+     '(a blank line ends the table, so later rows render outside it)')
+_bad_pipes = [(_impl_lines[i].split('|')[1].strip(), _impl_lines[i].count('|'))
+              for i in _row_ato if _impl_lines[i].count('|') != 6]
+need(not _bad_pipes, f'debt rows with the wrong number of cells (want 6 pipes): {_bad_pipes}')
+_ids = [int(re.match(r'^\| (T\d+) \|', _impl_lines[i]).group(1)[1:]) for i in _row_ato]
+need(_ids == list(range(1, len(_ids) + 1)),
+     f'debt ids are not 1..{len(_ids)} without gaps or duplicates: {_ids}')
 
 # ---------------- the self-check counts (drifted once, uncaught) ----------------
 # These three are counts of *other gates*, so no evidence JSON holds them: the number in

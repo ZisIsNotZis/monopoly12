@@ -190,7 +190,7 @@ python3 game/story/teeth-dblclick.py  # 9 个用例：每条变异只红自己�
 
 # 6) 本页自己：上面那些版式数还在不在 walk.json / probe JSON 里
 python3 game/story/verify-readme.py   # 引了哪个数就核哪个数；故事重跑后这里会先红
-python3 game/story/teeth-readme.py    # 16 个变异各只红自己那一句，对照组绿（实测约 1 秒，全在临时目录里）
+python3 game/story/teeth-readme.py    # 18 个变异各只红自己那一句，对照组绿（实测约 1 秒，全在临时目录里）
 
 # 7) 本页自己：上面那些 path:line 引用还指不指对地方
 python3 game/story/verify-cites.py    # 30 处引用，每处钉一条「关键行 + 该行原文」；源头长一行这里会先红
@@ -201,7 +201,7 @@ python3 game/story/teeth-cites.py     # 4 个变异：行号差 1、新增引用
 
 `game/story/steps.mjs` 只读 `game/dist/`，只写 `game/story/`（截图 + JSON），跑前跑后各核一次产物 sha；`CHROME_BIN` 可覆盖浏览器路径，其余不读环境。**第 3 组会原地重写 `game/story/` 里的证据文件**（`walk.json`、两份 probe JSON、14 张 PNG；今天跑完逐字节相同，所以 `git status` 应该干净）；另外它打开的是 `?seed=1` 并且先清 `localStorage`，**不是**上面那条「双击」路径（两者今天同局，默认种子都是 1，但语义不同：双击会读回存档）。
 
-`game/story/verify-readme.py` 是**这一页的自检**：本段里有好几个数（格中心 445.2 / 491.8 / 538.5、带底 697.3、`587.8 / 87%`、`scrollMax` 七档、`13/14`、限高 240 与内部要滚 320）都是从浏览器跑出来的。它把每个数在 README 里找一遍、再到 `walk.json` / `decide-probe-*.json` 里对一遍，任一边对不上就退出 1，并点名是哪个数——**重跑故事会让它先红**，这正是「记录不许比证据活得久」的机械判据。它另外钉三个**别的门禁的计数**（`check_all.py` 跑几个生成器、`verify-cites.py` 表里有几条、`main.js` 现在几行）——这三处曾经都写旧了而没有任何东西变红，所以判据改成从被数的那个文件里读（`ast` 解析字面量，不 import：`check_all.py` 依赖同目录的 `paths`，`verify-cites.py` 一被 import 就会 `sys.exit`）。它自己的 16 个变异（每条只红自己那一句、对照组绿）在 `python3 game/story/teeth-readme.py`——放在检查器旁边，因为「这个检查器有牙」本身也是一句需要能被复核的话。
+`game/story/verify-readme.py` 是**这一页的自检**：本段里有好几个数（格中心 445.2 / 491.8 / 538.5、带底 697.3、`587.8 / 87%`、`scrollMax` 七档、`13/14`、限高 240 与内部要滚 320）都是从浏览器跑出来的。它把每个数在 README 里找一遍、再到 `walk.json` / `decide-probe-*.json` 里对一遍，任一边对不上就退出 1，并点名是哪个数——**重跑故事会让它先红**，这正是「记录不许比证据活得久」的机械判据。它另外钉三个**别的门禁的计数**（`check_all.py` 跑几个生成器、`verify-cites.py` 表里有几条、`main.js` 现在几行）——这三处曾经都写旧了而没有任何东西变红，所以判据改成从被数的那个文件里读（`ast` 解析字面量，不 import：`check_all.py` 依赖同目录的 `paths`，`verify-cites.py` 一被 import 就会 `sys.exit`）。它自己的 18 个变异（每条只红自己那一句、对照组绿）在 `python3 game/story/teeth-readme.py`——放在检查器旁边，因为「这个检查器有牙」本身也是一句需要能被复核的话。
 
 `game/story/verify-cites.py` 管的是另一类活法：本页引源码用的是 `path:line`（如 `game/src/main.js:643-644`），而源码会长——`game/src/main.js` 现在 **1,896 行**（末行没有换行符，`wc -l` 会印 1,895——引用编号按 `splitlines` 数，所以这里写 1,896），每加一段就可能把后面全部行号推走；旧行号**一声不响**指向别处，文字照样读得通。它给 30 处引用每处钉一条「关键行 + 该行必须有的原文」，判据是三条同时成立：该原文在文件里**只出现一次**、**就在本页印的那个行号上**、且**落在这段引用的范围里**；另外它要求「本页印的引用」与「表里的条目」一一对上，所以新增一条引用而不补表、或删了引用而表没动，都会红。关键行是按**正文声称的语义**挑的（「这里就是封顶那句」），不是从文件里抄当前文本——抄就是拿今天的（可能已经错的）行号当判据（4 个变异各只红自己那一句：行号差 1、新增引用无条目、删掉引用留空条目、范围收窄到不含关键行）——`python3 game/story/teeth-cites.py` 自查这条判据本身。
 
