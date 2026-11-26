@@ -217,6 +217,55 @@ def _(tmp):
     open(p, 'w', encoding='utf-8').write(t.replace(line, broken, 1))
 
 
+@case('M20 a printed command points at a file that is not in the tree',
+      'commands whose file is not in the tree')
+def _(tmp):
+    # The T10 defect, reduced to one line: `tools/check_all.py` and the debt table cited
+    # `.scratch/m1final/teeth_mapfit.py`, which no clean checkout has. Here the path is a
+    # committed one that simply does not exist, so the judgement that catches it is exercised
+    # without depending on whether `.scratch/` happens to be present on this machine.
+    edit_text(tmp, 'node game/story/compare.mjs', 'node game/story/compare-nope.mjs')
+
+
+@case('M23 a command block becomes all comments (per-block vacuity guard)',
+      'has no runnable command line')
+def _(tmp):
+    # Measured 2026-11-27: my first version demoted ONE command and expected the old global
+    # `>= 19` floor to catch it — it could not, because the block prints 20 command lines, so
+    # the case was green while claiming to test a pin. The pin is now per block, and so is this
+    # case: the WHOLE block becomes comments (a section the reader can read but cannot run).
+    # If comments were counted as commands this would stay green, so it tests both halves.
+    p = os.path.join(tmp, 'README.md')
+    t = open(p, encoding='utf-8').read()
+    blocks = list(re.finditer(r'```sh\n(.*?)```', t, re.S))
+    assert len(blocks) >= 2, 'the case assumed two sh blocks'
+    m = blocks[-1]
+    body = m.group(1)
+    kept = ['# ' + ln.strip() if ln.strip() else ln for ln in body.split('\n')]
+    open(p, 'w', encoding='utf-8').write(t[:m.start(1)] + '\n'.join(kept) + t[m.end(1):])
+
+
+@case('M24 every command block loses its command lines (vacuity guard)',
+      'has no runnable command line')
+def _(tmp):
+    # A judgement that loops over zero commands passes trivially. Strip the command lines but
+    # KEEP the comments: they carry numbers other assertions cite, so removing the whole block
+    # would red several things and this case would be passing for the wrong reason.
+    p = os.path.join(tmp, 'README.md')
+    t = open(p, encoding='utf-8').read()
+    blocks = list(re.finditer(r'```sh\n(.*?)```', t, re.S))
+    assert blocks, 'the case assumed README has a sh block and it does not'
+    out, last = [], 0
+    for m in blocks:
+        body = m.group(1)
+        kept = [ln for ln in body.split('\n') if ln.strip().startswith('#') or not ln.strip()]
+        assert len(kept) < len(body.split('\n')), 'no command lines to strip'
+        out.append(t[last:m.start(1)] + '\n'.join(kept))
+        last = m.end(1)
+    out.append(t[last:])
+    open(p, 'w', encoding='utf-8').write(''.join(out))
+
+
 @case('M14 a log row arrives without its geometry (shape drift)', 'carry the geometry keys')
 def _(tmp):
     # The point is the *kind* of red: a checker that raises KeyError hides every other finding

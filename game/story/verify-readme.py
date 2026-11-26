@@ -297,6 +297,44 @@ _ids = [int(re.match(r'^\| (T\d+) \|', _impl_lines[i]).group(1)[1:]) for i in _r
 need(_ids == list(range(1, len(_ids) + 1)),
      f'debt ids are not 1..{len(_ids)} without gaps or duplicates: {_ids}')
 
+# ---------------- the commands this page tells you to run must exist ----------------
+# Measured 2026-11-27: shipped prose in `docs/IMPLEMENTATION.md` T10 and in a comment inside
+# `tools/check_all.py` cited `.scratch/m1final/teeth_mapfit.py` as the teeth test for
+# judgement 4. `.scratch/` never enters the commit, so that evidence could not be followed
+# from any clean checkout — and nothing went red, because no gate ever asked whether a
+# command *path* printed in the docs exists. `verify-cites.py` checks cited `path:line`
+# SOURCE pointers; it never looks at the command block, where the argument is a path.
+# Two properties are asserted, both cheap and both broken by the same defect:
+#   1. every `node <path>` / `python3 <path>` line inside the `sh` blocks resolves in ROOT;
+#   2. none of them lives under `.scratch/` (the research dir is not in the commit).
+# `python3 -c` is exempt (no file). Paths resolve against ROOT on purpose: teeth-readme.py
+# feeds this checker a temp COPY of README, and command paths are repo-relative, not
+# relative to whichever README file was passed in.
+_cmd_arg = re.compile(r'(?:node|python3)\s+(\S+)')
+_commands = []
+block_counts = []
+_blocks = list(re.finditer(r'```sh\n(.*?)```', text, re.S))
+for _m in _blocks:
+    _in_block = 0
+    for _ln in _m.group(1).split('\n'):
+        _s = _ln.strip()
+        if not _s or _s.startswith('#'):
+            continue  # a comment's path is prose, not a command
+        for _c in _cmd_arg.finditer(_s):
+            _commands.append(_c.group(1).rstrip('`'),)
+            _in_block += 1
+    block_counts.append(_in_block)
+_missing = [a for a in _commands if a != '-c' and not os.path.exists(os.path.join(ROOT, a))]
+need(not _missing, f'README prints commands whose file is not in the tree: {_missing}')
+_scratch_cmds = [a for a in _commands if a.startswith('.scratch') or '/.scratch/' in a]
+need(not _scratch_cmds, f'README prints commands inside the uncommitted research dir: {_scratch_cmds}')
+# A judgement that loops over zero commands passes trivially, and a section whose whole command
+# list became prose leaves the reader nothing to run — so the guard is PER BLOCK, not a total.
+# Measured 2026-11-27: a global `>= 19` floor could not see one command demoted in a 20-line
+# block, and my first M23 case was green for that reason (the case was wrong, not the pin).
+need(all(block_counts), f'an `sh` block has no runnable command line (only prose/comments): '
+     f'{block_counts} (README has {len(_blocks)} such blocks)')
+
 # ---------------- the self-check counts (drifted once, uncaught) ----------------
 # These three are counts of *other gates*, so no evidence JSON holds them: the number in
 # the README was simply stale (two writers had become three; 29 citations had become 30;

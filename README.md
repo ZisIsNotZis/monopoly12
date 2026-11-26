@@ -17,7 +17,7 @@ game/dist/monopoly12.html
 | 马上开局 | 上面那个文件，双击 |
 | 看一局真玩了什么（逐字文案 + 截图 + 当时的版式） | 下面「一条完整的玩法故事」 |
 | 研究屏上的数从哪个源来 | 「这些数从哪来」（屏上读数 → 生成规则 → 规格条款） |
-| 自己在干净检出里验证/复建 | 「复建与验证」（七组命令，每组都是真入口；第 1 组里另有 1b，第 5 组里另有 5b，第 4、5b、6、7 组各带一支自检的牙齿测试） |
+| 自己在干净检出里验证/复建 | 「复建与验证」（七组命令，每组都是真入口；第 1 组里另有 1b，第 5 组里另有 5b，第 2、4、5b、6、7 组各带一支自检的牙齿测试） |
 | 知道它哪里不完整、哪里与文档不一致 | 「与文档不一致的四处」＋「M1 范围与它之外」 |
 | 看规则、数值、内容 schema | 「接下来读什么」 |
 
@@ -169,6 +169,7 @@ python3 game/tools/gen_mapfit.py   # 输出 game/src/mapfit.js；是否可复现
 
 # 2) 文档与内容：一条命令跑完六个检查器 + 三个生成器 + 「生成物与源同步」
 python3 tools/check_all.py
+python3 tools/teeth-mapfit.py      # 3 个用例：对照组绿，改输出 / 改输入各只红第④条判据（全在临时副本里，真件 sha 不变）
 
 # 3) 玩法：真浏览器走一遍上面那条故事（离线，两档逐字比对）
 node game/story/steps.mjs 390 1
@@ -190,7 +191,7 @@ python3 game/story/teeth-dblclick.py  # 9 个用例：每条变异只红自己�
 
 # 6) 本页自己：上面那些版式数还在不在 walk.json / probe JSON 里
 python3 game/story/verify-readme.py   # 引了哪个数就核哪个数；故事重跑后这里会先红
-python3 game/story/teeth-readme.py    # 18 个变异各只红自己那一句，对照组绿（实测约 1 秒，全在临时目录里）
+python3 game/story/teeth-readme.py    # 21 个变异各只红自己那一句，对照组绿（实测约 1 秒，全在临时目录里）
 
 # 7) 本页自己：上面那些 path:line 引用还指不指对地方
 python3 game/story/verify-cites.py    # 30 处引用，每处钉一条「关键行 + 该行原文」；源头长一行这里会先红
@@ -201,7 +202,7 @@ python3 game/story/teeth-cites.py     # 4 个变异：行号差 1、新增引用
 
 `game/story/steps.mjs` 只读 `game/dist/`，只写 `game/story/`（截图 + JSON），跑前跑后各核一次产物 sha；`CHROME_BIN` 可覆盖浏览器路径，其余不读环境。**第 3 组会原地重写 `game/story/` 里的证据文件**（`walk.json`、两份 probe JSON、14 张 PNG；今天跑完逐字节相同，所以 `git status` 应该干净）；另外它打开的是 `?seed=1` 并且先清 `localStorage`，**不是**上面那条「双击」路径（两者今天同局，默认种子都是 1，但语义不同：双击会读回存档）。
 
-`game/story/verify-readme.py` 是**这一页的自检**：本段里有好几个数（格中心 445.2 / 491.8 / 538.5、带底 697.3、`587.8 / 87%`、`scrollMax` 七档、`13/14`、限高 240 与内部要滚 320）都是从浏览器跑出来的。它把每个数在 README 里找一遍、再到 `walk.json` / `decide-probe-*.json` 里对一遍，任一边对不上就退出 1，并点名是哪个数——**重跑故事会让它先红**，这正是「记录不许比证据活得久」的机械判据。它另外钉三个**别的门禁的计数**（`check_all.py` 跑几个生成器、`verify-cites.py` 表里有几条、`main.js` 现在几行）——这三处曾经都写旧了而没有任何东西变红，所以判据改成从被数的那个文件里读（`ast` 解析字面量，不 import：`check_all.py` 依赖同目录的 `paths`，`verify-cites.py` 一被 import 就会 `sys.exit`）。它自己的 18 个变异（每条只红自己那一句、对照组绿）在 `python3 game/story/teeth-readme.py`——放在检查器旁边，因为「这个检查器有牙」本身也是一句需要能被复核的话。
+`game/story/verify-readme.py` 是**这一页的自检**：本段里有好几个数（格中心 445.2 / 491.8 / 538.5、带底 697.3、`587.8 / 87%`、`scrollMax` 七档、`13/14`、限高 240 与内部要滚 320）都是从浏览器跑出来的。它把每个数在 README 里找一遍、再到 `walk.json` / `decide-probe-*.json` 里对一遍，任一边对不上就退出 1，并点名是哪个数——**重跑故事会让它先红**，这正是「记录不许比证据活得久」的机械判据。它另外钉三个**别的门禁的计数**（`check_all.py` 跑几个生成器、`verify-cites.py` 表里有几条、`main.js` 现在几行）——这三处曾经都写旧了而没有任何东西变红，所以判据改成从被数的那个文件里读（`ast` 解析字面量，不 import：`check_all.py` 依赖同目录的 `paths`，`verify-cites.py` 一被 import 就会 `sys.exit`）。它自己的 21 个变异（每条只红自己那一句、对照组绿）在 `python3 game/story/teeth-readme.py`——放在检查器旁边，因为「这个检查器有牙」本身也是一句需要能被复核的话。
 
 `game/story/verify-cites.py` 管的是另一类活法：本页引源码用的是 `path:line`（如 `game/src/main.js:643-644`），而源码会长——`game/src/main.js` 现在 **1,896 行**（末行没有换行符，`wc -l` 会印 1,895——引用编号按 `splitlines` 数，所以这里写 1,896），每加一段就可能把后面全部行号推走；旧行号**一声不响**指向别处，文字照样读得通。它给 30 处引用每处钉一条「关键行 + 该行必须有的原文」，判据是三条同时成立：该原文在文件里**只出现一次**、**就在本页印的那个行号上**、且**落在这段引用的范围里**；另外它要求「本页印的引用」与「表里的条目」一一对上，所以新增一条引用而不补表、或删了引用而表没动，都会红。关键行是按**正文声称的语义**挑的（「这里就是封顶那句」），不是从文件里抄当前文本——抄就是拿今天的（可能已经错的）行号当判据（4 个变异各只红自己那一句：行号差 1、新增引用无条目、删掉引用留空条目、范围收窄到不含关键行）——`python3 game/story/teeth-cites.py` 自查这条判据本身。
 
@@ -230,7 +231,7 @@ python3 -c "import yaml,glob,os;ys={os.path.basename(f):yaml.safe_load(open(f,en
 
 读数：`yaml 16 | record tables 15 | records 472 | effect groups 33 | entities 439 | design md 12 | views 14`。读法：16 个 yaml 里 15 张是记录表、共 472 条记录，其中 `effects.yaml` 的 33 条是效果组；**扣掉这 33 条得 439 条实体记录**，与 `docs/META.md`「唯一实体合计 439 条」对得上（角色按 25 个计、3 个版本嵌在同一条记录里，不另计）；第 16 个 `lists.yaml` 只放轴权重，不出视图。配 12 份手写设计说明，生成 14 张只读视图。这些数**不是**从任何文档抄的，是上面那条命令打印的；`python3 tools/check_all.py` 一条命令全绿。
 - **不在这批里**：编辑器、内容浏览器与教学；多人 / 网络；两套完整玩法循环；发布步骤（`README.md` 这一页本身就是发布的一部分，而发布清单位于 `docs/IMPLEMENTATION.md` §6.5，标注**不在 M1 范围**）。
-- **已知的文档债**记在 `docs/IMPLEMENTATION.md` §5（T1–T15），每条都带实测现状；原型侧的已知限制在 `game/README.md`（窄屏版式、视口假设、窄屏限高与按钮条高的绑定）。
+- **已知的文档债**记在 `docs/IMPLEMENTATION.md` §5（T1–T16），每条都带实测现状；原型侧的已知限制在 `game/README.md`（窄屏版式、视口假设、窄屏限高与按钮条高的绑定）。
 
 ## 接下来读什么
 

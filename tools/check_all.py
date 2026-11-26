@@ -266,8 +266,8 @@ def judge_game_generator() -> list[str]:
         if wrote != expect:
             # Which side moved is not observable from here — only that the pair
             # disagrees. Do not name a direction (the teeth test in
-            # `.scratch/m1final/teeth_mapfit.py` reds this both by editing the
-            # output and by editing the input).
+            # `tools/teeth-mapfit.py` reds this both by editing the output and
+            # by editing the input).
             return [f"{GAME_GENERATOR[2]} 与「从 {GAME_GENERATOR[1]} 重生成」的结果不同"
                     f"（二者之一被改过：或者输入变了而输出没重建，或者输出被手改过）"]
         print(f"  ok  {GAME_GENERATOR[0]:20s} {GAME_GENERATOR[2]} 与输入重生成逐字节相同")
