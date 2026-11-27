@@ -1,7 +1,7 @@
 // 引擎的不变量测试。不靠浏览器，不靠随机：骰子被临时固定。
 //   node game/test/engine.test.mjs
 import assert from 'node:assert/strict';
-import { makeGame, rollDice, advance, declineBuy, endTurn, buy, collectRentNow, assetsOf, cellAt, buyableNear, winner, straightRun, roadNeighbors, chooseDir, botPlan, previewDir, pushForecast, autoAdvance, explainLine } from '../src/engine.js';
+import { makeGame, rollDice, advance, declineBuy, endTurn, buy, collectRentNow, assetsOf, cellAt, buyableNear, winner, straightRun, roadNeighbors, chooseDir, botPlan, previewDir, pushForecast, autoAdvance, explainLine, mortgage, unmortgageCost, upkeepDue, payForced } from '../src/engine.js';
 import { makeRng, nextDie } from '../src/rng.js';
 import * as save from '../src/save.js';
 import { readdirSync } from 'node:fs';
@@ -1178,6 +1178,83 @@ t('T19·单价后来改了，整段解释仍读历史单价（不许写「2 块 
   } finally {
     ECON.rent = booked;
   }
+});
+
+// ── 抵押不能是把分数变出来的机器（T23②）───────────────────────────────────────
+// 主人 2026-11-27 在 seed 2 走到底实测：最后一回合按抵押键 19,520 赢，不按 17,520 输。
+// 病因：assetsOf 把地块按全价计、却不扣抵押债 ⇒ 每押一块凭空 +2,000。
+t('T23·押一块不会让计分资产变多', () => {
+  const g = makeGame();
+  const me = g.players[0];
+  const c = g.cells.find((x) => x.kind === 'ground' && x.owner === null);
+  c.owner = me.id;
+  c.mortgaged = false;
+  const before = assetsOf(g, me);
+  const r = mortgage(g, c.col, c.row);
+  assert.equal(r.ok, true, '这一块应当能抵押');
+  const after = assetsOf(g, me);
+  assert.equal(after, before, `抵押一次资产从 ${before} 变成 ${after}，不该变`);
+  assert.equal(unmortgageCost(g, c), r.amount, '当天赎回价应当等于拿到的钱，否则这条判据不成立');
+});
+
+// ── 抵押中的地不付维持费（T23①）────────────────────────────────────────────
+t('T23·抵押中的地不计维持费', () => {
+  const g = makeGame();
+  const me = g.players[0];
+  const c = g.cells.find((x) => x.kind === 'ground' && x.owner === null);
+  c.owner = me.id;
+  c.mortgaged = false;
+  me.cash = 10000;
+  g.active = 0;
+  const pay = () => { const b = me.cash; rollDice(g); return b - me.cash; };
+  const withOne = pay();
+  mortgage(g, c.col, c.row);
+  const mortgaged = pay();
+  assert.ok(withOne > mortgaged, `抵押后应当少付维持费（${withOne} -> ${mortgaged}）`);
+  assert.equal(withOne - mortgaged, ECON.upkeepPerLand, '差额应当正好是一块的维持费');
+});
+
+// ── 维持费只有一个口径：引擎扣的 == upkeepDue() 算的（T23 的收尾）──────────────
+t('T23·引擎实际扣的维持费等于 upkeepDue()', () => {
+  const g = makeGame();
+  const me = g.players[0];
+  g.active = 0;
+  const lands = g.cells.filter((c) => c.kind === 'ground').slice(0, 3);
+  for (const c of lands) { c.owner = me.id; c.mortgaged = false; }
+  mortgage(g, lands[0].col, lands[0].row);
+  const due = upkeepDue(g, me);
+  assert.equal(due, 2 * ECON.upkeepPerLand, '三块地押一块 ⇒ 只该按两块计');
+  me.cash = 5000;
+  const before = me.cash;
+  rollDice(g);
+  const spent = before - me.cash;
+  assert.equal(spent, due - ECON.turnIncome,
+    `掷骰这一步现金变化应当 = 维持费 ${due} − 收入 ${ECON.turnIncome}，实际 ${spent}`);
+});
+
+// ── 抵押必须能真救急（T23 的验收判据）───────────────────────────────────────
+t('T23·抵押真能救急：同一种局面，不押破产、押了还站着', () => {
+  const setup = () => {
+    const g = makeGame();
+    const me = g.players[0];
+    const lands = g.cells.filter((c) => c.kind === 'ground').slice(0, 2);
+    for (const c of lands) { c.owner = me.id; c.mortgaged = false; c.built = true; }
+    me.cash = 198; me.deposit = 0;
+    return { g, me, lands };
+  };
+
+  const a = setup();
+  payForced(a.g, a.me, a.g.players[1], 202, '这一停的租');
+  assert.equal(a.me.bankrupt, true, '两本账 198 付 202，不押应当破产');
+  assert.equal(assetsOf(a.g, a.me), 0, '破产者不排名，资产记 0');
+
+  const b = setup();
+  const r = mortgage(b.g, b.lands[0].col, b.lands[0].row);
+  assert.equal(r.ok, true, '有一块未抵押的地，应当能押');
+  assert.equal(b.me.cash, 198 + r.amount, '抵押拿到现金');
+  payForced(b.g, b.me, b.g.players[1], 202, '这一停的租');
+  assert.equal(b.me.bankrupt, false, '押一块之后应当付得出这 202、活下来');
+  assert.ok(assetsOf(b.g, b.me) > 0, '活下来时资产应当大于 0');
 });
 
 console.log(`

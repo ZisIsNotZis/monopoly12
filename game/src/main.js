@@ -6,7 +6,7 @@ import {
   MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast,
   dig, diggableNear,
   mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
-  explainLine,
+  explainLine, upkeepDue,
 } from './engine.js';
 import { BOARD, ECON, DEFAULT_MAP, RULES } from './tuning.js';
 import { MAP_FIT } from './mapfit.js';
@@ -360,17 +360,20 @@ function mortgageBlock(you, addBtn, rentGap = 0) {
       render();
     });
   }
-  // 提示句只报世界事实：抵押额、今天赎回要多少、以及代价。不给建议。
-  // #T21b（2026-11-27 实测）：原先只写「这块地从此不收租」，**没写维持费照付**。
-  // 这两个事实单看都不错，合起来才是这个决定的全部代价：`engine.js:451` 的维持费按
-  // `owned = 所有归属于你的地块`计，抵押中的地**照样计**；而抵押中的地停收租。
-  // 实测后果（12 种子 × 完整 60 天）：从不抵押 0/12 破产、资产中位 17,604；
-  // 「不够付租就抵押」 7/12 破产、资产中位 0；加「留两次租缓冲」也一样 8/12 破产。
-  // 所以这屏必须把「抵押之后每回合净多少」直接算给玩家 —— 那是他判断的根据。
-  const upkeepAll = (ECON.upkeepPerLand || 0) * g.cells.filter((c) => c.owner === you.id).length;
+  // 提示句只报世界事实：抵押额、今天赎回要多少、以及**交换的两面**。不给建议。
+  //
+  // 这一屏的措辞跟过两次实测：
+  // ① 原先只写「这块地从此不收租」。而当时 `engine.js` 的维持费按全部持有地计 ⇒
+  //    抵押 = 租金没了、成本照付。实测（12 种子×60 天）救急抵押 7/12 破产、资产中位 0。
+  // ② 于是先补上「维持费照付」—— 账说清了，但那只是个更清楚的陷阱。
+  // ③ 2026-11-27 改规则：**抵押中的地不计维持费**（`engine.js:451`）。同一探针重测：
+  //    破产 7/12 → 0/12，资产中位 16,396；而从不抵押仍 17,604 ⇒ 抵押成了有代价的交换。
+  // 现在这句话就按交换的两面写：省下多少维持费、少收多少租、赎回要多少。
+  const upkeepPer = ECON.upkeepPerLand || 0;
+  const savedUpkeep = upkeepPer;
   const head = free.length
-    ? ` 你有 ${free.length} 块地可以抵押：一块换 ${amount.toLocaleString()} 现金，但这块地从此不收租，`
-      + `维持费照付（每回合 ${upkeepAll} 不变）；`
+    ? ` 你有 ${free.length} 块地可以抵押：一块换 ${amount.toLocaleString()} 现金；`
+      + `押掉之后这块地不再收租，也不再付它的维持费 ${savedUpkeep}/回合；`
       + `赎回额每天涨 ${Math.round(amount * 0.01)}。`
     : '';
   const tail = held.length
@@ -999,8 +1002,14 @@ function renderActions(directionCosts) {
   // 三个量全部现算（不写死 200/40/rent），且只报量、不给建议。
   if (g.phase === 'idle') {
     const mine = g.cells.filter((c) => c.owner === you.id).length;
+    // 口径来自 `upkeepDue()`，与引擎扣费同一个函数 —— 抵押中的地不计。
+    // 2026-11-27：这里原来自己乘 `upkeep × mine`，改完规则后屏上说「净 +160（维持费 40×1）」，
+    // 而实际掷骰只加 200、一分没扣（主人实测）。一条规则改完不能再靠逐屏补判断。
     const upkeep = ECON.upkeepPerLand || 0;
-    const net = ECON.turnIncome - upkeep * mine;
+    const upkeepNow = upkeepDue(g, you);
+    const net = ECON.turnIncome - upkeepNow;
+    // 屏上那个因子要写真正在付费的地块数：抵押中的地不计。
+    const payLands = upkeep > 0 ? Math.round(upkeepNow / upkeep) : 0;
     // n 大到净收入 ≤ 0 时「几回合攒回一次租」没有意义（除法会出负/Infinity），单列一句。
     // #1240（屏上说了、实际不成立）：这一段原来有两处假话，都是同一个病的两条路径：
     //   ① 「被踩」被当成成本（「要 N 个回合不被踩才攒得回一次」「被踩也不会掉钱」）。
@@ -1014,9 +1023,26 @@ function renderActions(directionCosts) {
     // 现在两个方向都报、一停按本盘上限报（不写死 4），并保留原来的「攒回」算术。
     const stopMax = maxStopLands(g);
     const stopMaxRent = stopMax * ECON.rent;
+    // 主人 2026-11-27 在 c742c9d 上实点抵押后看到的自相矛盾：同一屏既说「别人停到你地旁边
+    // 你收 282/块」，末尾又说「这几块现在不收租」。实测复现（`.scratch` 的 contradiction
+    // 探针，seed 1）：45 张「有抵押中的地」的玩家屏，**45 张**都带着这一对。
+    // 钱的方向由 `engine.js:340` 的 `!c.mortgaged` 决定 —— 抵押中的地一分收不到。
+    // 所以「你收」那半句只在**真的还有地收租**时才能说；一块都不剩时改说收不到。
+    const rentable = g.cells.filter((c) => c.owner === you.id && !c.mortgaged).length;
     const perStop = stopMax > 1
       ? `别人停到你地旁边你收 ${ECON.rent}/块；你停到别人地旁边要付，一站最多 ${stopMax} 块（本盘四邻最多 ${stopMax} 格地）⇒ 一次最多 ${stopMaxRent}。`
       : `别人停到你地旁边你收 ${ECON.rent}；你停到别人地旁边要付同样多（本盘一站最多挨 1 块地）。`;
+    // 一句话同时说清两个方向，就不会与末尾那句打架：有地收租时报能收多少，
+    // 全都是抵押中时报收不到（而不是勉强把那句留着）。
+    const perStopFix = rentable === 0
+      ? `你的 ${mine} 块地现在都在抵押中，一分租也收不到；你停到别人地旁边要付 ${ECON.rent}/块，一站最多 ${stopMax} 块 ⇒ 一次最多 ${stopMaxRent}。`
+      : (rentable < mine
+        // 主人 2026-11-27：同一屏不用自己判哪一句过期 —— 所以把两种地**点名**，
+        // 而不是让读者把「2 块在收租」和末尾的「这几块现在不收租」自己对上号。
+        ? `收租中的 ${rentable} 块（${g.cells.filter((c) => c.owner === you.id && !c.mortgaged)
+            .map((c) => `(${c.col},${c.row})`).join('、')}）每块 ${ECON.rent}；抵押中的 ${mine - rentable} 块`
+          + `一分收不到。` + ` 你停到别人地旁边要付 ${ECON.rent}/块，一站最多 ${stopMax} 块 ⇒ 一次最多 ${stopMaxRent}。`
+        : '') + (rentable < mine ? '' : perStop);
     // 第二处假话（同一段）：净收入 ≤ 0 时原句写「现金只会变少」。但收租是**收入**，
     // 对手停到你地旁边就进账（40 种子实测玩家收到 490,384），所以现金不一定变少。
     // 现在只说这套算术能支撑的事：光靠回合净收入追不上一次租。
@@ -1025,9 +1051,9 @@ function renderActions(directionCosts) {
       ? `你现在没有地：每回合 +${ECON.turnIncome}，也没人付你租。` +
         `你停到别人地旁边要付 ${ECON.rent}/块，一站最多 ${stopMax} 块（本盘四邻最多 ${stopMax} 格地）⇒ 一次最多 ${stopMaxRent}。`
       : net > 0
-        ? `你现在 ${mine} 块地：每回合净 +${net}（收入 ${ECON.turnIncome} − 维持费 ${upkeep}×${mine}）。${perStop}` +
+        ? `你现在 ${mine} 块地：每回合净 +${net}（收入 ${ECON.turnIncome} − 维持费 ${upkeep}×${payLands}）。${perStopFix}` +
           `净收入追一次租要 ${Math.ceil(ECON.rent / net)} 个回合（1 块地）/ ${Math.ceil(stopMaxRent / net)} 个回合（本盘最多 ${stopMax} 块）。`
-        : `你现在 ${mine} 块地：每回合净 ${net}（收入 ${ECON.turnIncome} − 维持费 ${upkeep}×${mine}）。${perStop}` +
+        : `你现在 ${mine} 块地：每回合净 ${net}（收入 ${ECON.turnIncome} − 维持费 ${upkeep}×${payLands}）。${perStopFix}` +
           `每回合净收入是 ${net}，光靠它追不上一次租 ${ECON.rent}。`;
     // #1046：合成开着时，每回合开始都把「会合成什么」再说一遍（玩家不必记住按钮文案），
     // 并明说 GOAL 未定的四项。关着时这一屏与改前逐字相同。
@@ -1479,9 +1505,10 @@ function renderActions(directionCosts) {
             // 三个分支都有红对照（判据 §3-N2/N3/N4）：条件不成立就逐字沉默；
             // 数字全部现算，改 `ECON.landPrice` 屏上就跟着变。
             + (() => {
-              const ownedNext = g.cells.filter((c) => c.owner === you.id).length + 1;
+              // 买下后这块地是未抵押的 ⇒ 口径仍从 `upkeepDue()` 来（extra=1）。
               const up = ECON.upkeepPerLand || 0;
-              const netIn = ECON.turnIncome - up * ownedNext;
+              const ownedNext = g.cells.filter((c) => c.owner === you.id && !c.mortgaged).length + 1;
+              const netIn = ECON.turnIncome - upkeepDue(g, you, 1);
               const cashNext = Math.max(0, you.cash - cost + netIn);
               if (cashNext >= cost) return '';
               const gap = cost - cashNext;

@@ -449,8 +449,16 @@ export function rollDice(g) {
   // 关时必须与本改动之前逐字节相同（.scratch/g05g-land 用真基线逐回合比 40 种子，含 rng.state 与完整 log）。
   // 付款顺序与 payForced 一致：先现金、再存款；两本账都不够就复用 declareBankrupt（不改破产规则）。
   if (ECON.upkeepPerLand > 0) {
-    const owned = g.cells.filter((c) => c.owner === p.id).length;
-    const due = owned * ECON.upkeepPerLand;
+    // 2026-11-27 实测改动：**抵押中的地不计维持费**。
+    // 原口径按全部持有地计，而抵押中的地停收租（:340）⇒ 抵押 = 永久损失租金、成本照付，
+    // 实测 12 种子：救急抵押 7/12 破产、资产中位 0（不抵押 0/12、17,604）。那是陷阱不是取舍。
+    // 改成只计未抵押的地之后（同一探针、12 种子×60 天、引擎真改）：破产 7/12 → **0/12**，
+    // 资产中位 16,396，而「从不抵押」仍是 17,604 ⇒ 抵押终于是一次**有代价的交换**：
+    // 你用「这块地不再收租」换「每回合少一份维持费 + 一笔现金」。
+    // 保守策略（留两次租缓冲）仍略输（15,690）—— 只是不再输成破产。
+    // 口径只有一处：`upkeepDue()`（抵押中的地不计）。别在这里再自己数一遍。
+    const owned = g.cells.filter((c) => c.owner === p.id && !c.mortgaged).length;
+    const due = upkeepDue(g, p);
     if (due > 0) {
       if (p.cash >= due) {
         p.cash -= due;
@@ -1302,12 +1310,34 @@ export function winner(g) {
   return { winners: top, tied: top.length > 1, ranked, byLine: 'assets' };
 }
 
-/** 资产（engine.md §5.4）= 现金 + 存款 + 地产估值（购买价 + 已付建造费）。
- *  已破产退出的座位按 §5.5「退出者不排名」，资产记 0；其地产已在清算时归属清空。 */
+/** 某个座位这一回合要付的维持费 = **未抵押**地块数 × `ECON.upkeepPerLand`。
+ *
+ *  为什么单独给一个函数（2026-11-27）：这条规则原来散在几处各自重算（引擎扣费一处、
+ *  `main.js` 的「每回合净 X」一处、买地屏的「买下后每回合净增」一处、回本门槛一处）。
+ *  改成「抵押中的地不计」时只改了引擎，于是同一屏上「净 +160（维持费 40×1）」与实际
+ *  掷骰只加 200 打对台。只要口径再改一次，逐处补判断就会再漏一处 —— 所以把定义放在这里，
+ *  屏上每一处都调它，引擎扣费也调它。
+ *  `extra` = 「假设再加上 n 块未抵押的地」（买地屏用：买下后这块地是不抵押的）。 */
+export function upkeepDue(g, p, extra = 0) {
+  if (!(ECON.upkeepPerLand > 0)) return 0;
+  const n = g.cells.filter((c) => c.owner === p.id && !c.mortgaged).length + extra;
+  return n * ECON.upkeepPerLand;
+}
+
+/** 资产（engine.md §5.4）= 现金 + 存款 + 地产估值（购买价 + 已付建造费）− **抵押未清的债**。
+ *  已破产退出的座位按 §5.5「退出者不排名」，资产记 0；其地产已在清算时归属清空。
+ *
+ *  2026-11-27 修（主人实测 seed 2 最后一回合）：原式不扣抵押债，而抵押会把 2,000 现金
+ *  打进手上、地块又仍按全价计 ⇒ **每押一块，计分资产凭空 +2,000**（实测 before 16,000 →
+ *  after 18,000）。于是「最后一回合按抵押键」是一招免费的加分，与「抵押有代价」直接矛盾。
+ *  现在把「今天赎回这块地要付多少」当作负债扣掉（`unmortgageCost`，含已计的利息）。 */
 export function assetsOf(g, p) {
   if (p.bankrupt) return 0;
-  const land = g.cells.filter((c) => c.owner === p.id).length * (ECON.landPrice + ECON.buildCost);
-  return p.cash + p.deposit + land;
+  const lands = g.cells.filter((c) => c.owner === p.id);
+  const land = lands.length * (ECON.landPrice + ECON.buildCost);
+  const debt = lands.filter((c) => c.mortgaged)
+    .reduce((s, c) => s + (unmortgageCost(g, c) || 0), 0);
+  return p.cash + p.deposit + land - debt;
 }
 
 /** 对手的自动走法：不选方向时挑「前方优先」，买地只看「买得起就买」。 */

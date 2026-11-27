@@ -65,10 +65,10 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 324917)
-cited(324917, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
+check('dist bytes', WALK['dist_bytes'], 329924)
+cited(329924, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
 check('dist sha256', WALK['dist_sha256'],
-      'be8a058f4c849c47bb422bf75b389efbbb5bcab8bee7c8ca279d2e7ff1acadb6')
+      '6bf7cca7828d1ddc939afca71292b4d2af5b3f93db2f80bf922c13b985f222c3')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
 
@@ -470,7 +470,7 @@ if _claim_bytes:
     check('game/README dist bytes', int(_claim_bytes.group(1).replace(',', '')), WALK['dist_bytes'])
 need(WALK['dist_sha256'] in _gm, 'game/README.md does not stamp the current dist sha')
 
-for _claimed, _cmd in ((56, 'engine.test.mjs'), (41, 'ui.smoke.mjs')):
+for _claimed, _cmd in ((60, 'engine.test.mjs'), (41, 'ui.smoke.mjs')):
     _src = open(os.path.join(ROOT, 'game', 'test', _cmd), encoding='utf-8').read()
     _n = len(re.findall(r"^\s*t\(", _src, re.M))
     check(f'{_cmd} registered cases', _n, _claimed)

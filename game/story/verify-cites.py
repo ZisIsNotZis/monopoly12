@@ -101,8 +101,8 @@ TABLE = {
          'where the redeem price is computed'),
     ('game/README.md', 83, 84):
         (83, '为什么不写「还能直行几格」', 'why the cell reports landing spot, not straight-ahead cells'),
-    ('game/src/main.js', 551, 557):
-        (552, 'const estimates = options.map(c => ({ c, hits:', 'where the 估收 N 次 forecast is computed'),
+    ('game/src/main.js', 555, 561):
+        (555, 'const estimates = options.map(c => ({ c, hits:', 'where the 估收 N 次 forecast is computed'),
     # -- 与文档不一致的四处
     ('docs/PRODUCT.md', 1138, 1138):
         (1138, '4. **每个数值变化都能点到底。**', 'the click-through requirement the prototype does not meet'),
@@ -113,16 +113,16 @@ TABLE = {
     ('game/src/engine.js', 451, 451):
         (451, 'if (ECON.upkeepPerLand > 0) {',
          'upkeep counts every owned lot, mortgaged ones included'),
-    ('game/src/main.js', 653, 654):
-        (654, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
+    ('game/src/main.js', 657, 658):
+        (657, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
          'the owned-cell title that carries only coordinates'),
     ('game/README.md', 78, 81):
         (78, '负责人坐在浏览器前，从按下「掷骰」到这一回合结束，要经历三件事：', 'the three-beat turn text the run contradicts'),
-    ('game/src/main.js', 813, 818):
-        (818, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
+    ('game/src/main.js', 821, 826):
+        (821, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
     # -- 可读（整屏）: 日志窗每次重绘都钉到底（T11 修好后；修前是「只在推挤/合并时」）
-    ('game/src/main.js', 934, 937):
-        (937, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
+    ('game/src/main.js', 940, 943):
+        (940, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
          'the whole rule in one line: follow when the reader was at the bottom, otherwise put his '
          'position back — and it must read it BEFORE innerHTML cleared it (line 881)'),
 }

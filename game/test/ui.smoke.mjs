@@ -2182,8 +2182,10 @@ t('抵押·屏上必须写出维持费照付与它的金额', () => {
   const h = registry.get('hint').textContent;
   const upkeep = (ECON.upkeepPerLand || 0) * lands.length;
 
-  assert.ok(h.includes('维持费照付'), '抵押提示没有说维持费照付，实际：' + h);
-  assert.ok(h.includes(`每回合 ${upkeep} 不变`), `应当报出维持费总额 ${upkeep} 并说明押了也不变，实际：` + h);
+  // 2026-11-27 改规则后：抵押**省下**维持费，但仍损失租金。两个面都要在屏上。
+  assert.ok(h.includes('不再收租'), '抵押提示没说这块地不再收租，实际：' + h);
+  assert.ok(h.includes(`不再付它的维持费 ${Math.round(ECON.upkeepPerLand || 0)}/回合`),
+    '抵押提示没说押掉之后省下多少维持费，实际：' + h);
   // 仍然不许给建议。
   for (const w of ['建议', '应该', '最好', '值得']) {
     assert.ok(!h.includes(w), `抵押提示不许出现建议词「${w}」，实际：` + h);
