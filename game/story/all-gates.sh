@@ -63,9 +63,11 @@ run printed-clues        env M12_SEEDS=600 M12_OUT="$TMPDIR/m12printed.json" M12
 run blind-sensitivity    env M12_SEEDS=300 M12_OUT="$TMPDIR/m12blind.json" M12_EXPECT=game/story/blind-sensitivity-probe.json "$NODE" game/story/blind-sensitivity-probe.mjs
 run dir-kind             env M12_SEEDS=600 M12_OUT="$TMPDIR/m12kind.json" M12_EXPECT=game/story/dir-kind-probe.json "$NODE" game/story/dir-kind-probe.mjs
 run contrast             env M12_SEEDS=600 M12_OUT="$TMPDIR/m12contrast.json" M12_EXPECT=game/story/contrast-probe.json "$NODE" game/story/contrast-probe.mjs
+run throw-path          "$NODE" game/story/throw-path-check.mjs
 run contrast-replay     "$NODE" game/story/contrast-replay.mjs
 run fork-evidence        env M12_SEEDS=600 M12_OUT="$TMPDIR/m12forkev.json" M12_EXPECT=game/story/fork-evidence-probe.json "$NODE" game/story/fork-evidence-probe.mjs
 run teeth-short-fork      python3 game/story/teeth-short-fork.py
+run first-fork-census      env M12_EXPECT=game/story/first-fork-census.json "$NODE" game/story/first-fork-census.mjs
 run short-fork-200         env M12_EXPECT=game/story/short-fork-probe.json "$NODE" game/story/short-fork-probe.mjs
 run short-fork-browser     env M12_SEED=26 M12_DAY=2 "$NODE" game/story/short-fork-browser.mjs
 run home-value            env M12_SEEDS=600 M12_OUT="$TMPDIR/m12home.json" M12_EXPECT=game/story/home-value-probe.json "$NODE" game/story/home-value-probe.mjs

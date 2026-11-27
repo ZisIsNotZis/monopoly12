@@ -24,7 +24,7 @@ NEEDED = ['walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json'
           'printed-clues-probe.json', 'dir-kind-probe.json', 'home-value-probe.json',
           'blind-sensitivity-probe.json', 'mobile-viewport-probe.json', 'mobile-decide-probe.json',
           'contrast-probe.json', 'contrast-replay.json', 'fork-evidence-probe.json',
-          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json']
+          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json']
 
 
 def fresh():
@@ -128,6 +128,13 @@ def _(tmp):
 def _(tmp):
     # The statistic the page quotes must come from the shipped JSON; moving one count reds it.
     edit_json(tmp, 'short-fork-probe.json', lambda d: d.__setitem__('forksContested', 26))
+
+
+@case('R11 the census count drifts off the shipped JSON', 'census count')
+def _(tmp):
+    # The page quotes how often an ORDINARY start shows a trade-off; those four numbers must come
+    # from first-fork-census.json, not from memory.
+    edit_readme(tmp, '**117 局**', '**110 局**')
 
 
 def main():

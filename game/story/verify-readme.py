@@ -1128,6 +1128,18 @@ for _v in ('186', '111', '110', '99', '25', '74'):
 need('25+74=99' in text, 'README no longer shows why 74 is out of 99 and not out of 186')
 need('13%' in text, 'README no longer distinguishes the 186 denominator (13%)')
 
+# The first-screen census (how often an ORDINARY start shows a trade-off on its very first
+# direction screen). Every number the page quotes is read back from the shipped JSON.
+FF = json.load(open(os.path.join(STORY, 'first-fork-census.json'), encoding='utf-8'))
+check('census seeds', FF['seeds'], 200)   # this JSON records the COUNT here, not the list
+check('census games with a direction screen', FF['gamesWithADirectionScreen'], 173)
+check('census screen-separable', len(FF['separable']), 135)
+check('census separable and both cashed out', FF['separableAndBothCashedOut'], 117)
+check('census separable and contested', FF['separableAndContested'], 20)
+for _v in ('173', '135', '117', '20'):
+    cited(_v, f'census count {_v}')
+
+
 
 
 

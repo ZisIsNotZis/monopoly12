@@ -84,11 +84,15 @@ async function playArm(dir) {
 
     const ev = async (expr) => {
       const r = await c.send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
-      // CDP 把 exceptionDetails 放在**响应顶层**，不在 r.result 里面。
-      // 这里原来读 r.result.exceptionDetails —— 永远是 undefined，于是页面里抛的异常被
-      // **静默吞掉**，磁盘满/浏览器忙时偶发的一次失败就变成「no direction screen」这种
-      // 看不出原因的红（步骤要用同样的写法：steps.mjs / short-fork-browser.mjs）。
-      if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+      // 这里的 `send()` 返回的是**整个 CDP 回包**（见上面的 connect：pending 拿到的是 m），
+      // 所以 result / exceptionDetails 都在 r.result 下面 —— 与 steps.mjs、
+      // short-fork-browser.mjs 不同：那两个的 send() 已经解到 m.result，才写成顶层 destructure。
+      // 我曾按那两个的写法把这里改成 r.exceptionDetails：**改错了**，真正的页面错误
+      // 反而读不到（主人用会抛错的本地页面反测指出）。保持 r.result.exceptionDetails。
+      if (r.result?.exceptionDetails) {
+        throw new Error(r.result.exceptionDetails.exception?.description
+          || r.result.exceptionDetails.text);
+      }
       return r.result?.result?.value;
     };
 

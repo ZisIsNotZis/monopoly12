@@ -177,8 +177,14 @@ for (const [W, H] of [[390, 844], [1280, 900]]) {
       + ` cell top=${l.cellTop} bottom=${l.cellBottom} 盖它的是 ${l.blockers.join(',')} | ext=${b.ext.length}`);
   } finally {
     const c = await b.close();
-    results.at(-1).cleanup = c;
-    console.log(`cleanup: pid=${c.pid} process.kill(pid,0) alive=${c.aliveAfterKill0} profileGone=${c.profileGone}`);
+    // 早退（浏览器没起来 / 页面没就绪）时 results 还是空的，这里原来直接取 at(-1).cleanup，
+    // 于是 finally 抛 TypeError 把**真正的失败原因盖掉**，只剩一个看不出所以然的栈。
+    // 清场信息照样打印，但不能因此替换掉原始异常。
+    if (results.length) results.at(-1).cleanup = c;
+    else console.log(`cleanup: pid=${c.pid} process.kill(pid,0) alive=${c.aliveAfterKill0} profileGone=${c.profileGone}`);
+    if (results.length) {
+      console.log(`cleanup: pid=${c.pid} process.kill(pid,0) alive=${c.aliveAfterKill0} profileGone=${c.profileGone}`);
+    }
   }
 }
 
