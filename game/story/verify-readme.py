@@ -732,6 +732,23 @@ check('census buy screens', CC['buy']['screens'], 1546)
 check('census buy with consequence', CC['buy']['withConsequence'], 1511)
 need('315/316' in text, 'docs do not cite the 315/316 identical-but-consequential figure')
 
+# T36: I measured eight candidate "third quantities" before writing any of them into the screen.
+# The load-bearing shape of the answer is: the keys that SEPARATE the pairs are worse than a coin
+# flip, and the ones that would be right cannot separate them. Pinned so nobody re-proposes e.g.
+# `ground2` (separates all 316, right only 34% — confidently wrong).
+TQ = json.load(open(os.path.join(STORY, 'third-quantity-probe.json'), encoding='utf-8'))
+check('third-quantity blind screens', TQ['blindScreens'], 316)
+check('third-quantity blind but consequential', TQ['consequentialBlind'], 315)
+check('third-quantity steps separates', TQ['byKey']['steps'], 0)
+check('third-quantity ground2 separates', TQ['byKey']['ground2'], 316)
+check('third-quantity ground2 right', TQ['accuracy']['ground2']['right'], 108)
+check('third-quantity ground2 judged', TQ['accuracy']['ground2']['judged'], 316)
+check('third-quantity myDist right', TQ['accuracy']['myDist']['right'], 77)
+# The point of the row: nothing separates AND predicts.
+for _k, _a in TQ['accuracy'].items():
+    need(not (_a['judged'] > 50 and _a['right'] / max(_a['judged'], 1) > 0.6),
+         f'{_k} now separates and predicts well — T36 must be rewritten as a finding')
+
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，
 # 所以 git status 应该干净". That sentence was FALSE for four files: each probe persisted its Chrome PID

@@ -1,0 +1,50 @@
+{
+ "probe": "third-quantity-probe",
+ "seeds": 600,
+ "blindScreens": 316,
+ "consequentialBlind": 315,
+ "byKey": {
+  "steps": 0,
+  "ownNear": 0,
+  "myDist": 164,
+  "leftOver": 0,
+  "oppDist": 2,
+  "oppNear": 0,
+  "ground2": 316,
+  "vacant2": 205
+ },
+ "accuracy": {
+  "steps": {
+   "judged": 0,
+   "right": 0
+  },
+  "ownNear": {
+   "judged": 0,
+   "right": 0
+  },
+  "myDist": {
+   "judged": 164,
+   "right": 77
+  },
+  "leftOver": {
+   "judged": 0,
+   "right": 0
+  },
+  "oppDist": {
+   "judged": 2,
+   "right": 1
+  },
+  "oppNear": {
+   "judged": 0,
+   "right": 0
+  },
+  "ground2": {
+   "judged": 316,
+   "right": 108
+  },
+  "vacant2": {
+   "judged": 205,
+   "right": 50
+  }
+ }
+}
