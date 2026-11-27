@@ -33,7 +33,7 @@ EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.jso
             'buy-fork-probe.json',
             'dir-trade-probe.json', 'dir-shape-probe.json', 'dir-distance-probe.json', 'choice-census-probe.json', 'third-quantity-probe.json',
             'blind-sensitivity-probe.json',
-            'printed-clues-probe.json', 'dir-kind-probe.json')
+            'printed-clues-probe.json', 'dir-kind-probe.json', 'home-value-probe.json')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 GAME_MD = os.path.join(ROOT, 'game', 'README.md')
 

@@ -83,16 +83,20 @@ function classify(rows) {
   const tagged = rows.filter((r) => tags.get(r.d).length > 0);
   // 支配：某个候选在全部三个类别上都更好
   const dominates = rows.some((r) => tags.get(r.d).length === 3);
-  // 互斥：每个候选最多一个标签，且至少两个候选各有一个标签
-  const exclusive = rows.every((r) => tags.get(r.d).length <= 1)
-    && tagged.length >= 2;
+  // 「可比较」的判据（2026-11-27 放宽，主人复算指出）：原要求每个候选**至多一个**标签，
+  // 把「北同时省租又更能买地、南只是离家近」这类屏整块剔除了（实测 62 张）。
+  // 那不是缺陷而是**最常见**的可比形态：一边理由多、另一边理由少，玩家仍然要选。
+  // 真正该排除的只有两种：① 所有候选标签完全相同（没有区分力）；② 某候选在三个类别上全占优
+  // （那是有明确答案，玩家不必想 —— 单独由 dominates 统计）。
+  const sig = rows.map((r) => tags.get(r.d).slice().sort().join('+'));
+  const exclusive = tagged.length >= 2 && new Set(sig).size > 1;
   return { tags, exclusive, dominates, taggedCount: tagged.length,
     kinds: rows.map((r) => `${r.d}:${tags.get(r.d).join('+') || '-'}`) };
 }
 
 const stat = {
   seeds: SEEDS.length, screens: 0,
-  exclusive: 0, exclusiveAndUndominated: 0,
+  comparable: 0, comparableAndUndominated: 0,
   dominated: 0, untagged: 0,
   kindCount: { safe: 0, claim: 0, home: 0 },
   examples: [],
@@ -110,9 +114,9 @@ for (const seed of SEEDS) {
         const c = classify(rows);
         if (c) {
           stat.screens += 1;
-          if (c.exclusive) stat.exclusive += 1;
+          if (c.exclusive) stat.comparable += 1;
           if (c.exclusive && !c.dominates) {
-            stat.exclusiveAndUndominated += 1;
+            stat.comparableAndUndominated += 1;
             if (stat.examples.length < 5) {
               stat.examples.push(`第 ${g.day} 天  ${c.kinds.join('  ')}`);
             }
@@ -138,9 +142,9 @@ for (const seed of SEEDS) {
 
 const pct = (n, d) => (d ? `${((n / d) * 100).toFixed(1)}%` : '—');
 console.log(`骰序 ${stat.seeds} 个 · 玩家回合方向屏 ${stat.screens} 张`);
-console.log(`① 三个类别能把候选**互斥**地分开：${stat.exclusive} 张（${pct(stat.exclusive, stat.screens)}）`);
-console.log(`② 其中**没有一条全占优**（玩家确实要想）：${stat.exclusiveAndUndominated} 张`
-  + `（${pct(stat.exclusiveAndUndominated, stat.screens)}）`);
+console.log(`① 三个类别能给出**可比较**的标签（两边标签集不同）：${stat.comparable} 张（${pct(stat.comparable, stat.screens)}）`);
+console.log(`② 其中**没有一条全占优**（玩家确实要想）：${stat.comparableAndUndominated} 张`
+  + `（${pct(stat.comparableAndUndominated, stat.screens)}）`);
 console.log(`③ 有一条在三个类别上全占优：${stat.dominated} 张 · 三个类别都没命中的：${stat.untagged} 张`);
 console.log(`④ 在②那些屏里各类别出现次数：少付租 ${stat.kindCount.safe} · 能买地 ${stat.kindCount.claim}`
   + ` · 靠自己的地 ${stat.kindCount.home}`);

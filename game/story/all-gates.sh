@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Run every gate README claims, print rc per gate, and re-hash dist before/after.
+# Usage: bash game/story/all-gates.sh
+set -u
+cd "$(dirname "$0")/../.." || exit 1
+NODE=/home/z/.fnm/node-versions/v24.22.3/installation/bin/node
+export CHROME_BIN=/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome
+
+sha() { sha256sum game/dist/monopoly12.html | cut -d' ' -f1; }
+bytes() { stat -c %s game/dist/monopoly12.html; }
+
+echo "dist before: $(bytes) B / $(sha)"
+fail=0
+run() { # run <label> <cmd...>
+  local label="$1"; shift
+  local out rc last
+  out=$("$@" 2>&1); rc=$?
+  last=$(printf '%s\n' "$out" | grep -v '^\s*$' | tail -1)
+  if [ $rc -eq 0 ]; then
+    printf 'rc=0  %-26s %s\n' "$label" "${last:0:130}"
+  else
+    fail=$((fail+1))
+    printf 'rc=%d  %-26s %s\n' "$rc" "$label" "${last:0:130}"
+    printf '%s\n' "$out" | grep -E '^(FAIL|MISMATCH|[0-9]+ 条|TEETH|red|  FAIL|  BAD)' | head -6 | sed 's/^/        /'
+    # 一行摘要不够诊断：上一轮 teeth-dblclick 只留下「8/9」一个数，它自己的 FAIL 行
+    # 以两个空格开头（`  FAIL M…`），没被上面那条 grep 抓到，于是无从下手。兜底打印尾部。
+    printf '%s\n' "$out" | grep -v '^\s*$' | tail -12 | sed 's/^/      | /'
+  fi
+}
+
+run check_all            python3 tools/check_all.py
+run check_dist           "$NODE" game/tools/check_dist.mjs
+run teeth-mapfit         python3 tools/teeth-mapfit.py
+run engine.test          "$NODE" game/test/engine.test.mjs
+run ui.smoke             "$NODE" game/test/ui.smoke.mjs
+run save-probe           "$NODE" game/test/save-probe.mjs
+run negctl-660           "$NODE" game/test/negctl-660.mjs
+run teeth-negctl         python3 game/test/teeth-negctl.py
+run verify-readme        python3 game/story/verify-readme.py
+run verify-cites         python3 game/story/verify-cites.py
+run teeth-readme         python3 game/story/teeth-readme.py
+run teeth-cites          python3 game/story/teeth-cites.py
+run decide-probe         "$NODE" game/story/decide-probe.mjs
+run dblclick-probe       "$NODE" game/story/dblclick-probe.mjs
+run teeth-dblclick       python3 game/story/teeth-dblclick.py
+run keyboard-buy         "$NODE" game/story/keyboard-buy.mjs
+run focus-visibility     "$NODE" game/story/focus-visibility.mjs
+run log-view            "$NODE" game/story/log-view.mjs
+run trace-probe          "$NODE" game/story/trace-probe.mjs
+run firstgame-probe      "$NODE" game/story/firstgame-probe.mjs
+run dir-shape-probe      "$NODE" game/story/dir-shape-probe.mjs
+run dir-distance-probe   "$NODE" game/story/dir-distance-probe.mjs
+run choice-census        env M12_SEEDS=600 M12_OUT="$TMPDIR/m12census.json" M12_EXPECT=game/story/choice-census-probe.json "$NODE" game/story/choice-census-probe.mjs
+run third-quantity       env M12_SEEDS=600 M12_OUT="$TMPDIR/m12third.json" M12_EXPECT=game/story/third-quantity-probe.json "$NODE" game/story/third-quantity-probe.mjs
+run printed-clues        env M12_SEEDS=600 M12_OUT="$TMPDIR/m12printed.json" M12_EXPECT=game/story/printed-clues-probe.json "$NODE" game/story/printed-clues-probe.mjs
+run blind-sensitivity    env M12_SEEDS=300 M12_OUT="$TMPDIR/m12blind.json" M12_EXPECT=game/story/blind-sensitivity-probe.json "$NODE" game/story/blind-sensitivity-probe.mjs
+run dir-kind             env M12_SEEDS=600 M12_OUT="$TMPDIR/m12kind.json" M12_EXPECT=game/story/dir-kind-probe.json "$NODE" game/story/dir-kind-probe.mjs
+run home-value            env M12_SEEDS=600 M12_OUT="$TMPDIR/m12home.json" M12_EXPECT=game/story/home-value-probe.json "$NODE" game/story/home-value-probe.mjs
+run buy-reason-probe    "$NODE" game/story/buy-reason-probe.mjs
+run buy-fork-probe           "$NODE" game/story/buy-fork-probe.mjs
+run buy-policy-probe         "$NODE" game/story/buy-policy-probe.mjs
+run buy-screen-probe         "$NODE" game/story/buy-screen-probe.mjs
+run decision-fork-probe      "$NODE" game/story/decision-fork-probe.mjs
+run dir-fork-probe           "$NODE" game/story/dir-fork-probe.mjs
+run dir-trade-probe          "$NODE" game/story/dir-trade-probe.mjs
+run exit-metric-probe        "$NODE" game/story/exit-metric-probe.mjs
+run fork-single-probe        "$NODE" game/story/fork-single-probe.mjs
+run ledger-probe             "$NODE" game/story/ledger-probe.mjs
+run map-boards-probe         "$NODE" game/story/map-boards-probe.mjs
+run map-step-probe           "$NODE" game/story/map-step-probe.mjs
+run upkeep-sweep-probe       "$NODE" game/story/upkeep-sweep-probe.mjs
+
+echo
+echo "dist after:  $(bytes) B / $(sha)"
+echo "GATES FAILED: $fail"
+exit $((fail > 0))

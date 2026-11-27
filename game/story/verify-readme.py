@@ -779,14 +779,65 @@ need('19.7%' in text, 'README does not qualify the consequence figure with the n
 # (152) get no label at all. If coverage ever jumps, the design note changes; if it drops, worse.
 DK = json.load(open(os.path.join(STORY, 'dir-kind-probe.json'), encoding='utf-8'))
 check('dir-kind screens', DK['screens'], 600)
-check('dir-kind exclusive', DK['exclusive'], 56)
-check('dir-kind exclusive and undominated', DK['exclusiveAndUndominated'], 56)
+check('dir-kind comparable', DK['comparable'], 118)
+check('dir-kind comparable and undominated', DK['comparableAndUndominated'], 118)
 check('dir-kind dominated', DK['dominated'], 37)
 check('dir-kind untagged', DK['untagged'], 152)
-check('dir-kind safe count', DK['kindCount']['safe'], 0)
-check('dir-kind claim count', DK['kindCount']['claim'], 56)
-check('dir-kind home count', DK['kindCount']['home'], 56)
-need('9.3%' in text, 'docs do not cite the 9.3% coverage of the kind labels')
+check('dir-kind safe count', DK['kindCount']['safe'], 62)
+check('dir-kind claim count', DK['kindCount']['claim'], 118)
+check('dir-kind home count', DK['kindCount']['home'], 118)
+need('19.7%' in text, 'docs do not cite the 19.7% coverage of the kind labels')
+
+# T40: "closer to your own land" is worth money — 67.0% of contested screens under the default
+# continuation, 77.4% if the player stops buying. Pinned with the denominators so the rate cannot be
+# quoted without the sample it came from.
+HV = json.load(open(os.path.join(STORY, 'home-value-probe.json'), encoding='utf-8'))
+check('home-value contested screens', HV['screens'], 118)
+check('home-value home wins (bot)', HV['byPolicy']['bot']['homeWins'], 71)
+check('home-value judged (bot)', HV['byPolicy']['bot']['judged'], 106)
+check('home-value home wins (never)', HV['byPolicy']['never']['homeWins'], 48)
+check('home-value judged (never)', HV['byPolicy']['never']['judged'], 62)
+need('67.0%' in text, 'docs do not cite the 67.0% figure for the home argument')
+need('77.4%' in text, 'docs do not cite the 77.4% figure under the never-buy continuation')
+
+
+# ---------------- the sweep must actually CONTAIN every probe ----------------
+# This exists because it happened: `all-gates.sh` lived only in an untracked scratch dir, and for
+# several rounds the probe lines I added to it simply did not persist — so "28 gates green" was
+# partly "some gates were never run". A green sweep proves nothing about a gate it does not run.
+# Now the sweep is tracked (game/story/all-gates.sh) and this judgement cross-checks the two lists:
+# every evidence-producing probe under game/story/ must appear in the sweep, and every probe the
+# sweep runs must exist. Either mismatch reds.
+_SWEEP = os.path.join(ROOT, 'game', 'story', 'all-gates.sh')
+if os.path.exists(_SWEEP):
+    _sw = open(_SWEEP, encoding='utf-8').read()
+    _ran = set(re.findall(r'game/story/([\w.-]+\.mjs)', _sw))
+    _probes = {f for f in os.listdir(os.path.join(ROOT, 'game', 'story'))
+               if f.endswith('.mjs')}
+    # 只要求「随源探针」进闸门；steps/compare 这类是复建用的工具，不算门禁。
+    _TOOLS = {'steps.mjs', 'compare.mjs', 'save-probe.mjs'}
+    _missing = sorted(p for p in _probes - _ran - _TOOLS)
+    need(not _missing, f'这些探针没有进 all-gates.sh（绿了也不代表它们跑过）：{_missing}')
+    _ghost = sorted(f for f in _ran if not os.path.exists(os.path.join(ROOT, 'game', 'story', f)))
+    need(not _ghost, f'all-gates.sh 里跑着不存在的探针：{_ghost}')
+
+# A gate that passes M12_EXPECT to a probe which ignores it runs but proves nothing — that happened
+# twice (printed-clues, home-value). So: every sweep line that passes M12_EXPECT must point at a
+# probe whose source actually reads that variable, and it must compare SOMETHING.
+if os.path.exists(_SWEEP):
+    _sw2 = open(_SWEEP, encoding='utf-8').read()
+    for _l in _sw2.split('\n'):
+        if 'M12_EXPECT=' not in _l:
+            continue
+        _m = re.search(r'game/story/([\w.-]+\.mjs)', _l)
+        if not _m:
+            continue
+        _src = open(os.path.join(ROOT, 'game', 'story', _m.group(1)), encoding='utf-8').read()
+        need('M12_EXPECT' in _src,
+             f'{_m.group(1)} 被传了 M12_EXPECT 却从不读它 —— 这条门禁在空转')
+        need('process.exit(1)' in _src and 'DRIFT' in _src,
+             f'{_m.group(1)} 读了 M12_EXPECT 却没有「不一致就退出 1」的判定')
+
 
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，

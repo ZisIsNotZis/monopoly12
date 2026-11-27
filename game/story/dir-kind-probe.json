@@ -2,20 +2,20 @@
  "probe": "dir-kind-probe",
  "seeds": 600,
  "screens": 600,
- "exclusive": 56,
- "exclusiveAndUndominated": 56,
+ "comparable": 118,
+ "comparableAndUndominated": 118,
  "dominated": 37,
  "untagged": 152,
  "kindCount": {
-  "safe": 0,
-  "claim": 56,
-  "home": 56
+  "safe": 62,
+  "claim": 118,
+  "home": 118
  },
  "examples": [
+  "第 3 天  南:home  北:safe+claim",
   "第 3 天  南:home  北:claim",
-  "第 2 天  南:home  北:claim",
-  "第 2 天  南:home  北:claim",
-  "第 2 天  南:home  北:claim",
+  "第 3 天  南:home  北:safe+claim",
+  "第 3 天  南:home  北:safe+claim",
   "第 2 天  南:home  北:claim"
  ],
  "note": "只统计玩家回合；三个类别都从盘面直接读，不用预测。「算一个选择」要求：互斥（每个候选至多一个标签、且至少两个候选有标签）且无支配。"
