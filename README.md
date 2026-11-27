@@ -343,7 +343,7 @@ python3 -c "import yaml,glob,os;ys={os.path.basename(f):yaml.safe_load(open(f,en
 
 读数：`yaml 16 | record tables 15 | records 472 | effect groups 33 | entities 439 | design md 12 | views 14`。读法：16 个 yaml 里 15 张是记录表、共 472 条记录，其中 `effects.yaml` 的 33 条是效果组；**扣掉这 33 条得 439 条实体记录**，与 `docs/META.md`「唯一实体合计 439 条」对得上（角色按 25 个计、3 个版本嵌在同一条记录里，不另计）；第 16 个 `lists.yaml` 只放轴权重，不出视图。配 12 份手写设计说明，生成 14 张只读视图。这些数**不是**从任何文档抄的，是上面那条命令打印的；`python3 tools/check_all.py` 一条命令全绿。
 - **不在这批里**：编辑器、内容浏览器与教学；多人 / 网络；两套完整玩法循环；发布步骤（`README.md` 这一页本身就是发布的一部分，而发布清单位于 `docs/IMPLEMENTATION.md` §6.5，标注**不在 M1 范围**）。
-- **已知的文档债**记在 `docs/IMPLEMENTATION.md` §5（T1–T30），每条都带实测现状；原型侧的已知限制在 `game/README.md`（窄屏版式、视口假设、窄屏限高与按钮条高的绑定）。
+- **已知的文档债**记在 `docs/IMPLEMENTATION.md` §5（T1–T31），每条都带实测现状；原型侧的已知限制在 `game/README.md`（窄屏版式、视口假设、窄屏限高与按钮条高的绑定）。
 
 ## 接下来读什么
 

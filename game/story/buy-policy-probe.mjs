@@ -23,18 +23,28 @@ function play(seed, policy) {
     if (g.phase === 'idle') { rollDice(g); advance(g); continue; }
     if (g.phase === 'moving' && g.pendingDir) { chooseDir(g, botPlan(g).dir); advance(g); continue; }
     if (g.phase === 'decide') {
-      const me = g.players[0];
+      // 口径修正（T31）：affordability 必须看**行动者**的钱。
+      // 第一版这里写死 `g.players[0]`：对手回合也拿玩家的现金做判断（玩家穷 ⇒ 对手也「不买」），
+      // 而且 `bought++` 把对手的买入也记成了玩家的（实测：打印 117，真值 63）。
+      // 修前/修后同批种子对跑：**资产中位与破产局数逐项相同**（17604/17604/11706、0/0/5），
+      // 所以 T20/T22 的判词不用改 —— 错的只是印出来的那两个计数。
+      const me = g.players[g.active];
       let pick = null;
       const p = botPlan(g);
       const wantCell = p.type === 'buy' ? p.cell : null;
+      if (g.active !== 0) {
+        // 对手永远按真实规则买（这里没有 policy 可言）。
+        if (wantCell) buy(g, wantCell.col, wantCell.row); else declineBuy(g);
+        endTurn(g);
+        continue;
+      }
       if (wantCell) {
         const left = me.cash - COST;
         const ok = policy === 'always' ? true
           : policy === 'heed' ? left >= ECON.rent
             : left >= 2 * ECON.rent;
-        if (ok) { pick = wantCell; bought++; } else if (g.active === 0 && policy !== 'always') heeded++;
+        if (ok) { pick = wantCell; bought++; } else if (policy !== 'always') heeded++;
       }
-      if (g.active !== 0 && wantCell) pick = wantCell;   // 对手照常买
       if (pick) buy(g, pick.col, pick.row); else declineBuy(g);
       endTurn(g);
       continue;
