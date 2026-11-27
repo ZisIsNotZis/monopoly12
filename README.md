@@ -8,7 +8,7 @@
 game/dist/monopoly12.html
 ```
 
-克隆后双击它（`file://`，不需要服务器、npm、任何伴生文件、不需要联网）。**316,802 B / SHA-256 `7f42afca2a187bcc350e194981a4bba176b4b8e873d12e52025862ee7eb0652a`**，干净检出里它已经存在，并且与 `game/src/` 逐字节对得上（`node game/tools/check_dist.mjs`）。一局约 121 次点击、走到第 60 天结算。
+克隆后双击它（`file://`，不需要服务器、npm、任何伴生文件、不需要联网）。**318,365 B / SHA-256 `9127311ca057def435a07d47dbd4b8a5d0cede0c8bcf7ce43fb8f5a3fc15c9b4`**，干净检出里它已经存在，并且与 `game/src/` 逐字节对得上（`node game/tools/check_dist.mjs`）。一局约 121 次点击、走到第 60 天结算。
 
 想先看它到底怎么玩、边界在哪，往下读：
 
@@ -184,7 +184,7 @@ node game/story/steps.mjs 1280 1
 node game/story/compare.mjs
 
 # 4) 离线测试
-node game/test/engine.test.mjs      # 55 条
+node game/test/engine.test.mjs      # 56 条
 node game/test/ui.smoke.mjs         # 38 条
 node game/test/save-probe.mjs       # 8 条：存档机制本身（检查点、回退、校验、槽隔离）
 python3 game/test/teeth-negctl.py    # 9 个用例：负对照 N2-a 的判据真能分辨出红（只跑临时副本，真件 sha 不变）
@@ -216,7 +216,7 @@ python3 game/story/verify-cites.py    # 30 处引用，每处钉一条「关键�
 python3 game/story/teeth-cites.py     # 4 个变异：行号差 1、新增引用无条目、删掉引用留空条目、范围收窄
 ```
 
-干净检出复建得到**逐字节相同的 316,802 B / `7f42afca2a18…`**（`check_dist` 判的就是这一件事）。产物是生成物，但**随源一起提交**，所以「同一份检出一边能打开、一边能复建」两件都成立。
+干净检出复建得到**逐字节相同的 318,365 B / `9127311ca057…`**（`check_dist` 判的就是这一件事）。产物是生成物，但**随源一起提交**，所以「同一份检出一边能打开、一边能复建」两件都成立。
 
 `game/story/steps.mjs` 只读 `game/dist/`，只写 `game/story/`（截图 + JSON），跑前跑后各核一次产物 sha；`CHROME_BIN` 可覆盖浏览器路径，其余不读环境。**第 3 组会原地重写 `game/story/` 里的证据文件**（`walk.json`、两份 probe JSON、14 张 PNG；今天跑完逐字节相同，所以 `git status` 应该干净）；另外它打开的是 `?seed=1` 并且先清 `localStorage`，**不是**上面那条「双击」路径（两者今天同局，默认种子都是 1，但语义不同：双击会读回存档）。
 

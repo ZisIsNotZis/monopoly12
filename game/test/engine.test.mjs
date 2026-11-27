@@ -1133,5 +1133,52 @@ t('T19·一停钱不够时，合计行与收款行也按这一停的账算（不
   assert.equal(perCell.reduce((a, r) => a + r.why.due, 0), dueExpected, '逐块应收之和应等于合计应收');
 });
 
+t('T19·单价后来改了，整段解释仍读历史单价（不许写「2 块 × 今天的价」）', () => {
+  /* 主人的最后一处：按 282/块发生两笔后把当前单价设成 300，回看时逐块仍是 282，
+   * 但「合计」「存款」写「应收 564（2 块 × 300）」—— 拿今天的单价解释昨天的账。
+   * 这里直接把 `ECON.rent` 改成 300 再读解释：真实覆盖走 `?rent=`，但两条路径改的是同一个量。
+   * 判据：任何一条解释里的单价都必须是**这一停记下的那个**；旧档没记就如实说缺失。 */
+  const g = makeGame();
+  const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let stop = null;
+  for (const s of g.cells) {
+    if (s.kind !== 'road') continue;
+    const around = DIRS4.map(([dc, dr]) => g.cells.find((x) => x.col === s.col + dc && x.row === s.row + dr))
+      .filter((x) => x && x.kind === 'ground');
+    if (around.length >= 2) { stop = s; break; }
+  }
+  assert.ok(stop);
+  for (const c of g.cells) { if (c.kind === 'ground') { c.owner = g.players[1].id; c.mortgaged = false; } }
+  g.players[0].seat = g.cells.indexOf(stop);
+  g.players[0].cash = 5000; g.players[0].deposit = 0;
+  g.log.length = 0; g.logIds = [];
+  const booked = ECON.rent;                 // 记账时的单价
+  collectRentNow(g);
+  const ids = g.logIds.slice();
+  const lines = g.log.slice();
+
+  // 之后有人改了单价。真实路径是 `?rent=`；这里改同一个量，验证解释**不读**现场常量。
+  ECON.rent = booked + 18;                  // 282 -> 300
+  try {
+    const why = lines.map((l, i) => explainLine(g, l, ids[i])).filter(Boolean);
+    assert.ok(why.length >= 3, '至少有逐块、合计、存款三种解释');
+    for (const w of why) {
+      assert.equal(w.termUnit, booked,
+        `${w.kind}: 解释里的单价必须是 ${booked}（记账时），实际 ${w.termUnit}`);
+      assert.ok(!String(w.formula).includes(String(booked + 18)),
+        `${w.kind}: 公式里出现了今天的单价 ${booked + 18}：${w.formula}`);
+      const terms = JSON.stringify(w.terms || []);
+      assert.ok(!terms.includes(String(booked + 18)),
+        `${w.kind}: 明细里出现了今天的单价 ${booked + 18}：${terms}`);
+    }
+    // 逐块行的应收也不能动。
+    for (const w of why.filter((x) => x.kind === 'rent')) {
+      assert.equal(w.due, booked, '逐块应收 = 记账时的单价');
+    }
+  } finally {
+    ECON.rent = booked;
+  }
+});
+
 console.log(`
 ${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);

@@ -2801,7 +2801,10 @@ function collectRentNow(g) {
  * （这些行没有像租金那样的 per-event 快照），所以它是「今天看起来自洽吗」，而这一点也写在文案里。
  */
 function moneyLine(kind, title, formula, terms, shown, recomputed) {
+  /* `termUnit` = 这一行本身那个数（它们都是「一个金额」的行，没有「块数 × 单价」的结构）。
+   * 设成 shown 是为了让「解释里不许出现今天的常量」这条判据对它们也成立。 */
   return { kind, title, formula, terms, due: shown, paidActual: shown,
+    termUnit: shown,
     shortfall: 0, factsKnown: true, showsNow: true,
     agrees: shown === recomputed, recomputed };
 }
@@ -2893,18 +2896,24 @@ function explainStopTotal(g, line, snap) {
   const due = facts ? facts.due : null;
   const paidActual = facts ? facts.paidActual : shown;
   const shortfall = facts ? facts.shortfall : null;
+  /* 单价只从这一停的快照读；缺了就是 null，文案也必须说「这份记录里没有」，
+   * 不能拿今天的 ECON.rent 写出「2 块 × 300」那种把历史账改写的句子。 */
+  const unit = facts && typeof facts.unit === 'number' ? facts.unit : null;
   return {
     kind: 'stopTotal',
     due, paidActual, shortfall,
     factsKnown: !!facts,
     formula: !facts
       ? `这一停共付 ${shown}；应收多少这份记录里没有`
-      : (shortfall > 0
-        ? `应收 ${due}（${facts.paidCells.length} 块 × ${ECON.rent}）；他两本账合起来只有 ${paidActual}，按「不够就都交出去、缺口不追」`
-        : `实付 ${paidActual} = 应收 ${due}（${facts.paidCells.length} 块 × ${ECON.rent}）`),
+      : (unit === null
+        ? `应收 ${due}（这份记录里没有记下当时的单价，只能给出总额）`
+        : (shortfall > 0
+          ? `应收 ${due}（${facts.paidCells.length} 块 × ${unit}）；他两本账合起来只有 ${paidActual}，按「不够就都交出去、缺口不追」`
+          : `实付 ${paidActual} = 应收 ${due}（${facts.paidCells.length} 块 × ${unit}）`)),
+    termUnit: unit,
     terms: [
       { what: '这一停真正付过的地', value: facts ? facts.paidCells.length : '这份记录里没有' },
-      { what: '每块单价（ECON.rent）', value: ECON.rent },
+      { what: '每块单价（记账时）', value: unit === null ? '这份记录里没有' : unit },
       { what: '实付合计', value: paidActual },
     ],
     paidCells: facts ? facts.paidCells : null,
@@ -2921,23 +2930,31 @@ function explainCredit(g, line, snap) {
   const shown = +m[2];
   const from = m[3].split('、');
   const facts = snap && snap.kind === 'credit' ? snap : null;
-  const due = facts ? facts.due : from.length * ECON.rent;
+  const unit = facts && typeof facts.unit === 'number' ? facts.unit : null;
+  /* 没有快照就**不猜**：应收未知（null），而不是用今天的单价乘块数。
+   * 旧档只留了这一行文本，文本里没有单价 —— 如实说缺失比算一个看起来合理的数更重要。 */
+  const due = facts ? facts.due : null;
   const paidActual = facts ? facts.paidActual : shown;
-  const shortfall = Math.max(0, due - paidActual);
+  const shortfall = facts ? Math.max(0, due - paidActual) : null;
   return {
     kind: 'credit',
     due, paidActual, shortfall,
     factsKnown: true,
-    formula: shortfall > 0
-      ? `应收 ${due}（${from.length} 块 × ${ECON.rent}）；实际进账 ${paidActual}，差 ${shortfall} 没进来`
-      : `进账 ${paidActual} = 应收 ${due}（${from.length} 块 × ${ECON.rent}）`,
+    termUnit: unit,
+    formula: !facts
+      ? `进账 ${paidActual}；应收多少这份记录里没有`
+      : (unit === null
+        ? `应收 ${due}（这份记录里没有记下当时的单价，只能给出总额）`
+        : (shortfall > 0
+          ? `应收 ${due}（${from.length} 块 × ${unit}）；实际进账 ${paidActual}，差 ${shortfall} 没进来`
+          : `进账 ${paidActual} = 应收 ${due}（${from.length} 块 × ${unit}）`)),
     terms: [
       { what: '来自的地块', value: from.join('、') },
-      { what: '块数 × 单价', value: `${from.length} × ${ECON.rent}` },
+      { what: '块数 × 单价（记账时）', value: unit === null ? '这份记录里没有' : `${from.length} × ${unit}` },
     ],
     paidCells: from,
     alsoPaidCells: from.slice(),
-    agrees: paidActual + shortfall === due,
+    agrees: facts ? paidActual + shortfall === due : null,
     nowMortgaged: false, nowOwner: null, factsAmbiguous: false,
   };
 }
@@ -2991,6 +3008,9 @@ function explainLine(g, line, id) {
     ? ((g.players.find((x) => x.id === land.owner) || {}).name ?? null)
     : null;
 
+  /* 这一行记账时用的单价：只从快照读；没有快照就是 null（如实说缺失），
+   * 绝不用今天的 `ECON.rent` 顶上——那会把昨天的账写成今天的价。 */
+  const termUnit = factsKnown ? snap.unit : null;
   const terms = [
     factsKnown
       ? { what: '这一行应收（当时记下的单价）', value: due }
@@ -3004,7 +3024,7 @@ function explainLine(g, line, id) {
     kind: 'rent',
     payer: payName, owner: ownerName,
     stop: `(${stopCol},${stopRow})`, land: `(${landCol},${landRow})`,
-    due, paidActual, shortfall, factsKnown, factsAmbiguous,
+    due, paidActual, shortfall, factsKnown, factsAmbiguous, termUnit,
     bankrupted: factsKnown ? shortfall > 0 : null,
     cashShown, depositShown,
     formula: !factsKnown
