@@ -1,7 +1,7 @@
 {
   "entry": "game/dist/monopoly12.html (file://, offline; http/https/ws/wss blocked)",
-  "dist_sha256": "adddce87e4b28bbe7de13b95fd77122e2b7026f1a900fc507b6f4b2286563ddd",
-  "dist_bytes": 287761,
+  "dist_sha256": "8d4552f21cd96f23ffd831d1e8ddea49ce528e65acabb729393f6f9206c1cb36",
+  "dist_bytes": 288679,
   "seed": "1",
   "policy": "script policy: buy when offered, first candidate direction, else end turn (not a human)",
   "offline": {
@@ -33,8 +33,8 @@
     "390x844": true,
     "1280x900": true,
     "sha_after": {
-      "390x844": "adddce87e4b28bbe7de13b95fd77122e2b7026f1a900fc507b6f4b2286563ddd",
-      "1280x900": "adddce87e4b28bbe7de13b95fd77122e2b7026f1a900fc507b6f4b2286563ddd"
+      "390x844": "8d4552f21cd96f23ffd831d1e8ddea49ce528e65acabb729393f6f9206c1cb36",
+      "1280x900": "8d4552f21cd96f23ffd831d1e8ddea49ce528e65acabb729393f6f9206c1cb36"
     },
     "why": "both runs only read the dist; the hash is re-read after the last screenshot"
   },
@@ -639,15 +639,15 @@
             "bottom": 1312,
             "clientHeight": 190,
             "scrollHeight": 221,
-            "scrollTop": 0,
+            "scrollTop": 31,
             "scrollMax": 31,
             "fits": false
           },
           "latest": {
-            "top": 1320.4,
-            "bottom": 1339.8,
+            "top": 1289.4,
+            "bottom": 1308.8,
             "inBand": false,
-            "inWindow": false,
+            "inWindow": true,
             "visible": false,
             "mode": "below-band"
           }
@@ -814,15 +814,15 @@
             "bottom": 1448.4,
             "clientHeight": 190,
             "scrollHeight": 333,
-            "scrollTop": 0,
+            "scrollTop": 143,
             "scrollMax": 143,
             "fits": false
           },
           "latest": {
-            "top": 1568.6,
-            "bottom": 1588,
+            "top": 1425.6,
+            "bottom": 1445,
             "inBand": false,
-            "inWindow": false,
+            "inWindow": true,
             "visible": false,
             "mode": "below-band"
           }
@@ -1011,15 +1011,15 @@
             "bottom": 1297,
             "clientHeight": 175,
             "scrollHeight": 352,
-            "scrollTop": 0,
+            "scrollTop": 177,
             "scrollMax": 177,
             "fits": false
           },
           "latest": {
-            "top": 1451.7,
-            "bottom": 1471,
+            "top": 1274.7,
+            "bottom": 1294,
             "inBand": false,
-            "inWindow": false,
+            "inWindow": true,
             "visible": false,
             "mode": "below-band"
           }
@@ -1201,15 +1201,15 @@
             "bottom": 1231.5,
             "clientHeight": 190,
             "scrollHeight": 352,
-            "scrollTop": 0,
+            "scrollTop": 162,
             "scrollMax": 162,
             "fits": false
           },
           "latest": {
-            "top": 1371.1,
-            "bottom": 1390.5,
+            "top": 1209.1,
+            "bottom": 1228.5,
             "inBand": false,
-            "inWindow": false,
+            "inWindow": true,
             "visible": false,
             "mode": "below-band"
           }
@@ -1818,15 +1818,15 @@
             "bottom": 1045.2,
             "clientHeight": 190,
             "scrollHeight": 240,
-            "scrollTop": 0,
+            "scrollTop": 50,
             "scrollMax": 50,
             "fits": false
           },
           "latest": {
-            "top": 1072.9,
-            "bottom": 1092.3,
+            "top": 1022.9,
+            "bottom": 1042.3,
             "inBand": false,
-            "inWindow": false,
+            "inWindow": true,
             "visible": false,
             "mode": "below-band"
           }
@@ -1981,17 +1981,17 @@
             "bottom": 725.5,
             "clientHeight": 190,
             "scrollHeight": 352,
-            "scrollTop": 0,
+            "scrollTop": 162,
             "scrollMax": 162,
             "fits": false
           },
           "latest": {
-            "top": 865.2,
-            "bottom": 884.5,
+            "top": 703.2,
+            "bottom": 722.5,
             "inBand": true,
-            "inWindow": false,
-            "visible": false,
-            "mode": "clipped-by-window"
+            "inWindow": true,
+            "visible": true,
+            "mode": "in-band"
           }
         }
       },
@@ -2169,15 +2169,15 @@
             "bottom": 1143,
             "clientHeight": 190,
             "scrollHeight": 371,
-            "scrollTop": 0,
+            "scrollTop": 181,
             "scrollMax": 181,
             "fits": false
           },
           "latest": {
-            "top": 1302,
-            "bottom": 1321.4,
+            "top": 1121,
+            "bottom": 1140.4,
             "inBand": false,
-            "inWindow": false,
+            "inWindow": true,
             "visible": false,
             "mode": "below-band"
           }
@@ -2347,17 +2347,17 @@
             "bottom": 766.5,
             "clientHeight": 190,
             "scrollHeight": 371,
-            "scrollTop": 0,
+            "scrollTop": 181,
             "scrollMax": 181,
             "fits": false
           },
           "latest": {
-            "top": 925.5,
-            "bottom": 944.8,
-            "inBand": false,
-            "inWindow": false,
-            "visible": false,
-            "mode": "below-band"
+            "top": 744.5,
+            "bottom": 763.8,
+            "inBand": true,
+            "inWindow": true,
+            "visible": true,
+            "mode": "in-band"
           }
         }
       },

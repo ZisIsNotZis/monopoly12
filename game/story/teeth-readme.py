@@ -80,7 +80,7 @@ def case(name, expectation):
 # ---------------- the browser numbers drift ----------------
 @case('M1 README stops citing the current dist', 'dist bytes')
 def _(tmp):
-    edit_text(tmp, '287,761 B', '276,016 B', all_=True)
+    edit_text(tmp, '288,679 B', '276,016 B', all_=True)
 
 
 @case('M2 story is re-run and one offer centre moves', '390 offer centres')
@@ -149,12 +149,18 @@ def _(tmp):
     edit_text(tmp, 'game/story/decide-probe.mjs', 'a scratch probe', all_=True)
 
 
-# ---------------- the log ruler's two failure modes (#3281 follow-up) ----------------
-@case('M10 the old geometric ruler comes back (dir looks visible)', 'where the newest log is readable')
+# ---------------- the log ruler's failure modes (#3281 follow-up, re-aimed by T11) ----------
+# 原来这个用例注入的是「dir 那一屏其实被窗裁了、却报 visible=true」（旧的 clipped-by-window
+# 缺陷）。T11 修好后 dir 真的可见了，再注入那个形状只会把真值翻假、红在一个不相干的断言上。
+# 现在它钉的是**修复本身**：把钉底改回原样（scrollTop 归 0），必须红在「每个溢出窗都钉到底」。
+@case('M10 the log window stops pinning to the bottom (T11 comes back)',
+      'every overflowing log window is pinned to its bottom')
 def _(tmp):
     def f(d):
-        st = [x for x in d['steps'] if x['viewport'] == '1280x900' and x['step'] == 'dir'][0]
-        st['layout']['logs']['latest']['visible'] = True
+        for x in d['steps']:
+            w = (x['layout'].get('logs') or {}).get('window')
+            if w and not w['fits']:
+                w['scrollTop'] = 0.0
     edit_json(os.path.join(tmp, 'walk.json'), f)
 
 

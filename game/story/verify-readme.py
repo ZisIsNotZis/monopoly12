@@ -65,10 +65,10 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 287761)
-cited(287761, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
+check('dist bytes', WALK['dist_bytes'], 288679)
+cited(288679, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
 check('dist sha256', WALK['dist_sha256'],
-      'adddce87e4b28bbe7de13b95fd77122e2b7026f1a900fc507b6f4b2286563ddd')
+      '8d4552f21cd96f23ffd831d1e8ddea49ce528e65acabb729393f6f9206c1cb36')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
 
@@ -162,34 +162,36 @@ check('390 screens whose latest log is out of band', out390,
       ['roll', 'decide', 'day2', 'dir', 'rent', 'last'])
 in1280 = [x['step'] for x in WALK['steps'] if x['viewport'] == '1280x900'
           and x['layout']['logs']['latest'] and x['layout']['logs']['latest']['inBand']]
-check('1280 screens whose latest log is geometrically in band', in1280, ['roll', 'decide', 'dir'])
+# T11 修复的物理效果：把窗钉到底会让最新一行**在屏上真的上移**，所以 1280 的 `last`
+# 从「几何在带外」变成「几何在带内」。别把这条当成布局变了——`scrollTop` 变了，
+# `getBoundingClientRect()` 就跟着变；这也是为什么修前「只看几何」会漏掉 clipped-by-window。
+check('1280 screens whose latest log is geometrically in band', in1280,
+      ['roll', 'decide', 'dir', 'last'])
 
 # 几何在带内 ≠ 读得到：1280 的 dir 那一行在它自己的日志窗可视区之外（只圆钳在窗里才看得见）。
 # 这两条一起钉，是因为 README 把「2/6 可见」与「dir 的 159 px」写成了同一段的分界线；
 # 只钉 visible 而不管 mode，量具退回去报 inBand 也仍然绿。
 vis1280 = [x['step'] for x in WALK['steps'] if x['viewport'] == '1280x900'
            and x['layout']['logs']['latest'] and x['layout']['logs']['latest']['visible']]
-check('1280 screens where the newest log is readable', vis1280, ['roll', 'decide'])
-check('1280 dir log row is clipped by its own window',
-      step('1280x900', 'dir')['layout']['logs']['latest']['mode'], 'clipped-by-window')
-d = step('1280x900', 'dir')['layout']['logs']
-check('1280 dir log window geometry',
-      {'client': d['window']['clientHeight'], 'scrollTop': d['window']['scrollTop'],
-       'scrollMax': d['window']['scrollMax'], 'windowTop': d['window']['top'],
-       'liTop': d['latest']['top']},
-      {'client': 190, 'scrollTop': 0, 'scrollMax': 162, 'windowTop': 535.5, 'liTop': 865.2})
-for y in (535.5, 865.2, 884.5, 162, 159, 190):
-    cited(y, 'dir log-window geometry')
-need(step('1280x900', 'dir')['layout']['logs']['latest']['mode'] == 'clipped-by-window'
-     and 'clipped-by-window' in text,
-     'README does not name the clipped-by-window mode it points at')
+# T11 修好之后（2026-11-27），1280 的 `dir` 与 `last` 也从「读不到」变成「读得到」
+# （钉底把最新一行拉进了窗内）⇒ 可见数从 2/6 变 **4/6**，`clipped-by-window` 这个坏法
+# 在两档的 14 步里都不再出现。这两条是那次修复的判据本体，不是叙述。
+check('1280 screens where the newest log is readable', vis1280, ['roll', 'decide', 'dir', 'last'])
+check('no step is clipped by its own log window any more',
+      [x['step'] + '@' + x['viewport'] for x in WALK['steps']
+       if (x['layout']['logs']['latest'] or {}).get('mode') == 'clipped-by-window'], [])
 
-# 「日志窗从不钉到底」这条：溢出时 scrollTop 必须是 0 才能说「读者看到的是最旧那几行」。
+# 「日志窗每次重绘都钉到底」——修前这 8 个窗全在 0；现在每个都必须 == 上限。
 over = [x for x in WALK['steps']
         if x['layout']['logs']['window'] and not x['layout']['logs']['window']['fits']]
 check('log windows that overflow', len(over), 8)
-check('overflowing log windows pinned to bottom',
-      [x['layout']['logs']['window']['scrollTop'] for x in over], [0.0] * len(over))
+check('every overflowing log window is pinned to its bottom',
+      [(x['layout']['logs']['window']['scrollTop'], x['layout']['logs']['window']['scrollMax'])
+       for x in over],
+      [(x['layout']['logs']['window']['scrollMax'], x['layout']['logs']['window']['scrollMax'])
+       for x in over])
+need(any(x['layout']['logs']['window']['scrollMax'] > 0 for x in over),
+     'no log window overflows — the pin assertion above would pass over nothing')
 # 钉窗后再滚页面的代价：钉窗会把最新一行上移 `scrollMax - scrollTop`，剩下与可见带比。
 # README 用这几个数说「到得了，但要越过整块盘面」，所以在这里逐屏重算。
 def need_after_pinning(x):

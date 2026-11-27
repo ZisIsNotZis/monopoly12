@@ -4218,9 +4218,19 @@ function renderLog() {
     li.textContent = line;
     ol.appendChild(li);
   }
-  // 新推挤发生时让日志去末尾。滚动是一次性的副作用，不决定棋盘反馈何时消失。
-  const newPush = g.lastPush && g.lastPush !== lastLogPush;
-  if (newPush || (RULES.merge && g.lastMerge)) ol.scrollTop = ol.scrollHeight;
+  /* T11（2026-11-27 修）：**每次重绘都钉到底**。
+   * 原状：只在「新推挤 / 合并」时钉，其余重绘后 `scrollTop` 恒 0，而窗里放的是最近 14 行
+   * ⇒ 窗一溢出，读者看到的是**最旧**那几行、最新一行在窗底之下。实测（`walk.json`）：
+   * 8 个溢出窗全部 `scrollTop=0`、上限 31–181，无一次钉底；1280×900 的 `dir` 屏最新一行
+   * 几何在带内却在窗外（mode: `clipped-by-window`）。
+   * 代价说清楚：玩家翻看历史行时，下一次重绘会把他弹回底部。这是**故意的取舍**——
+   * 这个窗只有 190 px、放 14 行，而一局要推进 60 天；看不懂「刚才发生了什么」比
+   * 「往回翻时被弹回」贵得多。真要两全得另做一个「跟随时暂停」的开关，那是另一个切片。
+   * 先问这层有没有布局：`dom-stub.mjs` 里没有 scrollHeight/scrollTop（写进去也不会抛，
+   * 但没有任何意义），所以按本文件别处相同的写法先看它是不是数。 */
+  if (typeof ol.scrollHeight === 'number' && ol.scrollTop !== undefined) {
+    ol.scrollTop = ol.scrollHeight;
+  }
   lastLogPush = g.lastPush;
 }
 
