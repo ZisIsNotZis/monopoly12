@@ -6,6 +6,7 @@ import {
   MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast,
   dig, diggableNear,
   mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
+  explainLine,
 } from './engine.js';
 import { BOARD, ECON, DEFAULT_MAP, RULES } from './tuning.js';
 import { MAP_FIT } from './mapfit.js';
@@ -814,6 +815,36 @@ let lastLogPush;
  * 为什么要在清空之前记：`ol.innerHTML = ''` 会把滚动位置归零，等清完再问「刚才在哪」
  * 已经没人记得了 —— 那正是第一版丢失读者位置的根源。 */
 let logViewBefore = null;
+/** T19：把一行租金的算式摊开在动作区上方（不弹窗、不盖盘面）。
+ * 为什么不用 alert / 覆盖层：原型是 `file://` 双击就能玩的东西，一个 `alert` 会把「读」变成
+ * 「打断」；而盘面就在旁边，指着它读才是这个游戏的学习方式。
+ * 显示的是 `explainLine()` 的**返回值**，一行不多编：它答不出的东西这里不会出现。 */
+function showTrace(line, why) {
+  const box = $('trace');
+  if (!box) return;
+  const rows = [
+    `为什么是 ${why.paidShown}？`,
+    why.formula,
+    ...why.terms.map((t) => `· ${t.what} = ${t.value}`),
+  ];
+  if (why.alsoRentedNeighbours && why.alsoRentedNeighbours.length) {
+    rows.push(`· 这一停里还有 ${why.alsoRentedNeighbours.join('、')} 也在收租（各收一次单价）`);
+  }
+  if (why.mortgagedNow) rows.push('· 这块地现在处于抵押中：抵押期间它不产生租金');
+  rows.push(why.agrees ? `· 重算 ${why.recomputed} = 屏上 ${why.paidShown}（对得上）`
+    : `· 重算 ${why.recomputed} ≠ 屏上 ${why.paidShown}（对不上：公式或日志有一处旧了）`);
+  box.textContent = rows.join('\n');
+  box.hidden = false;
+  if (box.setAttribute) box.setAttribute('aria-live', 'polite');
+  // 再点同一行就收起来：一个开关，不需要关按钮。
+  if (box.dataset && box.dataset.line === line) {
+    box.hidden = true;
+    box.dataset.line = '';
+    return;
+  }
+  if (box.dataset) box.dataset.line = line;
+}
+
 function renderLog() {
   const ol = $('log');
   if (typeof ol.scrollHeight === 'number' && typeof ol.clientHeight === 'number'
@@ -828,6 +859,30 @@ function renderLog() {
   for (const line of g.log.slice(-LOG_SHOWN)) {
     const li = document.createElement('li');
     li.textContent = line;
+    /* T19：这一行背后的数是怎么算的？能答的行才可以点。
+     * 规矩：**只有 `explainLine()` 真能算出东西的行才可点**（目前是租金行）。答不出的行
+     * 保持纯文本、不加 `tabindex`、不装按键——宁可不可点，也不做一个点了什么都不发生的东西。
+     * 可点性用真 `<button>` 语义做不到（`<li>` 里再套按钮会把文字割成两段），所以用：
+     *   `tabindex=0` + `role=button` + 键盘 Enter/Space + 视觉上的虚下划线（鼠标与键盘都看得见）。 */
+    const why = explainLine(g, line);
+    if (why) {
+      li.classList.add('traceable');
+      li.dataset.trace = 'rent';
+      li.title = '点这一行看这个数怎么来的（也可以 Tab 到这里按 Enter）';
+      if (typeof li.setAttribute === 'function') {
+        li.setAttribute('role', 'button');
+        li.setAttribute('tabindex', '0');
+      }
+      const open = () => showTrace(line, why);
+      li.addEventListener('click', open);
+      li.addEventListener('keydown', (e) => {
+        const k = e && (e.key || e.code);
+        if (k === 'Enter' || k === ' ' || k === 'Spacebar' || k === 'Space') {
+          if (typeof e.preventDefault === 'function') e.preventDefault();
+          open();
+        }
+      });
+    }
     ol.appendChild(li);
   }
   /* T11（2026-11-27 修，两轮）：日志窗要**同时**满足两件事，而且不能靠开关：

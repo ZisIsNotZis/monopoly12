@@ -246,6 +246,33 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 #log { margin: 0; padding-left: 18px; max-height: 190px; overflow-y: auto; font-size: 12.5px; color: #5a4f42; }
 #log li { margin-bottom: 3px; }
 
+/* T19：能答「这个数怎么来的」的行。看得见（虚下划线）+ 键盘到得了（tabindex=0 + :focus-visible 环）。
+   为什么不把整行做成 <button>：会把一句人话拆成控件，读起来变成按钮组；这里保留行文本，只加语义与手势。 */
+#log li.traceable {
+  cursor: pointer;
+  text-decoration: underline dotted rgba(27, 110, 168, 0.55);
+  text-underline-offset: 2px;
+}
+#log li.traceable:hover { background: rgba(27, 110, 168, 0.08); }
+#log li.traceable:focus-visible {
+  outline: 3px solid #1b6ea8;
+  outline-offset: 1px;
+  background: rgba(27, 110, 168, 0.1);
+}
+
+/* 算式框：出现在日志上方、只占它自己那几行；正文可读、不盖盘面。 */
+#trace {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-left: 3px solid #1b6ea8;
+  background: rgba(27, 110, 168, 0.08);
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+  color: #3d3528;
+}
+#trace[hidden] { display: none; }
+
 @media (max-width: 860px) {
   #app { grid-template-columns: 1fr; }
 

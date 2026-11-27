@@ -905,6 +905,53 @@ export function collectRentNow(g) {
     }
   }
 }
+/* T19：把一行租日志「还原成算式」——**从牌面现算**，不是把日志里的数读回来。
+ * 为什么要它：日志行是一句人话（`你 停在 (0,4)：四邻 (1,4) 是 对手 的地，付 现金 282 = 282 租金`），
+ * 玩家读得到结论、问不出「282 从哪来」。`PRODUCT.md:1138` 要求每个数值变化都能点到底。
+ * 判据纪律（为什么不在写日志时把算式存起来）：那样存下的是一份**断言**，公式改了、日志也改了，
+ * 两者一起漂而没人发现；这里从牌面重算，**和 `collectRentNow()` 各写一份**，因此公式一改，
+ * 「声称的 282」与「重算的 282」会分家 —— 那才是能被发现的不一致。
+ * 只答「这一行是怎么来的」，不答「这一局为什么输」：不做万能追踪器（T19 的 ② 就是这个边界）。
+ * 返回 null = 这一行不是租金行（调用方就什么都不显示，不许编）。 */
+export function explainLine(g, line) {
+  if (typeof line !== 'string') return null;
+  const m = line.match(/^(.+?) 停在 \((\d+),(\d+)\)：四邻 \((\d+),(\d+)\) 是 (.+?) 的地，付 现金 (\d+)(?: \+ 存款 (\d+))? = (\d+) 租金/);
+  if (!m) return null;
+  const [payName, sc, sr, lc, lr, ownerName] = [m[1], +m[2], +m[3], +m[4], +m[5], m[6]];
+  const paidShown = +m[9];
+  const land = g.cells.find((c) => c.col === lc && c.row === lr);
+  const owner = g.players.find((x) => x.name === ownerName);
+  // `collectRentNow()` 的口径：**每一块**「四邻中属于他人且未抵押」的地各收一次单价。
+  // 所以这一行（只讲一块地）的金额就是单价本身 —— 不是单价乘邻地数，那样会把“一个支付
+  // 事件”和“这一停的合计”混成一件事。这里只还原**这一行**。
+  const contribs = land ? (() => {
+    const out = [];
+    for (const d of Object.keys(DIRS)) {
+      const c = neighbor(g, land, d);
+      if (c && c.owner && c.owner !== undefined && !c.mortgaged) out.push(`(${c.col},${c.row})`);
+    }
+    return out;
+  })() : [];
+  return {
+    kind: 'rent',
+    payer: payName, owner: ownerName,
+    stop: `(${sc},${sr})`, land: `(${lc},${lr})`,
+    unit: ECON.rent,
+    formula: `这一块地的租金 = 单价 ${ECON.rent}（每停一停，四邻里每块他人的、未抵押的地各收一次）`,
+    terms: [
+      { what: '单价 ECON.rent', value: ECON.rent },
+      { what: `(${lc},${lr}) 现在还是 ${ownerName} 的、且没抵押`, value: !!(land && land.owner !== undefined && land.owner === (owner && owner.id) && !land.mortgaged) },
+    ],
+    recomputed: ECON.rent,
+    paidShown,
+    mortgagedNow: !!(land && land.mortgaged),
+    ownerNow: owner ? owner.name : null,
+    // 这一停里这块地还贡献了哪些邻地（让人看得到“近旁还有谁的地也在收”）。
+    alsoRentedNeighbours: contribs.filter((x) => x !== `(${lc},${lr})`),
+    agrees: paidShown === ECON.rent,
+  };
+}
+
 export function endTurn(g) {
   collectRentNow(g);
   // §5.5 淘汰：轮到时直接跳过，不执行 T1–T7。座位保留在座位表里。

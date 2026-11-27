@@ -1,7 +1,7 @@
 // 引擎的不变量测试。不靠浏览器，不靠随机：骰子被临时固定。
 //   node game/test/engine.test.mjs
 import assert from 'node:assert/strict';
-import { makeGame, rollDice, advance, declineBuy, endTurn, buy, collectRentNow, assetsOf, cellAt, buyableNear, winner, straightRun, roadNeighbors, chooseDir, botPlan, previewDir, pushForecast, autoAdvance } from '../src/engine.js';
+import { makeGame, rollDice, advance, declineBuy, endTurn, buy, collectRentNow, assetsOf, cellAt, buyableNear, winner, straightRun, roadNeighbors, chooseDir, botPlan, previewDir, pushForecast, autoAdvance, explainLine } from '../src/engine.js';
 import { makeRng, nextDie } from '../src/rng.js';
 import { readdirSync } from 'node:fs';
 import { ECON, RULES, BOARD, DEFAULT_MAP } from '../src/tuning.js';
@@ -544,6 +544,51 @@ t('G03·收租逐个地块记源：坐标 + 付款人 + 收款人 + 金额', () 
   const line = g.log.find((l) => l.includes(key) && l.includes(String(ECON.rent)));
   assert.ok(line, `必须有一行点名到那块地 ${key} 与金额 ${ECON.rent}，实际：` + JSON.stringify(g.log));
   assert.ok(line.includes('你') && line.includes('对手'), '三层里「谁触发 / 谁收」都要在，实际：' + line);
+});
+
+/* T19：点一行租金，能不能看到它是怎么算出来的。
+ * 这条断言的重点**不是**「有解释」，而是「解释是**从牌面重算**出来的」：所以变异测试改的是
+ * `ECON.rent`（公式一侧），屏上那句人话（日志一侧）一个字不改——两边必须分家，`agrees` 变假。
+ * 如果实现是「把日志里的数读回来再回显」，这条永远绿，也就是没测到任何东西。 */
+t('T19·租金行能追到算式，且算式是从牌面重算的（不是回显日志）', () => {
+  const g = makeGame();
+  const ground = g.cells.find((c) => c.kind === 'ground');
+  ground.owner = 'bot';
+  ground.built = true;
+  g.players[0].seat = ground.row * BOARD.cols + ground.col + BOARD.cols;
+  collectRentNow(g);
+  const line = g.log.find((l) => l.includes('租金') && l.includes(String(ECON.rent)));
+  assert.ok(line, '必须先有一行租金日志，实际：' + JSON.stringify(g.log));
+  const why = explainLine(g, line);
+  assert.ok(why, '租金行必须能解释，实际拿到 ' + why);
+  assert.equal(why.kind, 'rent');
+  assert.equal(why.unit, ECON.rent, '算式里的单价必须是当前 ECON.rent');
+  assert.equal(why.recomputed, ECON.rent, '重算值必须等于当前单价');
+  assert.equal(why.agrees, true, '未改动时应与屏上的数对得上');
+  assert.ok(why.formula.includes(String(ECON.rent)), '算式要写出单价这个具体数，实际：' + why.formula);
+  // 非租金行不许编解释。
+  assert.equal(explainLine(g, '你 掷出 4+1 = 5 步'), null, '非租金行必须返回 null（不可点），不许编一个');
+  assert.equal(explainLine(g, '你 买下 (5,2)，付 4000，剩现金 8200'), null, '买地行也不在本次范围内');
+});
+
+t('T19·公式改了而屏上的字没改 ⇒ 解释必须说「对不上」', () => {
+  const g = makeGame();
+  const ground = g.cells.find((c) => c.kind === 'ground');
+  ground.owner = 'bot';
+  ground.built = true;
+  g.players[0].seat = ground.row * BOARD.cols + ground.col + BOARD.cols;
+  collectRentNow(g);
+  const line = g.log.find((l) => l.includes('租金'));
+  const saved = ECON.rent;
+  try {
+    ECON.rent = saved + 7;                 // 只改公式一侧；日志那行字一个字不动
+    const why = explainLine(g, line);
+    assert.equal(why.paidShown, saved, '屏上印的仍是旧值（日志没被重写）');
+    assert.equal(why.recomputed, saved + 7, '重算必须跟着公式走');
+    assert.equal(why.agrees, false, '两边分家时必须报「对不上」——否则解释只是回显');
+  } finally {
+    ECON.rent = saved;                     // 真件复原
+  }
 });
 
 t('G03·两本账都动时各自金额都写出来（现金不够、从存款补）', () => {

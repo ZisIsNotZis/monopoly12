@@ -252,6 +252,33 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 #log { margin: 0; padding-left: 18px; max-height: 190px; overflow-y: auto; font-size: 12.5px; color: #5a4f42; }
 #log li { margin-bottom: 3px; }
 
+/* T19：能答「这个数怎么来的」的行。看得见（虚下划线）+ 键盘到得了（tabindex=0 + :focus-visible 环）。
+   为什么不把整行做成 <button>：会把一句人话拆成控件，读起来变成按钮组；这里保留行文本，只加语义与手势。 */
+#log li.traceable {
+  cursor: pointer;
+  text-decoration: underline dotted rgba(27, 110, 168, 0.55);
+  text-underline-offset: 2px;
+}
+#log li.traceable:hover { background: rgba(27, 110, 168, 0.08); }
+#log li.traceable:focus-visible {
+  outline: 3px solid #1b6ea8;
+  outline-offset: 1px;
+  background: rgba(27, 110, 168, 0.1);
+}
+
+/* 算式框：出现在日志上方、只占它自己那几行；正文可读、不盖盘面。 */
+#trace {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-left: 3px solid #1b6ea8;
+  background: rgba(27, 110, 168, 0.08);
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+  color: #3d3528;
+}
+#trace[hidden] { display: none; }
+
 @media (max-width: 860px) {
   #app { grid-template-columns: 1fr; }
 
@@ -396,6 +423,7 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 
     <div class="card">
       <h2>发生了什么</h2>
+      <p id="trace" hidden></p>
       <ol id="log"></ol>
     </div>
   </aside>
@@ -1758,7 +1786,7 @@ function peek(rng, n) {
   __x.peek = peek;
 });
 
-/* ── engine.js（导出 41：voidsAtStart, makeGame, cellAt, neighbor, passable, straightRun, roadNeighbors, stopForecast, previewDir, landingRent, rentIfSeated, buyableNear, landValue, mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, rollDice, dirCandidates, whyBlocked, pushForecast, MERGE_RECIPES, recipeOf, mergeCandidate, forecastMergeTurn, autoAdvance, advance, chooseDir, buy, dig, diggableNear, declineBuy, payForced, declareBankrupt, aliveCount, collectRentNow, endTurn, winner, assetsOf, botPlan）── */
+/* ── engine.js（导出 42：voidsAtStart, makeGame, cellAt, neighbor, passable, straightRun, roadNeighbors, stopForecast, previewDir, landingRent, rentIfSeated, buyableNear, landValue, mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, rollDice, dirCandidates, whyBlocked, pushForecast, MERGE_RECIPES, recipeOf, mergeCandidate, forecastMergeTurn, autoAdvance, advance, chooseDir, buy, dig, diggableNear, declineBuy, payForced, declareBankrupt, aliveCount, collectRentNow, explainLine, endTurn, winner, assetsOf, botPlan）── */
 __def("engine.js", function (__x) {
 const { BOARD, ECON, RULES } = __req("tuning.js");
 const { makeRng, nextDie } = __req("rng.js");
@@ -2669,6 +2697,53 @@ function collectRentNow(g) {
     }
   }
 }
+/* T19：把一行租日志「还原成算式」——**从牌面现算**，不是把日志里的数读回来。
+ * 为什么要它：日志行是一句人话（`你 停在 (0,4)：四邻 (1,4) 是 对手 的地，付 现金 282 = 282 租金`），
+ * 玩家读得到结论、问不出「282 从哪来」。`PRODUCT.md:1138` 要求每个数值变化都能点到底。
+ * 判据纪律（为什么不在写日志时把算式存起来）：那样存下的是一份**断言**，公式改了、日志也改了，
+ * 两者一起漂而没人发现；这里从牌面重算，**和 `collectRentNow()` 各写一份**，因此公式一改，
+ * 「声称的 282」与「重算的 282」会分家 —— 那才是能被发现的不一致。
+ * 只答「这一行是怎么来的」，不答「这一局为什么输」：不做万能追踪器（T19 的 ② 就是这个边界）。
+ * 返回 null = 这一行不是租金行（调用方就什么都不显示，不许编）。 */
+function explainLine(g, line) {
+  if (typeof line !== 'string') return null;
+  const m = line.match(/^(.+?) 停在 \((\d+),(\d+)\)：四邻 \((\d+),(\d+)\) 是 (.+?) 的地，付 现金 (\d+)(?: \+ 存款 (\d+))? = (\d+) 租金/);
+  if (!m) return null;
+  const [payName, sc, sr, lc, lr, ownerName] = [m[1], +m[2], +m[3], +m[4], +m[5], m[6]];
+  const paidShown = +m[9];
+  const land = g.cells.find((c) => c.col === lc && c.row === lr);
+  const owner = g.players.find((x) => x.name === ownerName);
+  // `collectRentNow()` 的口径：**每一块**「四邻中属于他人且未抵押」的地各收一次单价。
+  // 所以这一行（只讲一块地）的金额就是单价本身 —— 不是单价乘邻地数，那样会把“一个支付
+  // 事件”和“这一停的合计”混成一件事。这里只还原**这一行**。
+  const contribs = land ? (() => {
+    const out = [];
+    for (const d of Object.keys(DIRS)) {
+      const c = neighbor(g, land, d);
+      if (c && c.owner && c.owner !== undefined && !c.mortgaged) out.push(`(${c.col},${c.row})`);
+    }
+    return out;
+  })() : [];
+  return {
+    kind: 'rent',
+    payer: payName, owner: ownerName,
+    stop: `(${sc},${sr})`, land: `(${lc},${lr})`,
+    unit: ECON.rent,
+    formula: `这一块地的租金 = 单价 ${ECON.rent}（每停一停，四邻里每块他人的、未抵押的地各收一次）`,
+    terms: [
+      { what: '单价 ECON.rent', value: ECON.rent },
+      { what: `(${lc},${lr}) 现在还是 ${ownerName} 的、且没抵押`, value: !!(land && land.owner !== undefined && land.owner === (owner && owner.id) && !land.mortgaged) },
+    ],
+    recomputed: ECON.rent,
+    paidShown,
+    mortgagedNow: !!(land && land.mortgaged),
+    ownerNow: owner ? owner.name : null,
+    // 这一停里这块地还贡献了哪些邻地（让人看得到“近旁还有谁的地也在收”）。
+    alsoRentedNeighbours: contribs.filter((x) => x !== `(${lc},${lr})`),
+    agrees: paidShown === ECON.rent,
+  };
+}
+
 function endTurn(g) {
   collectRentNow(g);
   // §5.5 淘汰：轮到时直接跳过，不执行 T1–T7。座位保留在座位表里。
@@ -2780,6 +2855,7 @@ function botPlan(g) {
   __x.declareBankrupt = declareBankrupt;
   __x.aliveCount = aliveCount;
   __x.collectRentNow = collectRentNow;
+  __x.explainLine = explainLine;
   __x.endTurn = endTurn;
   __x.winner = winner;
   __x.assetsOf = assetsOf;
@@ -3396,7 +3472,7 @@ function mountSeedBar({ get, go, seed, mapId }) {
 
 /* ── main.js（导出 0：）── */
 __def("main.js", function (__x) {
-const { makeGame, advance, rollDice, chooseDir, buy, declineBuy, endTurn, dirCandidates, buyableNear, assetsOf, cellAt, neighbor, botPlan, winner, straightRun, roadNeighbors, previewDir, landingRent, rentIfSeated, pushForecast, autoAdvance, MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast, dig, diggableNear, mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue } = __req("engine.js");
+const { makeGame, advance, rollDice, chooseDir, buy, declineBuy, endTurn, dirCandidates, buyableNear, assetsOf, cellAt, neighbor, botPlan, winner, straightRun, roadNeighbors, previewDir, landingRent, rentIfSeated, pushForecast, autoAdvance, MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast, dig, diggableNear, mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue, explainLine } = __req("engine.js");
 const { BOARD, ECON, DEFAULT_MAP, RULES } = __req("tuning.js");
 const { MAP_FIT } = __req("mapfit.js");
 const { LAND_FIT_SOURCE } = __req("landfit.js");
@@ -4211,6 +4287,36 @@ let lastLogPush;
  * 为什么要在清空之前记：`ol.innerHTML = ''` 会把滚动位置归零，等清完再问「刚才在哪」
  * 已经没人记得了 —— 那正是第一版丢失读者位置的根源。 */
 let logViewBefore = null;
+/** T19：把一行租金的算式摊开在动作区上方（不弹窗、不盖盘面）。
+ * 为什么不用 alert / 覆盖层：原型是 `file://` 双击就能玩的东西，一个 `alert` 会把「读」变成
+ * 「打断」；而盘面就在旁边，指着它读才是这个游戏的学习方式。
+ * 显示的是 `explainLine()` 的**返回值**，一行不多编：它答不出的东西这里不会出现。 */
+function showTrace(line, why) {
+  const box = $('trace');
+  if (!box) return;
+  const rows = [
+    `为什么是 ${why.paidShown}？`,
+    why.formula,
+    ...why.terms.map((t) => `· ${t.what} = ${t.value}`),
+  ];
+  if (why.alsoRentedNeighbours && why.alsoRentedNeighbours.length) {
+    rows.push(`· 这一停里还有 ${why.alsoRentedNeighbours.join('、')} 也在收租（各收一次单价）`);
+  }
+  if (why.mortgagedNow) rows.push('· 这块地现在处于抵押中：抵押期间它不产生租金');
+  rows.push(why.agrees ? `· 重算 ${why.recomputed} = 屏上 ${why.paidShown}（对得上）`
+    : `· 重算 ${why.recomputed} ≠ 屏上 ${why.paidShown}（对不上：公式或日志有一处旧了）`);
+  box.textContent = rows.join('\n');
+  box.hidden = false;
+  if (box.setAttribute) box.setAttribute('aria-live', 'polite');
+  // 再点同一行就收起来：一个开关，不需要关按钮。
+  if (box.dataset && box.dataset.line === line) {
+    box.hidden = true;
+    box.dataset.line = '';
+    return;
+  }
+  if (box.dataset) box.dataset.line = line;
+}
+
 function renderLog() {
   const ol = $('log');
   if (typeof ol.scrollHeight === 'number' && typeof ol.clientHeight === 'number'
@@ -4225,6 +4331,30 @@ function renderLog() {
   for (const line of g.log.slice(-LOG_SHOWN)) {
     const li = document.createElement('li');
     li.textContent = line;
+    /* T19：这一行背后的数是怎么算的？能答的行才可以点。
+     * 规矩：**只有 `explainLine()` 真能算出东西的行才可点**（目前是租金行）。答不出的行
+     * 保持纯文本、不加 `tabindex`、不装按键——宁可不可点，也不做一个点了什么都不发生的东西。
+     * 可点性用真 `<button>` 语义做不到（`<li>` 里再套按钮会把文字割成两段），所以用：
+     *   `tabindex=0` + `role=button` + 键盘 Enter/Space + 视觉上的虚下划线（鼠标与键盘都看得见）。 */
+    const why = explainLine(g, line);
+    if (why) {
+      li.classList.add('traceable');
+      li.dataset.trace = 'rent';
+      li.title = '点这一行看这个数怎么来的（也可以 Tab 到这里按 Enter）';
+      if (typeof li.setAttribute === 'function') {
+        li.setAttribute('role', 'button');
+        li.setAttribute('tabindex', '0');
+      }
+      const open = () => showTrace(line, why);
+      li.addEventListener('click', open);
+      li.addEventListener('keydown', (e) => {
+        const k = e && (e.key || e.code);
+        if (k === 'Enter' || k === ' ' || k === 'Spacebar' || k === 'Space') {
+          if (typeof e.preventDefault === 'function') e.preventDefault();
+          open();
+        }
+      });
+    }
     ol.appendChild(li);
   }
   /* T11（2026-11-27 修，两轮）：日志窗要**同时**满足两件事，而且不能靠开关：

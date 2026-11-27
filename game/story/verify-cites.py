@@ -51,8 +51,8 @@ SHORT = {'balance.md': 'docs/REQUIREMENT/balance.md',
 # (resolved path, start, end) -> (key line number, exact text of that line, why that line is the one)
 TABLE = {
     # -- 「可操作」: the action bar pinned to the viewport bottom below 860px
-    ('game/style.css', 249, 271):
-        (260, 'position: fixed;', 'the rule that pins #actions on narrow screens'),
+    ('game/style.css', 277, 299):
+        (287, 'position: fixed;', 'the rule that pins #actions on narrow screens'),
     # -- 这些数从哪来: screen number -> generated rule -> spec clause
     ('docs/REQUIREMENT/content/generated/maps.md', 7, 7):
         (7, '| 旧原 | old-flat | map/T1/1 | T1 | 开局 |', 'the old-flat map record the prose quotes'),
@@ -101,23 +101,23 @@ TABLE = {
          'where the redeem price is computed'),
     ('game/README.md', 83, 84):
         (83, '为什么不写「还能直行几格」', 'why the cell reports landing spot, not straight-ahead cells'),
-    ('game/src/main.js', 541, 547):
-        (542, 'const estimates = options.map(c => ({ c, hits:', 'where the 估收 N 次 forecast is computed'),
+    ('game/src/main.js', 542, 548):
+        (543, 'const estimates = options.map(c => ({ c, hits:', 'where the 估收 N 次 forecast is computed'),
     # -- 与文档不一致的四处
     ('docs/PRODUCT.md', 1138, 1138):
         (1138, '4. **每个数值变化都能点到底。**', 'the click-through requirement the prototype does not meet'),
-    ('game/src/main.js', 643, 644):
-        (644, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
+    ('game/src/main.js', 644, 645):
+        (645, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
          'the owned-cell title that carries only coordinates'),
     ('game/README.md', 78, 81):
         (78, '负责人坐在浏览器前，从按下「掷骰」到这一回合结束，要经历三件事：', 'the three-beat turn text the run contradicts'),
-    ('game/src/main.js', 803, 808):
-        (808, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
+    ('game/src/main.js', 804, 809):
+        (809, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
     # -- 可读（整屏）: 日志窗每次重绘都钉到底（T11 修好后；修前是「只在推挤/合并时」）
-    ('game/src/main.js', 847, 850):
-        (850, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
+    ('game/src/main.js', 902, 905):
+        (905, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
          'the whole rule in one line: follow when the reader was at the bottom, otherwise put his '
-         'position back — and it must read it BEFORE innerHTML cleared it (line 847)'),
+         'position back — and it must read it BEFORE innerHTML cleared it (line 902)'),
 }
 
 fails = []
