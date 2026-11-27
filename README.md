@@ -208,6 +208,7 @@ node game/story/buy-screen-probe.mjs     # 买地屏逐次读数：候选数/价
 node game/story/buy-policy-probe.mjs     # 三种买地策略对比：更谨慎在这盘上是负策略（资产中位 -33%、破产翻倍）
 node game/story/upkeep-sweep-probe.mjs    # 维持费扫档：谨慎能变成正回报，但只有 upkeep=120 一个点宽
 node game/story/exit-metric-probe.mjs    # 出口口径：与动量结构匹配的分母（按每次停下），据此否决 upkeep=120
+node game/story/decision-fork-probe.mjs  # 分叉实测：每一刻的杠杆——买地 25/25 为 0（资产恒等），方向 1 次/局有杠杆
 python3 game/story/teeth-log-view.py  # 6 个用例：四条典型写法各只红自己那一条（临时副本，约 3 分钟）
 
 # 5d) 键盘：Tab 到盘面格的那一瞬，格真的看得见吗（两档；--control 证明这条判据有牙）
