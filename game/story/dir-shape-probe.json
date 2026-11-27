@@ -15,39 +15,34 @@
   123,
   256
  ],
- "screens": 24,
- "distinctScreens": 24,
+ "screens": 12,
+ "distinctScreens": 12,
  "note": "BOARD 钉死 DEFAULT_SEED，换的只是骰序；后继打法两边都按 botPlan()、都真买地。",
  "byOpportunity": {
   "adj1": {
-   "equal": 11,
-   "dominated": 11,
+   "equal": 8,
+   "dominated": 2,
    "tradeoff": 0,
    "other": 2
   },
   "ring2": {
-   "equal": 5,
-   "dominated": 11,
+   "equal": 4,
+   "dominated": 2,
    "tradeoff": 0,
-   "other": 8
+   "other": 6
   },
   "ring2f": {
-   "equal": 6,
-   "dominated": 11,
+   "equal": 5,
+   "dominated": 2,
    "tradeoff": 0,
-   "other": 7
+   "other": 5
   }
  },
  "byDistance": {
-  "equal": 11,
-  "dominated": 3,
-  "tradeoff": 8,
-  "other": 2
+  "equal": 10,
+  "dominated": 2,
+  "tradeoff": 0,
+  "other": 0
  },
- "distanceExamples": [
-  "第 2 天：北 租0/离家2 vs 南 租282/离家0",
-  "第 2 天：北 租0/离家2 vs 南 租282/离家0",
-  "第 2 天：北 租0/离家2 vs 南 租282/离家0",
-  "第 3 天：北 租0/离家2 vs 南 租564/离家0"
- ]
+ "distanceExamples": []
 }

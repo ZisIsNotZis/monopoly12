@@ -40,12 +40,15 @@ function walk(seed) {
         const pv = previewDir(g, d);
         if (!pv || pv.unknown || pv.seat === null) continue;
         const t = g.cells[pv.seat];
-        const fromHere = Math.abs(t.col - g.cells[g.players[0].seat].col)
-          + Math.abs(t.row - g.cells[g.players[0].seat].row);
+        // 按**行动者**算距离（第一版写死 players[0]，见 T35）。
+        const fromHere = Math.abs(t.col - g.cells[g.players[g.active].seat].col)
+          + Math.abs(t.row - g.cells[g.players[g.active].seat].row);
         rows.push({ d, rent: landingRent(g, pv.seat), dist: fromHere, ...counts(g, pv.seat) });
       }
-      if (rows.length >= 2) out.push({ seed, day: g.day, rows,
-        cash: g.players[0].cash, pos: `${g.cells[g.players[0].seat].col},${g.cells[g.players[0].seat].row}` });
+      if (rows.length >= 2 && g.active === 0) out.push({ seed, day: g.day, rows,
+        cash: g.players[g.active].cash,
+        pos: `${g.cells[g.players[g.active].seat].col},${g.cells[g.players[g.active].seat].row}`,
+        actor: g.active });
       chooseDir(g, botPlan(g).dir); advance(g); continue;
     }
     if (g.phase === 'decide') {

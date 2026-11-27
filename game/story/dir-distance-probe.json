@@ -1,0 +1,34 @@
+{
+ "probe": "dir-distance-probe",
+ "what": "走远有没有代价；「省租但更远」这个取舍在终局上值多少",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  7,
+  11,
+  13,
+  42,
+  99,
+  123,
+  256
+ ],
+ "screens": 12,
+ "distinctScreens": 10,
+ "note": "BOARD 钉死 DEFAULT_SEED，只换骰序；分叉后两边都按 botPlan() 真买地；破产记 0。",
+ "nearVsFar": {
+  "nearWins": 0,
+  "farWins": 0,
+  "ties": 0,
+  "pairs": 0
+ },
+ "tradeoffs": {
+  "list": [],
+  "medianSpread": null,
+  "maxSpread": null,
+  "cheapWins": 0,
+  "nearWins": 0
+ }
+}

@@ -93,7 +93,11 @@ function walk(seed) {
         advance(sim);
         return { d, ...playOut(sim) };
       });
-      found.push({ seed, day: g.day, momentum: g.momentum, cash: g.players[0].cash, cands: nums, arms });
+      // 只统计**玩家**真要做的决定。第一版把对手回合的方向屏也记进来了（T35），
+      // 于是样本里一半不是玩家能选的东西，而距离/现金还按 players[0] 取。
+      if (g.active === 0) {
+        found.push({ seed, day: g.day, momentum: g.momentum, cash: g.players[g.active].cash, cands: nums, arms });
+      }
       // 主线上按 botPlan 继续，好走到下一张方向屏。
       chooseDir(g, botPlan(g).dir); advance(g); continue;
     }

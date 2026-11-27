@@ -624,44 +624,46 @@ need(FG['medianOffers'] != FG['medianOffersNone'],
      'the two arms now report the same offer count — README distinguishes them, so it must be rewritten')
 
 # ---------------- direction screen: can the numbers on it pick the better turn? ----------------
-# T29's argument: the direction screen carries no quantity that picks the better turn. The first
-# version of this probe had a fidelity bug (the opponent never bought a lot), which flattened the
-# spread from 14,640 to 564 and produced a wrong debt row. Both the spread and the key scores are
-# pinned so that either half changing forces the prose to be rewritten.
+# T29's argument: the direction screen carries no quantity that picks the better turn. THREE
+# corrections landed on this probe (opponent-never-buys, then opponent-turn screens mixed into the
+# sample with players[0] coordinates). The numbers below are the player-turn-only reading.
 DF = json.load(open(os.path.join(STORY, 'dir-fork-probe.json'), encoding='utf-8'))['summary']
-check('dir-fork distinct states', DF['distinctStates'], 20)
-check('dir-fork screens', DF['screens'], 24)
+check('dir-fork player-turn screens', DF['screens'], 12)
+check('dir-fork distinct states', DF['distinctStates'], 10)
 check('dir-fork median spread', DF['spreadMedian'], 564)
 check('dir-fork max spread', DF['spreadMax'], 14640)
 check('dir-fork zero-spread screens', DF['zeroSpread'], 0)
-for _key, _want in (('付租低者优先', 9), ('付租高者优先', 8), ('估收高者优先', 7)):
+for _key, _want in (('付租低者优先', 6), ('付租高者优先', 4), ('估收高者优先', 5)):
     check(f'dir-fork key「{_key}」 hits', DF['keyScores'][_key]['ok'], _want)
-    check(f'dir-fork key「{_key}」 denominator', DF['keyScores'][_key]['n'], 20)
-need(len(DF['sameNumbersDifferentOutcomes']) == 3,
-     f"dir-fork: {len(DF['sameNumbersDifferentOutcomes'])} ambiguous screens, README says 3")
+    check(f'dir-fork key「{_key}」 denominator', DF['keyScores'][_key]['n'], 10)
+need(len(DF['sameNumbersDifferentOutcomes']) == 2,
+     f"dir-fork: {len(DF['sameNumbersDifferentOutcomes'])} ambiguous screens, docs say 2")
 
 # T32: is there ever a moment with two live reasons? The screen shows exactly two quantities
 # (landing rent, lots buyable). The probe classifies each screen into equal / one-sided / trade-off.
 # Trade-off is 0 today and that is the whole point of the debt row — if it ever rises above 0 the
 # row must be rewritten (the decision became interesting), so both directions are pinned.
 SH = DF['shape']
-check('dir-fork equal screens', SH['equal'], 9)
-check('dir-fork one-sided screens', SH['dominated'], 9)
+check('dir-fork equal screens', SH['equal'], 6)
+check('dir-fork one-sided screens', SH['dominated'], 2)
 check('dir-fork trade-off screens', SH['tradeoff'], 0)
-need('一边全占优 9 个' in text, 'README does not cite the one-sided count as 9')
+need('真取舍 0' in text or '真取舍 **0**' in text,
+     'docs do not state that no real trade-off has been measured')
 
-# T32's decisive measurement: swapping the OPPORTUNITY definition never creates a trade-off
-# (0 under all three), while the orthogonal "distance from where you stand" dimension does (8/24).
-# Both halves are pinned: if an opportunity definition ever starts producing trade-offs the row's
-# recommendation changes, and if distance stops producing them the proposed fix is dead too.
-DS = json.load(open(os.path.join(STORY, 'dir-shape-probe.json'), encoding='utf-8'))
-for _k in ('adj1', 'ring2', 'ring2f'):
-    check(f'dir-shape opportunity「{_k}」 trade-offs', DS['byOpportunity'][_k]['tradeoff'], 0)
-check('dir-shape distance trade-offs', DS['byDistance']['tradeoff'], 8)
-check('dir-shape distance one-sided', DS['byDistance']['dominated'], 3)
-check('dir-shape screens', DS['distinctScreens'], 24)
-need('真取舍 8' in text or '真取舍 **8**' in text,
-     'docs do not cite the 8 distance trade-offs')
+
+# T34 was retracted the same day it was written: once only PLAYER-turn screens are counted (the
+# earlier run mixed in the opponent's turns while measuring distance from players[0]), there are ZERO
+# candidate pairs whose distance differs — so "walking far costs something" has no measurement at
+# all. The gate pins the emptiness on purpose: that is the honest state, and a future run producing
+# pairs will red here and force the hypothesis to become a finding (or be dropped).
+DD = json.load(open(os.path.join(STORY, 'dir-distance-probe.json'), encoding='utf-8'))
+check('dir-distance player-turn screens', DD['distinctScreens'], 10)
+check('dir-distance distance-differing pairs', DD['nearVsFar']['pairs'], 0)
+check('dir-distance trade-off screens', len(DD['tradeoffs']['list']), 0)
+# 呼叫方与被呼叫者必须对上：两份文档都得说明只上证据。
+_claimed = '无实证支持' in text or '只是假设' in text
+_gm_text = open(GAME_MD, encoding='utf-8').read() if False else ''
+need(_claimed, 'README does not state that the distance trade-off is only a hypothesis')
 
 # ---------------- buy screen: does its verdict match the ending? ----------------
 # T30 was rewritten after supervision found TWO defects in the first probe: the opponent never

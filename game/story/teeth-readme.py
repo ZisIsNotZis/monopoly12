@@ -31,7 +31,7 @@ EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.jso
             'focus-visibility.json', 'keyboard-buy.json', 'log-view.json', 'ledger-probe.json',
             'firstgame-probe.json', 'buy-reason-probe.json', 'dir-fork-probe.json',
             'buy-fork-probe.json',
-            'dir-trade-probe.json', 'dir-shape-probe.json')
+            'dir-trade-probe.json', 'dir-shape-probe.json', 'dir-distance-probe.json')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 GAME_MD = os.path.join(ROOT, 'game', 'README.md')
 

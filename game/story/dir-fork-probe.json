@@ -23,7 +23,7 @@
   "days": 60
  },
  "summary": {
-  "screens": 24,
+  "screens": 12,
   "seedsWithAScreen": [
    1,
    2,
@@ -41,73 +41,67 @@
   "spreadMedian": 564,
   "spreadMax": 14640,
   "zeroSpread": 0,
-  "screenPickedRight": 9,
-  "screenPickedScored": 24,
+  "screenPickedRight": 6,
+  "screenPickedScored": 12,
   "keyScores": {
    "付租低者优先": {
-    "ok": 9,
-    "n": 20
+    "ok": 6,
+    "n": 10
    },
    "付租高者优先": {
-    "ok": 8,
-    "n": 20
+    "ok": 4,
+    "n": 10
    },
    "估收高者优先": {
-    "ok": 7,
-    "n": 20
+    "ok": 5,
+    "n": 10
    },
    "可买块数多者优先": {
-    "ok": 7,
-    "n": 20
+    "ok": 4,
+    "n": 10
    },
    "可买块数少者优先": {
-    "ok": 8,
-    "n": 20
+    "ok": 4,
+    "n": 10
    },
    "覆盖持有费的块数多者优先": {
-    "ok": 7,
-    "n": 20
+    "ok": 4,
+    "n": 10
    },
    "估收减需求（余数）高者优先": {
-    "ok": 7,
-    "n": 20
+    "ok": 5,
+    "n": 10
    }
   },
   "byScreen": {
    "sameRent": {
-    "n": 13,
-    "median": 564,
+    "n": 10,
+    "median": 4080,
     "max": 14640,
     "zeros": 0
    },
    "diffRent": {
-    "n": 11,
+    "n": 2,
     "median": 564,
-    "max": 8178,
+    "max": 564,
     "zeros": 0
    }
   },
   "shape": {
-   "equal": 9,
-   "dominated": 9,
+   "equal": 6,
+   "dominated": 2,
    "tradeoff": 0,
    "other": 2
   },
   "tradeoffExamples": [],
-  "distinctStates": 20,
-  "duplicateScreens": 4,
+  "distinctStates": 10,
+  "duplicateScreens": 2,
   "sameNumbersDifferentOutcomes": [
    {
-    "n": 6,
-    "outcomes": 4,
+    "n": 5,
+    "outcomes": 3,
     "day": 2,
     "cash": 8360
-   },
-   {
-    "n": 6,
-    "outcomes": 4,
-    "day": 2,
-    "cash": 4360
    },
    {
     "n": 2,
@@ -118,65 +112,6 @@
   ]
  },
  "screens": [
-  {
-   "seed": 1,
-   "day": 2,
-   "momentum": 9,
-   "cash": 8360,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 0,
-     "count": 2,
-     "hits": 30,
-     "viable": 2,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 0,
-     "count": 2,
-     "hits": 29,
-     "viable": 2,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 16838,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 19682
-    },
-    {
-     "d": "北",
-     "assets": 17402,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 19118
-    }
-   ],
-   "spread": 564,
-   "picked": "南",
-   "right": false,
-   "bestAssets": 17402,
-   "worstAssets": 16838
-  },
   {
    "seed": 1,
    "day": 3,
@@ -296,65 +231,6 @@
    "worstAssets": 12960
   },
   {
-   "seed": 2,
-   "day": 2,
-   "momentum": 4,
-   "cash": 4360,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 282,
-     "count": 1,
-     "hits": 30,
-     "viable": 1,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 0,
-     "count": 2,
-     "hits": 29,
-     "viable": 2,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 12960,
-     "bankrupt": false,
-     "day": 4,
-     "rival": 0
-    },
-    {
-     "d": "北",
-     "assets": 17040,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 17040
-    }
-   ],
-   "spread": 4080,
-   "picked": "北",
-   "right": true,
-   "bestAssets": 17040,
-   "worstAssets": 12960
-  },
-  {
    "seed": 3,
    "day": 2,
    "momentum": 4,
@@ -387,65 +263,6 @@
      "count": 2,
      "hits": 29,
      "viable": 2,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 19682,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 19198
-    },
-    {
-     "d": "北",
-     "assets": 33798,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 5082
-    }
-   ],
-   "spread": 14116,
-   "picked": "南",
-   "right": false,
-   "bestAssets": 33798,
-   "worstAssets": 19682
-  },
-  {
-   "seed": 3,
-   "day": 3,
-   "momentum": 3,
-   "cash": 4560,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 282,
-     "count": 1,
-     "hits": 29,
-     "viable": 1,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 282,
-     "count": 1,
-     "hits": 29,
-     "viable": 1,
      "need": 9,
      "seat": 14
     }
@@ -532,65 +349,6 @@
    "worstAssets": 17322
   },
   {
-   "seed": 4,
-   "day": 3,
-   "momentum": 8,
-   "cash": 480,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 282,
-     "count": 1,
-     "hits": 29,
-     "viable": 1,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 282,
-     "count": 1,
-     "hits": 29,
-     "viable": 1,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 17322,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 16838
-    },
-    {
-     "d": "北",
-     "assets": 17604,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 16556
-    }
-   ],
-   "spread": 282,
-   "picked": "南",
-   "right": false,
-   "bestAssets": 17604,
-   "worstAssets": 17322
-  },
-  {
    "seed": 5,
    "day": 2,
    "momentum": 5,
@@ -648,124 +406,6 @@
    "right": false,
    "bestAssets": 19400,
    "worstAssets": 13040
-  },
-  {
-   "seed": 5,
-   "day": 2,
-   "momentum": 6,
-   "cash": 8400,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 282,
-     "count": 1,
-     "hits": 30,
-     "viable": 1,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 0,
-     "count": 2,
-     "hits": 29,
-     "viable": 2,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 13040,
-     "bankrupt": false,
-     "day": 4,
-     "rival": 0
-    },
-    {
-     "d": "北",
-     "assets": 19400,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 17040
-    }
-   ],
-   "spread": 6360,
-   "picked": "北",
-   "right": true,
-   "bestAssets": 19400,
-   "worstAssets": 13040
-  },
-  {
-   "seed": 7,
-   "day": 2,
-   "momentum": 5,
-   "cash": 4360,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 282,
-     "count": 1,
-     "hits": 30,
-     "viable": 1,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 0,
-     "count": 2,
-     "hits": 29,
-     "viable": 2,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 17080,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 19400
-    },
-    {
-     "d": "北",
-     "assets": 17322,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 19158
-    }
-   ],
-   "spread": 242,
-   "picked": "北",
-   "right": true,
-   "bestAssets": 17322,
-   "worstAssets": 17080
   },
   {
    "seed": 7,
@@ -886,65 +526,6 @@
    "worstAssets": 17040
   },
   {
-   "seed": 11,
-   "day": 2,
-   "momentum": 5,
-   "cash": 4360,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 282,
-     "count": 1,
-     "hits": 30,
-     "viable": 1,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 0,
-     "count": 2,
-     "hits": 29,
-     "viable": 2,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 17604,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 18836
-    },
-    {
-     "d": "北",
-     "assets": 17040,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 19400
-    }
-   ],
-   "spread": 564,
-   "picked": "北",
-   "right": false,
-   "bestAssets": 17604,
-   "worstAssets": 17040
-  },
-  {
    "seed": 13,
    "day": 3,
    "momentum": 9,
@@ -1004,65 +585,6 @@
    "worstAssets": 17322
   },
   {
-   "seed": 13,
-   "day": 3,
-   "momentum": 7,
-   "cash": 480,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 564,
-     "count": 0,
-     "hits": null,
-     "viable": 0,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 0,
-     "count": 2,
-     "hits": 29,
-     "viable": 2,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 25500,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 10980
-    },
-    {
-     "d": "北",
-     "assets": 17322,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 16918
-    }
-   ],
-   "spread": 8178,
-   "picked": "北",
-   "right": false,
-   "bestAssets": 25500,
-   "worstAssets": 17322
-  },
-  {
    "seed": 42,
    "day": 2,
    "momentum": 3,
@@ -1118,65 +640,6 @@
    "spread": 564,
    "picked": "南",
    "right": true,
-   "bestAssets": 17604,
-   "worstAssets": 17040
-  },
-  {
-   "seed": 42,
-   "day": 2,
-   "momentum": 6,
-   "cash": 4360,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 282,
-     "count": 1,
-     "hits": 30,
-     "viable": 1,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 0,
-     "count": 2,
-     "hits": 29,
-     "viable": 2,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 17604,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 18836
-    },
-    {
-     "d": "北",
-     "assets": 17040,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 19400
-    }
-   ],
-   "spread": 564,
-   "picked": "北",
-   "right": false,
    "bestAssets": 17604,
    "worstAssets": 17040
   },
@@ -1240,65 +703,6 @@
    "worstAssets": 17040
   },
   {
-   "seed": 99,
-   "day": 2,
-   "momentum": 2,
-   "cash": 4360,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 282,
-     "count": 1,
-     "hits": 30,
-     "viable": 1,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 0,
-     "count": 2,
-     "hits": 29,
-     "viable": 2,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 17604,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 18836
-    },
-    {
-     "d": "北",
-     "assets": 17040,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 19400
-    }
-   ],
-   "spread": 564,
-   "picked": "北",
-   "right": false,
-   "bestAssets": 17604,
-   "worstAssets": 17040
-  },
-  {
    "seed": 123,
    "day": 2,
    "momentum": 6,
@@ -1354,65 +758,6 @@
    "spread": 564,
    "picked": "南",
    "right": true,
-   "bestAssets": 17886,
-   "worstAssets": 17322
-  },
-  {
-   "seed": 123,
-   "day": 2,
-   "momentum": 9,
-   "cash": 4360,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 282,
-     "count": 1,
-     "hits": 30,
-     "viable": 1,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 0,
-     "count": 2,
-     "hits": 29,
-     "viable": 2,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 17886,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 18554
-    },
-    {
-     "d": "北",
-     "assets": 17322,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 19118
-    }
-   ],
-   "spread": 564,
-   "picked": "北",
-   "right": false,
    "bestAssets": 17886,
    "worstAssets": 17322
   },
@@ -1474,65 +819,6 @@
    "right": false,
    "bestAssets": 34242,
    "worstAssets": 19602
-  },
-  {
-   "seed": 256,
-   "day": 2,
-   "momentum": 8,
-   "cash": 4360,
-   "cands": [
-    {
-     "d": "南",
-     "known": true,
-     "pv": {
-      "seat": 28,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 564,
-     "count": 0,
-     "hits": null,
-     "viable": 0,
-     "need": 9,
-     "seat": 28
-    },
-    {
-     "d": "北",
-     "known": true,
-     "pv": {
-      "seat": 14,
-      "unknown": false,
-      "steps": 1
-     },
-     "rent": 0,
-     "count": 2,
-     "hits": 29,
-     "viable": 2,
-     "need": 9,
-     "seat": 14
-    }
-   ],
-   "arms": [
-    {
-     "d": "南",
-     "assets": 34242,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 4518
-    },
-    {
-     "d": "北",
-     "assets": 33396,
-     "bankrupt": false,
-     "day": 61,
-     "rival": 5324
-    }
-   ],
-   "spread": 846,
-   "picked": "北",
-   "right": false,
-   "bestAssets": 34242,
-   "worstAssets": 33396
   }
  ]
 }
