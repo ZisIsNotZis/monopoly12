@@ -5106,7 +5106,9 @@ function renderActions(directionCosts) {
       // 对称性（主人 2026-11-27 的要求）：**两种理由都要在实际决定前看得见**。
       // 原先只有 allBad 那一侧有一句带后果的结论（「跳过能保住这 4,000 现金」），买这一侧只有账、
       // 没有一句把它收口。主人在同一份离线产物上独立核过这一屏的收益：seed 1 第 3 天买 (0,5)，
-      // 29 笔不同 ID 的入账、共 8,178 = 屏上预估的 29 次 × 282（`/var/tmp/m12-forecast-review.*/receipt.json`）。
+      // 29 笔不同 ID 的入账、共 8,178 = 屏上预估的 29 次 × 282。这个乘法在仓内可核：
+      // `game/story/buy-reason-probe.json`（第 3 天那屏的逐句位置）与 `game/test/ui.smoke.mjs`
+      // 第 40 条（断言 8,178 = 29 × 282）都不引用仓库外的路径。
       // 所以「买这一侧的后果」可以只从屏上已有的两个数推出来，不需要新的预测，也不需要引外部读数：
       //   预计收租次数 × 每停一次租 = 这块地预计能收多少钱，再与这块地自己的持有成本并列。
       // 措辞纪律沿用 allBad 那一句：只报这笔估算**能支撑**的事（「按这个估算」），
@@ -5202,13 +5204,26 @@ function renderActions(directionCosts) {
       // 合在一句里的后果是：地价被当成「成本」又当成「已花掉的钱」，两边都不是计分用的那把。
       // 买这一侧的结论句**必须与「买完现金剩 N」相邻**。主人 2026-11-27 在 390×844 上量过：
       // 这句原先排在【回本】段之后（y=366），而限高框止于 y=336 ⇒ 首屏看不到；同一屏的
-      // 「买完现金剩 8,600」在 y=124.5 本来就看得到（`/var/tmp/m12-buy-reason-mobile.*/receipt.json`）。
+      // 「买完现金剩 8,600」在 y=124.5 本来就看得到（`game/story/buy-reason-probe.json` 量的同一屏）。
       // 所以问题不是「屏上没有理由」，是**理由与其参照物被放在了不同屏**。移到这里以后，
       // 读者在同一段里拿到「压上多少 → 能收回多少 → 持有成本多少」，不靠滚。
       const allGood = rowsFit.length > 0 && rowsFit.every((r) => r.m !== null && r.m >= need);
+      // 单块时主语是「这块地」；**屏上有几块可买地时不能这么说**。实测（`.scratch/buyside` 的
+      // 40 局 never 臂）1641 张买地屏里 612 张是「≥2 块且都收得回」，其中 101 张各候选的 m 并不相等
+      // （例如 10/10/20）—— 那时「这块地…预计 10 次」既没说哪块、又把最高的那块说成了不存在。
+      // 现在的规则：唯一值就说那个数；不唯一就报区间并说明是逐块不同，**不挑一个当作
+      // 「这块地」的数**。这与 `mText` 报区间的口径一致（同一屏两个数不能两种口径）。
+      const mSame = Math.min(...knownM) === Math.max(...knownM);
+      const lots = rowsFit.length;
       const goodNote = allGood && knownM.length > 0
-        ? `按这个估算这块地能收回 ${(Math.min(...knownM) * ECON.rent).toLocaleString()}` +
-          `（每停一次 ${ECON.rent} 租 × 预计 ${Math.min(...knownM)} 次；持有成本 ${upkeepTotal.toLocaleString()}）。`
+        ? (mSame
+          ? `按这个估算${lots > 1 ? `这 ${lots} 块每块` : '这块地'}能收回 `
+            + `${(knownM[0] * ECON.rent).toLocaleString()}`
+            + `（每停一次 ${ECON.rent} 租 × 预计 ${knownM[0]} 次；持有成本 ${upkeepTotal.toLocaleString()}）。`
+          : `按这个估算这 ${lots} 块每块能收回 ${(Math.min(...knownM) * ECON.rent).toLocaleString()}`
+            + `–${(Math.max(...knownM) * ECON.rent).toLocaleString()}`
+            + `（每停一次 ${ECON.rent} 租 × 预计 ${Math.min(...knownM)}–${Math.max(...knownM)} 次，`
+            + `逐块不同；持有成本 ${upkeepTotal.toLocaleString()}）。`)
         // 不重复「买下就压上 N 现金」：紧接着的下一句已经逐字报过。
         : '';
       $('hint').textContent =

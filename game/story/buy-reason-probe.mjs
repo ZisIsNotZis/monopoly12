@@ -98,7 +98,9 @@ async function openBrowser() {
   } };
 }
 
-const PHRASES = ['买完现金剩', '按这个估算这块地能收回', '按这个估算收不回',
+// 锚词要与措辞无关：单块时屏上写「这块地能收回」，多块时写「这 N 块每块能收回」。
+// 第一版把整句当锚，改完措辞就假红了一次 —— 量的是位置，不该被措辞绑住。
+const PHRASES = ['买完现金剩', '能收回', '收不回',
                  '跳过能保住这', '这一次买地的账', '这一步压上的是'];
 
 const perDay = [];
@@ -110,7 +112,9 @@ for (const WANT_DAY of DAYS) {
     const st = await b.ev(STATE);
     if (st.phase === 'over') break;
     if (st.buys.length && st.hasNo) {
-      if (st.day === WANT_DAY && !measured) measured = await b.ev(MEASURE(PHRASES));
+      if (st.day === WANT_DAY) { measured = await b.ev(MEASURE(PHRASES)); break; }
+      // 量到就停：目标屏之后还要走 60 天才到终局，而本探针只回答「首屏看不看得见」。
+      // 主人 2026-11-27 报过：两天连着走完超了 45 秒上限，而目标屏本身几秒就能复验。
       const want = st.buys.find((t) => !t.includes('⚠')) || null;
       const clicked = await b.ev(want ? CLICK(want) : CLICK('不买'));
       if (!clicked) { fails.push(`第 ${WANT_DAY} 天：买地屏上没有一个能点的按钮`); break; }
@@ -129,8 +133,8 @@ for (const WANT_DAY of DAYS) {
   const m = measured || {};
   const at = (p) => (m.items || []).find((x) => x.phrase === p) || {};
   if (!measured) { fails.push(`第 ${WANT_DAY} 天：没走到买地屏，什么都没量到`); continue; }
-  const cash = at('买完现金剩'), good = at('按这个估算这块地能收回'),
-        bad = at('按这个估算收不回'), skip = at('跳过能保住这'), next = at('这一次买地的账');
+  const cash = at('买完现金剩'), good = at('能收回'),
+        bad = at('收不回'), skip = at('跳过能保住这'), next = at('这一次买地的账');
   if (!cash.inside) fails.push(`第 ${WANT_DAY} 天：「买完现金剩」不在首屏（top=${cash.top}）`);
   if (WANT_DAY === 3) {
     if (!good.inside) fails.push('买这一侧的理由不在首屏（它又被排到框下了）');
@@ -153,6 +157,6 @@ else {
   const d3 = perDay.find((x) => x.day === 3) || perDay[0];
   const at = (p) => (d3.measured.items.find((x) => x.phrase === p) || {});
   console.log(`BUY-REASON: ok（390×844 首屏：现金 ${at('买完现金剩').top?.toFixed(1)} / `
-    + `买这一侧的理由 ${at('按这个估算这块地能收回').top?.toFixed(1)}，框底 ${d3.measured.visibleBottom?.toFixed(1)}；`
+    + `买这一侧的理由 ${at('能收回').top?.toFixed(1)}，框底 ${d3.measured.visibleBottom?.toFixed(1)}；`
     + `第 1 天跳过侧判决在框内、长尾句在框外）`);
 }

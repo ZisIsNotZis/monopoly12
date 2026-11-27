@@ -524,6 +524,18 @@ t('买地文案·买这一侧也要说清能收回多少，且有一块不过线
   assert.ok(!hBad.includes('按这个估算这块地能收回'),
     '有块不过线时不得说这块地收得回，实际：' + hBad);
 
+  // ②b 多块且 m 相同时：主语必须换成「这 N 块每块」，不能再说「这块地」。
+  g.day = 1;
+  g.pendingBuy = [at(0, 1), at(2, 1)];
+  api.render();
+  const hMulti = registry.get('hint').textContent;
+  if (hMulti.includes('按这个估算')) {
+    assert.ok(!/按这个估算这块地/.test(hMulti),
+      '多块屏不得再用「这块地」当主语，实际：' + hMulti);
+    assert.ok(/按这个估算这 \d+ 块每块能收回/.test(hMulti),
+      '多块屏应当说「这 N 块每块能收回」或报区间，实际：' + hMulti);
+  }
+
   // ③ 负对照（混屏）：一块过线一块不过线 —— 这也是「不是每一块都收得回」，必须闭嘴。
   // 上面已经拿到 badCell（m < need），这里拿第 1 天的 (0,1) 当过线的那一块。
   g.day = 57;

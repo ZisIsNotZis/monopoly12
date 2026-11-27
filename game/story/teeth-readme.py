@@ -409,11 +409,16 @@ def _(tmp):
     # The defect this file's README paragraph describes: the sentence existed but sat at y=366,
     # under a box that ends at 336. Put it back outside and the geometry pin must red.
     def f(d):
+        # 三件事都要发生才能重现那个缺陷：（1）不在框内；（2）坐标真的跳回第二段
+        # —— 只改 boolean 的话顺序断言仍然成立，第一版 M38 就这样 rc=0 了，被自己的牙抓到；
+        # （3）锚词是 '能收回'（量位置，不绑措辞）。
         for day in d['days']:
+            if day['day'] != 3:
+                continue
             for it in day['measured']['items']:
-                if it['phrase'] == '按这个估算这块地能收回':
-                    it['top'] = it.get('top', 366.2)
-                    it['bottom'] = it.get('bottom', 385.2)
+                if it['phrase'] == '能收回':
+                    it['top'] = 366.2
+                    it['bottom'] = 385.2
                     it['inside'] = False
     edit_json(os.path.join(tmp, 'buy-reason-probe.json'), f)
 

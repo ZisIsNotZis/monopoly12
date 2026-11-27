@@ -65,10 +65,10 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 322745)
-cited(322745, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
+check('dist bytes', WALK['dist_bytes'], 324099)
+cited(324099, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
 check('dist sha256', WALK['dist_sha256'],
-      '3c32f29485a1a1717b7940651f70c914feb951400c5c585fff91ace62f8d1453')
+      '98ed09e4bd18c4b6d227be0f92af22d723f6dbd840ad6ec2dfb71362eefa438d')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
 
@@ -566,16 +566,16 @@ _d1 = [d for d in BR['days'] if d['day'] == 1]
 _d3 = [d for d in BR['days'] if d['day'] == 3]
 need(_d1 and _d3, 'buy-reason-probe 应当同时量第 1 天与第 3 天')
 _i1 = {x['phrase']: x for x in _d1[0]['measured']['items']}
-need(_i1['按这个估算收不回']['inside'] is True, '第 1 天：跳过侧的判决句不在首屏')
+need(_i1['收不回']['inside'] is True, '第 1 天：跳过侧的判决句不在首屏')
 need(_i1['跳过能保住这']['inside'] is False,
      '第 1 天：长尾句进了首屏 —— README 不能再把它说成滚动内容')
 _bm = _d3[0]['measured']
 _bi = {x['phrase']: x for x in _bm['items']}
 need(_bi['买完现金剩']['inside'] is True, '买地屏首屏看不到「买完现金剩」')
-need(_bi['按这个估算这块地能收回']['inside'] is True,
+need(_bi['能收回']['inside'] is True,
      '买这一侧的理由不在首屏（它又被排到框下了）')
 # 顺序也是判据：先现金、后理由、再「这一次买地的账」—— 理由必须与它的参照物相邻。
-need(_bi['买完现金剩']['top'] <= _bi['按这个估算这块地能收回']['top']
+need(_bi['买完现金剩']['top'] <= _bi['能收回']['top']
      <= _bi['这一次买地的账']['top'],
      '买地屏第一段的顺序变了：理由不再紧跟「买完现金剩」')
 # 这两个字面量是 README 里印的 y 值。差超过 1 px 就说明文案或版式变了，页面必须重写。
@@ -585,7 +585,7 @@ for _v, _what in ((124.5, '「买完现金剩」/理由的首屏 y'), (336.4, '�
          f'README 印的 {_what} 已经不是 {_v}')
     cited(_v, _what)
 # 第 1 天那两个 y 也印在页面上：判决句在框内、长尾句在框外。
-need(abs(float(_i1['按这个估算收不回']['top']) - 164.8) < 1, '第 1 天判决句的 y 变了')
+need(abs(float(_i1['收不回']['top']) - 164.8) < 1, '第 1 天判决句的 y 变了')
 cited(164.8, '第 1 天跳过侧判决句的 y')
 
 # ---------------- first game: how often the decision appears ----------------

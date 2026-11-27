@@ -21,10 +21,10 @@
             "inside": true
           },
           {
-            "phrase": "按这个估算这块地能收回"
+            "phrase": "能收回"
           },
           {
-            "phrase": "按这个估算收不回",
+            "phrase": "收不回",
             "top": 164.796875,
             "bottom": 183.796875,
             "inside": true
@@ -72,13 +72,13 @@
             "inside": true
           },
           {
-            "phrase": "按这个估算这块地能收回",
+            "phrase": "能收回",
             "top": 124.515625,
             "bottom": 143.515625,
             "inside": true
           },
           {
-            "phrase": "按这个估算收不回"
+            "phrase": "收不回"
           },
           {
             "phrase": "跳过能保住这"
@@ -86,13 +86,13 @@
           {
             "phrase": "这一次买地的账",
             "top": 144.65625,
-            "bottom": 163.65625,
+            "bottom": 183.796875,
             "inside": true
           },
           {
             "phrase": "这一步压上的是",
             "top": 366.203125,
-            "bottom": 385.203125,
+            "bottom": 405.34375,
             "inside": false
           }
         ]
