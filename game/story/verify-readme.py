@@ -554,6 +554,25 @@ cited(110, 'log-view read-back position')
 need(f'自己的 {teeth_cases} 个变异' in text,
      f'README does not say teeth-readme has {teeth_cases} variants')
 
+# ---------------- first game: how often the decision appears ----------------
+# README:80 quotes 3–4 「买不买」 per 60 stops and **24/56** on the never-buy arm. Both numbers are
+# load-bearing: .scratch/buyside's sweep counted 1,641 buy screens over 40 games (41/game) and the
+# first reading looked like a 10x contradiction. It was not — those are the two policy arms of the
+# same board. Only pinning both keeps that distinction in the page instead of in someone's head.
+FG = json.load(open(os.path.join(STORY, 'firstgame-probe.json'), encoding='utf-8'))['summary']
+check('firstgame stops (buy-always arm)', FG['medianStops'], 60)
+check('firstgame 「买不买」 per game (buy-always arm)', FG['medianOffers'], 3)
+check('firstgame 「买不买」 per game (never-buy arm)', FG['medianOffersNone'], 24)
+check('firstgame stops (never-buy arm)', FG['medianStopsNone'], 56)
+need(f"{FG['medianOffers']}–{FG['medianOffers'] + 1} 次" in text,
+     'README does not cite the buy-always arm as 「3–4 次」')
+need(f"{FG['medianOffersNone']}/{FG['medianStopsNone']}" in text,
+     f"README does not cite the never-buy arm as {FG['medianOffersNone']}/{FG['medianStopsNone']}")
+# The two arms must not be the same number: if they ever converge, the sentence above is wrong
+# again and somebody has to rewrite it rather than quietly keep quoting the old pair.
+need(FG['medianOffers'] != FG['medianOffersNone'],
+     'the two arms now report the same offer count — README distinguishes them, so it must be rewritten')
+
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，
 # 所以 git status 应该干净". That sentence was FALSE for four files: each probe persisted its Chrome PID

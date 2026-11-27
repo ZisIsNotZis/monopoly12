@@ -92,6 +92,10 @@ for (const seed of SEEDS) {
   runs.push({
     seed,
     stops: bot.stops, offers: bot.offers, affordable: bot.affordable, bought: bot.bought,
+    // 同一探针里已经在跑 `none` 臂，但原先只记了它的终局资产。「买不买出现几次」**没有单一答案**，
+    // 它取决于你之后怎么玩：一直买，买到现金见底后就没有买地屏了（中位 3/60）；从不买，一局
+    // 能出现 20–50 次。只报一个数会让读者以为「决策稀少」是盘面的属性，其实是这一条策略的属性。
+    stopsNone: none.stops, offersNone: none.offers, boughtNone: none.bought,
     distinctCells: bot.uniq, longestPingPong: bot.pingpong,
     directionChoices: Object.values(bot.cand).reduce((a, b) => a + b, 0),
     directionCandidateHist: bot.cand,
@@ -106,6 +110,8 @@ const out = {
   summary: {
     medianStops: med(runs.map((r) => r.stops)),
     medianOffers: med(runs.map((r) => r.offers)),
+    medianOffersNone: med(runs.map((r) => r.offersNone)),
+    medianStopsNone: med(runs.map((r) => r.stopsNone)),
     medianAffordable: med(runs.map((r) => r.affordable)),
     medianDistinctCells: med(runs.map((r) => r.distinctCells)),
     medianPingPong: med(runs.map((r) => r.longestPingPong)),
@@ -119,7 +125,7 @@ const out = {
   // 这些是「该被抬高的」：本探针只给基线，不假装达标。
   targets: {
     directionChoicesPerGame: '≥ 与停下次数同一量级（现在中位 2 对 60）',
-    offersShare: '≥ 30%（现在 4/60）',
+    offersShare: '≥ 30%（现在 4/60——这是「买了就买不起」那条臂；从不买臂是 24/56，别把它当同一个数）',
     policiesShouldDiffer: '不同策略必须产出不同轨迹（现在 0/12 种子有差别）',
   },
   runs,
@@ -128,6 +134,7 @@ await writeFile(join(HERE, 'firstgame-probe.json'), JSON.stringify(out, null, 2)
 
 const s = out.summary;
 console.log(`一局 ${s.medianStops} 次停下 · 出现「买不买」${s.medianOffers} 次 · 其中买得起 ${s.medianAffordable} 次`);
+console.log(`同一条臂若从不买：${s.medianStopsNone} 次停下、出现「买不买」${s.medianOffersNone} 次（策略换了，屏幕就换了）`);
 console.log(`走过的不同格 ${s.medianDistinctCells} 个 · 最长来回弹 ${s.medianPingPong} 次 · 需要选方向的次数 ${s.medianDirectionChoices}`);
 console.log(`不同策略轨迹有差别的种子：${s.seedsWherePoliciesDiffer}/${s.seeds}`);
 console.log(`杠杆（机器人 - 全不买）中位 ${s.leverBotMinusNone} · 机器人胜 ${s.winsBot}/${s.seeds} · 全不买胜 ${s.winsNone}/${s.seeds}`);
@@ -140,6 +147,8 @@ if (!(s.medianDirectionChoices >= 1)) fails.push('整局一次方向选择都没
 console.log(`\n基线（T20 记的缺口）：每局方向选择中位 ${s.medianDirectionChoices} 次；`
   + `「买不买」出现 ${s.medianOffers}/${s.medianStops} 次；${s.seeds - s.seedsWherePoliciesDiffer}/${s.seeds} 个种子上不同策略轨迹相同。`);
 if (s.medianOffers === 0) fails.push('一局里「买不买」一次都没出现');
+// 同一条臂若发生变化也要有人知道：这条是 buyside 交付后补上的，原先只钉了 bot 臂 3-4 次。
+if (!(s.medianOffersNone >= 10)) fails.push(`从不买臂的「买不买」次数异常少（${s.medianOffersNone}）——和 bot 臂不是同一个问题了`);
 if (fails.length) {
   console.log('FIRSTGAME: FAIL\n  · ' + fails.join('\n  · '));
   process.exit(1);

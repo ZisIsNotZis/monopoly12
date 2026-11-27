@@ -28,7 +28,8 @@ CHECKER = os.path.join(ROOT, 'game', 'story', 'verify-readme.py')
 README = os.path.join(ROOT, 'README.md')
 STORY = os.path.join(ROOT, 'game', 'story')
 EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json',
-            'focus-visibility.json', 'keyboard-buy.json', 'log-view.json', 'ledger-probe.json')
+            'focus-visibility.json', 'keyboard-buy.json', 'log-view.json', 'ledger-probe.json',
+            'firstgame-probe.json')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 
 
@@ -401,6 +402,15 @@ def _(tmp):
     def f(d):
         d['runs'][0]['keys'] = d['runs'][0]['keys'] + 1
     edit_json(os.path.join(tmp, 'keyboard-buy.json'), f)
+
+
+@case('M37 the never-buy arm is quietly dropped back to the buy-always number', 'never-buy arm')
+def _(tmp):
+    # The 10x misreading this guards against: report only the buy-always arm and the page reads as
+    # "the board never offers a choice". Collapse the two arms and the pin must red.
+    def f(d):
+        d['summary']['medianOffersNone'] = d['summary']['medianOffers']
+    edit_json(os.path.join(tmp, 'firstgame-probe.json'), f)
 
 
 @case('M36 a probe puts its Chrome pid back into the shipped evidence', 'runs.[0].cleanup.pid')
