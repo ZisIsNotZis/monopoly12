@@ -554,6 +554,40 @@ cited(110, 'log-view read-back position')
 need(f'自己的 {teeth_cases} 个变异' in text,
      f'README does not say teeth-readme has {teeth_cases} variants')
 
+# ---------------- shipped evidence must not embed per-run values ----------------
+# README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，
+# 所以 git status 应该干净". That sentence was FALSE for four files: each probe persisted its Chrome PID
+# under `cleanup.pid`, so simply following the instructions dirtied the tree and the reader would think
+# they had broken something. The cleanup judgement never needed the number ("is the process gone" is
+# `aliveAfterKill0`), it was printed to the terminal for a human and copied into the artifact.
+#
+# This is the gate for that class: any key whose value changes from one run to the next must not be in a
+# committed evidence file. Deliberately narrow — a whitelist cannot be written here — so it names the
+# known offenders by key and checks values that are obviously run-scoped (PID, port, tmp path).
+_RUNSCOPED = {'pid', 'chromePid', 'port', 'devtoolsPort', 'profile', 'profileDir', 'tmpdir'}
+_evidence = sorted(f for f in os.listdir(STORY) if f.endswith('.json'))
+_leaks = []
+for _f in _evidence:
+    def _walk(node, path):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in _RUNSCOPED:
+                    _leaks.append(f'{_f}: {path}{k}')
+                _walk(v, f'{path}{k}.')
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                _walk(v, f'{path}[{i}].')
+    _walk(json.load(open(os.path.join(STORY, _f), encoding='utf-8')), '')
+# The scan must not pass over nothing: at least one evidence file has to carry a browser cleanup
+# block, which is the only place a per-run value can hide today. A file count would be the wrong
+# yardstick — teeth-readme copies a subset of the directory into its temp tree.
+need(any('cleanup' in json.dumps(json.load(open(os.path.join(STORY, f), encoding='utf-8')))
+         for f in _evidence),
+     'no evidence file carries a browser cleanup block — the per-run scan below is vacuous')
+need(not _leaks,
+     '证据文件里带着每次运行都变的过程量（重跑会让 git status 变脏，与 README:235 相反）：'
+     + ', '.join(_leaks[:6]))
+
 if fails:
     print(f'README CLAIMS: FAIL ({len(fails)})')
     for f in fails:

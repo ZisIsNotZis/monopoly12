@@ -96,7 +96,8 @@ async function open(W, H) {
     const removed = await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 125 }).then(() => true, () => false);
     const gone = await readdir(profile).then(() => false, () => true);
     let alive = false; try { process.kill(child.pid, 0); alive = true; } catch {}
-    return { pid: child.pid, aliveAfterKill0: alive, profileGone: gone, removed };
+    // pid 只印在终端，**不进 JSON**（每次运行都变；见 log-view.mjs 同一处的说明）。
+    return { aliveAfterKill0: alive, profileGone: gone, removed };
   } };
 }
 

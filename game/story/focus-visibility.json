@@ -34,7 +34,6 @@
       },
       "ext": 0,
       "cleanup": {
-        "pid": 2606256,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
@@ -65,7 +64,6 @@
       },
       "ext": 0,
       "cleanup": {
-        "pid": 2606785,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true

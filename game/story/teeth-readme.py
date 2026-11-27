@@ -403,6 +403,16 @@ def _(tmp):
     edit_json(os.path.join(tmp, 'keyboard-buy.json'), f)
 
 
+@case('M36 a probe puts its Chrome pid back into the shipped evidence', 'runs.[0].cleanup.pid')
+def _(tmp):
+    # README:235 promises the tree is clean after a rerun; that was false for four files until
+    # the probes stopped persisting their PID. Re-inject it and the scan must name the key.
+    # Nothing else reads this field, so a red here can only be the new judgement.
+    def f(d):
+        d['runs'][0]['cleanup']['pid'] = 2647274
+    edit_json(os.path.join(tmp, 'log-view.json'), f)
+
+
 def main():
     print(f'TEETH: {len(CASES)} cases against game/story/verify-readme.py')
     # Control: the untouched copy must be green, or "red" means nothing.

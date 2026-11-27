@@ -149,7 +149,8 @@ async function open(W, H) {
     if (child.exitCode === null) child.kill('SIGKILL');
     const removed = await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 125 }).then(() => true, () => false);
     let alive = false; try { process.kill(child.pid, 0); alive = true; } catch {}
-    return { pid: child.pid, aliveAfterKill0: alive, profileGone: removed };
+    // pid 只印在终端，**不进 JSON**（每次运行都变；见 focus-visibility.mjs 同一处的说明）。
+    return { aliveAfterKill0: alive, profileGone: removed };
   } };
 }
 

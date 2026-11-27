@@ -111,7 +111,9 @@ async function open(W, H) {
     const removed = await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 125 }).then(() => true, () => false);
     const gone = await readdir(profile).then(() => false, () => true);
     let alive = false; try { process.kill(child.pid, 0); alive = true; } catch {}
-    return { pid: child.pid, aliveAfterKill0: alive, profileGone: gone, removed };
+    // pid 只印在终端，**不进 JSON**：它是每次运行都变的过程量，写进随源提交的证据会让
+    // 「重跑一遍、git status 应该干净」（README:235）变成假话。清场判据是下面两项。
+    return { aliveAfterKill0: alive, profileGone: gone, removed };
   } };
 }
 

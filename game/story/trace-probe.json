@@ -63,7 +63,6 @@
       "ext": 0,
       "distSame": true,
       "cleanup": {
-        "pid": 2609004,
         "aliveAfterKill0": false,
         "profileGone": true
       }
@@ -126,7 +125,6 @@
       "ext": 0,
       "distSame": true,
       "cleanup": {
-        "pid": 2609502,
         "aliveAfterKill0": false,
         "profileGone": true
       }
