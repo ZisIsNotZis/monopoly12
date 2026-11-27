@@ -65,10 +65,10 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 340088)
-cited(340088, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
+check('dist bytes', WALK['dist_bytes'], 340492)
+cited(340492, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
 check('dist sha256', WALK['dist_sha256'],
-      '5865792ed0e19e33b1c033e86b828b8fcb6be74d9c031a0bbf8034d5d2d0345e')
+      '0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
 

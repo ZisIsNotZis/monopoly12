@@ -1,0 +1,38 @@
+{
+ "probe": "mobile-viewport-probe",
+ "ok": true,
+ "viewport": "390x844 mobile:true dsf=3",
+ "html": "monopoly12.html",
+ "day": 3,
+ "dirs": [
+  "南",
+  "北"
+ ],
+ "innerWidth": 390,
+ "clientWidth": 390,
+ "stacked": true,
+ "boardWidth": 354,
+ "boardBottom": 737,
+ "sideTop": 755,
+ "cands": [
+  {
+   "dir": "北",
+   "cx": 54,
+   "cy": 505,
+   "hitSelf": true,
+   "w": 44
+  },
+  {
+   "dir": "南",
+   "cx": 54,
+   "cy": 616,
+   "hitSelf": true,
+   "w": 44
+  }
+ ],
+ "judgements": {
+  "布局宽度是设备宽而不是 980": true,
+  "窄屏断点生效（单栏：侧栏在棋盘下方）": true,
+  "两个候选格中心都能点到自己": true
+ }
+}

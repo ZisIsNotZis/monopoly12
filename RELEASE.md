@@ -5,16 +5,32 @@
 ## 发布内容
 
 双击 `game/dist/monopoly12.html` 即可玩（`file://`，不需要服务器、npm、任何伴生文件、不联网）。
-产物是生成物，但随源一起提交；同一份检出也能复建出**逐字节相同**的 340,088 B：
+产物是生成物，但随源一起提交；同一份检出也能复建出**逐字节相同**的 340,492 B：
 
 ```bash
 node game/tools/build_onefile.mjs      # 复建
 node game/tools/check_dist.mjs         # 同源对账（重建后逐字节比对）
 ```
 
-SHA-256 `5865792ed0e19e33b1c033e86b828b8fcb6be74d9c031a0bbf8034d5d2d0345e` 的**唯一权威**是
+SHA-256 `0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403` 的**唯一权威**是
 `game/dist/monopoly12.html` 本身与 `game/story/walk.json` 里的 `dist_bytes` / `dist_sha256`；
 本行若与它们不一致，以它们为准（`verify-readme.py` 会先红）。
+
+## 手机入口（可直接双击打开，已按真机模式验收）
+
+`game/dist/monopoly12.html` 现在带 `viewport` 声明，**真手机会按设备宽度排版**（不再是「980 CSS 像素排完再缩到 39.8%」的桌面版）。
+真手机模式（CDP `Emulation.setDeviceMetricsOverride`，`mobile: true`，390×844，缩放 1）实测：
+
+- 布局宽 **390** CSS 像素（修复前是 **980**）；
+- **单栏**：侧栏落在棋盘下方（修复前是并排双栏、字极小）；
+- 方向屏两支箭头**中心都能点到自己**，点北进 (0,2)、点南进 (0,4)，都进入买地决定阶段。
+
+```bash
+node game/story/mobile-viewport-probe.mjs   # 真手机模式；三条判据；对照组（旧产物）必须红
+```
+
+这条的成因与对照见 `docs/IMPLEMENTATION.md` §5 **T41**：**此前所有窄屏结论都是在桌面窗口里把宽度调成 390 量的**，
+那是真的 390 CSS 像素，所以断点一直触发，缺 viewport 这件事从未暴露。
 
 ## 这一版唯一的新东西
 
