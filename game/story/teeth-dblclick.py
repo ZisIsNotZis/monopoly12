@@ -185,10 +185,15 @@ try:
     # artifact is a repo write, and my first M6 did exactly that (restored, sha verified).
     copy6 = artdir / 'dist-mutmid.html'
     copy6.write_text(html, encoding='utf-8')
+    # 2026-11-27 主人指出并实测的改法：**改动放在两次页面操作都完成之后、同一轮散列检查之前**。
+    # 原来插在 `openOnce('secondOpen')` 之前，实测现象是「第二次打开时未就绪：
+    # 等 45 秒仍没有 window.__monopoly12」。**机制未证实**（追加写入已 await，不能断言读到半截文件）。
+    # 能说的是：在载入前改动产物会让第二次打开不就绪；改到两次页面操作之后即稳定。
     p6 = write_mutant('M6.mjs', src.replace(
-        "  await openOnce('secondOpen');",
+        '  const after = createHash',
         "  if (!process.env.PROBE_HTML) throw Error('M6 refuses to mutate the shipped artifact');\n"
-        "  await appendFile(HTML, '<!-- mutated mid-run -->\\n');\n  await openOnce('secondOpen');")
+        "  await appendFile(HTML, '<!-- mutated mid-run -->\\n');\n"
+        "  const after = createHash")
         .replace("import { mkdtemp, readFile, rm } from 'node:fs/promises';",
                  "import { appendFile, mkdtemp, readFile, rm } from 'node:fs/promises';"))
     assert 'mutated mid-run' in p6.read_text(encoding='utf-8')
@@ -198,8 +203,17 @@ try:
     # 现在探针会核对「读到的是不是一个新文档」（导航计数器 + 旧文档里埋的令牌），
     # 主人复现的正是这个：**第二次打开根本没有发生**，旧页面还在，读数照旧「第 2 天」。
     # 复现方式：把 openOnce('secondOpen') 整个换成复用上一屏读数（不导航、不重读）。
+    # M7：主人复现的漏报 —— **跳过第二次打开**，旧页面还在，探针照样 PASS。
+    # 复现方式：把 `openOnce('secondOpen')` 整个换成复用上一屏读数（不导航、不重读）。
+    # 注意：`openOnce` 里那段「等就绪」也必须一并去掉 —— 否则变异体仍然会去等一个它自己
+    # 从没发起的导航，于是报「页面没就绪」而不是我们想验的「读到的还是旧文档」。
+    # 这正是 2026-11-27 整轮里 M7 偶发 BAD 的原因（`one cause: other:probe threw 页面没就绪`）。
     m7 = src.replace("  await openOnce('secondOpen');",
                      '  out.secondOpen = out.afterPlay; /* M7: no second open at all */', 1)
+    m7 = m7.replace("""    let ready = false;
+    for (let i = 0; i < 450; i++) {""",
+                    """    let ready = true;   /* M7: 不发起导航，也就不等就绪 */
+    for (let i = 0; i < 0; i++) {""", 1)
     assert 'M7: no second open at all' in m7, 'M7 mutation did not apply'
     mutant('M7 second open never happens (old document reused) must red', m7,
            '读到的还是旧文档')

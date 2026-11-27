@@ -45,6 +45,7 @@ run dblclick-probe       "$NODE" game/story/dblclick-probe.mjs
 run teeth-dblclick       python3 game/story/teeth-dblclick.py
 run keyboard-buy         "$NODE" game/story/keyboard-buy.mjs
 run mobile-viewport      "$NODE" game/story/mobile-viewport-probe.mjs
+run mobile-decide        "$NODE" game/story/mobile-decide-probe.mjs
 run focus-visibility     "$NODE" game/story/focus-visibility.mjs
 run log-view            "$NODE" game/story/log-view.mjs
 run trace-probe          "$NODE" game/story/trace-probe.mjs

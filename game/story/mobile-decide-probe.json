@@ -1,0 +1,48 @@
+{
+ "probe": "mobile-decide-probe",
+ "ok": true,
+ "viewport": "390x844 mobile:true dsf=3",
+ "day": 1,
+ "offers": 3,
+ "innerWidth": 390,
+ "band": {
+  "top": 336,
+  "bottom": 697
+ },
+ "lots": [
+  {
+   "label": "③",
+   "cy": 451,
+   "inBand": true,
+   "hitSelf": true
+  },
+  {
+   "label": "①",
+   "cy": 499,
+   "inBand": true,
+   "hitSelf": true
+  },
+  {
+   "label": "②",
+   "cy": 548,
+   "inBand": true,
+   "hitSelf": true
+  }
+ ],
+ "barTop": 697,
+ "scrollY": 0,
+ "capped": true,
+ "click": {
+  "cashBefore": 12200,
+  "cashAfter": 8200,
+  "bought": true,
+  "lastLog": "你 买下 (5,2)，付 4000，剩现金 8200",
+  "phase": "idle"
+ },
+ "judgements": {
+  "布局宽 390（真机模式）": true,
+  "三块待买地中心都在可见带内": true,
+  "三块都能点到自己": true,
+  "点盘面真买下（现金 -4,000）": true
+ }
+}

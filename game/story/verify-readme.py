@@ -839,6 +839,33 @@ if os.path.exists(_SWEEP):
              f'{_m.group(1)} 读了 M12_EXPECT 却没有「不一致就退出 1」的判定')
 
 
+# Real-mobile re-check of the buy screen. Every "390 shows all three lots" claim was measured in a
+# DESKTOP window resized to 390; after the viewport fix the real-phone layout is single-column, so
+# the claim had to be re-measured with mobile:true. Pinned because the whole point is that these two
+# modes are not interchangeable (T41).
+MD = json.load(open(os.path.join(STORY, 'mobile-decide-probe.json'), encoding='utf-8'))
+check('mobile decide inner width', MD['innerWidth'], 390)
+check('mobile decide offers', MD['offers'], 3)
+check('mobile decide lots in band', sum(1 for l in MD['lots'] if l['inBand']), 3)
+check('mobile decide lots hittable', sum(1 for l in MD['lots'] if l['hitSelf']), 3)
+check('mobile decide real purchase', MD['click']['bought'], True)
+check('mobile decide cash after', MD['click']['cashAfter'], 8200)
+need('451' in text and '548' in text,
+     'README does not cite the real-mobile lot centres (451 / 548)')
+
+# The owner caught RELEASE.md contradicting itself: the intro said "this version ships one thing"
+# while a later section called the hint "the only new thing" — yet the same commit also shipped the
+# mobile entry. A release note that miscounts what it contains is worse than none, so the count and
+# the wording are now cross-checked.
+if os.path.exists(REL):
+    _rel2 = open(REL, encoding='utf-8').read()
+    _bullets = re.findall(r'^\d\. \*\*', _rel2, re.M)
+    if len(_bullets) >= 2:
+        need('唯一的新东西' not in _rel2,
+             'RELEASE.md 开头列了多件事，正文却还说「唯一的新东西」')
+        need('两件' in _rel2 or '两件已' in _rel2,
+             'RELEASE.md 列了多件事，开头应明说是几件')
+
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，
 # 所以 git status 应该干净". That sentence was FALSE for four files: each probe persisted its Chrome PID
