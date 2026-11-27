@@ -650,6 +650,19 @@ check('dir-fork one-sided screens', SH['dominated'], 9)
 check('dir-fork trade-off screens', SH['tradeoff'], 0)
 need('一边全占优 9 个' in text, 'README does not cite the one-sided count as 9')
 
+# T32's decisive measurement: swapping the OPPORTUNITY definition never creates a trade-off
+# (0 under all three), while the orthogonal "distance from where you stand" dimension does (8/24).
+# Both halves are pinned: if an opportunity definition ever starts producing trade-offs the row's
+# recommendation changes, and if distance stops producing them the proposed fix is dead too.
+DS = json.load(open(os.path.join(STORY, 'dir-shape-probe.json'), encoding='utf-8'))
+for _k in ('adj1', 'ring2', 'ring2f'):
+    check(f'dir-shape opportunity「{_k}」 trade-offs', DS['byOpportunity'][_k]['tradeoff'], 0)
+check('dir-shape distance trade-offs', DS['byDistance']['tradeoff'], 8)
+check('dir-shape distance one-sided', DS['byDistance']['dominated'], 3)
+check('dir-shape screens', DS['distinctScreens'], 24)
+need('真取舍 8' in text or '真取舍 **8**' in text,
+     'docs do not cite the 8 distance trade-offs')
+
 # ---------------- buy screen: does its verdict match the ending? ----------------
 # T30 was rewritten after supervision found TWO defects in the first probe: the opponent never
 # bought, and screens where nothing was affordable were counted as buy decisions (29 of 58). The

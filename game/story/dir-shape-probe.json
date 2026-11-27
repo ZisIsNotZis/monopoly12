@@ -1,0 +1,53 @@
+{
+ "probe": "dir-shape-probe",
+ "what": "方向屏上「两种理由都成立」的时刻有多少：换机会口径 vs 换「离家远近」",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  7,
+  11,
+  13,
+  42,
+  99,
+  123,
+  256
+ ],
+ "screens": 24,
+ "distinctScreens": 24,
+ "note": "BOARD 钉死 DEFAULT_SEED，换的只是骰序；后继打法两边都按 botPlan()、都真买地。",
+ "byOpportunity": {
+  "adj1": {
+   "equal": 11,
+   "dominated": 11,
+   "tradeoff": 0,
+   "other": 2
+  },
+  "ring2": {
+   "equal": 5,
+   "dominated": 11,
+   "tradeoff": 0,
+   "other": 8
+  },
+  "ring2f": {
+   "equal": 6,
+   "dominated": 11,
+   "tradeoff": 0,
+   "other": 7
+  }
+ },
+ "byDistance": {
+  "equal": 11,
+  "dominated": 3,
+  "tradeoff": 8,
+  "other": 2
+ },
+ "distanceExamples": [
+  "第 2 天：北 租0/离家2 vs 南 租282/离家0",
+  "第 2 天：北 租0/离家2 vs 南 租282/离家0",
+  "第 2 天：北 租0/离家2 vs 南 租282/离家0",
+  "第 3 天：北 租0/离家2 vs 南 租564/离家0"
+ ]
+}
