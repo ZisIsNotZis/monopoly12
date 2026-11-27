@@ -512,8 +512,8 @@ wrote = len(assigned(gates_dir, 'GENERATORS')) + (1 if assigned(gates_dir, 'GAME
 check('generators check_all runs', wrote, 3)
 need('三个生成器' in text, 'README does not say check_all runs three generators')
 check('entries in verify-cites.py TABLE',
-      len(assigned(os.path.join(ROOT, 'game', 'story', 'verify-cites.py'), 'TABLE')), 32)
-need('32 处引用' in text, 'README does not say verify-cites holds 32 citations')
+      len(assigned(os.path.join(ROOT, 'game', 'story', 'verify-cites.py'), 'TABLE')), 33)
+need('33 处引用' in text, 'README does not say verify-cites holds 33 citations')
 with open(os.path.join(ROOT, 'game', 'src', 'main.js'), encoding='utf-8') as fh:
     # splitlines, not wc -l: `game/src/main.js` has no trailing newline, so wc prints one
     # fewer. Citation line numbers are counted the same way (verify-cites.py:203).
@@ -622,6 +622,24 @@ need(f"{FG['medianOffersNone']}/{FG['medianStopsNone']}" in text,
 # again and somebody has to rewrite it rather than quietly keep quoting the old pair.
 need(FG['medianOffers'] != FG['medianOffersNone'],
      'the two arms now report the same offer count — README distinguishes them, so it must be rewritten')
+
+# ---------------- direction screen: can the numbers on it pick the better turn? ----------------
+# README / §5 T29 quote four numbers from `dir-fork-probe.mjs`. They are the whole argument that the
+# direction decision has no usable on-screen basis, so they must not drift silently: if a later change
+# makes one of these keys predictive, the debt row is wrong and somebody has to rewrite it.
+DF = json.load(open(os.path.join(STORY, 'dir-fork-probe.json'), encoding='utf-8'))['summary']
+check('dir-fork distinct states', DF['distinctStates'], 18)
+check('dir-fork screens (with duplicates)', DF['screens'], 24)
+check('dir-fork seeds that reach a screen', len(DF['seedsWithAScreen']), 12)
+for _key, _want in (('付租低者优先', 10), ('付租高者优先', 11), ('估收高者优先', 11),
+                    ('估收减需求（余数）高者优先', 11)):
+    check(f'dir-fork key「{_key}」 hits', DF['keyScores'][_key]['ok'], _want)
+    check(f'dir-fork key「{_key}」 denominator', DF['keyScores'][_key]['n'], 18)
+# The load-bearing one: identical on-screen numbers, different endings. If this ever empties, the
+# screen became informative and T29 must be rewritten rather than kept as a debt.
+need(len(DF['sameNumbersDifferentOutcomes']) == 4,
+     f"dir-fork: {len(DF['sameNumbersDifferentOutcomes'])} ambiguous screens, README says 4 — "
+     'if this became 0 the direction screen now has enough information to decide')
 
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，

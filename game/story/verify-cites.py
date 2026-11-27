@@ -50,6 +50,10 @@ SHORT = {'balance.md': 'docs/REQUIREMENT/balance.md',
 
 # (resolved path, start, end) -> (key line number, exact text of that line, why that line is the one)
 TABLE = {
+    # -- 方向屏: the table path drops the 'pick by these numbers' clause (T29)
+    ('game/src/main.js', 1232, 1232):
+        (1232, "      return diffSentence(preview).replace('，按上面每条写的数挑。', '。');",
+         'the table branch replaces the recommendation with a full stop'),
     # -- 「可操作」: the action bar pinned to the viewport bottom below 860px
     ('game/style.css', 306, 328):
         (306, 'position: fixed;', 'the rule that pins #actions on narrow screens'),

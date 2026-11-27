@@ -29,7 +29,7 @@ README = os.path.join(ROOT, 'README.md')
 STORY = os.path.join(ROOT, 'game', 'story')
 EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json',
             'focus-visibility.json', 'keyboard-buy.json', 'log-view.json', 'ledger-probe.json',
-            'firstgame-probe.json', 'buy-reason-probe.json')
+            'firstgame-probe.json', 'buy-reason-probe.json', 'dir-fork-probe.json')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 GAME_MD = os.path.join(ROOT, 'game', 'README.md')
 
@@ -492,6 +492,25 @@ def _(tmp):
     assert real_css, 'the case assumed game/README still stamps a style.css sha'
     assert real_css.group(1) in t, 'the case assumed the stamped css sha is in the copy'
     open(css_path, 'w', encoding='utf-8').write(t.replace(real_css.group(1), sha))
+
+
+@case('M42 a direction-screen key quietly becomes predictive (T29 would be wrong)',
+      'dir-fork key')
+def _(tmp):
+    # T29's whole argument is that NO on-screen key picks the better turn (best is 11/18 = chance).
+    # If a later change makes one of them right every time, the debt row stopped being true and the
+    # page has to be rewritten — this reds instead of letting the old sentence stand.
+    def f(d):
+        d['summary']['keyScores']['\u4ed8\u79df\u4f4e\u8005\u4f18\u5148']['ok'] = 18
+    edit_json(os.path.join(tmp, 'dir-fork-probe.json'), f)
+
+
+@case('M43 the ambiguous-screen count empties out (the screen became informative)',
+      'ambiguous screens')
+def _(tmp):
+    def f(d):
+        d['summary']['sameNumbersDifferentOutcomes'] = []
+    edit_json(os.path.join(tmp, 'dir-fork-probe.json'), f)
 
 
 def main():
