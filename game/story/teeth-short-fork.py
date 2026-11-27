@@ -153,7 +153,7 @@ def _(tmp):
 def _(tmp):
     # 18/20 decide from 「预计可收 N 次」; the other 2 are ties. Claiming all 20 would be
     # the same class of overstatement the owner caught in the frequency wording.
-    edit_readme(tmp, '指对 **18/20**', '指对 **20/20**')
+    edit_readme(tmp, '**74.5%**', '**95%**')
 
 
 def main():

@@ -1158,18 +1158,33 @@ need('每十局一次' not in text,
      'README again turns the census into a rate per N games (unmeasured: it counts game days)')
 
 
-# Readability: of those 20 trade-offs, how many can be decided from a number the screen already
-# prints? Measured: 18 via 「预计可收 N 次」, 2 via rent, 2 via lot count; 2 are unreadable.
+# Readability across the FULL separable sample (not the 20 trade-offs): the first version used only
+# the 20, happened to be almost all "hits differ by 1", and concluded hits was the load-bearing
+# number. Wrong. Measured on 135 (11 excluded because both arms collect the same rent — there is no
+# better branch, so counting them as "right" is a false green).
 FR = json.load(open(os.path.join(STORY, 'fork-readability.json'), encoding='utf-8'))
-check('readability forks', FR['forks'], 20)
-check('readability readable', FR['readable'], 18)
-check('readability via hits', FR['tally']['hits'], 18)
-check('readability via rent', FR['tally']['rent'], 2)
-check('readability via count', FR['tally']['count'], 2)
-check('readability unreadable', len(FR['unreadable']), 2)
-for _v in ('18/20', '2/20'):
-    cited(_v, f'readability {_v}')
-need('预计可收 N 次' in text, 'README no longer names the quantity that carries the signal')
+check('readability forks', FR['forks'], 135)
+check('readability usable forks', FR['usableForks'], 124)
+check('readability readable any', FR['readable'], 100)
+check('readability via rent right', FR['perQuantity']['rent']['right'], 38)
+check('readability via rent wrong', FR['perQuantity']['rent']['wrong'], 13)
+check('readability via hits right', FR['perQuantity']['hits']['right'], 62)
+check('readability via hits wrong', FR['perQuantity']['hits']['wrong'], 20)
+check('readability via count right', FR['perQuantity']['count']['right'], 48)
+check('readability via count wrong', FR['perQuantity']['count']['wrong'], 27)
+for _v in ('74.5%', '75.6%', '64.0%', '80.6%'):
+    cited(_v, f'readability accuracy {_v}')
+# The retired claim: 18/20 came from a 20-fork sample that was almost all delta=1 noise.
+# 允许**提及**那个被撤回的数字（撤回本身要能读到），但不许再把它当成结论：
+# 只要出现 18/20，就必须同时出现「不成立」，否则就是又把旧结论写回去了。
+if '18/20' in text:
+    need('那个结论不成立' in text,
+         'README cites 18/20 without retracting it (it came from the 20-fork sample, almost all '
+         'of which were "hits differ by 1" noise)')
+need('抽样假象' in text, 'README no longer says the earlier 18/20 was a sampling artifact')
+need('没有一个是承重的' in text,
+     'README no longer states that none of the three printed quantities is decisive')
+need('这不是胜率' in text, 'README dropped the "not a win rate" caveat')
 
 
 

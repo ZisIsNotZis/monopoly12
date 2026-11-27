@@ -26,7 +26,9 @@ if (!AS_CHILD) {
   const path = await import('node:path');
   const here = path.dirname(fileURLToPath(import.meta.url));
   const census = JSON.parse(fs.readFileSync(path.join(here, 'first-fork-census.json'), 'utf8'));
-  const seeds = SEEDS || census.playable.map((p) => p.seed);
+  // 用**全部分辨得出**的岔口（census.separable，135 个），不只是 20 个真取舍：
+  // 20 个的样本里恰好全是「估收只差 1」，据此得出「估收最准」是抽样假象。
+  const seeds = SEEDS || [...new Set(census.separable.map((p) => p.seed))].sort((a, b) => a - b);
 
   const rows = [];
   for (const s of seeds) {
@@ -49,38 +51,71 @@ if (!AS_CHILD) {
     return sorted[0].dir === best.dir;
   };
 
-  const out = { seeds: seeds.length, forks: rows.length, rows: [] };
-  const tally = { rent: 0, hits: 0, count: 0 };
+  // 三把尺各自：只在「两边这个数真的不同」时才算分得开；相等算「分不开」，不算指对。
+  // 另外**排除两臂租金相同的岔口**：那时根本不存在「更好的一边」，把它算成指对是假绿
+  // （这一版之前的统计就是这么虚高的）。
+  const judge = (row, key, higherBetter) => {
+    const vals = row.arms.map((a) => ({ dir: a.dir, v: a.screenQ ? a.screenQ[key] : null }));
+    if (vals.some((x) => x.v === null || x.v === undefined)) return { v: 'unprinted' };
+    if (row.arms[0].rentIn === row.arms[1].rentIn) return { v: 'no-better-arm' };
+    const sorted = [...vals].sort((a, b) => (higherBetter ? b.v - a.v : a.v - b.v));
+    if (sorted[0].v === sorted[1].v) return { v: 'tie' };
+    const best = row.arms.reduce((x, y) => (y.rentIn > x.rentIn ? y : x));
+    return { v: sorted[0].dir === best.dir ? 'right' : 'wrong', delta: Math.abs(sorted[0].v - sorted[1].v) };
+  };
+
+  const per = {};
+  const buckets = {};
   for (const row of rows) {
-    const r = verdict(row, 'rent', false);
-    const h = verdict(row, 'hits', true);
-    const c = verdict(row, 'count', true);
-    if (r === true) tally.rent += 1;
-    if (h === true) tally.hits += 1;
-    if (c === true) tally.count += 1;
-    out.rows.push({ seed: row.seed, day: row.day, rents: row.arms.map((a) => a.rentIn),
-      rent: r, hits: h, count: c, any: [r, h, c].some((x) => x === true) });
+    let anyOk = false;
+    for (const [key, higher] of [['rent', false], ['hits', true], ['count', true]]) {
+      const r = judge(row, key, higher);
+      per[key] = per[key] || { right: 0, wrong: 0, tie: 0, unprinted: 0, 'no-better-arm': 0 };
+      per[key][r.v] += 1;
+      if (r.v === 'right') anyOk = true;
+      if (r.v === 'right' || r.v === 'wrong') {
+        const b = r.delta <= 1 ? 'delta<=1' : 'delta>=2';
+        buckets[key] = buckets[key] || {};
+        buckets[key][b] = buckets[key][b] || { right: 0, wrong: 0 };
+        buckets[key][b][r.v] += 1;
+      }
+    }
+    row._anyOk = anyOk;
   }
-  out.readable = out.rows.filter((r) => r.any).length;
-  out.tally = tally;
-  out.unreadable = out.rows.filter((r) => !r.any).map((r) => ({ seed: r.seed, day: r.day }));
+  const usable = rows.filter((r) => r.arms[0].rentIn !== r.arms[1].rentIn).length;
+  const readable = rows.filter((r) => r._anyOk).length;
+  const out = {
+    seeds: seeds.length,
+    forks: rows.length,
+    usableForks: usable,
+    readable,
+    readablePctOfUsable: usable ? Number((100 * readable / usable).toFixed(1)) : null,
+    perQuantity: per,
+    byDelta: buckets,
+    rows: rows.map((r) => ({ seed: r.seed, day: r.day, rents: r.arms.map((a) => a.rentIn),
+      any: !!r._anyOk })),
+  };
 
   if (process.env.M12_EXPECT) {
     const want = JSON.parse(fs.readFileSync(process.env.M12_EXPECT, 'utf8'));
     const bad = [];
-    for (const k of ['forks', 'readable']) {
+    for (const k of ['forks', 'usableForks', 'readable']) {
       if (out[k] !== want[k]) bad.push(`${k}: ${out[k]} vs ${want[k]}`);
     }
-    for (const k of ['rent', 'hits', 'count']) {
-      if (out.tally[k] !== want.tally[k]) bad.push(`tally.${k}: ${out.tally[k]} vs ${want.tally[k]}`);
+    for (const k of Object.keys(want.perQuantity)) {
+      for (const f of ['right', 'wrong', 'tie', 'unprinted', 'no-better-arm']) {
+        if ((out.perQuantity[k] || {})[f] !== want.perQuantity[k][f]) {
+          bad.push(`perQuantity.${k}.${f}: ${(out.perQuantity[k] || {})[f]} vs ${want.perQuantity[k][f]}`);
+        }
+      }
     }
     if (bad.length) {
       console.error('FORK-READABILITY DRIFT（与已提交证据不一致）:');
       for (const b of bad) console.error('  · ' + b);
       process.exit(1);
     }
-    console.log(`FORK-READABILITY: 与已提交证据一致（${out.readable}/${out.forks} 屏上分得开且指对；`
-      + `hits ${out.tally.hits} · rent ${out.tally.rent} · count ${out.tally.count}）`);
+    console.log(`FORK-READABILITY: 与已提交证据一致（${out.forks} 个可分辨岔口 / 可用 ${out.usableForks} / `
+      + `任一把尺指对 ${out.readable}）`);
   } else {
     console.log(JSON.stringify(out, null, 1));
   }
