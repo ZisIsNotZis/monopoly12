@@ -65,10 +65,10 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 339015)
-cited(339015, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
+check('dist bytes', WALK['dist_bytes'], 340088)
+cited(340088, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
 check('dist sha256', WALK['dist_sha256'],
-      'ec8b702c3e7756b3084423aea0675d9f06b322abfab5e58ec170851b016b1976')
+      '5865792ed0e19e33b1c033e86b828b8fcb6be74d9c031a0bbf8034d5d2d0345e')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
 
@@ -151,9 +151,9 @@ cited('bar.position = static', 'action bar placement')
 # ---------------- readability ----------------
 sm390 = [x['scrollMax'] for x in WALK['steps'] if x['viewport'] == '390x844']
 sm1280 = [x['scrollMax'] for x in WALK['steps'] if x['viewport'] == '1280x900']
-check('390 scrollMax', sm390, [421, 610, 610, 728, 828, 795, 611])
-check('1280 scrollMax', sm1280, [0, 163, 163, 173, 66, 271, 0])
-for v in (421, 610, 728, 828, 795, 611, 122, 173, 271):
+check('390 scrollMax', sm390, [421, 610, 610, 728, 849, 795, 611])
+check('1280 scrollMax', sm1280, [0, 163, 163, 173, 86, 271, 0])
+for v in (86, 163, 173, 271, 421, 610, 611, 728, 795, 849):
     cited(v, 'scrollMax reading')
 need(step('390x844', 'boot')['layout']['logs']['latest'] is None,
      'the boot screen now has a log line; the "six screens with logs" sentence is stale')
@@ -220,8 +220,8 @@ rows = [x for x in WALK['steps']
                                                   if k not in x['layout']['logs']['latest']]]
 n390 = {x['step']: need_after_pinning(x) for x in rows if x['viewport'] == '390x844'}
 check('390 page scroll after pinning the log window', n390,
-      {'roll': 529.4, 'decide': 529.4, 'day2': 711.9, 'dir': 618, 'rent': 764.9, 'last': 442.4})
-for y in (442.4, 618, 711.9, 764.9):
+      {'roll': 529.4, 'decide': 529.4, 'day2': 711.9, 'dir': 638.1, 'rent': 764.9, 'last': 442.4})
+for y in (442.4, 638.1, 711.9, 764.9):
     cited(y, 'page scroll after pinning')
 # README 说「都到得了」——那就是「所需滚动 ≤ 该屏 scrollMax」。这条要是假的，
 # 「钉到底就能读到」就是空话，而上面那串数字看上去仍然合理。
@@ -478,7 +478,7 @@ _real_css_sha = hashlib.sha256(open(os.path.join(ROOT, 'game', 'style.css'), 'rb
 need(_real_css_sha in _gm, f'game/README.md does not stamp the real game/style.css sha ({_real_css_sha[:12]}\u2026)')
 need(_real_css_sha != WALK['dist_sha256'], 'style.css and dist hash to the same bytes — one of the two files is wrong')
 
-for _claimed, _cmd in ((62, 'engine.test.mjs'), (46, 'ui.smoke.mjs')):
+for _claimed, _cmd in ((62, 'engine.test.mjs'), (47, 'ui.smoke.mjs')):
     _src = open(os.path.join(ROOT, 'game', 'test', _cmd), encoding='utf-8').read()
     _n = len(re.findall(r"^\s*t\(", _src, re.M))
     check(f'{_cmd} registered cases', _n, _claimed)
@@ -512,8 +512,8 @@ wrote = len(assigned(gates_dir, 'GENERATORS')) + (1 if assigned(gates_dir, 'GAME
 check('generators check_all runs', wrote, 3)
 need('三个生成器' in text, 'README does not say check_all runs three generators')
 check('entries in verify-cites.py TABLE',
-      len(assigned(os.path.join(ROOT, 'game', 'story', 'verify-cites.py'), 'TABLE')), 34)
-need('34 处引用' in text, 'README does not say verify-cites holds 34 citations')
+      len(assigned(os.path.join(ROOT, 'game', 'story', 'verify-cites.py'), 'TABLE')), 32)
+need('32 处引用' in text, 'README does not say verify-cites holds 32 citations')
 with open(os.path.join(ROOT, 'game', 'src', 'main.js'), encoding='utf-8') as fh:
     # splitlines, not wc -l: `game/src/main.js` has no trailing newline, so wc prints one
     # fewer. Citation line numbers are counted the same way (verify-cites.py:203).
@@ -624,44 +624,58 @@ need(FG['medianOffers'] != FG['medianOffersNone'],
      'the two arms now report the same offer count — README distinguishes them, so it must be rewritten')
 
 # ---------------- direction screen: can the numbers on it pick the better turn? ----------------
-# README / §5 T29 quote four numbers from `dir-fork-probe.mjs`. They are the whole argument that the
-# direction decision has no usable on-screen basis, so they must not drift silently: if a later change
-# makes one of these keys predictive, the debt row is wrong and somebody has to rewrite it.
+# T29's argument: the direction screen carries no quantity that picks the better turn. The first
+# version of this probe had a fidelity bug (the opponent never bought a lot), which flattened the
+# spread from 14,640 to 564 and produced a wrong debt row. Both the spread and the key scores are
+# pinned so that either half changing forces the prose to be rewritten.
 DF = json.load(open(os.path.join(STORY, 'dir-fork-probe.json'), encoding='utf-8'))['summary']
-check('dir-fork distinct states', DF['distinctStates'], 18)
-check('dir-fork screens (with duplicates)', DF['screens'], 24)
-check('dir-fork seeds that reach a screen', len(DF['seedsWithAScreen']), 12)
-for _key, _want in (('付租低者优先', 10), ('付租高者优先', 11), ('估收高者优先', 11),
-                    ('估收减需求（余数）高者优先', 11)):
+check('dir-fork distinct states', DF['distinctStates'], 20)
+check('dir-fork screens', DF['screens'], 24)
+check('dir-fork median spread', DF['spreadMedian'], 564)
+check('dir-fork max spread', DF['spreadMax'], 14640)
+check('dir-fork zero-spread screens', DF['zeroSpread'], 0)
+for _key, _want in (('付租低者优先', 9), ('付租高者优先', 8), ('估收高者优先', 7)):
     check(f'dir-fork key「{_key}」 hits', DF['keyScores'][_key]['ok'], _want)
-    check(f'dir-fork key「{_key}」 denominator', DF['keyScores'][_key]['n'], 18)
-# The load-bearing one: identical on-screen numbers, different endings. If this ever empties, the
-# screen became informative and T29 must be rewritten rather than kept as a debt.
-need(len(DF['sameNumbersDifferentOutcomes']) == 4,
-     f"dir-fork: {len(DF['sameNumbersDifferentOutcomes'])} ambiguous screens, README says 4 — "
-     'if this became 0 the direction screen now has enough information to decide')
+    check(f'dir-fork key「{_key}」 denominator', DF['keyScores'][_key]['n'], 20)
+need(len(DF['sameNumbersDifferentOutcomes']) == 3,
+     f"dir-fork: {len(DF['sameNumbersDifferentOutcomes'])} ambiguous screens, README says 3")
 
 # ---------------- buy screen: does its verdict match the ending? ----------------
-# T30's argument is that the screen's own verdict (收得回 / 收不回) disagrees with the ending on a
-# minority of screens, and that the consequences are NOT uniformly zero. Both halves are load-bearing:
-# if the mismatch ever goes away the debt is closed, and if the spread ever collapses the sentence
-# "后果不是常数" becomes false. Pinned so neither can rot silently.
+# T30 was rewritten after supervision found TWO defects in the first probe: the opponent never
+# bought, and screens where nothing was affordable were counted as buy decisions (29 of 58). The
+# corrected reading is the opposite of the first one: the verdict is right on 23 of 29 affordable
+# positions. Pinned both halves — if agreement collapses the debt grows, and if it reaches 29/29 the
+# row should be closed rather than kept.
 BF = json.load(open(os.path.join(STORY, 'buy-fork-probe.json'), encoding='utf-8'))['summary']
-check('buy-fork distinct states', BF['distinctStates'], 58)
-check('buy-fork screens', BF['screens'], 63)
-check('buy-fork zero-spread screens', BF['zeroSpread'], 29)
+check('buy-fork distinct states', BF['distinctStates'], 29)
+check('buy-fork median spread', BF['spreadMedian'], 2360)
 check('buy-fork max spread', BF['spreadMax'], 17080)
-check('buy-fork "decline" is best', BF['declineBest'], 39)
-check('buy-fork screens judged', BF['declineJudged'], 58)
-check('buy-fork all-good screens', BF['byScreen']['allGood'], 50)
+check('buy-fork zero-spread screens', BF['zeroSpread'], 0)
+check('buy-fork "decline" is best', BF['declineBest'], 10)
+check('buy-fork screens judged', BF['declineJudged'], 29)
+check('buy-fork all-good screens', BF['byScreen']['allGood'], 21)
 check('buy-fork all-bad screens', BF['byScreen']['allBad'], 8)
-# The nonzero median is quoted as 2,360 — the same figure the buy story prints for seed 1 day 1.
-need('非零中位 2,360' in text, 'README does not cite the nonzero median spread as 2,360')
-need('4,442–6,722' in text, 'README does not cite the 4,442–6,722 mismatch band')
-# A vacuous pass would be a probe that never produced a disagreement; the mismatch count is what the
-# debt is ABOUT, so it must stay > 0 while the row says 未修.
-need(BF['declineBest'] < BF['declineJudged'],
-     'every screen now agrees with "decline" — T30 is about a disagreement, rewrite the row')
+need('23/29' in text, 'README does not cite the 23/29 agreement figure')
+need('4,442' in text and '6,722' in text and '3,500' in text and '4,846' in text,
+     'README no longer names the six disagreeing positions')
+
+# ---------------- direction screen: the trade sentence (the owner's ask) ----------------
+# README §4 quotes the sentence and its position. The sentence is the whole point of that change,
+# so both halves are pinned: if the wording drifts the page would quote text the screen no longer
+# prints, and if it moves below the bar the claim "不滚就看得见" becomes false.
+DT = json.load(open(os.path.join(STORY, 'dir-trade-probe.json'), encoding='utf-8'))
+need(DT['hasTrade'] is True, 'the direction screen no longer prints the trade sentence')
+need('这一拐' in DT['tradeText'], f"README quotes 这一拐 but the run printed {DT['tradeText']!r}")
+need(DT['legs']['money'] and DT['legs']['lots'],
+     'the trade sentence lost one of its two legs (money / lots)')
+need(DT['scrollY'] == 0, 'the direction screen was scrolled — "不滚就看得见" needs re-measuring')
+need(DT['rect']['bottom'] < DT['barTop'],
+     'the trade sentence now sits under the action bar')
+# The exact figures the page prints for that screen.
+check('trade sentence rent gap', '少付 282 租' in DT['tradeText'], True)
+check('trade sentence lot gap', '还多 1 块可买' in DT['tradeText'], True)
+cited('248.2', 'trade sentence top')
+cited('267.2', 'trade sentence bottom')
 
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，

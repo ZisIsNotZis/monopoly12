@@ -1,0 +1,45 @@
+{
+ "probe": "dir-trade-probe",
+ "ok": true,
+ "viewport": "390x844",
+ "day": 3,
+ "momentum": 9,
+ "dirs": [
+  "南",
+  "北"
+ ],
+ "tableRows": [
+  {
+   "dir": "南",
+   "cells": [
+    "↓南 (0,4)走 1 步就结束，剩下的 8 步用不上",
+    "282",
+    "可买 1 块，每块 4000；1 块预计覆盖持有费；最高 (0,5) 估收 29 次／需 9 次"
+   ]
+  },
+  {
+   "dir": "北",
+   "cells": [
+    "↑北 (0,2)走 1 步就结束，剩下的 8 步用不上",
+    "0",
+    "可买 2 块，每块 4000；2 块预计覆盖持有费；最高 (1,2) 估收 29 次／需 9 次"
+   ]
+  }
+ ],
+ "directionsDiffer": true,
+ "hasTrade": true,
+ "tradeText": "这一拐：北 比 南 少付 282 租，还多 1 块可买。 按当前局面模拟，不保证；也可不买。 点棋盘上带箭头的 2 格。",
+ "rect": {
+  "top": 248.2,
+  "bottom": 267.2
+ },
+ "boxBottom": 296.5,
+ "barTop": 487.40625,
+ "scrollY": 0,
+ "capped": false,
+ "legs": {
+  "money": true,
+  "lots": true
+ },
+ "judgement": "真盘上出现了这句话，且两条腿都在"
+}

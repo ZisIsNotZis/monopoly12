@@ -2170,7 +2170,10 @@ t('抵押·屏上必须写出维持费照付与它的金额', () => {
   const api = globalThis.__monopoly12;
   const g = api.g;
   if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
-  const save = { day: g.day, phase: g.phase, active: g.active, cash: g.players[0].cash };
+  // `deposit` 必须一起存：这条用例会把它写回，漏存就把 `you.deposit` 写成 undefined，
+  // 之后**每个**渲染这一屏的用例都会在 renderStats 崩（2026-11-27 实测抓到）。
+  const save = { day: g.day, phase: g.phase, active: g.active, cash: g.players[0].cash,
+    deposit: g.players[0].deposit };
   const owners = g.cells.map((c) => c.owner);
   const mortgaged = g.cells.map((c) => c.mortgaged);
 
@@ -2470,5 +2473,94 @@ t('移动走完的句子把「走完一条移动」与「回合结束」分开�
   assert.ok(/这一条移动就到头了/.test(code), '应改成「这一条移动就到头了」');
   assert.ok(/这一回合还没结束/.test(code), '应明确说「这一回合还没结束」');
 });
+// ── 方向屏：要写出「这一拐放弃什么、换到什么」（主人：眼前少付一笔租 / 去个能接上计划的地方）──
+// 第一版这条用例**没有牙**：它只在「屏上出现了取舍句」时才断言，而默认盘上两个落点四邻
+// 全是无主地 ⇒ 付租同为 0、可买块数相同 ⇒ 那句话本来就该闭嘴（变异实测 rc=0）。
+// 所以这里必须**自己造出**一个两个方向真不一样的四邻，否则测不到这句话。
+t('方向屏写出这一拐的取舍：少付多少租、换到几块可买', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  const me = g.players[0];
+  g.active = 0;
+  g.phase = 'moving';
+  g.momentum = 4;
+
+  const D = { 东: [1, 0], 南: [0, 1], 西: [-1, 0], 北: [0, -1] };
+  const at = (c, r) => g.cells.find((x) => x.col === c && x.row === r);
+  const roadAt = (c, r) => { const n = at(c, r); return !!(n && n.kind === 'road'); };
+  const nbOf = (cell) => Object.values(D)
+    .map(([dc, dr]) => at(cell.col + dc, cell.row + dr))
+    .filter((c) => c && c !== cell);
+
+  const fork = g.cells.find((c) => c.kind === 'road'
+    && Object.values(D).filter(([dc, dr]) => roadAt(c.col + dc, c.row + dr)).length >= 2);
+  assert.ok(fork, '默认盘上应当有可岔的路格');
+  me.seat = fork.row * BOARD.cols + fork.col;
+  const dirs = Object.keys(D).filter((d) => roadAt(fork.col + D[d][0], fork.row + D[d][1]));
+  assert.ok(dirs.length >= 2, '候选方向应当 ≥2');
+  g.pendingDir = dirs.slice(0, 2);
+  const A = at(fork.col + D[dirs[0]][0], fork.row + D[dirs[0]][1]);
+  const B = at(fork.col + D[dirs[1]][0], fork.row + D[dirs[1]][1]);
+
+  // 局面要存全 —— 漏存 deposit 会把后面的用例一起带崩（本目录 2026-11-27 踩过）。
+  const saved = g.cells.map((c) => ({ owner: c.owner, built: c.built, mortgaged: c.mortgaged }));
+  const savedPlayer = { deposit: me.deposit, cash: me.cash };
+  const hintOf = () => { api.render(); return registry.get('hint').textContent; };
+  const tradeOf = (h) => {
+    const i = h.indexOf('这一拐');
+    return i < 0 ? '' : h.slice(i, i + 140);
+  };
+
+  try {
+    // ① 造「一边要付租、另一边不必」：走 A 那一格的四邻里放一块对手的地（且未抵押）。
+    for (const c of g.cells) if (c.kind === 'ground') { c.owner = null; c.mortgaged = false; c.built = false; }
+    const aNb = nbOf(A).filter((c) => c.kind === 'ground');
+    assert.ok(aNb.length > 0, 'A 的四邻应当有地块可放');
+    for (const c of aNb) { c.owner = '对手'; c.built = true; c.mortgaged = false; }
+    // B 那边全空 ⇒ 付租 0、可买块数更多
+    const bNb = nbOf(B).filter((c) => c.kind === 'ground');
+    for (const c of bNb) { c.owner = null; c.built = false; }
+
+    me.cash = 12000;
+    const h1 = hintOf();
+    assert.ok(!/undefined|NaN/.test(h1), '方向屏提示条出现 undefined/NaN：' + h1.slice(0, 400));
+    const tr1 = tradeOf(h1);
+    assert.ok(tr1, '两个方向在付租与块数上确实不同时，必须写出这一拐的取舍。整屏：' + h1.slice(0, 500));
+    assert.ok(/租/.test(tr1), '取舍句要说出钱这一腿：' + tr1);
+    assert.ok(/可买|块/.test(tr1), '取舍句要说出块数这一腿：' + tr1);
+    // 句子里的金额必须能在同一屏上对上（与表同源，不许另算一份）
+    const money = tr1.match(/([\d,]+) 租/);
+    if (money) assert.ok(h1.includes(money[1]),
+      '取舍句里的租额 ' + money[1] + ' 没有出现在同一屏的其他地方（口径分家了）');
+
+    // ② 负对照（有牙）：把两边四邻的地全部清成无主 ⇒ **两边付租必然都是 0**。
+    //    这时那句话仍然可以说（可买块数可能不同），但**绝不许说「少付多少租」** ——
+    //    没有租差却说有，就是编造。这一条同时钉住「句子与表同源」：表那一列写着 0。
+    for (const c of g.cells) if (c.kind === 'ground') { c.owner = null; c.mortgaged = false; c.built = false; }
+    const h2 = hintOf();
+    const tr2 = tradeOf(h2);
+    assert.ok(!/少付 [\d,]+ 租/.test(tr2),
+      '两边付租都是 0 时不许说「少付 N 租」，实际：' + tr2);
+    if (tr2) {
+      assert.ok(/付租一样/.test(tr2),
+        '没有租差时如果还说话，只能说「付租一样」，实际：' + tr2);
+      // 这一支也必须把「块数」那条腿说出来 —— 否则玩家只读到「付租一样」，
+      // 不知道换到了什么（变异 M3 就是从这条缝里漏过去的）。
+      assert.ok(/可买/.test(tr2), '没租差的那一支必须说出可买块数的差别，实际：' + tr2);
+    }
+
+  } finally {
+    g.cells.forEach((c, i) => {
+      c.owner = saved[i].owner; c.built = saved[i].built; c.mortgaged = saved[i].mortgaged;
+    });
+    me.deposit = savedPlayer.deposit;
+    me.cash = savedPlayer.cash;
+    g.pendingDir = null;
+    g.phase = 'idle';
+    g.momentum = 0;
+    // 这里不再 render：刚恢复完局面还没走回自洽的一帧，renderStats 会读到中间态。
+  }
+});
+
 console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);
 

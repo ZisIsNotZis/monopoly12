@@ -1,8 +1,8 @@
 {
-  "sha": "ec8b702c3e7756b3084423aea0675d9f06b322abfab5e58ec170851b016b1976",
-  "shaAfter": "ec8b702c3e7756b3084423aea0675d9f06b322abfab5e58ec170851b016b1976",
+  "sha": "5865792ed0e19e33b1c033e86b828b8fcb6be74d9c031a0bbf8034d5d2d0345e",
+  "shaAfter": "5865792ed0e19e33b1c033e86b828b8fcb6be74d9c031a0bbf8034d5d2d0345e",
   "distSame": true,
-  "distBytes": 339015,
+  "distBytes": 340088,
   "viewport": [
     1280,
     900
@@ -750,7 +750,7 @@
       "step": "dir",
       "screenshot": "1280x900-seed1-05-dir.png",
       "status": "第 3 天 · 你的回合 · 现金 8,520 · 存款 0 · 资产 你 12,520 · 对手 12,400",
-      "hint": "刚才掷出 9 步，一步也没走出去：走到了棋盘边缘；这一回合还没结束，要先选方向。 还剩 9 步，前面走不通。方向／落点付租购地机会↓南 (0,4)走 1 步就结束，剩下的 8 步用不上282可买 1 块，每块 4000；1 块预计覆盖持有费；最高 (0,5) 估收 29 次／需 9 次↑北 (0,2)走 1 步就结束，剩下的 8 步用不上0可买 2 块，每块 4000；2 块预计覆盖持有费；最高 (1,2) 估收 29 次／需 9 次两条付租不一样。 按当前局面模拟，不保证；也可不买。 点棋盘上带箭头的 2 格。",
+      "hint": "刚才掷出 9 步，一步也没走出去：走到了棋盘边缘；这一回合还没结束，要先选方向。 还剩 9 步，前面走不通。方向／落点付租购地机会↓南 (0,4)走 1 步就结束，剩下的 8 步用不上282可买 1 块，每块 4000；1 块预计覆盖持有费；最高 (0,5) 估收 29 次／需 9 次↑北 (0,2)走 1 步就结束，剩下的 8 步用不上0可买 2 块，每块 4000；2 块预计覆盖持有费；最高 (1,2) 估收 29 次／需 9 次两条付租不一样。 这一拐：北 比 南 少付 282 租，还多 1 块可买。 按当前局面模拟，不保证；也可不买。 点棋盘上带箭头的 2 格。",
       "seedNote": "",
       "seedNow": "1",
       "mapNow": "old-flat",
@@ -772,7 +772,7 @@
         "你 撞墙，剩 9 步"
       ],
       "scrollY": 0,
-      "scrollMax": 66,
+      "scrollMax": 86,
       "layout": {
         "viewport": {
           "innerWidth": 1280,
@@ -785,8 +785,8 @@
           "position": "static"
         },
         "board": {
-          "top": 256.2,
-          "bottom": 934.2,
+          "top": 276.4,
+          "bottom": 954.4,
           "height": 678,
           "width": 678,
           "left": 124.5,
@@ -797,12 +797,12 @@
           "bottom": 900
         },
         "boardVisible": {
-          "visiblePx": 643.8,
-          "ratio": 0.95,
+          "visiblePx": 623.6,
+          "ratio": 0.92,
           "coveredByBarPx": 0,
-          "belowViewportPx": 34.2,
-          "top": 256.2,
-          "bottom": 934.2
+          "belowViewportPx": 54.4,
+          "top": 276.4,
+          "bottom": 954.4
         },
         "head": null,
         "offers": {
@@ -812,17 +812,16 @@
         },
         "boardCells": {
           "total": 49,
-          "centreInBand": 49,
+          "centreInBand": 42,
           "rowsTotal": 7,
-          "rowsInBand": 7,
+          "rowsInBand": 6,
           "rowsInBandList": [
             "0",
             "1",
             "2",
             "3",
             "4",
-            "5",
-            "6"
+            "5"
           ]
         },
         "buttonsClear": {
@@ -838,18 +837,18 @@
             {
               "dir": "北",
               "cx": 171.7,
-              "cy": 495.8,
+              "cy": 515.9,
               "inBand": true,
               "inViewport": true,
-              "dyBarTop": 8.4
+              "dyBarTop": 28.5
             },
             {
               "dir": "南",
               "cx": 171.7,
-              "cy": 694.6,
+              "cy": 714.7,
               "inBand": true,
               "inViewport": true,
-              "dyBarTop": 207.2
+              "dyBarTop": 227.3
             }
           ]
         },

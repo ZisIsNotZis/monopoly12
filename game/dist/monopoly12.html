@@ -3995,6 +3995,29 @@ function diffSentence(preview) {
   if (sameRent) return `${who}付租都是 ${rents[0]}；${seatClause}`;
   return `${who}付租不一样，按上面每条写的数挑。`;
 }
+function tradeSentence(costs) {
+  const known = costs.filter(c => c.land && typeof c.rent === 'number' && typeof c.count === 'number');
+  if (known.length < 2) return '';
+  const cheap = known.slice().sort((a, b) => a.rent - b.rent || b.count - a.count);
+  const lo = cheap[0];
+  const hi = cheap[cheap.length - 1];
+  const dRent = hi.rent - lo.rent;
+  const dLots = lo.count - hi.count;
+  if (dRent === 0 && dLots === 0) return '';
+  const money = (n) => `${n.toLocaleString()} 租`;
+  if (dRent > 0 && dLots >= 0) {
+    if (dLots === 0) {
+      return `这一拐：${lo.d} 比 ${hi.d} 少付 ${money(dRent)}，到站能买的块数一样。`;
+    }
+    return `这一拐：${lo.d} 比 ${hi.d} 少付 ${money(dRent)}，还多 ${dLots} 块可买。`;
+  }
+  if (dRent === 0 && dLots !== 0) {
+    return `这一拐：两条付租一样，${lo.d} 比 ${hi.d} 多 ${dLots} 块可买。`;
+  }
+  const save = -dLots;
+  return `这一拐要取舍：${lo.d} 少付 ${money(dRent)}，但少 ${save} 块可买。`;
+}
+
 /** #1160：这一走会走几步、有没有步数被浪费。
  *  输入只有两个当场可核实的量：这一屏还剩几步（`g.momentum`）、这一条实际走几步
  *  （`previewDir().steps` —— 在副本上跑 `chooseDir()+advance()` 得到的，不是推测）。
@@ -4456,7 +4479,8 @@ function appendDirectionCosts(costs, summary) {
   }
   const targetCount = Array.from($('board').children)
     .filter(el => el.classList.contains('candidate') && !el.disabled).length;
-  add(hint, 'div', `${summary}${costs.some(c => c.count) ? ' 按当前局面模拟，不保证；也可不买。' : ''} 点棋盘上带箭头的 ${targetCount} 格。`);
+  const trade = tradeSentence(costs);
+  add(hint, 'div', `${summary}${trade ? ' ' + trade : ''}${costs.some(c => c.count) ? ' 按当前局面模拟，不保证；也可不买。' : ''} 点棋盘上带箭头的 ${targetCount} 格。`);
 }
 
 function renderBoard(directionCosts) {

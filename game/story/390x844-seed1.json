@@ -1,8 +1,8 @@
 {
-  "sha": "ec8b702c3e7756b3084423aea0675d9f06b322abfab5e58ec170851b016b1976",
-  "shaAfter": "ec8b702c3e7756b3084423aea0675d9f06b322abfab5e58ec170851b016b1976",
+  "sha": "5865792ed0e19e33b1c033e86b828b8fcb6be74d9c031a0bbf8034d5d2d0345e",
+  "shaAfter": "5865792ed0e19e33b1c033e86b828b8fcb6be74d9c031a0bbf8034d5d2d0345e",
   "distSame": true,
-  "distBytes": 339015,
+  "distBytes": 340088,
   "viewport": [
     390,
     844
@@ -800,7 +800,7 @@
       "step": "dir",
       "screenshot": "390x844-seed1-05-dir.png",
       "status": "第 3 天 · 你的回合 · 现金 8,520 · 存款 0 · 资产 你 12,520 · 对手 12,400",
-      "hint": "刚才掷出 9 步，一步也没走出去：走到了棋盘边缘；这一回合还没结束，要先选方向。 还剩 9 步，前面走不通。方向／落点付租购地机会↓南 (0,4)走 1 步就结束，剩下的 8 步用不上282可买 1 块，每块 4000；1 块预计覆盖持有费；最高 (0,5) 估收 29 次／需 9 次↑北 (0,2)走 1 步就结束，剩下的 8 步用不上0可买 2 块，每块 4000；2 块预计覆盖持有费；最高 (1,2) 估收 29 次／需 9 次两条付租不一样。 按当前局面模拟，不保证；也可不买。 点棋盘上带箭头的 2 格。",
+      "hint": "刚才掷出 9 步，一步也没走出去：走到了棋盘边缘；这一回合还没结束，要先选方向。 还剩 9 步，前面走不通。方向／落点付租购地机会↓南 (0,4)走 1 步就结束，剩下的 8 步用不上282可买 1 块，每块 4000；1 块预计覆盖持有费；最高 (0,5) 估收 29 次／需 9 次↑北 (0,2)走 1 步就结束，剩下的 8 步用不上0可买 2 块，每块 4000；2 块预计覆盖持有费；最高 (1,2) 估收 29 次／需 9 次两条付租不一样。 这一拐：北 比 南 少付 282 租，还多 1 块可买。 按当前局面模拟，不保证；也可不买。 点棋盘上带箭头的 2 格。",
       "seedNote": "",
       "seedNow": "1",
       "mapNow": "old-flat",
@@ -822,7 +822,7 @@
         "你 撞墙，剩 9 步"
       ],
       "scrollY": 0,
-      "scrollMax": 828,
+      "scrollMax": 849,
       "layout": {
         "viewport": {
           "innerWidth": 390,
@@ -835,8 +835,8 @@
           "position": "fixed"
         },
         "board": {
-          "top": 409.8,
-          "bottom": 720.8,
+          "top": 430,
+          "bottom": 741,
           "height": 311,
           "width": 311,
           "left": 32,
@@ -851,16 +851,16 @@
           "ratio": 1,
           "coveredByBarPx": 0,
           "belowViewportPx": 0,
-          "top": 409.8,
-          "bottom": 720.8
+          "top": 430,
+          "bottom": 741
         },
         "head": {
           "id": "pane-head",
           "position": "sticky",
           "rect": {
             "top": 30,
-            "bottom": 409.8,
-            "height": 379.8,
+            "bottom": 430,
+            "height": 400,
             "width": 311,
             "left": 32,
             "right": 343
@@ -900,28 +900,28 @@
             {
               "dir": "北",
               "cx": 53.6,
-              "cy": 511.9,
+              "cy": 532,
               "inBand": true,
               "inViewport": true,
-              "dyBarTop": -315.1
+              "dyBarTop": -295
             },
             {
               "dir": "南",
               "cx": 53.6,
-              "cy": 618.8,
+              "cy": 639,
               "inBand": true,
               "inViewport": true,
-              "dyBarTop": -208.2
+              "dyBarTop": -188
             }
           ]
         },
         "logs": {
-          "top": 1258.4,
-          "bottom": 1448.4,
+          "top": 1278.5,
+          "bottom": 1468.5,
           "count": 14,
           "window": {
-            "top": 1258.4,
-            "bottom": 1448.4,
+            "top": 1278.5,
+            "bottom": 1468.5,
             "clientHeight": 190,
             "scrollHeight": 333,
             "scrollTop": 143,
@@ -929,8 +929,8 @@
             "fits": false
           },
           "latest": {
-            "top": 1425.6,
-            "bottom": 1445,
+            "top": 1445.8,
+            "bottom": 1465.1,
             "inBand": false,
             "inWindow": true,
             "visible": false,

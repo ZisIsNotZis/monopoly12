@@ -73,7 +73,11 @@ function walk(seed) {
       chooseDir(g, botPlan(g).dir); advance(g); continue;
     }
     if (g.phase === 'decide') {
-      if (g.active === 0 && g.pendingBuy && g.pendingBuy.length) {
+      // 只在「真买得起至少一块」时才算一张买地屏：买不起的那些屏玩家唯一的动作就是
+      // 不买，拿它们统计「买 vs 不买」会把结论稀释成「大多数时候没得选」。
+      const affordable = g.active === 0 && g.pendingBuy && g.pendingBuy.length
+        && g.pendingBuy.some((c) => g.players[0].cash >= ECON.landPrice + ECON.buildCost);
+      if (affordable) {
         const opts = g.pendingBuy.map(c => cellAt(g, c.col, c.row));
         const nums = opts.map(c => screenNumbers(g, c));
         const arms = [];
@@ -83,6 +87,8 @@ function walk(seed) {
           const out = playOut(sim);
           arms.push({ kind: 'buy', col: c.col, row: c.row, bought: ok, ...out });
         }
+        // 保真度自检：买得起却买不下 = 探针错。这样的屏不许进统计。
+        if (!arms.every((a) => a.bought)) { declineBuy(g); endTurn(g); continue; }
         {
           const sim = structuredClone(g);
           declineBuy(sim); endTurn(sim);

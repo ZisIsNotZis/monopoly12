@@ -63,8 +63,8 @@ function playOut(g0) {
     }
     if (g.phase === 'decide') {
       const p = botPlan(g);
-      const me = g.players[0];
-      if (g.active === 0 && p.type === 'buy' && me.cash >= COST) buy(g, p.cell.col, p.cell.row);
+      const actor = g.players[g.active];
+      if (p.type === 'buy' && actor.cash >= COST) buy(g, p.cell.col, p.cell.row);
       else declineBuy(g);
       endTurn(g);
       continue;
@@ -99,8 +99,8 @@ function walk(seed) {
     }
     if (g.phase === 'decide') {
       const p = botPlan(g);
-      const me = g.players[0];
-      if (g.active === 0 && p.type === 'buy' && me.cash >= COST) buy(g, p.cell.col, p.cell.row);
+      const actor = g.players[g.active];
+      if (p.type === 'buy' && actor.cash >= COST) buy(g, p.cell.col, p.cell.row);
       else declineBuy(g);
       endTurn(g);
       continue;
