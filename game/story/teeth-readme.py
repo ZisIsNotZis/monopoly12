@@ -28,7 +28,7 @@ CHECKER = os.path.join(ROOT, 'game', 'story', 'verify-readme.py')
 README = os.path.join(ROOT, 'README.md')
 STORY = os.path.join(ROOT, 'game', 'story')
 EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json',
-            'focus-visibility.json', 'keyboard-buy.json')
+            'focus-visibility.json', 'keyboard-buy.json', 'log-view.json')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 
 
@@ -80,7 +80,7 @@ def case(name, expectation):
 # ---------------- the browser numbers drift ----------------
 @case('M1 README stops citing the current dist', 'dist bytes')
 def _(tmp):
-    edit_text(tmp, '288,679 B', '276,016 B', all_=True)
+    edit_text(tmp, '289,846 B', '276,016 B', all_=True)
 
 
 @case('M2 story is re-run and one offer centre moves', '390 offer centres')
@@ -351,6 +351,35 @@ def _(tmp):
     def f(d):
         d['mouseDispatchCalls'] = 1
     edit_json(os.path.join(tmp, 'keyboard-buy.json'), f)
+
+
+@case('M33 the reader reading back loses the position (A1 unconditional pin)',
+      'reading back did not keep the position')
+def _(tmp):
+    def f(d):
+        for r in d['runs']:
+            for s in r['steps']:
+                if s['phase'] == 'read-back-verdict':
+                    s['held'] = False
+    edit_json(os.path.join(tmp, 'log-view.json'), f)
+
+
+@case('M34 the hold is reported without a mid-window read-back (vacuous pass)',
+      'read-back did not stop mid-window')
+def _(tmp):
+    def f(d):
+        for r in d['runs']:
+            for s in r['steps']:
+                if s['phase'] == 'read-back-verdict':
+                    s['mid'] = False
+    edit_json(os.path.join(tmp, 'log-view.json'), f)
+
+
+@case('M35 default follow silently stops working', 'follow-by-default is not measured green')
+def _(tmp):
+    def f(d):
+        d['runs'][0]['steps'][0]['ok'] = False
+    edit_json(os.path.join(tmp, 'log-view.json'), f)
 
 
 @case('M31 the keyboard paragraph goes back to citing .scratch (T16 class)', '.scratch/kbd')

@@ -4207,8 +4207,17 @@ function renderStats() {
 }
 
 let lastLogPush;
+/** 上一次重绘**之前**日志窗的滚动位置。`null` = 本帧还没捕获。
+ * 为什么要在清空之前记：`ol.innerHTML = ''` 会把滚动位置归零，等清完再问「刚才在哪」
+ * 已经没人记得了 —— 那正是第一版丢失读者位置的根源。 */
+let logViewBefore = null;
 function renderLog() {
   const ol = $('log');
+  if (typeof ol.scrollHeight === 'number' && typeof ol.clientHeight === 'number'
+    && ol.scrollTop !== undefined) {
+    const max = Math.max(0, ol.scrollHeight - ol.clientHeight);
+    logViewBefore = { scrollTop: ol.scrollTop, atBottom: ol.scrollTop >= max - 2 };
+  }
   ol.innerHTML = '';
   // #712：窗口从 8 行改到 14 行。G03 修好之后一个回合最多写 11 行（实测 6876 回合：
   // 中位 6、p99 10、max 11），8 行窗口会把同一回合开头的「回合收入」挤出去 ——
@@ -4218,19 +4227,26 @@ function renderLog() {
     li.textContent = line;
     ol.appendChild(li);
   }
-  /* T11（2026-11-27 修）：**每次重绘都钉到底**。
-   * 原状：只在「新推挤 / 合并」时钉，其余重绘后 `scrollTop` 恒 0，而窗里放的是最近 14 行
-   * ⇒ 窗一溢出，读者看到的是**最旧**那几行、最新一行在窗底之下。实测（`walk.json`）：
-   * 8 个溢出窗全部 `scrollTop=0`、上限 31–181，无一次钉底；1280×900 的 `dir` 屏最新一行
-   * 几何在带内却在窗外（mode: `clipped-by-window`）。
-   * 代价说清楚：玩家翻看历史行时，下一次重绘会把他弹回底部。这是**故意的取舍**——
-   * 这个窗只有 190 px、放 14 行，而一局要推进 60 天；看不懂「刚才发生了什么」比
-   * 「往回翻时被弹回」贵得多。真要两全得另做一个「跟随时暂停」的开关，那是另一个切片。
-   * 先问这层有没有布局：`dom-stub.mjs` 里没有 scrollHeight/scrollTop（写进去也不会抛，
-   * 但没有任何意义），所以按本文件别处相同的写法先看它是不是数。 */
-  if (typeof ol.scrollHeight === 'number' && ol.scrollTop !== undefined) {
-    ol.scrollTop = ol.scrollHeight;
+  /* T11（2026-11-27 修，两轮）：日志窗要**同时**满足两件事，而且不能靠开关：
+   *   ① 默认跟随新消息——不翻的时候，最新一行永远在窗底可见；
+   *   ② 玩家往上翻时**保住他的位置**——他翻上去正是在追查「刚才谁付了多少钱」，
+   *      这时候把他弹回底部，等于把过程又藏起来。
+   * 做法就是聊天窗那条最简单、也最难搞错的规则：**重绘前它在不在底部**。
+   * 在底部 ⇒ 钉到底（跟随）；不在底部 ⇒ 把 scrollTop 原样还回去（保住位置）。
+   * 不需要「跟随/暂停」开关：状态就是他自己滚到哪，读者不用学任何新东西。
+   * 为什么要还回去而不是「不动就行」：下面 `ol.innerHTML = ''` 会把滚动位置清成 0，
+   * 不显式还原，回看的人每次重绘都会跳到最顶上——那和跳到最底下一样糟。
+   * 第一版只做了 ①（无条件钉底），被玩家抓到「翻上去又被弹回底部」；这一版把 ② 补上。
+   * 先问这层有没有布局：`dom-stub.mjs` 里没有 scrollHeight/scrollTop（写进去不抛但没意义），
+   * 所以按本文件别处相同的写法先看它是不是数。 */
+  if (typeof ol.scrollHeight === 'number' && typeof ol.clientHeight === 'number'
+    && ol.scrollTop !== undefined) {
+    const before = logViewBefore;          // 重绘前捕获（见函数开头）
+    const max = Math.max(0, ol.scrollHeight - ol.clientHeight);
+    // 2px 容差：缩放/亚像素下「贴底」不会正好等于 max，差一两像素就被当成「读者翻上去了」。
+    ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);
   }
+  logViewBefore = null;
   lastLogPush = g.lastPush;
 }
 

@@ -114,10 +114,10 @@ TABLE = {
     ('game/src/main.js', 803, 808):
         (808, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
     # -- 可读（整屏）: 日志窗每次重绘都钉到底（T11 修好后；修前是「只在推挤/合并时」）
-    ('game/src/main.js', 833, 835):
-        (835, 'ol.scrollTop = ol.scrollHeight;',
-         'the unconditional pin: every render scrolls the log window to its end, which is what '
-         'makes the newest line readable when the window overflows'),
+    ('game/src/main.js', 847, 850):
+        (850, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
+         'the whole rule in one line: follow when the reader was at the bottom, otherwise put his '
+         'position back — and it must read it BEFORE innerHTML cleared it (line 847)'),
 }
 
 fails = []

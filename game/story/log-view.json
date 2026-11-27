@@ -1,0 +1,233 @@
+{
+  "mode": "log-view",
+  "dist": {
+    "sha256": "fa375289bb4c1ed952209cce507970dd7d382a8dda8da5e3dddd8d32ca2ee9ec",
+    "bytes": 289846
+  },
+  "runs": [
+    {
+      "viewport": "390x844",
+      "steps": [
+        {
+          "phase": "follow",
+          "turn": 0,
+          "band": {
+            "bandTop": 274,
+            "bandBottom": 597,
+            "top": 394,
+            "bottom": 584,
+            "height": 190,
+            "inBand": true
+          },
+          "rows": 9,
+          "scrollTop": 31,
+          "max": 31,
+          "fits": false,
+          "firstPainted": "你 掷出 4+1 = 5 步",
+          "lastPainted": "—— 第 2 天 ——",
+          "newest": "—— 第 2 天 ——",
+          "paintedCount": 8,
+          "ok": true
+        },
+        {
+          "phase": "follow",
+          "turn": 1,
+          "band": {
+            "bandTop": 0,
+            "bandBottom": 765,
+            "top": 394,
+            "bottom": 584,
+            "height": 190,
+            "inBand": true
+          },
+          "rows": 14,
+          "scrollTop": 201,
+          "max": 201,
+          "fits": false,
+          "firstPainted": "你 抵押 (6,3)，拿 2000 现金（现金 10360）；这块地抵押中：不再收租，只能赎回",
+          "lastPainted": "你 赎回 (6,3)，付 2000（抵押了 0 天）",
+          "newest": "你 赎回 (6,3)，付 2000（抵押了 0 天）",
+          "paintedCount": 6,
+          "ok": true
+        },
+        {
+          "phase": "follow",
+          "turn": 2,
+          "band": {
+            "bandTop": 0,
+            "bandBottom": 597,
+            "top": 394,
+            "bottom": 584,
+            "height": 190,
+            "inBand": true
+          },
+          "rows": 14,
+          "scrollTop": 220,
+          "max": 220,
+          "fits": false,
+          "firstPainted": "你 抵押 (6,3)，拿 2000 现金（现金 10360）；这块地抵押中：不再收租，只能赎回",
+          "lastPainted": "—— 第 3 天 ——",
+          "newest": "—— 第 3 天 ——",
+          "paintedCount": 8,
+          "ok": true
+        },
+        {
+          "phase": "read-back-before",
+          "band": {
+            "bandTop": 0,
+            "bandBottom": 597,
+            "top": 394,
+            "bottom": 584,
+            "height": 190,
+            "inBand": true
+          },
+          "rows": 14,
+          "scrollTop": 110,
+          "max": 220,
+          "fits": false,
+          "firstPainted": "你 赎回 (6,3)，付 2000（抵押了 0 天）",
+          "lastPainted": "对手 掷出 4+5 = 9 步",
+          "newest": "—— 第 3 天 ——",
+          "paintedCount": 7
+        },
+        {
+          "phase": "read-back-after",
+          "rows": 14,
+          "scrollTop": 110,
+          "max": 181,
+          "fits": false,
+          "firstPainted": "你 赎回 (6,3)，付 2000（抵押了 0 天）",
+          "lastPainted": "你 回合开始，拿回合基本收入 200（现金 8560）",
+          "newest": "你 撞墙，剩 9 步",
+          "paintedCount": 8
+        },
+        {
+          "phase": "read-back-verdict",
+          "held": true,
+          "rowKept": true,
+          "grew": true,
+          "mid": true
+        }
+      ],
+      "ext": 0,
+      "distSame": true,
+      "cleanup": {
+        "pid": 1764752,
+        "aliveAfterKill0": false,
+        "profileGone": true
+      }
+    },
+    {
+      "viewport": "1280x900",
+      "steps": [
+        {
+          "phase": "follow",
+          "turn": 0,
+          "band": {
+            "bandTop": 0,
+            "bandBottom": 900,
+            "top": 682,
+            "bottom": 872,
+            "height": 190,
+            "inBand": true
+          },
+          "rows": 9,
+          "scrollTop": 50,
+          "max": 50,
+          "fits": false,
+          "firstPainted": "你 掷出 4+1 = 5 步",
+          "lastPainted": "—— 第 2 天 ——",
+          "newest": "—— 第 2 天 ——",
+          "paintedCount": 8,
+          "ok": true
+        },
+        {
+          "phase": "follow",
+          "turn": 1,
+          "band": {
+            "bandTop": 0,
+            "bandBottom": 900,
+            "top": 625,
+            "bottom": 815,
+            "height": 190,
+            "inBand": true
+          },
+          "rows": 14,
+          "scrollTop": 220,
+          "max": 220,
+          "fits": false,
+          "firstPainted": "你 抵押 (6,3)，拿 2000 现金（现金 10360）；这块地抵押中：不再收租，只能赎回",
+          "lastPainted": "你 赎回 (6,3)，付 2000（抵押了 0 天）",
+          "newest": "你 赎回 (6,3)，付 2000（抵押了 0 天）",
+          "paintedCount": 6,
+          "ok": true
+        },
+        {
+          "phase": "follow",
+          "turn": 2,
+          "band": {
+            "bandTop": 0,
+            "bandBottom": 900,
+            "top": 682,
+            "bottom": 872,
+            "height": 190,
+            "inBand": true
+          },
+          "rows": 14,
+          "scrollTop": 220,
+          "max": 220,
+          "fits": false,
+          "firstPainted": "你 抵押 (6,3)，拿 2000 现金（现金 10360）；这块地抵押中：不再收租，只能赎回",
+          "lastPainted": "—— 第 3 天 ——",
+          "newest": "—— 第 3 天 ——",
+          "paintedCount": 8,
+          "ok": true
+        },
+        {
+          "phase": "read-back-before",
+          "band": {
+            "bandTop": 0,
+            "bandBottom": 900,
+            "top": 682,
+            "bottom": 872,
+            "height": 190,
+            "inBand": true
+          },
+          "rows": 14,
+          "scrollTop": 110,
+          "max": 220,
+          "fits": false,
+          "firstPainted": "你 赎回 (6,3)，付 2000（抵押了 0 天）",
+          "lastPainted": "对手 掷出 4+5 = 9 步",
+          "newest": "—— 第 3 天 ——",
+          "paintedCount": 7
+        },
+        {
+          "phase": "read-back-after",
+          "rows": 14,
+          "scrollTop": 110,
+          "max": 201,
+          "fits": false,
+          "firstPainted": "你 赎回 (6,3)，付 2000（抵押了 0 天）",
+          "lastPainted": "你 回合开始，拿回合基本收入 200（现金 8560）",
+          "newest": "你 撞墙，剩 9 步",
+          "paintedCount": 8
+        },
+        {
+          "phase": "read-back-verdict",
+          "held": true,
+          "rowKept": true,
+          "grew": true,
+          "mid": true
+        }
+      ],
+      "ext": 0,
+      "distSame": true,
+      "cleanup": {
+        "pid": 1765089,
+        "aliveAfterKill0": false,
+        "profileGone": true
+      }
+    }
+  ]
+}

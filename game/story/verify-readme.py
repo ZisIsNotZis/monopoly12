@@ -65,10 +65,10 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 288679)
-cited(288679, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
+check('dist bytes', WALK['dist_bytes'], 289846)
+cited(289846, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
 check('dist sha256', WALK['dist_sha256'],
-      '8d4552f21cd96f23ffd831d1e8ddea49ce528e65acabb729393f6f9206c1cb36')
+      'fa375289bb4c1ed952209cce507970dd7d382a8dda8da5e3dddd8d32ca2ee9ec')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
 
@@ -437,6 +437,19 @@ need(not _gscratch_out,
 # 44 and 38, exactly what the suites print, so the number printed in prose can be held to them.
 # Boundary to say out loud: a `t()` whose body makes zero assertions would still be counted, so
 # this pins "the page agrees with the file", not "every case asserts something".
+# `game/README.md` stamps the dist bytes + sha AND the main.js sha. All three are hand-maintained,
+# and measured 2026-11-27: the main.js sha there had been stale for at least two rebuilds without
+# a single red — the same class as T12 (a count nobody cross-checks). So read them, don't trust them.
+import hashlib  # noqa: E402
+_real_src_sha = hashlib.sha256(open(os.path.join(ROOT, 'game', 'src', 'main.js'), 'rb').read()).hexdigest()
+_gm = open(GAME_MD, encoding='utf-8').read()
+need(_real_src_sha in _gm, f'game/README.md does not stamp the real game/src/main.js sha ({_real_src_sha[:12]}…)')
+_claim_bytes = re.search(r'\*\*(\d{3},\d{3}) B\*\*', _gm)
+need(_claim_bytes is not None, 'game/README.md no longer prints the dist byte count')
+if _claim_bytes:
+    check('game/README dist bytes', int(_claim_bytes.group(1).replace(',', '')), WALK['dist_bytes'])
+need(WALK['dist_sha256'] in _gm, 'game/README.md does not stamp the current dist sha')
+
 for _claimed, _cmd in ((44, 'engine.test.mjs'), (38, 'ui.smoke.mjs')):
     _src = open(os.path.join(ROOT, 'game', 'test', _cmd), encoding='utf-8').read()
     _n = len(re.findall(r"^\s*t\(", _src, re.M))
@@ -503,6 +516,21 @@ teeth_cases = sum(1 for n in ast.walk(ast.parse(open(os.path.join(toothy, 'teeth
 # No fixed total here on purpose: this number counts this very file, so pinning it to a
 # constant would just be a third copy — and adding a case would red the suite that holds it.
 # What must hold is agreement: the page prints the count the file actually has.
+need('log-view.mjs' in text, 'README does not name the log-view probe')
+LV = json.load(open(os.path.join(STORY, 'log-view.json'), encoding='utf-8'))
+need(len(LV['runs']) == 2, f"log-view runs: {len(LV['runs'])}")
+for _r in LV['runs']:
+    _fol = [s for s in _r['steps'] if s['phase'] == 'follow']
+    _v = [s for s in _r['steps'] if s['phase'] == 'read-back-verdict'][0]
+    need(_fol and all(s['ok'] for s in _fol), f"{_r['viewport']}: follow-by-default is not measured green")
+    # The two halves of the rule are asserted separately on purpose: a single 'held' flag would
+    # stay true for an implementation that restores the scrollTop AND for one that never moved.
+    need(_v['mid'] is True, f"{_r['viewport']}: read-back did not stop mid-window (vacuous hold)")
+    need(_v['held'] is True, f"{_r['viewport']}: reading back did not keep the position")
+    need(_v['rowKept'] is True, f"{_r['viewport']}: the row being read was replaced")
+    need(_v['grew'] is True, f"{_r['viewport']}: no new lines arrived (hold untested)")
+    need(_r['ext'] == 0, f"{_r['viewport']}: log-view made external requests")
+cited(110, 'log-view read-back position')
 need(f'自己的 {teeth_cases} 个变异' in text,
      f'README does not say teeth-readme has {teeth_cases} variants')
 
