@@ -886,6 +886,8 @@ export function collectRentNow(g) {
    * 当场破产时循环会 `break`，后面的地一分钱没收到 —— 预先把它们写进快照，
    * 详情就会说「它也在收租」，而账面根本没有这一笔（主人复验时抓到的就是这个）。 */
   const paidCellsAtStop = [];
+  /* 这一停里每一行主张的地 —— 收完之后回填（见下面 `settleStopTrace`）。 */
+  const stopClaims = [];
   for (const d of Object.keys(DIRS)) {
     const c = neighbor(g, here, d);
     if (!c || !c.owner || c.owner === p.id) continue;
@@ -916,15 +918,12 @@ export function collectRentNow(g) {
        * 与当时的账不一致，而玩家问的是「当时为什么扣我这笔」。这里只存**观察值**（当时看到什么），
        * 不存结论；结论由 `explainLine()` 用它们自己算，所以两边仍可能分家（那才测得出来）。 */
       paidCellsAtStop.push(`(${c.col},${c.row})`);
-      g.rentTrace = g.rentTrace || Object.create(null);
-      /* 只存**观察到的这一笔**：单价（当时应收）与这一停真正付过钱的地。
-       * `paidCellsAtStop` 随循环增长，所以写在前面的行自然只包含它之前付过的那些 ——
-       * 与「谁真的付了钱」一致，不会把破产后没轮到的那块地说成也收了。
-       * 键是**行 id**，不是行文本：两次一模一样的付款（同一人、同一停点、同一块地、同样金额）
-       * 文本完全相同，用文本当键会让后一笔覆盖前一笔，两条日志共用一份详情。 */
-      g.rentTrace[g.logIds[g.log.length - 1]] = { unit: ECON.rent, stop: [here.col, here.row],
-        claiming: `(${c.col},${c.row})`,
-        paidCells: paidCellsAtStop.slice() };
+      /* 先登记「这一停里，这一行的 id 主张哪块地」，等**这个停点全部收完**再回填事实。
+       * 为什么不能在这里就写快照（我上一版就是）：`paidCellsAtStop` 是一边收一边长的，
+       * 写第一行时它只有一块 ⇒ 回看第一条会说「这一停只有上面这一块真的收到了钱」，
+       * 而第二条承认两块 —— 同一个停点的事实对两行不一致（主人抓到的就是这个）。
+       * 一停的事实只有一个，所有属于它的行必须看到同一份。 */
+      stopClaims.push({ id: g.logIds[g.log.length - 1], claiming: `(${c.col},${c.row})` });
       totalCash += fromCash;
       totalDeposit += fromDeposit;
       const credit = credits.get(owner.name) || { sum: 0, cells: [] };
@@ -934,15 +933,42 @@ export function collectRentNow(g) {
     }
     if (paid === 0) break; // 已破产：本回合剩余阶段取消（§5.4）
   }
+  /* 这一停收完了：把**同一份事实**写给属于它的每一行。
+   * 关键是「这一停」的事实（`paidCellsAtStop` 是最终长度，破产 break 之后不再增长），
+   * 而不是每一行写下那一刻的长短 —— 后者会让先写的行少算后面真的付过的地。 */
+  if (stopClaims.length) {
+    g.rentTrace = g.rentTrace || Object.create(null);
+    const stopFacts = {
+      unit: ECON.rent,
+      stop: [here.col, here.row],
+      paidCells: paidCellsAtStop.slice(),
+    };
+    for (const c of stopClaims) {
+      g.rentTrace[c.id] = { ...stopFacts, claiming: c.claiming };
+    }
+  }
   // 多块地时再补两行：付款方的合计（两本账分开），以及**每个收款人自己账上进了多少**。
   // 只报付款合计不够：收款侧那一笔（存款 +564）在日志里没有任何一行给出这个数，
   // 玩家只能自己把两块地的 282 加起来 —— G03 要求点得到源，不是心算得到源。
   if (total && lands > 1) {
     const split = totalDeposit ? `现金 ${totalCash} + 存款 ${totalDeposit}` : `现金 ${totalCash}`;
-    pushLog(g, `${p.name} 停在 (${here.col},${here.row}) 这一停共付 ${total} 租金（${split}）`);
+    // 这两行也是「数值变化」，也要能点开（T19 续）。它们讲的是**同一停的合计**，
+    // 所以事实同样是这一停的：付过哪几块、每块多少。
+    g.rentTrace = g.rentTrace || Object.create(null);
+    const totalLine = `${p.name} 停在 (${here.col},${here.row}) 这一停共付 ${total} 租金（${split}）`;
+    pushLog(g, totalLine);
+    g.rentTrace[g.logIds[g.log.length - 1]] = {
+      kind: 'stopTotal', stop: [here.col, here.row], total, totalCash, totalDeposit,
+      paidCells: paidCellsAtStop.slice(),
+    };
     for (const [name, m] of credits) {
       const from = m.cells.join('、');
-      pushLog(g, `${name} 的存款 +${m.sum}（来自 ${from}）`);
+      const creditLine = `${name} 的存款 +${m.sum}（来自 ${from}）`;
+      pushLog(g, creditLine);
+      g.rentTrace[g.logIds[g.log.length - 1]] = {
+        kind: 'credit', payee: name, sum: m.sum, cells: m.cells.slice(),
+        stop: [here.col, here.row], paidCells: paidCellsAtStop.slice(),
+      };
     }
   }
 }
@@ -962,8 +988,151 @@ export function collectRentNow(g) {
  *
  * 返回 null = 这一行不是租金行（调用方就什么都不显示，不许编）。
  * `now*` 字段说的是**现在**：牌面早就可以在之后变，那要另说，不参与这笔账的结论。 */
+
+/* ── T19 续：其它「数值变化」的行也要能解释 ──────────────────────────────
+ * 为什么现在才做：租金那一族已经把三条纪律立住了（解释当时那笔交易、钱不够不是「对不上」、
+ * 只记真的发生了的事）。这几种行的形状不同，但纪律同一条：**每个数都指向产生它的那个量**，
+ * 而且都从引擎当前用的常量读，不另写一份字面量。
+ * 共同的返回形状（和租金那一族保持一致，界面因此只写一份渲染）：
+ *   { kind, title, formula, terms:[{what, value}], agrees }
+ * 返回 null = 这一行不是这种账（调用方就什么都不显示）。
+ * 「agrees」在这里的意思是：这一行印的数与当前公式算出来的数**一致**。它不假装能还原历史
+ * （这些行没有像租金那样的 per-event 快照），所以它是「今天看起来自洽吗」，而这一点也写在文案里。
+ */
+function moneyLine(kind, title, formula, terms, shown, recomputed) {
+  return { kind, title, formula, terms, due: shown, paidActual: shown,
+    shortfall: 0, factsKnown: true, showsNow: true,
+    agrees: shown === recomputed, recomputed };
+}
+
+/** 回合基本收入：`rollDice()` 里那句 `p.cash += ECON.turnIncome`。 */
+function explainIncome(g, line) {
+  const m = line.match(/^(.+?) 回合开始，拿回合基本收入 (\d+)（现金 (\d+)）$/);
+  if (!m) return null;
+  const shown = +m[2];
+  return moneyLine('income', `为什么是 ${shown}？`,
+    '回合基本收入 = ECON.turnIncome（每回合开始时拿一次，balance.md §3.4 的 b）',
+    [
+      { what: 'ECON.turnIncome', value: ECON.turnIncome },
+      { what: '拿到之后的现金', value: +m[3] },
+    ], shown, ECON.turnIncome);
+}
+
+/** 持有维持费：`owned × ECON.upkeepPerLand`（`rollDice()` 里那段）。 */
+function explainUpkeep(g, line) {
+  const m = line.match(/^(.+?) 付(?:不出)?维持费 (\d+)（(\d+) 块地\)|(.+?) 付(?:不出)?维持费 (\d+)（(?:现金不够，用存款|只有 \d+)）$/);
+  const a = line.match(/^(.+?) 付维持费 (\d+)（(\d+) 块地）$/);
+  const b = line.match(/^(.+?) 付维持费 (\d+)（现金不够，用存款）$/);
+  const c = line.match(/^(.+?) 付不出维持费 (\d+)（只有 \d+）$/);
+  const hit = a || b || c;
+  if (!hit) return null;
+  const shown = +hit[2];
+  const owned = g.cells.filter((cell) => cell.owner === (g.players.find((x) => x.name === hit[1]) || {}).id).length;
+  return moneyLine('upkeep', `为什么是 ${shown}？`,
+    `维持费 = 你持有的地块数 × ECON.upkeepPerLand`,
+    [
+      { what: 'ECON.upkeepPerLand', value: ECON.upkeepPerLand },
+      { what: '现在持有的地块数', value: owned },
+    ], shown, owned * ECON.upkeepPerLand);
+}
+
+/** 买地：地价 + 建造费（本原型把买与建合成一步）。 */
+function explainBuy(g, line) {
+  const m = line.match(/^(.+?) 买下 \((\d+),(\d+)\)，付 (\d+)，剩现金 (\d+)$/);
+  if (!m) return null;
+  const shown = +m[4];
+  return moneyLine('buy', `为什么付 ${shown}？`,
+    '买地这一步把「地价」与「建造费」合成一笔：地 + 建',
+    [
+      { what: 'ECON.landPrice（地价）', value: ECON.landPrice },
+      { what: 'ECON.buildCost（建造费）', value: ECON.buildCost },
+      { what: '买下之后的现金', value: +m[5] },
+    ], shown, ECON.landPrice + ECON.buildCost);
+}
+
+/** 抵押：资产估值 × 50%。 */
+function explainMortgage(g, line) {
+  const m = line.match(/^(.+?) 抵押 \((\d+),(\d+)\)，拿 (\d+) 现金（现金 (\d+)）/);
+  if (!m) return null;
+  const shown = +m[4];
+  return moneyLine('mortgage', `为什么拿 ${shown}？`,
+    '抵押额 = 资产估值 × MORTGAGE_RATE',
+    [
+      { what: '资产估值（landValue()）', value: landValue() },
+      { what: 'MORTGAGE_RATE', value: MORTGAGE_RATE },
+      { what: '抵押之后的现金', value: +m[5] },
+    ], shown, Math.round(landValue() * MORTGAGE_RATE));
+}
+
+/** 赎回：抵押额 × (1 + 每日 1% × 已抵押天数)。 */
+function explainRedeem(g, line) {
+  const m = line.match(/^(.+?) 赎回 \((\d+),(\d+)\)，付 (\d+)（抵押了 (\d+) 天）$/);
+  if (!m) return null;
+  const shown = +m[4];
+  const days = +m[5];
+  return moneyLine('redeem', `为什么付 ${shown}？`,
+    '赎回额 = 资产估值 × 50% × (1 + 1%/天 × 已抵押天数)',
+    [
+      { what: '资产估值（landValue()）', value: landValue() },
+      { what: '已抵押天数', value: days },
+      { what: 'MORTGAGE_DAY_RATE（每天）', value: MORTGAGE_DAY_RATE },
+    ], shown,
+    Math.round(landValue() * MORTGAGE_RATE * (1 + MORTGAGE_DAY_RATE * days)));
+}
+
+
+/** 一停的合计行：`这一停共付 N 租金`。数 = 每块地单价之和。 */
+function explainStopTotal(g, line, snap) {
+  const m = line.match(/^(.+?) 停在 \((\d+),(\d+)\) 这一停共付 (\d+) 租金（(.+)）$/);
+  if (!m) return null;
+  const shown = +m[4];
+  const facts = snap && snap.kind === 'stopTotal' ? snap : null;
+  const cells = facts ? facts.paidCells : null;
+  return {
+    kind: 'stopTotal',
+    due: shown, paidActual: shown, shortfall: 0, factsKnown: true,
+    formula: '这一停的合计 = 每块地的单价之和（四邻里每块他人、未抵押的地各收一次）',
+    terms: [
+      { what: '这一停真正付过的地', value: cells ? cells.length : '这份记录里没有' },
+      { what: '每块单价（ECON.rent）', value: ECON.rent },
+    ],
+    paidCells: cells,
+    alsoPaidCells: cells ? cells.slice() : null,
+    agrees: cells ? shown === cells.length * ECON.rent : null,
+    nowMortgaged: false, nowOwner: null, factsAmbiguous: false,
+  };
+}
+
+/** 收款人行：`X 的存款 +N（来自 (a,b)、(c,d)）`。 */
+function explainCredit(g, line, snap) {
+  const m = line.match(/^(.+?) 的存款 \+(\d+)（来自 (.+)）$/);
+  if (!m) return null;
+  const shown = +m[2];
+  const from = m[3].split('、');
+  return {
+    kind: 'credit',
+    due: shown, paidActual: shown, shortfall: 0, factsKnown: true,
+    formula: '这一笔进存款的合计 = 这一停里每块属于他的地各付一次单价',
+    terms: [
+      { what: '来自的地块', value: from.join('、') },
+      { what: '块数 × 单价', value: `${from.length} × ${ECON.rent}` },
+    ],
+    paidCells: from,
+    alsoPaidCells: from.slice(),
+    agrees: shown === from.length * ECON.rent,
+    nowMortgaged: false, nowOwner: null, factsAmbiguous: false,
+  };
+}
+
 export function explainLine(g, line, id) {
   if (typeof line !== 'string') return null;
+  /* T19 续：不是租金行就交给其它几个解释器（每一种都只认自己那种行的形状）。
+   * 全都不认识 ⇒ 返回 null，界面就不给它加可点性——宁可不可点，也不做一个点了没内容的行。 */
+  const snap0 = g.rentTrace && id !== undefined && id !== null ? g.rentTrace[id] : null;
+  const other = explainIncome(g, line) || explainUpkeep(g, line) || explainBuy(g, line)
+    || explainMortgage(g, line) || explainRedeem(g, line)
+    || explainStopTotal(g, line, snap0) || explainCredit(g, line, snap0);
+  if (other) return other;
   const m = line.match(/^(.+?) 停在 \((\d+),(\d+)\)：四邻 \((\d+),(\d+)\) 是 (.+?) 的地，付 (?:现金 (\d+)(?: \+ 存款 (\d+))?) = (\d+) 租金/);
   if (!m) return null;
   const payName = m[1], stopCol = +m[2], stopRow = +m[3], landCol = +m[4], landRow = +m[5];

@@ -217,20 +217,31 @@ for (const [W, H] of [[390, 844], [1280, 900]]) {
     const pick = await b.ev(`(() => {
       const rows = [...document.querySelectorAll('#log li.traceable')];
       if (!rows.length) return null;
-      const el = rows[rows.length - 1];              // 窗口里最新的一行，最不可能被顶掉
+      /* 从**最新往回**挑第一行「滚进带内之后中心点真的命中的是它」的行。
+       * 为什么要逐个验证：算式框打开后会插在日志上方把日志往下推，最新那几行可能正好落到
+       * 钉底动作条下面（实测 390 上 pick 命中的是 DIV=动作条）。这属于探针不够小心，
+       * 不是产品坏了：点不到自己就换一行，而不是把「点空了」报成「折不起来」。 */
       const bar = document.getElementById('actions');
       const head = document.getElementById('pane-head');
-      let top = 0, bottom = innerHeight;
+      let bandTop = 0, bandBottom = innerHeight;
       const bcs = bar && getComputedStyle(bar);
-      if (bcs && bcs.position === 'fixed') { const br = bar.getBoundingClientRect(); if (br.top > 0) bottom = br.top; }
+      if (bcs && bcs.position === 'fixed') { const br = bar.getBoundingClientRect(); if (br.top > 0) bandBottom = br.top; }
       const hcs = head && getComputedStyle(head);
-      if (hcs && hcs.position === 'sticky') { const hr = head.getBoundingClientRect(); if (hr.bottom > 0) top = hr.bottom; }
-      for (let i = 0; i < 8; i++) {
-        const r = el.getBoundingClientRect();
-        const cy = r.top + r.height / 2;
-        if (cy >= top + 4 && cy <= bottom - 4) break;
-        window.scrollBy(0, cy < top ? Math.round(cy - top - 16) : Math.round(cy - bottom + 16));
+      if (hcs && hcs.position === 'sticky') { const hr = head.getBoundingClientRect(); if (hr.bottom > 0) bandTop = hr.bottom; }
+      let el = null;
+      for (let k = rows.length - 1; k >= 0; k--) {
+        const cand = rows[k];
+        for (let i = 0; i < 10; i++) {
+          const rr = cand.getBoundingClientRect();
+          const cyy = rr.top + rr.height / 2;
+          if (cyy >= bandTop + 4 && cyy <= bandBottom - 4) break;
+          window.scrollBy(0, cyy < bandTop ? Math.round(cyy - bandTop - 16) : Math.round(cyy - bandBottom + 16));
+        }
+        const rr = cand.getBoundingClientRect();
+        const hit = document.elementFromPoint(Math.round(rr.left + rr.width / 2), Math.round(rr.top + rr.height / 2));
+        if (hit === cand) { el = cand; break; }
       }
+      if (!el) return {__noHit: true, rows: rows.length};
       const r = el.getBoundingClientRect();
       const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
       const hit = document.elementFromPoint(x, y);
@@ -238,11 +249,44 @@ for (const [W, H] of [[390, 844], [1280, 900]]) {
         hitTag: hit ? hit.tagName + (hit.className ? '.' + String(hit.className).split(' ')[0] : '') : null};
     })()`);
     rec.openedLine = pick ? pick.text : null;
-    if (pick) {
+    if (pick && pick.__noHit) {
+      rec.collapseTarget = { hitSelf: false, why: 'no-hit-testable-row' };
+      rec.openedByFirstClick = false;
+      rec.collapsedBySecondClick = false;
+    } else if (pick) {
       rec.collapseTarget = pick;
       await b.clickAt(pick.x, pick.y);                 // 第一次点：打开
       rec.openedByFirstClick = !(await b.ev(TRACE)).hidden;
-      await b.clickAt(pick.x, pick.y);                 // 第二次点：同一坐标 = 同一行 = 收起
+      /* 第二次点之前**重新取那一行的位置**，按身份（dataset.lineId）而不是按文本、
+       * 更不是复用第一次的坐标：算式框插在日志上方，打开后会把那一行整体往下推，
+       * 旧坐标这时落在别的东西上（390 上就是这条让「再点一次收起」假红）。
+       * 重新取完仍然要验证「那一点最上层就是它」，点不到就换一行/报出来，不猜。 */
+      const again = await b.ev(`(() => {
+        const box = document.getElementById('trace');
+        const id = (box.dataset || {}).lineId || '';
+        const el = [...document.querySelectorAll('#log li')].find((x) => (x.dataset || {}).lineId === id);
+        if (!el) return {__miss: true, id};
+        const bar = document.getElementById('actions');
+        const head = document.getElementById('pane-head');
+        let top = 0, bottom = innerHeight;
+        const bcs = bar && getComputedStyle(bar);
+        if (bcs && bcs.position === 'fixed') { const br = bar.getBoundingClientRect(); if (br.top > 0) bottom = br.top; }
+        const hcs = head && getComputedStyle(head);
+        if (hcs && hcs.position === 'sticky') { const hr = head.getBoundingClientRect(); if (hr.bottom > 0) top = hr.bottom; }
+        for (let i = 0; i < 10; i++) {
+          const rr = el.getBoundingClientRect();
+          const cyy = rr.top + rr.height / 2;
+          if (cyy >= top + 4 && cyy <= bottom - 4) break;
+          window.scrollBy(0, cyy < top ? Math.round(cyy - top - 16) : Math.round(cyy - bottom + 16));
+        }
+        const r = el.getBoundingClientRect();
+        const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+        const hit = document.elementFromPoint(x, y);
+        return {x, y, id, hitSelf: hit === el,
+          hitTag: hit ? hit.tagName + (hit.className ? '.' + String(hit.className).split(' ')[0] : '') : null};
+      })()`);
+      rec.collapseTargetAfterOpen = again;
+      if (again && !again.__miss && again.hitSelf) await b.clickAt(again.x, again.y);
       rec.collapsedBySecondClick = (await b.ev(TRACE)).hidden;
     } else {
       rec.collapseTarget = { hitSelf: false, why: 'no-traceable-row-in-window' };
@@ -315,9 +359,12 @@ for (const r of runs) {
   if (r.counts.traceable === 0 || r.counts.traceable >= r.counts.rows) {
     bad.push(`${r.viewport}: 可解释行集合不对（${r.counts.traceable}/${r.counts.rows}）——要么全可点要么一个不可点，都说明判据没在区分`);
   }
-  if (!r.collapseTarget || r.collapseTarget.hitSelf !== true) {
-    bad.push(`${r.viewport}: 收起那一步的目标点没被那一行占住`
-      + `（${r.collapseTarget && r.collapseTarget.hitTag}）`);
+  /* 打开之后那一行一定被算式框顶下去过，所以判据看**重新取位置之后**的命中，
+   * 而不是第一次点之前的那个坐标。 */
+  const tgt = r.collapseTargetAfterOpen;
+  if (!tgt || tgt.__miss || tgt.hitSelf !== true) {
+    bad.push(`${r.viewport}: 打开之后不能再点到那一行`
+      + `（${tgt ? (tgt.__miss ? 'row gone' : tgt.hitTag) : 'no target'}）`);
   }
   if (!r.openedByFirstClick) bad.push(`${r.viewport}: 第一次点那一行没有打开算式`);
   if (!r.collapsedBySecondClick) bad.push(`${r.viewport}: 同一坐标再点一次没有收起`);

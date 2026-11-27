@@ -80,7 +80,7 @@ def case(name, expectation):
 # ---------------- the browser numbers drift ----------------
 @case('M1 README stops citing the current dist', 'dist bytes')
 def _(tmp):
-    edit_text(tmp, '306,500 B', '276,016 B', all_=True)
+    edit_text(tmp, '314,902 B', '276,016 B', all_=True)
 
 
 @case('M2 story is re-run and one offer centre moves', '390 offer centres')
@@ -391,10 +391,11 @@ def _(tmp):
         t.replace('game/story/keyboard-buy.mjs', '.scratch/kbd/keyboard-probe.mjs', 1))
 
 
-@case('M30 the key count drifts (12 -> 13 at 390)', 'keys at 390')
+@case('M30 the key count drifts (+1 at 390)', 'keys at 390')
 def _(tmp):
+    # 漂移量由**健康值**推出来：写死 13 在这一轮真值恰好变成 13 之后就不再生效（空操作）。
     def f(d):
-        d['runs'][0]['keys'] = 13
+        d['runs'][0]['keys'] = d['runs'][0]['keys'] + 1
     edit_json(os.path.join(tmp, 'keyboard-buy.json'), f)
 
 

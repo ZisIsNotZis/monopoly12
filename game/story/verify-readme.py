@@ -65,10 +65,10 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 306500)
-cited(306500, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
+check('dist bytes', WALK['dist_bytes'], 314902)
+cited(314902, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
 check('dist sha256', WALK['dist_sha256'],
-      '795b5432081798dfd31d63f8cb20504f477e5b064b40fea0ccc5f3efb60690ea')
+      '938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
 
@@ -292,13 +292,13 @@ for k, r in kb.items():
     need(r['distSame'] is True, f'keyboard-buy {k} changed the dist')
     need(r['cleanup']['aliveAfterKill0'] is False, f'keyboard-buy {k} browser survived the kill')
     need(r['cleanup']['profileGone'] is True, f'keyboard-buy {k} left a profile behind')
-check('keyboard-buy keys at 390', kb[('390x844', 'Enter')]['keys'], 12)
-check('keyboard-buy keys at 1280', kb[('1280x900', 'Enter')]['keys'], 11)
+check('keyboard-buy keys at 390', kb[('390x844', 'Enter')]['keys'], 13)
+check('keyboard-buy keys at 1280', kb[('1280x900', 'Enter')]['keys'], 12)
 check('keyboard-buy Tab count at 390', kb[('390x844', 'Enter')]['toRoll'], 3)
-check('keyboard-buy Tab count to the cell at 390', kb[('390x844', 'Enter')]['toCell'], 7)
-check('keyboard-buy Tab count to the cell at 1280', kb[('1280x900', 'Enter')]['toCell'], 6)
+check('keyboard-buy Tab count to the cell at 390', kb[('390x844', 'Enter')]['toCell'], 8)
+check('keyboard-buy Tab count to the cell at 1280', kb[('1280x900', 'Enter')]['toCell'], 7)
 # The prose prints "11–12" as a range, so pin both ends by name rather than the numeral alone.
-need('11–12' in text, 'README does not state the measured key range 11–12')
+need('12–13' in text, 'README does not state the measured key range 12–13')
 need('12,200' in text and '8,200' in text, 'README does not cite the cash before/after the key buy')
 need('game/story/keyboard-buy.mjs' in text, 'README does not name the probe behind the keyboard claim')
 need('.scratch/kbd' not in text, 'README still cites .scratch/kbd, which does not ship (§5 T16)')
@@ -450,7 +450,7 @@ if _claim_bytes:
     check('game/README dist bytes', int(_claim_bytes.group(1).replace(',', '')), WALK['dist_bytes'])
 need(WALK['dist_sha256'] in _gm, 'game/README.md does not stamp the current dist sha')
 
-for _claimed, _cmd in ((53, 'engine.test.mjs'), (38, 'ui.smoke.mjs')):
+for _claimed, _cmd in ((54, 'engine.test.mjs'), (38, 'ui.smoke.mjs')):
     _src = open(os.path.join(ROOT, 'game', 'test', _cmd), encoding='utf-8').read()
     _n = len(re.findall(r"^\s*t\(", _src, re.M))
     check(f'{_cmd} registered cases', _n, _claimed)

@@ -579,7 +579,12 @@ t('T19·租金行能追到算式，且算式是从牌面重算的（不是回显
   assert.ok(why.formula.includes(String(ECON.rent)), '算式要写出这个具体数，实际：' + why.formula);
   // 非租金行不许编解释。
   assert.equal(explainLine(g, '你 掷出 4+1 = 5 步'), null, '非租金行必须返回 null（不可点），不许编一个');
-  assert.equal(explainLine(g, '你 买下 (5,2)，付 4000，剩现金 8200'), null, '买地行也不在本次范围内');
+  /* 买地行现在**可以**解释（T19 续）：地价 + 建造费两步合一，两个数都指得到。 */
+  const buyWhy = explainLine(g, '你 买下 (5,2)，付 4000，剩现金 8200');
+  assert.ok(buyWhy, '买地行应当能解释');
+  assert.equal(buyWhy.kind, 'buy');
+  assert.equal(buyWhy.due, ECON.landPrice + ECON.buildCost, '买地的数 = 地价 + 建造费');
+  assert.equal(buyWhy.agrees, true, '与当前公式一致');
 });
 
 /* 这一条曾经是本切片的「有牙」判据：改 ECON.rent、不动日志，解释必须报「对不上」。
@@ -680,6 +685,41 @@ t('T19·旧档打开后继续打一回合：老的缺事实，新的查得到（
   assert.equal(newWhy.factsKnown, true, '新的一笔有事实');
   assert.equal(newWhy.due, ECON.rent, '新的一笔应收 = 单价');
   assert.ok(newWhy.paidCells.length >= 1, '新的一笔应当记下付过哪块地');
+});
+
+t('T19·同一停点付了两块：两条日志看到的是同一份事实', () => {
+  /* 主人的复现：停在 (1,2)，现金够，先后向 (2,2) 与 (1,1) 各付 282。
+   * 回看第一条却说「这一停只有上面这一块真的收到了钱」，第二条才承认两块 ——
+   * 同一个停点的事实对两行不一致。判据：属于同一停点的每个行 id，`paidCells` 必须完全相同。 */
+  const g = makeGame();
+  const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let stop = null;
+  for (const s of g.cells) {
+    if (s.kind !== 'road') continue;
+    const around = DIRS4.map(([dc, dr]) => g.cells.find((x) => x.col === s.col + dc && x.row === s.row + dr))
+      .filter((x) => x && x.kind === 'ground');
+    if (around.length >= 2) { stop = s; break; }
+  }
+  assert.ok(stop, '默认盘上必须找得到两侧都有地块的停点');
+  for (const c of g.cells) { if (c.kind === 'ground') { c.owner = g.players[1].id; c.mortgaged = false; } }
+  g.players[0].seat = g.cells.indexOf(stop);
+  g.players[0].cash = 5000; g.players[0].deposit = 0;   // 现金够 ⇒ 两块都真付
+  g.log.length = 0; g.logIds = [];
+  collectRentNow(g);
+  const rows = [];
+  for (let i = 0; i < g.log.length; i++) {
+    if (!g.log[i].includes(' 停在 (') || !g.log[i].includes('四邻')) continue;
+    rows.push(explainLine(g, g.log[i], g.logIds[i]));
+  }
+  assert.ok(rows.length >= 2, '这一停应写出至少两行，实际 ' + rows.length);
+  const first = JSON.stringify(rows[0].paidCells);
+  for (const r of rows) {
+    assert.equal(JSON.stringify(r.paidCells), first,
+      '同一停点的每一行必须看到同一份「付过哪几块」，实际 ' + rows.map((x) => JSON.stringify(x.paidCells)).join(' vs '));
+    assert.equal(r.paidCells.length, rows.length, '付过的地数应与行数一致（每块地一行）');
+  }
+  // 而且每一行自己的「这一行对应哪块地」仍然各是各的。
+  assert.equal(new Set(rows.map((r) => r.land)).size, rows.length, '各行主张的地应当互不相同');
 });
 
 t('T19·同文本的两笔交易各有各的详情（后来那笔不许覆盖前一笔）', () => {

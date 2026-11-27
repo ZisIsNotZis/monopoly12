@@ -1,8 +1,8 @@
 {
   "mode": "baseline",
   "dist": {
-    "sha256": "795b5432081798dfd31d63f8cb20504f477e5b064b40fea0ccc5f3efb60690ea",
-    "bytes": 306500
+    "sha256": "938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71",
+    "bytes": 314902
   },
   "baseline": {
     "390x844": null,
@@ -12,7 +12,7 @@
     {
       "viewport": "390x844",
       "toRoll": 3,
-      "toCell": 7,
+      "toCell": 8,
       "decide": true,
       "look": {
         "cell": "5,2|cell ground buyable",
@@ -34,7 +34,7 @@
       },
       "ext": 0,
       "cleanup": {
-        "pid": 2012983,
+        "pid": 2059604,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
@@ -43,7 +43,7 @@
     {
       "viewport": "1280x900",
       "toRoll": 3,
-      "toCell": 6,
+      "toCell": 7,
       "decide": true,
       "look": {
         "cell": "5,2|cell ground buyable",
@@ -65,7 +65,7 @@
       },
       "ext": 0,
       "cleanup": {
-        "pid": 2013240,
+        "pid": 2059880,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true

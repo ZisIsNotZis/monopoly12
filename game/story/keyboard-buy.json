@@ -1,8 +1,8 @@
 {
   "mode": "keyboard-buy",
   "dist": {
-    "sha256": "795b5432081798dfd31d63f8cb20504f477e5b064b40fea0ccc5f3efb60690ea",
-    "bytes": 306500
+    "sha256": "938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71",
+    "bytes": 314902
   },
   "mouseDispatchCalls": 0,
   "runs": [
@@ -10,7 +10,7 @@
       "viewport": "390x844",
       "key": "Enter",
       "toRoll": 3,
-      "toCell": 7,
+      "toCell": 8,
       "cell": "5,2|cell ground buyable",
       "before": {
         "cash": 12200,
@@ -51,13 +51,13 @@
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "795b5432081798dfd31d63f8cb20504f477e5b064b40fea0ccc5f3efb60690ea",
+      "distShaAfter": "938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71",
       "distSame": true,
-      "keys": 12,
+      "keys": 13,
       "mouse": 0,
       "ext": 0,
       "cleanup": {
-        "pid": 2011850,
+        "pid": 2058754,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
@@ -67,6 +67,63 @@
       "viewport": "390x844",
       "key": "Space",
       "toRoll": 3,
+      "toCell": 8,
+      "cell": "5,2|cell ground buyable",
+      "before": {
+        "cash": 12200,
+        "logTail": [
+          "你 回合开始，拿回合基本收入 200（现金 12200）",
+          "你 掷出 4+1 = 5 步"
+        ],
+        "logAll": [
+          "你 回合开始，拿回合基本收入 200（现金 12200）",
+          "你 掷出 4+1 = 5 步"
+        ],
+        "buyable": 3,
+        "phaseText": "买 (6,3) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回买 (5,4) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回买 (5,2) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回不买",
+        "active": "BUTTON.cell.ground.buyable"
+      },
+      "after": {
+        "cash": 8200,
+        "logTail": [
+          "对手 撞墙，剩 7 步",
+          "对手 只有一条路可走，自动转西",
+          "对手 第 2 次撞墙，动量清零",
+          "—— 第 2 天 ——"
+        ],
+        "logAll": [
+          "你 回合开始，拿回合基本收入 200（现金 12200）",
+          "你 掷出 4+1 = 5 步",
+          "你 买下 (5,2)，付 4000，剩现金 8200",
+          "对手 回合开始，拿回合基本收入 200（现金 12200）",
+          "对手 掷出 4+6 = 10 步",
+          "对手 撞墙，剩 7 步",
+          "对手 只有一条路可走，自动转西",
+          "对手 第 2 次撞墙，动量清零",
+          "—— 第 2 天 ——"
+        ],
+        "buyable": 0,
+        "phaseText": "抵押 (5,2) — 拿 2,000 现金掷骰重开一局打开合成（「货」+「木」→「箱」；两边进度各自留着）打开推挤（路面上的货会被你推走；两边进度各自留着）打开挖（花 500 把虚空挖回路面）",
+        "active": "BODY."
+      },
+      "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
+      "bought": true,
+      "distShaAfter": "938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71",
+      "distSame": true,
+      "keys": 13,
+      "mouse": 0,
+      "ext": 0,
+      "cleanup": {
+        "pid": 2058963,
+        "aliveAfterKill0": false,
+        "profileGone": true,
+        "removed": true
+      }
+    },
+    {
+      "viewport": "1280x900",
+      "key": "Enter",
+      "toRoll": 3,
       "toCell": 7,
       "cell": "5,2|cell ground buyable",
       "before": {
@@ -108,70 +165,13 @@
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "795b5432081798dfd31d63f8cb20504f477e5b064b40fea0ccc5f3efb60690ea",
+      "distShaAfter": "938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71",
       "distSame": true,
       "keys": 12,
       "mouse": 0,
       "ext": 0,
       "cleanup": {
-        "pid": 2012238,
-        "aliveAfterKill0": false,
-        "profileGone": true,
-        "removed": true
-      }
-    },
-    {
-      "viewport": "1280x900",
-      "key": "Enter",
-      "toRoll": 3,
-      "toCell": 6,
-      "cell": "5,2|cell ground buyable",
-      "before": {
-        "cash": 12200,
-        "logTail": [
-          "你 回合开始，拿回合基本收入 200（现金 12200）",
-          "你 掷出 4+1 = 5 步"
-        ],
-        "logAll": [
-          "你 回合开始，拿回合基本收入 200（现金 12200）",
-          "你 掷出 4+1 = 5 步"
-        ],
-        "buyable": 3,
-        "phaseText": "买 (6,3) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回买 (5,4) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回买 (5,2) — 4,000 · 剩 60 天≈收 0/9 次 ⚠ 收不回不买",
-        "active": "BUTTON.cell.ground.buyable"
-      },
-      "after": {
-        "cash": 8200,
-        "logTail": [
-          "对手 撞墙，剩 7 步",
-          "对手 只有一条路可走，自动转西",
-          "对手 第 2 次撞墙，动量清零",
-          "—— 第 2 天 ——"
-        ],
-        "logAll": [
-          "你 回合开始，拿回合基本收入 200（现金 12200）",
-          "你 掷出 4+1 = 5 步",
-          "你 买下 (5,2)，付 4000，剩现金 8200",
-          "对手 回合开始，拿回合基本收入 200（现金 12200）",
-          "对手 掷出 4+6 = 10 步",
-          "对手 撞墙，剩 7 步",
-          "对手 只有一条路可走，自动转西",
-          "对手 第 2 次撞墙，动量清零",
-          "—— 第 2 天 ——"
-        ],
-        "buyable": 0,
-        "phaseText": "抵押 (5,2) — 拿 2,000 现金掷骰重开一局打开合成（「货」+「木」→「箱」；两边进度各自留着）打开推挤（路面上的货会被你推走；两边进度各自留着）打开挖（花 500 把虚空挖回路面）",
-        "active": "BODY."
-      },
-      "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
-      "bought": true,
-      "distShaAfter": "795b5432081798dfd31d63f8cb20504f477e5b064b40fea0ccc5f3efb60690ea",
-      "distSame": true,
-      "keys": 11,
-      "mouse": 0,
-      "ext": 0,
-      "cleanup": {
-        "pid": 2012446,
+        "pid": 2059164,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
@@ -181,7 +181,7 @@
       "viewport": "1280x900",
       "key": "Space",
       "toRoll": 3,
-      "toCell": 6,
+      "toCell": 7,
       "cell": "5,2|cell ground buyable",
       "before": {
         "cash": 12200,
@@ -222,13 +222,13 @@
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "795b5432081798dfd31d63f8cb20504f477e5b064b40fea0ccc5f3efb60690ea",
+      "distShaAfter": "938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71",
       "distSame": true,
-      "keys": 11,
+      "keys": 12,
       "mouse": 0,
       "ext": 0,
       "cleanup": {
-        "pid": 2012733,
+        "pid": 2059388,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
