@@ -1138,6 +1138,25 @@ check('census separable and both cashed out', FF['separableAndBothCashedOut'], 1
 check('census separable and contested', FF['separableAndContested'], 20)
 for _v in ('173', '135', '117', '20'):
     cited(_v, f'census count {_v}')
+# Day distribution of those 20: 19 on day 2, 1 on day 4. The page must NOT present them as a rate
+# per N games or per "five minutes" — the census counts GAME DAYS under one fixed policy and no
+# wall-clock timing was measured. Pinned so the stronger claim cannot creep back in.
+_cd = {}
+for _p in FF['playable']:
+    _cd[_p['day']] = _cd.get(_p['day'], 0) + 1
+check('census day-2 trade-offs', _cd.get(2), 19)
+check('census day-4 trade-offs', _cd.get(4), 1)
+need(sum(_cd.values()) == FF['separableAndContested'],
+     'the per-day split no longer sums to the contested total')
+for _v in ('19 个在第 2 天', '1 个在第 4 天'):
+    cited(_v, f'census day split {_v}')
+need('没法据此刻画' in text,
+     'README dropped the caveat that the census counts game days, not player minutes')
+need('不是人打的' in text,
+     'README no longer says the continuation was one fixed policy, not human play')
+need('每十局一次' not in text,
+     'README again turns the census into a rate per N games (unmeasured: it counts game days)')
+
 
 
 

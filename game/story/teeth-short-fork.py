@@ -130,6 +130,18 @@ def _(tmp):
     edit_json(tmp, 'short-fork-probe.json', lambda d: d.__setitem__('forksContested', 26))
 
 
+@case('R12 the census becomes a "per N games" rate again', 'rate per N games')
+def _(tmp):
+    # The 20 are GAME DAYS under one fixed policy; nobody timed a player. Putting a rate back
+    # in is exactly the overstatement the owner caught.
+    edit_readme(tmp, '没法据此刻画', '所以大约每十局一次')
+
+
+@case('R13 the day split drifts (19 day-2, 1 day-4)', 'census day split')
+def _(tmp):
+    edit_readme(tmp, '19 个在第 2 天', '20 个在第 2 天')
+
+
 @case('R11 the census count drifts off the shipped JSON', 'census count')
 def _(tmp):
     # The page quotes how often an ORDINARY start shows a trade-off; those four numbers must come

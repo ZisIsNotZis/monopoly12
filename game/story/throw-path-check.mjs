@@ -1,6 +1,6 @@
 // 反测：用**会抛错的本地页面**证明 contrast-replay 的 ev() 会把真正的页面错误说出来。
 //
-//   node .rel3/throwthrow.mjs            # 用它自己那份 connect/ev 逻辑
+//   node game/story/throw-path-check.mjs            # 用它自己那份 connect/ev 逻辑
 //
 // 为什么要有：我曾把这里改成 r.exceptionDetails（错误地照搬了 steps.mjs 的写法），
 // 结果真正的页面异常被吞掉、只报「no direction screen」。主人用一个抛错的页面反测指出这件事。
