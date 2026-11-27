@@ -1,0 +1,14 @@
+{
+ "probe": "blind-sensitivity-probe",
+ "what": "盲屏的「有后果」在不同后续打法下还成立吗",
+ "seeds": 300,
+ "blindScreens": 157,
+ "byPolicy": {
+  "bot": 156,
+  "never": 31,
+  "always": 156,
+  "allThree": 31
+ },
+ "landsDiffer": 10,
+ "note": "只统计玩家回合、两行读数完全相同的方向屏；分叉后两边一视同仁。"
+}

@@ -1,0 +1,11 @@
+{
+ "probe": "printed-clues-probe",
+ "seeds": 600,
+ "dirScreens": 600,
+ "sameRentLots": 316,
+ "stillSeparable": 271,
+ "separableAndConsequential": 270,
+ "ruleJudged": 271,
+ "ruleRight": 196,
+ "note": "只统计玩家回合；两臂都用 botPlan() 打到终局（共享后续打法，换打法结论会变，见 T37）。「盲屏」严格指租金与可买块数相同，不是「屏面数字完全相同」——屏上还印着覆盖块数与预计收租。"
+}

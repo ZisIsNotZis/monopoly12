@@ -749,6 +749,31 @@ for _k, _a in TQ['accuracy'].items():
     need(not (_a['judged'] > 50 and _a['right'] / max(_a['judged'], 1) > 0.6),
          f'{_k} now separates and predicts well — T36 must be rewritten as a finding')
 
+# T38: the screen ALREADY prints two columns I had left out of "identical" (how many lots cover
+# their upkeep, and the best expected rent count). Including them separates 271 of the 316 screens and
+# the owner's priority rule picks the better branch 196/271 (72.3%) — better than every new quantity
+# in T36. Both numbers pinned; if either moves, T38's recommendation changes.
+PC = json.load(open(os.path.join(STORY, 'printed-clues-probe.json'), encoding='utf-8'))
+check('printed-clues screens', PC['dirScreens'], 600)
+check('printed-clues same rent+lots', PC['sameRentLots'], 316)
+check('printed-clues still separable', PC['stillSeparable'], 271)
+check('printed-clues separable and consequential', PC['separableAndConsequential'], 270)
+check('printed-clues rule judged', PC['ruleJudged'], 271)
+check('printed-clues rule right', PC['ruleRight'], 196)
+need('72.3%' in text, 'README does not cite the 72.3% hit rate of the on-screen clues')
+
+# T37: T35's "consequential" figure is CONDITIONAL. Under botPlan() and an always-buy continuation
+# it holds at 99.4%, but if the player never buys again it collapses to 19.7% — and only 6.4% of the
+# screens differ because of the turn itself rather than the buying that follows. Pinned so a future
+# run cannot quietly quote the unconditional version again.
+BS = json.load(open(os.path.join(STORY, 'blind-sensitivity-probe.json'), encoding='utf-8'))
+check('blind-sensitivity screens', BS['blindScreens'], 157)
+check('blind-sensitivity under bot', BS['byPolicy']['bot'], 156)
+check('blind-sensitivity under never-buy', BS['byPolicy']['never'], 31)
+check('blind-sensitivity under always-buy', BS['byPolicy']['always'], 156)
+check('blind-sensitivity lands differ', BS['landsDiffer'], 10)
+need('19.7%' in text, 'README does not qualify the consequence figure with the never-buy continuation')
+
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，
 # 所以 git status 应该干净". That sentence was FALSE for four files: each probe persisted its Chrome PID
