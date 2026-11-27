@@ -137,3 +137,19 @@ if (process.env.M12_OUT) {
   fs.writeFileSync(process.env.M12_OUT, JSON.stringify(out, null, 1) + '\n');
   console.log('wrote ' + process.env.M12_OUT);
 }
+
+if (process.env.M12_EXPECT) {
+  const fs = await import('node:fs');
+  const want = JSON.parse(fs.readFileSync(process.env.M12_EXPECT, 'utf8'));
+  const bad = [];
+  for (const k of ['seeds', 'dirScreens', 'sameRentLots', 'stillSeparable',
+    'separableAndConsequential', 'ruleJudged', 'ruleRight']) {
+    if (out[k] !== want[k]) bad.push(`${k}: 现在 ${out[k]}，已提交 ${want[k]}`);
+  }
+  if (bad.length) {
+    console.error('PRINTED-CLUES DRIFT（与已提交证据不一致）:');
+    for (const b of bad) console.error('  · ' + b);
+    process.exit(1);
+  }
+  console.log('PRINTED-CLUES: 与已提交证据逐条一致');
+}
