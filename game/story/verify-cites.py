@@ -92,12 +92,12 @@ TABLE = {
         (273, '| **抵押** | T3 |', 'the mortgage verb row'),
     ('docs/REQUIREMENT/balance.md', 267, 269):
         (267, '| 抵押额 | 资产估值 × 50% |', 'the 50% mortgage rate'),
-    ('game/src/engine.js', 358, 359):
-        (358, 'const MORTGAGE_RATE = 0.5;', 'the 50% rate constant'),
-    ('game/src/engine.js', 375, 375):
-        (375, 'const amount = Math.round(landValue() * MORTGAGE_RATE);', 'where the mortgage payout is computed'),
-    ('game/src/engine.js', 393, 393):
-        (393, 'const due = Math.round(landValue() * MORTGAGE_RATE * (1 + MORTGAGE_DAY_RATE * days));',
+    ('game/src/engine.js', 380, 381):
+        (380, 'const MORTGAGE_RATE = 0.5;', 'the 50% rate constant'),
+    ('game/src/engine.js', 397, 397):
+        (397, 'const amount = Math.round(landValue() * MORTGAGE_RATE);', 'where the mortgage payout is computed'),
+    ('game/src/engine.js', 415, 415):
+        (415, 'const due = Math.round(landValue() * MORTGAGE_RATE * (1 + MORTGAGE_DAY_RATE * days));',
          'where the redeem price is computed'),
     ('game/README.md', 83, 84):
         (83, '为什么不写「还能直行几格」', 'why the cell reports landing spot, not straight-ahead cells'),
@@ -114,8 +114,8 @@ TABLE = {
     ('game/src/main.js', 804, 809):
         (809, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
     # -- 可读（整屏）: 日志窗每次重绘都钉到底（T11 修好后；修前是「只在推挤/合并时」）
-    ('game/src/main.js', 902, 905):
-        (905, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
+    ('game/src/main.js', 925, 928):
+        (928, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
          'the whole rule in one line: follow when the reader was at the bottom, otherwise put his '
          'position back — and it must read it BEFORE innerHTML cleared it (line 902)'),
 }

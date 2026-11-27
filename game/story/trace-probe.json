@@ -1,8 +1,8 @@
 {
   "mode": "trace-probe",
   "dist": {
-    "sha256": "9fcb99d90e3f547a27f58eb6a3aa17f4278451818ba703208322cb17bc70f3b0",
-    "bytes": 296663
+    "sha256": "795b5432081798dfd31d63f8cb20504f477e5b064b40fea0ccc5f3efb60690ea",
+    "bytes": 306500
   },
   "runs": [
     {
@@ -19,34 +19,44 @@
       "clicked": true,
       "afterMouse": {
         "hidden": false,
-        "text": "为什么是 282？\n这一块地的租金 = 单价 282（每停一停，四邻里每块他人的、未抵押的地各收一次）\n· 单价 ECON.rent = 282\n· (6,3) 现在还是 对手 的、且没抵押 = true\n· 这一停里还有 (6,4)、(6,2) 也在收租（各收一次单价）\n· 重算 282 = 屏上 282（对得上）"
+        "text": "为什么是 282？\n实付 282 = 应收 282\n· 这一行应收（当时记下的单价） = 282\n· 实付：现金 282 = 282\n· 这一停只有上面这一块真的收到了钱\n· 账面自洽：实付 282 = 应收 282"
       },
-      "collapsedBySecondClick": false,
-      "tabsToReachRow": 1,
+      "openedLine": "你 停在 (5,3)：四邻 (5,2) 是 对手 的地，付 现金 282 = 282 租金（进 对手 存款）",
+      "collapseTarget": {
+        "text": "你 停在 (5,3)：四邻 (5,2) 是 对手 的地，付 现金 282 = 282 租金（进 对手 存款）",
+        "x": 189,
+        "y": 641,
+        "hitSelf": true,
+        "hitTag": "LI.traceable"
+      },
+      "openedByFirstClick": true,
+      "collapsedBySecondClick": true,
+      "tabsToReachRow": 9,
       "afterKeyboard": {
         "hidden": false,
-        "text": "为什么是 282？\n这一块地的租金 = 单价 282（每停一停，四邻里每块他人的、未抵押的地各收一次）\n· 单价 ECON.rent = 282\n· (5,4) 现在还是 对手 的、且没抵押 = true\n· 这一停里还有 (6,4)、(5,5) 也在收租（各收一次单价）\n· 重算 282 = 屏上 282（对得上）"
+        "text": "为什么是 282？\n实付 282 = 应收 282\n· 这一行应收（当时记下的单价） = 282\n· 实付：现金 282 = 282\n· 这一停只有上面这一块真的收到了钱\n· 账面自洽：实付 282 = 应收 282"
       },
       "hadInertRow": true,
       "beforeInertClick": {
         "hidden": false,
-        "text": "为什么是 282？\n这一块地的租金 = 单价 282（每停一停，四邻里每块他人的、未抵押的地各收一次）\n· 单价 ECON.rent = 282\n· (5,4) 现在还是 对手 的、且没抵押 = true\n· 这一停里还有 (6,4)、(5,5) 也在收租（各收一次单价）\n· 重算 282 = 屏上 282（对得上）"
+        "text": "为什么是 282？\n实付 282 = 应收 282\n· 这一行应收（当时记下的单价） = 282\n· 实付：现金 282 = 282\n· 这一停只有上面这一块真的收到了钱\n· 账面自洽：实付 282 = 应收 282"
       },
       "afterInertClick": {
         "hidden": false,
-        "text": "为什么是 282？\n这一块地的租金 = 单价 282（每停一停，四邻里每块他人的、未抵押的地各收一次）\n· 单价 ECON.rent = 282\n· (5,4) 现在还是 对手 的、且没抵押 = true\n· 这一停里还有 (6,4)、(5,5) 也在收租（各收一次单价）\n· 重算 282 = 屏上 282（对得上）"
+        "text": "为什么是 282？\n实付 282 = 应收 282\n· 这一行应收（当时记下的单价） = 282\n· 实付：现金 282 = 282\n· 这一停只有上面这一块真的收到了钱\n· 账面自洽：实付 282 = 应收 282"
       },
       "inertNoChange": true,
       "switchRows": {
         "a": "为什么是 282？",
         "b": "为什么是 282？",
-        "oneLine": 1
+        "oneLine": 1,
+        "changed": true
       },
       "switchOk": true,
       "ext": 0,
       "distSame": true,
       "cleanup": {
-        "pid": 1876554,
+        "pid": 2014084,
         "aliveAfterKill0": false,
         "profileGone": true
       }
@@ -65,34 +75,44 @@
       "clicked": true,
       "afterMouse": {
         "hidden": false,
-        "text": "为什么是 282？\n这一块地的租金 = 单价 282（每停一停，四邻里每块他人的、未抵押的地各收一次）\n· 单价 ECON.rent = 282\n· (6,3) 现在还是 对手 的、且没抵押 = true\n· 这一停里还有 (6,4)、(6,2) 也在收租（各收一次单价）\n· 重算 282 = 屏上 282（对得上）"
+        "text": "为什么是 282？\n实付 282 = 应收 282\n· 这一行应收（当时记下的单价） = 282\n· 实付：现金 282 = 282\n· 这一停只有上面这一块真的收到了钱\n· 账面自洽：实付 282 = 应收 282"
       },
-      "collapsedBySecondClick": false,
-      "tabsToReachRow": 1,
+      "openedLine": "你 停在 (5,3)：四邻 (5,2) 是 对手 的地，付 现金 282 = 282 租金（进 对手 存款）",
+      "collapseTarget": {
+        "text": "你 停在 (5,3)：四邻 (5,2) 是 对手 的地，付 现金 282 = 282 租金（进 对手 存款）",
+        "x": 996,
+        "y": 884,
+        "hitSelf": true,
+        "hitTag": "LI.traceable"
+      },
+      "openedByFirstClick": true,
+      "collapsedBySecondClick": true,
+      "tabsToReachRow": 9,
       "afterKeyboard": {
         "hidden": false,
-        "text": "为什么是 282？\n这一块地的租金 = 单价 282（每停一停，四邻里每块他人的、未抵押的地各收一次）\n· 单价 ECON.rent = 282\n· (5,4) 现在还是 对手 的、且没抵押 = true\n· 这一停里还有 (6,4)、(5,5) 也在收租（各收一次单价）\n· 重算 282 = 屏上 282（对得上）"
+        "text": "为什么是 282？\n实付 282 = 应收 282\n· 这一行应收（当时记下的单价） = 282\n· 实付：现金 282 = 282\n· 这一停只有上面这一块真的收到了钱\n· 账面自洽：实付 282 = 应收 282"
       },
       "hadInertRow": true,
       "beforeInertClick": {
         "hidden": false,
-        "text": "为什么是 282？\n这一块地的租金 = 单价 282（每停一停，四邻里每块他人的、未抵押的地各收一次）\n· 单价 ECON.rent = 282\n· (5,4) 现在还是 对手 的、且没抵押 = true\n· 这一停里还有 (6,4)、(5,5) 也在收租（各收一次单价）\n· 重算 282 = 屏上 282（对得上）"
+        "text": "为什么是 282？\n实付 282 = 应收 282\n· 这一行应收（当时记下的单价） = 282\n· 实付：现金 282 = 282\n· 这一停只有上面这一块真的收到了钱\n· 账面自洽：实付 282 = 应收 282"
       },
       "afterInertClick": {
         "hidden": false,
-        "text": "为什么是 282？\n这一块地的租金 = 单价 282（每停一停，四邻里每块他人的、未抵押的地各收一次）\n· 单价 ECON.rent = 282\n· (5,4) 现在还是 对手 的、且没抵押 = true\n· 这一停里还有 (6,4)、(5,5) 也在收租（各收一次单价）\n· 重算 282 = 屏上 282（对得上）"
+        "text": "为什么是 282？\n实付 282 = 应收 282\n· 这一行应收（当时记下的单价） = 282\n· 实付：现金 282 = 282\n· 这一停只有上面这一块真的收到了钱\n· 账面自洽：实付 282 = 应收 282"
       },
       "inertNoChange": true,
       "switchRows": {
         "a": "为什么是 282？",
         "b": "为什么是 282？",
-        "oneLine": 1
+        "oneLine": 1,
+        "changed": true
       },
       "switchOk": true,
       "ext": 0,
       "distSame": true,
       "cleanup": {
-        "pid": 1876804,
+        "pid": 2014379,
         "aliveAfterKill0": false,
         "profileGone": true
       }

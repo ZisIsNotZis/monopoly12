@@ -77,19 +77,46 @@ async function open(W, H) {
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
     await delay(220);
   };
-  /* 按**文本**点某一行：屏上可能同时有 3 行可解释，按 selector 只会点到第一行。 */
+  /* 按**文本**点某一行，并且点之前先确认「那一点上最上层的确实是它」。
+   * 为什么需要这一步（两轮都栽在这里）：收起断言一直红，但产品行为本身是对的——
+   * ①390 上日志卡整块在钉底动作条之下；②打开算式后框插在日志上方，把日志往下推。
+   * 于是「按 li 的矩形中心 click」可能正落在动作条上，点到的根本不是那一行。
+   * 现在滚动页面把那一行放进可见带，再用 elementFromPoint 验收，`hitSelf` 记进证据：
+   * 点不到自己就报错，而不是把「点空了」说成「产品折不起来」。 */
   const clickLine = async (line) => {
     const box = await ev(`(() => {
       const li = [...document.querySelectorAll('#log li')].find((x) => x.textContent === ${'`'}
         + JSON.stringify(line) + ${'`'});
-      if (!li) return null;
-      li.scrollIntoView({block: 'center'});
+      if (!li) return {__miss: true,
+        want: {len: line.length, tail: JSON.stringify(line.slice(-12))},
+        have: [...document.querySelectorAll('#log li')].map((x) => ({len: x.textContent.length,
+          eq: x.textContent === line, head: x.textContent.slice(0, 20),
+          tail: JSON.stringify(x.textContent.slice(-12))}))};
+      const bar = document.getElementById('actions');
+      const head = document.getElementById('pane-head');
+      let top = 0, bottom = innerHeight;
+      const bcs = bar && getComputedStyle(bar);
+      if (bcs && bcs.position === 'fixed') { const br = bar.getBoundingClientRect(); if (br.top > 0) bottom = br.top; }
+      const hcs = head && getComputedStyle(head);
+      if (hcs && hcs.position === 'sticky') { const hr = head.getBoundingClientRect(); if (hr.bottom > 0) top = hr.bottom; }
+      for (let i = 0; i < 8; i++) {
+        const r = li.getBoundingClientRect();
+        const cy = r.top + r.height / 2;
+        if (cy >= top + 4 && cy <= bottom - 4) break;
+        window.scrollBy(0, cy < top ? Math.round(cy - top - 16) : Math.round(cy - bottom + 16));
+      }
       const r = li.getBoundingClientRect();
-      return {x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2)}; })()`);
-    if (!box) return false;
+      const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+      const hit = document.elementFromPoint(x, y);
+      return {x, y, hitSelf: hit === li, hitTag: hit ? hit.tagName : null,
+        band: [Math.round(top), Math.round(bottom)], cy: Math.round(y)};
+    })()`);
+    if (!box) return {ok: false, why: 'row-not-found'};
+    if (box.__miss) return {ok: false, why: 'row-not-found', have: box.have};
     await clickAt(box.x, box.y);
-    return true;
+    return {ok: true, ...box};
   };
+
   /** 收起当前打开的那一行（点它自己 = 同一个开关）。 */
   const closeOpen = async () => {
     const line = await ev(`(document.getElementById('trace').dataset || {}).line || ''`);
@@ -182,11 +209,45 @@ for (const [W, H] of [[390, 844], [1280, 900]]) {
     rec.afterMouse = await b.ev(TRACE);
     console.log(`${rec.viewport} A mouse: hidden=${rec.afterMouse.hidden} text=${JSON.stringify(rec.afterMouse.text.split('\n')[0] || '')}`);
 
-    /* 收起（信息项，不是判据）：点**正在打开的那一行**才是同一个开关。
-     * 屏上可能同时有 3 行可解释，按 selector 点第一行只会换成那一行的算式——那是正确行为。
-     * 这一段失败不算产品问题，所以只记读数；真正的负对照在下面，不依赖收起。 */
-    await b.closeOpen();
-    rec.collapsedBySecondClick = (await b.ev(TRACE)).hidden;
+    /* 收起是产品行为，必须断言：点开某一行、再点**同一行**，必须收起。
+     * 这里刻意**不按文本再查一次**——前面两版就死在这一步：日志是 14 行的滚动窗口，
+     * 摆局后一回合写 6+ 行，刚点开的那一行会被顶出窗口；而「按文本找」还受截断/空白影响。
+     * 产品的收起判据是 `dataset.line`，所以只要在**同一个屏幕坐标**上再点一次，
+     * 点到的必然还是那一行——顺带证明「两次点击落在同一个元素上」。 */
+    const pick = await b.ev(`(() => {
+      const rows = [...document.querySelectorAll('#log li.traceable')];
+      if (!rows.length) return null;
+      const el = rows[rows.length - 1];              // 窗口里最新的一行，最不可能被顶掉
+      const bar = document.getElementById('actions');
+      const head = document.getElementById('pane-head');
+      let top = 0, bottom = innerHeight;
+      const bcs = bar && getComputedStyle(bar);
+      if (bcs && bcs.position === 'fixed') { const br = bar.getBoundingClientRect(); if (br.top > 0) bottom = br.top; }
+      const hcs = head && getComputedStyle(head);
+      if (hcs && hcs.position === 'sticky') { const hr = head.getBoundingClientRect(); if (hr.bottom > 0) top = hr.bottom; }
+      for (let i = 0; i < 8; i++) {
+        const r = el.getBoundingClientRect();
+        const cy = r.top + r.height / 2;
+        if (cy >= top + 4 && cy <= bottom - 4) break;
+        window.scrollBy(0, cy < top ? Math.round(cy - top - 16) : Math.round(cy - bottom + 16));
+      }
+      const r = el.getBoundingClientRect();
+      const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+      const hit = document.elementFromPoint(x, y);
+      return {text: el.textContent, x, y, hitSelf: hit === el,
+        hitTag: hit ? hit.tagName + (hit.className ? '.' + String(hit.className).split(' ')[0] : '') : null};
+    })()`);
+    rec.openedLine = pick ? pick.text : null;
+    if (pick) {
+      rec.collapseTarget = pick;
+      await b.clickAt(pick.x, pick.y);                 // 第一次点：打开
+      rec.openedByFirstClick = !(await b.ev(TRACE)).hidden;
+      await b.clickAt(pick.x, pick.y);                 // 第二次点：同一坐标 = 同一行 = 收起
+      rec.collapsedBySecondClick = (await b.ev(TRACE)).hidden;
+    } else {
+      rec.collapseTarget = { hitSelf: false, why: 'no-traceable-row-in-window' };
+      rec.collapsedBySecondClick = false;
+    }
     let tabs = 0;
     await b.ev(`document.body.focus(); true`);
     for (let i = 1; i <= 60; i++) {
@@ -213,16 +274,27 @@ for (const [W, H] of [[390, 844], [1280, 900]]) {
       const after = await b.ev(TRACE);
       rec.afterInertClick = after;
       rec.inertNoChange = before.hidden === after.hidden && before.text === after.text;
-      // 额外断言：点另一行**可解释**的行必须是「换一道算式」，不是叠加两条。
-      const lines = await b.ev(`[...document.querySelectorAll('#log li.traceable')].map((x) => x.textContent)`);
-      if (lines.length >= 2) {
-        await b.clickLine(lines[0]);
+      /* 额外断言：点**另一行可解释的行**必须是「换一道算式」，不是叠加两条。
+       * 同样按坐标点（列表在点第一行之后会重排，按文本重找容易点空）。 */
+      const picks = await b.ev(`(() => {
+        const rows = [...document.querySelectorAll('#log li.traceable')];
+        return rows.map((el) => { const r = el.getBoundingClientRect();
+          return {x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2),
+            text: el.textContent.slice(0, 24), hitSelf: document.elementFromPoint(
+              Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)) === el}; });
+      })()`);
+      const usable = (picks || []).filter((x) => x.hitSelf);
+      if (usable.length >= 2) {
+        await b.clickAt(usable[0].x, usable[0].y);
         const first = await b.ev(TRACE);
-        await b.clickLine(lines[1]);
+        await b.clickAt(usable[1].x, usable[1].y);
         const second = await b.ev(TRACE);
         rec.switchRows = { a: first.text.split('\n')[0], b: second.text.split('\n')[0],
-          oneLine: second.text.split('\n').filter((x) => x.startsWith('为什么是')).length };
+          oneLine: second.text.split('\n').filter((x) => x.startsWith('为什么是')).length,
+          changed: first.text !== second.text };
         rec.switchOk = rec.switchRows.oneLine === 1;
+      } else {
+        rec.switchRows = { usable: usable.length };
       }
     }
     rec.ext = b.ext.length;
@@ -243,9 +315,17 @@ for (const r of runs) {
   if (r.counts.traceable === 0 || r.counts.traceable >= r.counts.rows) {
     bad.push(`${r.viewport}: 可解释行集合不对（${r.counts.traceable}/${r.counts.rows}）——要么全可点要么一个不可点，都说明判据没在区分`);
   }
+  if (!r.collapseTarget || r.collapseTarget.hitSelf !== true) {
+    bad.push(`${r.viewport}: 收起那一步的目标点没被那一行占住`
+      + `（${r.collapseTarget && r.collapseTarget.hitTag}）`);
+  }
+  if (!r.openedByFirstClick) bad.push(`${r.viewport}: 第一次点那一行没有打开算式`);
+  if (!r.collapsedBySecondClick) bad.push(`${r.viewport}: 同一坐标再点一次没有收起`);
   if (!r.clicked || r.afterMouse.hidden) bad.push(`${r.viewport}: 鼠标点租金行没有出现算式`);
-  if (!/=\s*\d+/.test(r.afterMouse.text) || !/重算/.test(r.afterMouse.text)) {
-    bad.push(`${r.viewport}: 算式里没有「重算」这一行，看不出数字来源`);
+  /* 判据跟着产品改：现在的详情先给这一笔的账面（应收/实付/缺口），最后一行是**账面自洽**。
+   * 旧措辞「重算 N = 屏上 N」已经不存在——它把「应收」说成「重算」，正是主人抓到的那个错。 */
+  if (!/应收/.test(r.afterMouse.text) || !/账面自洽|账面对不上/.test(r.afterMouse.text)) {
+    bad.push(`${r.viewport}: 算式里没有「应收 + 账面自洽」这两项，看不出这笔钱怎么来的`);
   }
   if (!(r.tabsToReachRow > 0)) bad.push(`${r.viewport}: Tab 走不到可点的日志行`);
   if (r.afterKeyboard.hidden) bad.push(`${r.viewport}: 键盘 Enter 没有打开算式`);

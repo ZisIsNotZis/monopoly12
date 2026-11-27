@@ -819,30 +819,47 @@ let logViewBefore = null;
  * 为什么不用 alert / 覆盖层：原型是 `file://` 双击就能玩的东西，一个 `alert` 会把「读」变成
  * 「打断」；而盘面就在旁边，指着它读才是这个游戏的学习方式。
  * 显示的是 `explainLine()` 的**返回值**，一行不多编：它答不出的东西这里不会出现。 */
-function showTrace(line, why) {
+function showTrace(line, why, lineId) {
   const box = $('trace');
   if (!box) return;
-  const rows = [
-    `为什么是 ${why.paidShown}？`,
-    why.formula,
-    ...why.terms.map((t) => `· ${t.what} = ${t.value}`),
-  ];
-  if (why.alsoRentedNeighbours && why.alsoRentedNeighbours.length) {
-    rows.push(`· 这一停里还有 ${why.alsoRentedNeighbours.join('、')} 也在收租（各收一次单价）`);
+  /* 这张详情说的是**当时那笔交易**（§5 T19 的三条纪律）：先给这一行的账面，
+   * 再给“这一停还有谁也在收”，最后才说“现在”——而且现在只说事实，不改写结论。
+   * 为什么要把“现在”单独说：那块地可能已经被抵押、换了主，甚至常量变了；
+   * 但玩家问的是「当时为什么扣我这 200」，不是「现在这局是什么样」。 */
+  const rows = [`为什么是 ${why.paidActual}？`, why.formula];
+  if (why.factsKnown && why.shortfall > 0) {
+    rows.push(`· 这一行应收 ${why.due}，实付 ${why.paidActual}，差 ${why.shortfall} 没付`);
   }
-  if (why.mortgagedNow) rows.push('· 这块地现在处于抵押中：抵押期间它不产生租金');
-  rows.push(why.agrees ? `· 重算 ${why.recomputed} = 屏上 ${why.paidShown}（对得上）`
-    : `· 重算 ${why.recomputed} ≠ 屏上 ${why.paidShown}（对不上：公式或日志有一处旧了）`);
+  // 没有事实时把「未知」印出来（value 为 null），而不是少一行让人以为本来就没有。
+  rows.push(...why.terms.map((t) => (t.value === null ? `· ${t.what}` : `· ${t.what} = ${t.value}`)));
+  if (why.alsoPaidCells && why.alsoPaidCells.length) {
+    rows.push(`· 这一停里还有 ${why.alsoPaidCells.join('、')} 真的收到了钱（各收一次单价）`);
+  } else if (why.paidCells) {
+    rows.push('· 这一停只有上面这一块真的收到了钱');
+  }
+  // 「现在」两条，只在真的变了的时候才说；用的是 now* 字段，与这笔账的结论无关。
+  if (why.nowMortgaged) rows.push('· 这块地现在是抵押中（抵押期间不产生租金；这条与上面那笔账无关）');
+  if (why.nowOwner && why.nowOwner !== why.owner) {
+    rows.push(`· 这块地现在归 ${why.nowOwner}（当时是 ${why.owner}）`);
+  }
+  rows.push(why.agrees === null
+    ? '· 这份记录里没有应收，所以账面对不对得上也说不了'
+    : (why.agrees
+      ? `· 账面自洽：实付 ${why.paidActual}${why.shortfall ? ` + 缺口 ${why.shortfall}` : ''} = 应收 ${why.due}`
+      : `· 账面对不上：实付 ${why.paidActual} + 缺口 ${why.shortfall} ≠ 应收 ${why.due}（这条要查）`));
   box.textContent = rows.join('\n');
   box.hidden = false;
   if (box.setAttribute) box.setAttribute('aria-live', 'polite');
   // 再点同一行就收起来：一个开关，不需要关按钮。
-  if (box.dataset && box.dataset.line === line) {
+  /* 开关按**身份**判，不按文本：同文本的两笔是不同的两行。 */
+  const key = lineId === undefined ? line : String(lineId);
+  if (box.dataset && box.dataset.lineId === key) {
     box.hidden = true;
+    box.dataset.lineId = '';
     box.dataset.line = '';
     return;
   }
-  if (box.dataset) box.dataset.line = line;
+  if (box.dataset) { box.dataset.lineId = key; box.dataset.line = line; }
 }
 
 function renderLog() {
@@ -856,15 +873,21 @@ function renderLog() {
   // #712：窗口从 8 行改到 14 行。G03 修好之后一个回合最多写 11 行（实测 6876 回合：
   // 中位 6、p99 10、max 11），8 行窗口会把同一回合开头的「回合收入」挤出去 ——
   // 那就等于把刚补上的源又藏起来。存档侧 LOG_KEEP 同步改成 14，否则刷新后只剩半截。
-  for (const line of g.log.slice(-LOG_SHOWN)) {
+  /* 从**末尾**取最近 LOG_SHOWN 行，并带上各自的行 id：同文本的两笔交易必须能分开
+   * （主人复现过「同一人两次停在 (1,2)、两次都付 282」，文本一模一样）。 */
+  const start = Math.max(0, g.log.length - LOG_SHOWN);
+  for (let i = start; i < g.log.length; i++) {
+    const line = g.log[i];
+    const lineId = Array.isArray(g.logIds) ? g.logIds[i] : undefined;
     const li = document.createElement('li');
     li.textContent = line;
+    if (lineId !== undefined && li.dataset) li.dataset.lineId = String(lineId);
     /* T19：这一行背后的数是怎么算的？能答的行才可以点。
      * 规矩：**只有 `explainLine()` 真能算出东西的行才可点**（目前是租金行）。答不出的行
      * 保持纯文本、不加 `tabindex`、不装按键——宁可不可点，也不做一个点了什么都不发生的东西。
      * 可点性用真 `<button>` 语义做不到（`<li>` 里再套按钮会把文字割成两段），所以用：
      *   `tabindex=0` + `role=button` + 键盘 Enter/Space + 视觉上的虚下划线（鼠标与键盘都看得见）。 */
-    const why = explainLine(g, line);
+    const why = explainLine(g, line, lineId);
     if (why) {
       li.classList.add('traceable');
       li.dataset.trace = 'rent';
@@ -873,7 +896,7 @@ function renderLog() {
         li.setAttribute('role', 'button');
         li.setAttribute('tabindex', '0');
       }
-      const open = () => showTrace(line, why);
+      const open = () => showTrace(line, why, lineId);
       li.addEventListener('click', open);
       li.addEventListener('keydown', (e) => {
         const k = e && (e.key || e.code);

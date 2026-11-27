@@ -17,6 +17,28 @@ const BACK = { 东: '西', 西: '东', 南: '北', 北: '南' };
 let voidCountAtStart = 0;
 export const voidsAtStart = () => voidCountAtStart;
 
+/* T19：给每一行日志一个唯一 id。为什么需要：日志行是**事件**，而事件的身份是顺序，
+ * 不是文本 —— 两次一模一样的付款在文本上无法区分（主人用「同一人两次停在 (1,2)、
+ * 两次都付 282 给 (1,3)」复现过）。这里用一个计数器 + 平行表，保持 `g.log` 仍是字符串数组
+ * （渲染、存档、日志行比较都依赖这个形状），只在需要“这一行”的地方多要一个 id。 */
+export function pushLog(g, line) {
+  if (!Array.isArray(g.logIds)) g.logIds = [];
+  /* 旧存档没有 logIds（或只有一个更短的数组）：先把两条数组**补齐到等长**，再追加。
+   * 为什么必须补：`rentTrace` 的键取自 `logIds[log.length - 1]`，两数组不等长时那个下标是
+   * `undefined`，新交易的事实就存进了字符串键 "undefined"，之后按 id 永远查不到 ——
+   * 主人复现的「旧档继续玩、下一笔租金详情打不开」正是这个。
+   * 旧行补 `null`（不是 0）：它们是「没有身份」的记录，不是第 0 号事件。 */
+  while (g.logIds.length < g.log.length) g.logIds.push(null);
+  /* 序号必须**高于已有的最大 id**：旧档补上来的 `null` 行不算数，但旧档里可能已经有 id 1..N，
+   * 而 `logSeq` 丢过（旧版没这个字段）⇒ 从 0 起算会把新行重新编号成已有的 1、2、3，
+   * 于是「按 id 查」查到的是**旧那一笔**的事实（或查不到）。这是主人复现的第二个形态。 */
+  const maxExisting = g.logIds.reduce((m, x) => (typeof x === 'number' && x > m ? x : m), 0);
+  g.logSeq = Math.max(g.logSeq || 0, maxExisting) + 1;
+  g.log.push(line);
+  g.logIds.push(g.logSeq);
+  return g.logSeq;
+}
+
 export function makeGame() {
   const cells = [];
   for (let r = 0; r < BOARD.rows; r++) {
@@ -376,7 +398,7 @@ export function mortgage(g, col, row) {
   p.cash += amount;
   cell.mortgaged = true;
   cell.mortgagedOn = g.day;
-  g.log.push(`${p.name} 抵押 (${col},${row})，拿 ${amount} 现金（现金 ${p.cash}）；`
+  pushLog(g, `${p.name} 抵押 (${col},${row})，拿 ${amount} 现金（现金 ${p.cash}）；`
     + '这块地抵押中：不再收租，只能赎回');
   return { ok: true, amount };
 }
@@ -395,7 +417,7 @@ export function unmortgage(g, col, row) {
   p.cash -= due;
   cell.mortgaged = false;
   cell.mortgagedOn = 0;
-  g.log.push(`${p.name} 赎回 (${col},${row})，付 ${due}（抵押了 ${days} 天）`);
+  pushLog(g, `${p.name} 赎回 (${col},${row})，付 ${due}（抵押了 ${days} 天）`);
   return { ok: true, due, days };
 }
 
@@ -422,7 +444,7 @@ export function rollDice(g) {
   p.cash += ECON.turnIncome;
   // #712 G03：这一笔 200 原来是**没有任何一行日志**的（60 局 6876 次数值变化里 100% 无记录，
   // 玩家只看见掷骰，看不见回合收入）。金额与来源都写进日志。
-  g.log.push(`${p.name} 回合开始，拿回合基本收入 ${ECON.turnIncome}（现金 ${p.cash}）`);
+  pushLog(g, `${p.name} 回合开始，拿回合基本收入 ${ECON.turnIncome}（现金 ${p.cash}）`);
   // G05g：持有维持费（默认关）。`upkeepPerLand = 0` 时整段短路、**不写任何日志** ——
   // 关时必须与本改动之前逐字节相同（.scratch/g05g-land 用真基线逐回合比 40 种子，含 rng.state 与完整 log）。
   // 付款顺序与 payForced 一致：先现金、再存款；两本账都不够就复用 declareBankrupt（不改破产规则）。
@@ -432,18 +454,18 @@ export function rollDice(g) {
     if (due > 0) {
       if (p.cash >= due) {
         p.cash -= due;
-        g.log.push(`${p.name} 付维持费 ${due}（${owned} 块地）`);
+        pushLog(g, `${p.name} 付维持费 ${due}（${owned} 块地）`);
       } else if (p.cash + p.deposit >= due) {
         const rest = p.cash + p.deposit - due;
         p.cash = 0;
         p.deposit = rest;
-        g.log.push(`${p.name} 付维持费 ${due}（现金不够，用存款）`);
+        pushLog(g, `${p.name} 付维持费 ${due}（现金不够，用存款）`);
       } else {
         const have = p.cash + p.deposit;
         p.cash = 0;
         p.deposit = 0;
         declareBankrupt(g, p, `维持费 ${due}`);
-        g.log.push(`${p.name} 付不出维持费 ${due}（只有 ${have}）`);
+        pushLog(g, `${p.name} 付不出维持费 ${due}（只有 ${have}）`);
       }
     }
   }
@@ -457,7 +479,7 @@ export function rollDice(g) {
   g.lastRoll = dice;
   g.phase = 'moving';
   p.wallHits = 0;
-  g.log.push(`${p.name} 掷出 ${dice.join('+')} = ${g.momentum} 步`);
+  pushLog(g, `${p.name} 掷出 ${dice.join('+')} = ${g.momentum} 步`);
   return g.momentum;
 }
 
@@ -601,13 +623,13 @@ function step(g) {
       // #1189：拒推与撞墙共用 `p.wallHits`（`runStraight`），但屏上必须分开说 ——
       // 这里是「推不动」，不是「墙」。理由沿用 `whyBlocked()`，与预判文案同一句。
       lastStopWhy = { kind: 'push', col: target.col, row: target.row, why, content: target.content };
-      g.log.push(`${p.name} 想推 (${target.col},${target.row}) 的${target.content}，但${why}，推不动`);
+      pushLog(g, `${p.name} 想推 (${target.col},${target.row}) 的${target.content}，但${why}，推不动`);
       g.pushBlocked = (g.pushBlocked || 0) + 1;
       return false;
     }
     back.content = target.content;
     target.content = null;
-    g.log.push(`${p.name} 把 (${target.col},${target.row}) 的${back.content}推到身后 (${back.col},${back.row})`);
+    pushLog(g, `${p.name} 把 (${target.col},${target.row}) 的${back.content}推到身后 (${back.col},${back.row})`);
     g.pushCount = (g.pushCount || 0) + 1;
     // #1028：记下「刚刚推动了哪一块、推到哪」。界面靠它在推完之后仍能指认那一格 ——
     // 玩家不该只能从日志里读出自己刚把东西推到了哪里。只活在内存里（不入存档、
@@ -622,7 +644,7 @@ function step(g) {
   // 不写日志、不动 rng、盘面逐格相同（M3 用逐回合快照验）。
   if (RULES.merge) {
     const line = mergeAround(g, p.seat);
-    if (line) g.log.push(line);
+    if (line) pushLog(g, line);
   }
   return true;
 }
@@ -680,11 +702,11 @@ function runStraight(g) {
       const pushy = lastStopWhy && lastStopWhy.kind === 'push';
       const what = pushy ? `推不动 (${lastStopWhy.col},${lastStopWhy.row}) 的${lastStopWhy.content}` : '撞墙';
       if (p.wallHits >= 2) {
-        g.log.push(`${p.name} 第 ${p.wallHits} 次${what}，动量清零`);
+        pushLog(g, `${p.name} 第 ${p.wallHits} 次${what}，动量清零`);
         g.momentum = 0;
         lastStop = 'wall';
       } else {
-        g.log.push(`${p.name} ${what}，剩 ${g.momentum} 步`);
+        pushLog(g, `${p.name} ${what}，剩 ${g.momentum} 步`);
       }
       return true;
     }
@@ -709,7 +731,7 @@ export function advance(g) {
     }
     const cands = dirCandidates(g);
     if (cands.length === 0) {
-      g.log.push(`${p.name} 无路可走，移动结束`);
+      pushLog(g, `${p.name} 无路可走，移动结束`);
       g.momentum = 0;
       lastStop = 'nopath';
       g.phase = 'decide';
@@ -718,7 +740,7 @@ export function advance(g) {
     }
     if (cands.length === 1) {
       p.facing = cands[0];
-      g.log.push(`${p.name} 只有一条路可走，自动转${cands[0]}`);
+      pushLog(g, `${p.name} 只有一条路可走，自动转${cands[0]}`);
       continue;
     }
     g.pendingDir = cands;
@@ -751,7 +773,7 @@ export function buy(g, col, row) {
   p.cash -= cost;
   cell.owner = p.id;
   cell.built = true;
-  g.log.push(`${p.name} 买下 (${col},${row})，付 ${cost}，剩现金 ${p.cash}`);
+  pushLog(g, `${p.name} 买下 (${col},${row})，付 ${cost}，剩现金 ${p.cash}`);
   g.pendingBuy = null;
   return true;
 }
@@ -787,7 +809,7 @@ export function dig(g, col, row) {
   cell.built = false;
   g.dugCount = (g.dugCount || 0) + 1;
   g.lastDig = { col, row, cost: ECON.digCost };
-  g.log.push(`${p.name} 挖开 (${col},${row}) 的虚空，付 ${ECON.digCost}，那一格变成路面（可走、不能买），剩现金 ${p.cash}`);
+  pushLog(g, `${p.name} 挖开 (${col},${row}) 的虚空，付 ${ECON.digCost}，那一格变成路面（可走、不能买），剩现金 ${p.cash}`);
   return { ok: true, col, row };
 }
 
@@ -806,7 +828,7 @@ export function diggableNear(g, player) {
 export function declineBuy(g) {
   if (!g.pendingBuy) return false;
   g.pendingBuy = null;
-  g.log.push(`${g.players[g.active].name} 没有买地`);
+  pushLog(g, `${g.players[g.active].name} 没有买地`);
   return true;
 }
 /** 强制付款（engine.md §5.4「强制付款不够」）：现金全给债主 → 存款全给债主 → **宣布破产**，
@@ -836,7 +858,7 @@ export function payForced(g, payer, owner, amount, why) {
 export function declareBankrupt(g, p, why) {
   p.bankrupt = true;
   for (const c of g.cells) if (c.owner === p.id) c.owner = null;
-  g.log.push(`${p.name} 付不出${why || '强制付款'}，宣布破产退出（资产归零，缺口不追）`);
+  pushLog(g, `${p.name} 付不出${why || '强制付款'}，宣布破产退出（资产归零，缺口不追）`);
 }
 
 /** 存活的目标组数（一人一队 ⇒ 即存活座位数）。§5.4 判定链第 1 行。 */
@@ -859,6 +881,11 @@ export function collectRentNow(g) {
   let totalDeposit = 0;
   let lands = 0;
   const credits = new Map();
+  /* T19：这一停**真的收了钱**的地，边收边记（见下面 `paidCellsAtStop.push`）。
+   * 为什么不再预先算一遍「有资格的四邻」：有资格 ≠ 收到了钱。付款人在第一块地就把两本账交光、
+   * 当场破产时循环会 `break`，后面的地一分钱没收到 —— 预先把它们写进快照，
+   * 详情就会说「它也在收租」，而账面根本没有这一笔（主人复验时抓到的就是这个）。 */
+  const paidCellsAtStop = [];
   for (const d of Object.keys(DIRS)) {
     const c = neighbor(g, here, d);
     if (!c || !c.owner || c.owner === p.id) continue;
@@ -880,10 +907,24 @@ export function collectRentNow(g) {
     lands += 1;
     if (fromCash + fromDeposit > 0) {
       const split = fromDeposit ? `现金 ${fromCash} + 存款 ${fromDeposit}` : `现金 ${fromCash}`;
-      g.log.push(
+      const rentLine =
         `${p.name} 停在 (${here.col},${here.row})：四邻 (${c.col},${c.row}) 是 ${owner.name} 的地，` +
-        `付 ${split} = ${fromCash + fromDeposit} 租金（进 ${owner.name} 存款）`,
-      );
+        `付 ${split} = ${fromCash + fromDeposit} 租金（进 ${owner.name} 存款）`;
+      pushLog(g, rentLine);
+      /* T19：把这一笔的**当时事实**与那一行字一起存下来：单价、停点、以及这一停收租的几块。
+       * 为什么必须在写日志这一刻存：事后从牌面反推会答错——抵押、换主、改常量都会让今天的牌面
+       * 与当时的账不一致，而玩家问的是「当时为什么扣我这笔」。这里只存**观察值**（当时看到什么），
+       * 不存结论；结论由 `explainLine()` 用它们自己算，所以两边仍可能分家（那才测得出来）。 */
+      paidCellsAtStop.push(`(${c.col},${c.row})`);
+      g.rentTrace = g.rentTrace || Object.create(null);
+      /* 只存**观察到的这一笔**：单价（当时应收）与这一停真正付过钱的地。
+       * `paidCellsAtStop` 随循环增长，所以写在前面的行自然只包含它之前付过的那些 ——
+       * 与「谁真的付了钱」一致，不会把破产后没轮到的那块地说成也收了。
+       * 键是**行 id**，不是行文本：两次一模一样的付款（同一人、同一停点、同一块地、同样金额）
+       * 文本完全相同，用文本当键会让后一笔覆盖前一笔，两条日志共用一份详情。 */
+      g.rentTrace[g.logIds[g.log.length - 1]] = { unit: ECON.rent, stop: [here.col, here.row],
+        claiming: `(${c.col},${c.row})`,
+        paidCells: paidCellsAtStop.slice() };
       totalCash += fromCash;
       totalDeposit += fromDeposit;
       const credit = credits.get(owner.name) || { sum: 0, cells: [] };
@@ -898,57 +939,99 @@ export function collectRentNow(g) {
   // 玩家只能自己把两块地的 282 加起来 —— G03 要求点得到源，不是心算得到源。
   if (total && lands > 1) {
     const split = totalDeposit ? `现金 ${totalCash} + 存款 ${totalDeposit}` : `现金 ${totalCash}`;
-    g.log.push(`${p.name} 停在 (${here.col},${here.row}) 这一停共付 ${total} 租金（${split}）`);
+    pushLog(g, `${p.name} 停在 (${here.col},${here.row}) 这一停共付 ${total} 租金（${split}）`);
     for (const [name, m] of credits) {
       const from = m.cells.join('、');
-      g.log.push(`${name} 的存款 +${m.sum}（来自 ${from}）`);
+      pushLog(g, `${name} 的存款 +${m.sum}（来自 ${from}）`);
     }
   }
 }
-/* T19：把一行租日志「还原成算式」——**从牌面现算**，不是把日志里的数读回来。
- * 为什么要它：日志行是一句人话（`你 停在 (0,4)：四邻 (1,4) 是 对手 的地，付 现金 282 = 282 租金`），
- * 玩家读得到结论、问不出「282 从哪来」。`PRODUCT.md:1138` 要求每个数值变化都能点到底。
- * 判据纪律（为什么不在写日志时把算式存起来）：那样存下的是一份**断言**，公式改了、日志也改了，
- * 两者一起漂而没人发现；这里从牌面重算，**和 `collectRentNow()` 各写一份**，因此公式一改，
- * 「声称的 282」与「重算的 282」会分家 —— 那才是能被发现的不一致。
- * 只答「这一行是怎么来的」，不答「这一局为什么输」：不做万能追踪器（T19 的 ② 就是这个边界）。
- * 返回 null = 这一行不是租金行（调用方就什么都不显示，不许编）。 */
-export function explainLine(g, line) {
+/* T19：把一行租日志「还原成算式」。
+ * 为什么要它：日志行是一句人话，玩家读得到结论、问不出这笔钱怎么算出来的。
+ * `PRODUCT.md:1138` 要求每个数值变化都能点到底。
+ *
+ * 三条纪律（都是被真错误逼出来的，见 §5 T19）：
+ *  ① 解释的是**当时这笔交易**，不是现在的牌面。金额来自日志（那是当时写下的账），
+ *     缺口的算式来自**日志里那两个数**，不来自 `ECON.rent` —— 所以之后抵押、换主、
+ *     甚至改常量，都不会把过去那一笔说成另一个样子。
+ *  ② 「钱不够」不是「对不上」。`payForced()` 的规矩是两本账全交出去、缺口不追、当场破产；
+ *     那就写清 应收 / 实付 / 缺口，而不是报一句「公式或日志有一处旧了」——
+ *     那是把一次真实的支付说成程序错误。
+ *  ③ 「这一停里还有谁也收了」必须按**停点的正四邻**数，不是「那块地的四邻」。
+ *     第一版就是拿地块自己的四邻当集合，于是斜对角的 (0,1) 被算进了收租名单。
+ *
+ * 返回 null = 这一行不是租金行（调用方就什么都不显示，不许编）。
+ * `now*` 字段说的是**现在**：牌面早就可以在之后变，那要另说，不参与这笔账的结论。 */
+export function explainLine(g, line, id) {
   if (typeof line !== 'string') return null;
-  const m = line.match(/^(.+?) 停在 \((\d+),(\d+)\)：四邻 \((\d+),(\d+)\) 是 (.+?) 的地，付 现金 (\d+)(?: \+ 存款 (\d+))? = (\d+) 租金/);
+  const m = line.match(/^(.+?) 停在 \((\d+),(\d+)\)：四邻 \((\d+),(\d+)\) 是 (.+?) 的地，付 (?:现金 (\d+)(?: \+ 存款 (\d+))?) = (\d+) 租金/);
   if (!m) return null;
-  const [payName, sc, sr, lc, lr, ownerName] = [m[1], +m[2], +m[3], +m[4], +m[5], m[6]];
+  const payName = m[1], stopCol = +m[2], stopRow = +m[3], landCol = +m[4], landRow = +m[5];
+  const ownerName = m[6];
+  const cashShown = m[7] === undefined ? 0 : +m[7];
+  const depositShown = m[8] === undefined ? 0 : +m[8];
   const paidShown = +m[9];
-  const land = g.cells.find((c) => c.col === lc && c.row === lr);
-  const owner = g.players.find((x) => x.name === ownerName);
-  // `collectRentNow()` 的口径：**每一块**「四邻中属于他人且未抵押」的地各收一次单价。
-  // 所以这一行（只讲一块地）的金额就是单价本身 —— 不是单价乘邻地数，那样会把“一个支付
-  // 事件”和“这一停的合计”混成一件事。这里只还原**这一行**。
-  const contribs = land ? (() => {
-    const out = [];
-    for (const d of Object.keys(DIRS)) {
-      const c = neighbor(g, land, d);
-      if (c && c.owner && c.owner !== undefined && !c.mortgaged) out.push(`(${c.col},${c.row})`);
+  const paidActual = cashShown + depositShown;
+
+  /* 当时那一停的快照，写日志的那一刻存的（见 collectRentNow()）。
+   * 为什么不在这里从牌面反推：抵押、换主、改常量都会让今天的牌面与当时那笔账不一致，
+   * 而玩家问的是「当时为什么扣我这笔」。这里只用快照；没有快照的老行退回「这一行本身」。 */
+  /* 先按 id 查（唯一）；没有 id 时退回按文本，但只在“这一行文本只对应一笔”时才用 ——
+   * 否则如实说自己分辨不出，而不是随便挑一笔。 */
+  let snap = null;
+  let ambiguous = false;
+  if (g.rentTrace) {
+    if (id !== undefined && id !== null && g.rentTrace[id]) snap = g.rentTrace[id];
+    else if (g.rentTrace[line]) snap = g.rentTrace[line];
+    else {
+      const hits = Object.values(g.rentTrace).filter((r) => r && r.line === line);
+      if (hits.length === 1) snap = hits[0];
+      else if (hits.length > 1) ambiguous = true;
     }
-    return out;
-  })() : [];
+  }
+  /* 没有事实就**如实说缺失**，不许拿「实付」冒充「应收」。
+   * 旧存档（或手写行）没有这份快照：那时只知道日志上的实付，应收多少是未知的。
+   * 第一版用 `paidShown` 兜底，于是刷新读档后同一笔账从「应收 282 / 缺口 82」变成
+   * 「应收 200 / 缺口 0」—— 那不是解释，那是把账改写了一遍。 */
+  const factsKnown = !!(snap && typeof snap.unit === 'number');
+  const factsAmbiguous = ambiguous;
+  const due = factsKnown ? snap.unit : null;
+  const shortfall = factsKnown ? Math.max(0, due - paidActual) : null;
+  const paidCells = snap && Array.isArray(snap.paidCells) ? snap.paidCells.slice() : null;
+
+  const land = g.cells.find((c) => c.col === landCol && c.row === landRow);
+  const nowOwner = land && land.owner !== null && land.owner !== undefined
+    ? ((g.players.find((x) => x.id === land.owner) || {}).name ?? null)
+    : null;
+
+  const terms = [
+    factsKnown
+      ? { what: '这一行应收（当时记下的单价）', value: due }
+      : { what: '这一行应收：这份记录里没有（旧存档只留了付出去多少）', value: null },
+    { what: `实付：现金 ${cashShown}${depositShown ? ` + 存款 ${depositShown}` : ''}`, value: paidActual },
+  ];
+  if (factsKnown && shortfall > 0) {
+    terms.push({ what: '缺口（两本账都交出去了，缺口不追）', value: shortfall });
+  }
   return {
     kind: 'rent',
     payer: payName, owner: ownerName,
-    stop: `(${sc},${sr})`, land: `(${lc},${lr})`,
-    unit: ECON.rent,
-    formula: `这一块地的租金 = 单价 ${ECON.rent}（每停一停，四邻里每块他人的、未抵押的地各收一次）`,
-    terms: [
-      { what: '单价 ECON.rent', value: ECON.rent },
-      { what: `(${lc},${lr}) 现在还是 ${ownerName} 的、且没抵押`, value: !!(land && land.owner !== undefined && land.owner === (owner && owner.id) && !land.mortgaged) },
-    ],
-    recomputed: ECON.rent,
-    paidShown,
-    mortgagedNow: !!(land && land.mortgaged),
-    ownerNow: owner ? owner.name : null,
-    // 这一停里这块地还贡献了哪些邻地（让人看得到“近旁还有谁的地也在收”）。
-    alsoRentedNeighbours: contribs.filter((x) => x !== `(${lc},${lr})`),
-    agrees: paidShown === ECON.rent,
+    stop: `(${stopCol},${stopRow})`, land: `(${landCol},${landRow})`,
+    due, paidActual, shortfall, factsKnown, factsAmbiguous,
+    bankrupted: factsKnown ? shortfall > 0 : null,
+    cashShown, depositShown,
+    formula: !factsKnown
+      ? `这一行只留下了付出去的钱（实付 ${paidActual}）；应收多少这份记录里没有`
+      : (shortfall > 0
+        ? `应收 ${due}；他当时两本账合起来只有 ${paidActual}：按「不够就把两本账都交出去、缺口不追」，这一笔实付 ${paidActual}`
+        : `实付 ${paidActual} = 应收 ${due}`),
+    terms,
+    // 「这一停真正付过钱的地」只取记录里的事实；没有记录就交回 null，界面据此说「不知道」。
+    paidCells,
+    alsoPaidCells: paidCells ? paidCells.filter((x) => x !== `(${landCol},${landRow})`) : null,
+    nowMortgaged: !!(land && land.mortgaged),
+    nowOwner,
+    agrees: factsKnown ? paidActual + shortfall === due : null,
   };
 }
 
@@ -961,7 +1044,7 @@ export function endTurn(g) {
     // 一天 = 座位表跑完一圈（engine.md §2.1），所以只有绕回第一位时天数 +1。
     if (g.active === 0) {
       g.day += 1;
-      g.log.push(`—— 第 ${g.day} 天 ——`);
+      pushLog(g, `—— 第 ${g.day} 天 ——`);
     }
     // 可以站人、且还没退出，就是下一位行动者；全员退出则原地停住。
     if (!g.players[g.active].bankrupt || guard++ >= g.players.length) break;

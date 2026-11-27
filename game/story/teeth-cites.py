@@ -37,7 +37,7 @@ print('CONTROL\n  PASS: baseline green')
 MUT = []
 
 # 1. the cited line number is off by one -> the range has moved
-MUT.append(('range moved by 1', base.replace('main.js:643-644', 'main.js:642-644'),
+MUT.append(('range moved by 1', base.replace('main.js:644-645', 'main.js:643-645'),
             'the cited range has moved'))
 
 # 2. a citation with no table entry -> the guard cannot fall behind the prose
@@ -51,7 +51,7 @@ MUT.append(('citation removed from prose', base.replace('`game/src/board.js:149`
             'that README no longer cites'))
 
 # 4. the cited range shrinks so it no longer covers the key line
-MUT.append(('range too narrow', base.replace('main.js:803-808', 'main.js:803-805'),
+MUT.append(('range too narrow', base.replace('main.js:804-809', 'main.js:804-806'),
             'the cited range has moved'))
 
 
@@ -78,5 +78,8 @@ for name, mutated, want in MUT:
     else:
         print('       ->', new[0][:120])
 
-print(f'\nTEETH: {"PASS" if fails == 0 else f"FAIL ({fails})"} '
-      f'({len(MUT)} mutations, each reds only its own reason)')
+if fails:
+    print(f'\nTEETH: FAIL ({fails}) ({len(MUT)} mutations)')
+    # 退出码本身就是判据：原先这里只印 FAIL 不 exit，门禁读 rc=0 当成绿。
+    raise SystemExit(1)
+print(f'\nTEETH: PASS ({len(MUT)} mutations, each reds only its own reason)')

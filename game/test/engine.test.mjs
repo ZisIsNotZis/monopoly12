@@ -3,8 +3,18 @@
 import assert from 'node:assert/strict';
 import { makeGame, rollDice, advance, declineBuy, endTurn, buy, collectRentNow, assetsOf, cellAt, buyableNear, winner, straightRun, roadNeighbors, chooseDir, botPlan, previewDir, pushForecast, autoAdvance, explainLine } from '../src/engine.js';
 import { makeRng, nextDie } from '../src/rng.js';
+import * as save from '../src/save.js';
 import { readdirSync } from 'node:fs';
 import { ECON, RULES, BOARD, DEFAULT_MAP } from '../src/tuning.js';
+
+
+/** 从日志文本拿行 id —— 与界面同一条路径（渲染时就是 log[i] ↔ logIds[i]）。
+ * 测试里直接调 explainLine(g, line, idOfLog(g, line)) 不带 id 会让它走「事实分辨不出」那条路；
+ * 那不是缺陷，是**调用方式**和产品不一致。 */
+function idOfLog(g, line) {
+  const i = g.log.indexOf(line);
+  return i >= 0 && Array.isArray(g.logIds) ? g.logIds[i] : undefined;
+}
 
 let pass = 0;
 function t(name, fn) {
@@ -557,38 +567,287 @@ t('T19·租金行能追到算式，且算式是从牌面重算的（不是回显
   ground.built = true;
   g.players[0].seat = ground.row * BOARD.cols + ground.col + BOARD.cols;
   collectRentNow(g);
-  const line = g.log.find((l) => l.includes('租金') && l.includes(String(ECON.rent)));
+  const line = g.log.find((l) => l.includes(' 停在 (') && l.includes(String(ECON.rent)));
   assert.ok(line, '必须先有一行租金日志，实际：' + JSON.stringify(g.log));
-  const why = explainLine(g, line);
+  const why = explainLine(g, line, idOfLog(g, line));
   assert.ok(why, '租金行必须能解释，实际拿到 ' + why);
   assert.equal(why.kind, 'rent');
-  assert.equal(why.unit, ECON.rent, '算式里的单价必须是当前 ECON.rent');
-  assert.equal(why.recomputed, ECON.rent, '重算值必须等于当前单价');
-  assert.equal(why.agrees, true, '未改动时应与屏上的数对得上');
-  assert.ok(why.formula.includes(String(ECON.rent)), '算式要写出单价这个具体数，实际：' + why.formula);
+  assert.equal(why.due, ECON.rent, '这一行的应收必须是当前单价');
+  assert.equal(why.paidActual, ECON.rent, '钱够的时候实付 = 应收');
+  assert.equal(why.shortfall, 0, '钱够就不该有缺口');
+  assert.equal(why.agrees, true, '账面自洽');
+  assert.ok(why.formula.includes(String(ECON.rent)), '算式要写出这个具体数，实际：' + why.formula);
   // 非租金行不许编解释。
   assert.equal(explainLine(g, '你 掷出 4+1 = 5 步'), null, '非租金行必须返回 null（不可点），不许编一个');
   assert.equal(explainLine(g, '你 买下 (5,2)，付 4000，剩现金 8200'), null, '买地行也不在本次范围内');
 });
 
-t('T19·公式改了而屏上的字没改 ⇒ 解释必须说「对不上」', () => {
+/* 这一条曾经是本切片的「有牙」判据：改 ECON.rent、不动日志，解释必须报「对不上」。
+ * 主人复核时推翻了它——不是因为它没牙，而是因为它**在解释错的东西**：实付 200 时它也报
+ * 「对不上」，把一次真实的支付说成程序错误。现在口径改了：解释的是**这一笔交易**，
+ * 常量变了不改写历史，所以这里钉的是「常量变了，这笔账的结论不变」。 */
+/* 这一条曾经是本切片的「有牙」判据：改 ECON.rent、不动日志，解释必须报「对不上」。
+ * 主人复核时把它推翻了——不是它没牙，是它**在解释错的东西**：实付 200 时它也报「对不上」，
+ * 把一次真实的支付说成程序错误。现在绑的是「常量变了，那笔账的结论不变」。
+ * 注意：这里不能直接改 `ECON.rent`——测试里 import 进来的 ECON 是模块的一份快照，
+ * 改它只改快照，引擎读的还是它自己那份，于是「改了常量」这件事根本没发生（假绿/假红都可能）。
+ * 真正能改常量的是 URL 参数（`?rent=<n>`，tuning.js 的覆盖表），那属于浏览器探针的场景；
+ * 单测这一层只钉「解释不读现场常量」：把牌面上的相关地块全部清掉，结论仍须不变。 */
+t('T19·破产前只算真正收到钱的那一块（没轮到的不许说成「也在收」）', () => {
+  // 主人的局：停在 (1,2)，两块相邻地都「符合收租资格」，但第一笔 282 只付得出 200 ⇒ 当场破产，
+  // 循环 break，第二块一分钱没收到。第一版把「有资格」预先记进快照，于是详情说它也在收。
+  const g = makeGame();
+  const stop = g.cells.find((c) => c.col === 1 && c.row === 2);
+  g.players[0].seat = g.cells.indexOf(stop);
+  for (const c of g.cells) { if (c.kind === 'ground') { c.owner = g.players[1].id; c.mortgaged = false; } }
+  g.players[0].cash = 200; g.players[0].deposit = 0;
+  collectRentNow(g);
+  const lines = g.log.filter((l) => l.includes(' 停在 (') && l.includes('租金'));
+  assert.ok(lines.length >= 1, '必须真的写出了一行租金，实际：' + JSON.stringify(g.log));
+  const first = explainLine(g, lines[0], idOfLog(g, lines[0]));
+  assert.equal(first.factsKnown, true, '这一行有当时记下的事实');
+  assert.equal(first.due, ECON.rent, '应收是单价');
+  assert.equal(first.paidActual, 200, '实付 = 他能拿出来的 200');
+  assert.equal(first.shortfall, ECON.rent - 200, '缺口要算出来');
+  // 关键：记录里「付过钱的地」只能是真正付了的那一块。
+  assert.equal(first.paidCells.length, 1,
+    '只该记一块：他没付第二块就已破产，实际记录 ' + JSON.stringify(first.paidCells));
+  assert.deepEqual(first.alsoPaidCells, [], '「还有谁也在收」必须是空的');
+  // 而且日志里也确实只有这一行付租（第二块没有产生任何行）。
+  assert.equal(lines.length, 1, '破产后不该再写第二块的行，实际：' + JSON.stringify(lines));
+});
+
+t('T19·旧档打开后继续打一回合：老的缺事实，新的查得到（不许写到 undefined 键）', () => {
+  /* 主人复现：删掉旧版没有的 logIds / logSeq / rentTrace，用真实读档函数打开，
+   * 再付下一笔租金 —— 此时日志 9 行、ID 只有 4 个，新交易的事实被写到 `undefined` 键，
+   * 详情永远查不到。两个要求：① 旧记录的「缺失」状态要保留；② 新记录必须能正常查询。 */
+  const g = makeGame();
+  const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let stop = null;
+  for (const s of g.cells) {
+    if (s.kind !== 'road') continue;
+    const n = DIRS4.filter(([dc, dr]) => {
+      const nb = g.cells.find((x) => x.col === s.col + dc && x.row === s.row + dr);
+      return nb && nb.kind === 'ground';
+    }).length;
+    if (n >= 1) { stop = s; break; }
+  }
+  assert.ok(stop);
+  for (const c of g.cells) { if (c.kind === 'ground') { c.owner = g.players[1].id; c.mortgaged = false; } }
+  g.players[0].seat = g.cells.indexOf(stop);
+  g.players[0].cash = 5000; g.players[0].deposit = 0;
+  collectRentNow(g);
+
+  // 造出一个「旧版存档」：有 log、没有 logIds/logSeq/rentTrace。
+  const s = save.snapshot(g);
+  const oldLog = s.log.slice();
+  delete s.logIds; delete s.logSeq; delete s.rentTrace;
+  const g2 = makeGame();
+  save.apply(g2, s);
+  assert.equal(g2.logIds.length, 0, '旧档读回来应当没有 id');
+  assert.equal(g2.rentTrace && Object.keys(g2.rentTrace).length, 0, '旧档读回来应当没有事实');
+
+  // 旧行：仍然存在、仍然可解释，但必须自报「事实缺失」。
+  const oldLine = g2.log.filter((l) => l.includes(' 停在 (') && l.includes('租金'))[0];
+  assert.ok(oldLine, '旧档里应当还有那几行租金：' + JSON.stringify(g2.log));
+  const oldWhy = explainLine(g2, oldLine, undefined);
+  assert.equal(oldWhy.factsKnown, false, '旧记录没有事实，必须如实说缺失');
+  assert.equal(oldWhy.due, null, '不许把实付当应收');
+
+  // 新的一笔：走真实写日志路径（pushLog 必须先把两个数组补齐）。
+  g2.players[0].cash = 5000; g2.players[0].deposit = 0;
+  g2.players[0].seat = g2.cells.findIndex((c) => c.col === stop.col && c.row === stop.row);
+  collectRentNow(g2);
+  assert.equal(g2.log.length, g2.logIds.length, 'log 与 logIds 必须等长（否则新事实会写到 undefined 键）');
+  assert.ok(!Object.prototype.hasOwnProperty.call(g2.rentTrace, 'undefined'),
+    '新事实不许写到字符串键 "undefined"，实际键：' + JSON.stringify(Object.keys(g2.rentTrace)));
+  /* 必须取**新追加的那几行**（按下标），不能按文本找：旧档里可能有一行文本完全相同，
+   * 那时 lastIndexOf 会指到旧行、id 也是旧的，于是「查不到」看起来像产品坏了。
+   * 这正是主人报的「两笔同文案」的同一种身份问题，只不过这次出在我的测试里。 */
+  const beforeLen = s.log.length;
+  const newer = [];
+  for (let i = beforeLen; i < g2.log.length; i++) {
+    if (g2.log[i].includes(' 停在 (') && g2.log[i].includes('租金') && g2.log[i].includes('四邻')) newer.push(i);
+  }
+  assert.ok(newer.length >= 1, '继续打这一回合必须写出新的租金行，实际新增 ' + (g2.log.length - beforeLen) + ' 行');
+  const newIdx = newer[newer.length - 1];
+  const newLine = g2.log[newIdx];
+  const newWhy = explainLine(g2, newLine, g2.logIds[newIdx]);
+  if (!newWhy) console.log('DEBUG newer', JSON.stringify(newer), 'idx', newIdx,
+    'id', g2.logIds[newIdx], 'keys', JSON.stringify(Object.keys(g2.rentTrace)),
+    'line', newLine, 'tail', JSON.stringify(g2.log.slice(-5)));
+  assert.ok(newWhy, '新的一笔必须能解释（详情查得到）');
+  assert.equal(newWhy.factsKnown, true, '新的一笔有事实');
+  assert.equal(newWhy.due, ECON.rent, '新的一笔应收 = 单价');
+  assert.ok(newWhy.paidCells.length >= 1, '新的一笔应当记下付过哪块地');
+});
+
+t('T19·同文本的两笔交易各有各的详情（后来那笔不许覆盖前一笔）', () => {
+  /* 主人的复现：同一个人两次停在同一个点、两次都向同一块地付同样的钱；两次之间**另一块**邻地被抵押。
+   * 两条日志文本完全相同——用文本当键时，第二次写入会覆盖第一次的详情，
+   * 于是第一条也会说「那一块当时没收」。这里刻意构造「两块邻地」。 */
+  const g = makeGame();
+  const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let stop = null;
+  let nb = null;
+  for (const s of g.cells) {
+    if (s.kind !== 'road') continue;
+    const around = DIRS4.map(([dc, dr]) => g.cells.find((x) => x.col === s.col + dc && x.row === s.row + dr))
+      .filter((x) => x && x.kind === 'ground');
+    if (around.length >= 2) { stop = s; nb = around; break; }
+  }
+  assert.ok(stop, '默认盘上必须找得到一块两侧都是地块的停点');
+  for (const c of g.cells) { if (c.kind === 'ground') { c.owner = g.players[1].id; c.mortgaged = false; } }
+  g.players[0].seat = g.cells.indexOf(stop);
+  g.players[0].cash = 5000; g.players[0].deposit = 0;
+  collectRentNow(g);
+  const firstLine = g.log.filter((l) => l.includes(' 停在 (') && l.includes('租金') && l.includes('四邻')).pop();
+  const firstId = idOfLog(g, firstLine);
+  const first = explainLine(g, firstLine, firstId);
+  const n0 = first.paidCells.length;
+  assert.ok(n0 >= 2, '第一笔至少记两块，实际 ' + JSON.stringify(first.paidCells));
+
+  // 抵押其中一块，再停同一个点、同样有钱：后一笔的详情必须少一块。
+  nb[0].mortgaged = true;
+  g.log = []; g.logIds = [];
+  g.players[0].cash = 5000; g.players[0].deposit = 0;
+  collectRentNow(g);
+  const secondLine = g.log.filter((l) => l.includes(' 停在 (') && l.includes('租金') && l.includes('四邻')).pop();
+  const second = explainLine(g, secondLine, idOfLog(g, secondLine));
+  assert.equal(second.paidCells.length, n0 - 1,
+    '第二笔应比第一笔少一块，实际 ' + JSON.stringify(second.paidCells));
+
+  // 身份分离：第一笔的详情没有被第二笔覆盖，两笔各有各的 id 与快照。
+  assert.equal(first.paidCells.length, n0, '第一笔的详情不许被后一笔改写');
+  assert.notEqual(firstId, idOfLog(g, secondLine), '两笔必须各有各的 id');
+  /* 每个「停点 × 每块地」各存一条，所以总数不是 2；真正的不变量是：键唯一、两笔不重叠。 */
+  const keys = Object.keys(g.rentTrace).map(Number).sort((a, b) => a - b);
+  const secondIds = g.logIds.slice();
+  const firstKeys = keys.filter((k) => k < Math.min(...secondIds));
+  assert.ok(firstKeys.length >= 2, '第一笔至少存下两条，实际 ' + JSON.stringify(keys));
+  assert.equal(new Set(keys).size, keys.length, '键必须唯一（不互相覆盖）');
+  assert.ok(Math.max(...keys) >= Math.min(...secondIds), '第二笔的键与第一笔不在同一区间');
+});
+
+t('T19·存档读回之后：有事实就一致，没事实就如实说缺失（不许把实付当应收）', () => {
+  const g = makeGame();
+  /* 找一块「四邻里至少两块他人地块」的路面当停点：这样第一停就会付多笔，才测得出
+   * 「一停里付过哪几块」。第一版这段写得很绕（还在循环里改盘面），直接没找到停点。 */
+  for (const c of g.cells) { if (c.kind === 'ground') { c.owner = g.players[1].id; c.mortgaged = false; } }
+  const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let picked = null;
+  for (const s of g.cells) {
+    if (s.kind !== 'road') continue;
+    const n = DIRS4.filter(([dc, dr]) => {
+      const nb = g.cells.find((x) => x.col === s.col + dc && x.row === s.row + dr);
+      return nb && nb.kind === 'ground' && nb.owner;
+    }).length;
+    if (n >= 2) { picked = s; break; }
+  }
+  assert.ok(picked, '默认盘上必须找得到一块两侧都有他人地块的停点');
+  g.players[0].seat = g.cells.indexOf(picked);
+  const stopNo = g.players[0].seat;
+  assert.ok(stopNo !== undefined);
+  g.players[0].cash = 200; g.players[0].deposit = 0;
+  collectRentNow(g);
+  const line = g.log.find((l) => l.includes(' 停在 (') && l.includes('租金'));
+  assert.ok(line, '需要有租金行：' + JSON.stringify(g.log));
+  const before = explainLine(g, line, idOfLog(g, line));
+
+  // 走存档往返：save.snapshot/apply 是产品自己用的两个函数（snapshot 只留 14 行 log）。
+  const s = save.snapshot(g);
+  const g2 = makeGame();
+  save.apply(g2, s);
+  const after = explainLine(g2, line, (s.logIds || [])[s.log.indexOf(line)]);
+  assert.ok(after, '读回之后那一行仍应可解释（否则它变成点不开的死行）');
+  if (before.factsKnown) {
+    assert.equal(after.factsKnown, true, '事实应随存档一起回来');
+    assert.equal(after.due, before.due, '应收不许变');
+    assert.equal(after.paidActual, before.paidActual, '实付不许变');
+    assert.deepEqual(after.paidCells, before.paidCells, '当时付过哪几块也不许变');
+  } else {
+    // 旧档：没有事实 ⇒ 必须自报缺失，而不是把实付冒充成应收。
+    assert.equal(after.due, null, '没有事实时应收必须是 null（未知），不许拿实付顶上');
+    assert.equal(after.agrees, null, '没有事实时不该声称「对得上」');
+    assert.ok(/没有/.test(after.formula), '文案要说「这份记录里没有」，实际：' + after.formula);
+  }
+});
+
+t('T19·牌面变了（抵押/换主）也不改写已发生的那笔账', () => {
   const g = makeGame();
   const ground = g.cells.find((c) => c.kind === 'ground');
   ground.owner = 'bot';
-  ground.built = true;
   g.players[0].seat = ground.row * BOARD.cols + ground.col + BOARD.cols;
   collectRentNow(g);
-  const line = g.log.find((l) => l.includes('租金'));
-  const saved = ECON.rent;
-  try {
-    ECON.rent = saved + 7;                 // 只改公式一侧；日志那行字一个字不动
-    const why = explainLine(g, line);
-    assert.equal(why.paidShown, saved, '屏上印的仍是旧值（日志没被重写）');
-    assert.equal(why.recomputed, saved + 7, '重算必须跟着公式走');
-    assert.equal(why.agrees, false, '两边分家时必须报「对不上」——否则解释只是回显');
-  } finally {
-    ECON.rent = saved;                     // 真件复原
+  const line = g.log.find((l) => l.includes(' 停在 ('));
+  const before = explainLine(g, line, idOfLog(g, line));
+  ground.mortgaged = true;
+  ground.owner = null;
+  const after = explainLine(g, line, idOfLog(g, line));
+  assert.equal(after.due, before.due, '应收是当时那笔账的数，不许跟着今天的牌面变');
+  assert.equal(after.paidActual, before.paidActual, '实付更不该变');
+  assert.equal(after.agrees, true, '账面依旧自洽');
+  assert.deepEqual(after.rentingCells, before.rentingCells, '当时收了哪几块也不许变');
+});
+
+t('T19·实付少于应收（钱不够）时要解释这笔交易，而不是报「对不上」', () => {
+  const g = makeGame();
+  const ground = g.cells.find((c) => c.kind === 'ground');
+  ground.owner = 'bot';
+  g.players[0].seat = ground.row * BOARD.cols + ground.col + BOARD.cols;
+  const me = g.players[0];
+  me.cash = 200; me.deposit = 0;
+  me.bankrupt = false;
+  collectRentNow(g);
+  const line = g.log.find((l) => l.includes(' 停在 ('));
+  assert.ok(line, '必须有租金行，实际：' + JSON.stringify(g.log));
+  const why = explainLine(g, line, idOfLog(g, line));
+  assert.ok(why);
+  assert.equal(why.due, ECON.rent, '应收 = 单价');
+  assert.equal(why.paidActual, 200, '实付 = 他当时有的钱（现金 200，存款 0）');
+  assert.equal(why.shortfall, ECON.rent - 200, '缺口要算出来，不是一句对不上');
+  assert.equal(why.agrees, true, '账面自洽：实付 + 缺口 = 应收 ⇒ 不该报「对不上」');
+  assert.ok(!/对不上/.test(why.formula + JSON.stringify(why.terms)),
+    '不许把“钱不够”写成“公式或日志有一处旧了”');
+});
+
+t('T19·列出来的收租地块必须是停点的正四邻（不许把斜对角算进去）', () => {
+  const g = makeGame();
+  const ground = g.cells.find((c) => c.kind === 'ground');
+  ground.owner = 'bot';
+  g.players[0].seat = ground.row * BOARD.cols + ground.col + BOARD.cols;
+  collectRentNow(g);
+  const line = g.log.find((l) => l.includes(' 停在 ('));
+  const why = explainLine(g, line, idOfLog(g, line));
+  const stop = why.stop.match(/\((\d+),(\d+)\)/);
+  const sc = +stop[1], sr = +stop[2];
+  for (const c of why.paidCells) {
+    const m = c.match(/\((\d+),(\d+)\)/);
+    const dc = Math.abs(+m[1] - sc), dr = Math.abs(+m[2] - sr);
+    assert.equal(dc + dr, 1, `${c} 不是停点 (${sc},${sr}) 的正四邻（曼哈顿距离 ${dc + dr}）`);
   }
+});
+
+t('T19·解释讲的是当时那笔账：之后抵押或换主不许改写它', () => {
+  const g = makeGame();
+  const ground = g.cells.find((c) => c.kind === 'ground');
+  ground.owner = 'bot';
+  g.players[0].seat = ground.row * BOARD.cols + ground.col + BOARD.cols;
+  collectRentNow(g);
+  const line = g.log.find((l) => l.includes(' 停在 ('));
+  const before = explainLine(g, line, idOfLog(g, line));
+  ground.mortgaged = true;          // 之后抵押了
+  ground.owner = g.players[0].id;   // 之后换主了（id 是 'you'，名字是「你」）
+  const after = explainLine(g, line, idOfLog(g, line));
+  assert.deepEqual({d: after.due, p: after.paidActual, a: after.agrees},
+                   {d: before.due, p: before.paidActual, a: before.agrees},
+                   '过去那笔账的结论不许被现在的牌面改写');
+  assert.equal(after.paidCells.length, before.paidCells.length,
+    '当时收了哪几块也不许变');
+  // 但“现在”必须另说，且如实：这块地现在确实抵押了 / 确实换主了。
+  assert.equal(after.nowMortgaged, true, '要能说出现在它是抵押中');
+  assert.equal(after.nowOwner, g.players[0].name, '要能说出现在归谁（用名字，不是 id）');
+  assert.equal(before.nowMortgaged, false, '当时它没抵押');
 });
 
 t('G03·两本账都动时各自金额都写出来（现金不够、从存款补）', () => {

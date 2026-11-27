@@ -150,6 +150,24 @@ export function snapshot(g) {
     pendingDir: g.pendingDir ? g.pendingDir.slice() : null,
     pendingBuy: g.pendingBuy ? g.pendingBuy.map((c) => idOf(c.col, c.row)) : null,
     log: g.log.slice(-LOG_KEEP),
+    /* 与 log 一一对应的行 id（T19：同文本的两笔交易必须分开）。老存档没有这个字段，
+     * 读回来就是“只有文本、没有身份”，解释器会如实说自己分辨不出，而不是随便挑一笔。 */
+    /* 形状与 log 一致：永远给数组。第一版在空表时写了 null，读回来变成 []，
+     * 于是 H2 的逐字段比对报 logIds: null -> []，存档自检把这件事当成“读档后不一样”。 */
+    logIds: (Array.isArray(g.logIds) ? g.logIds.slice(-LOG_KEEP) : []),
+    logSeq: g.logSeq || 0,
+    /* T19：日志只留 14 行文本，而每行租金的**事实**（当时应收多少、真正付过哪几块）
+     * 若只放在内存里，刷新一读档就没了 ⇒ 同一笔账会从「应收 282 / 缺口 82」变成
+     * 「应收未知」。所以跟日志一起存：只存**还留在日志里的那些行**的事实，按行文本做键。
+     * 归档里没有这个字段的老存档不算损坏，读回来就是「事实缺失」，界面如实说缺。 */
+    rentTrace: (() => {
+      const keepIds = Array.isArray(g.logIds) ? g.logIds.slice(-LOG_KEEP) : [];
+      const out = {};
+      for (const id of keepIds) {
+        if (g.rentTrace && g.rentTrace[id]) out[id] = g.rentTrace[id];
+      }
+      return out;
+    })(),
   };
 }
 
@@ -291,6 +309,11 @@ export function apply(g, s) {
     })
     : null;
   g.log = s.log.slice();
+  g.logIds = Array.isArray(s.logIds) ? s.logIds.slice() : [];
+  g.logSeq = s.logSeq || (g.logIds.length ? Math.max(...g.logIds) : 0);
+  /* 老存档没有 rentTrace：给个空表，让 explainLine 走「事实缺失」那条路，
+   * 而不是把「实付」冒充成「应收」（主人复验抓到的第二个错就是这个）。 */
+  g.rentTrace = s.rentTrace && typeof s.rentTrace === 'object' ? s.rentTrace : Object.create(null);
 }
 
 /** #1048：旧档的归属**只由它自己的字节**决定，不由当前 URL 的维度决定。

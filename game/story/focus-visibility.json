@@ -1,8 +1,8 @@
 {
   "mode": "baseline",
   "dist": {
-    "sha256": "9fcb99d90e3f547a27f58eb6a3aa17f4278451818ba703208322cb17bc70f3b0",
-    "bytes": 296663
+    "sha256": "795b5432081798dfd31d63f8cb20504f477e5b064b40fea0ccc5f3efb60690ea",
+    "bytes": 306500
   },
   "baseline": {
     "390x844": null,
@@ -34,7 +34,7 @@
       },
       "ext": 0,
       "cleanup": {
-        "pid": 1873820,
+        "pid": 2012983,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
@@ -65,7 +65,7 @@
       },
       "ext": 0,
       "cleanup": {
-        "pid": 1874278,
+        "pid": 2013240,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
