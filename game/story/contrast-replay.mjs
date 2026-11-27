@@ -45,14 +45,18 @@ function connect(url) {
 
 async function playArm(dir) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'm12cr-'));
-  const port = 19000 + Math.floor(Math.random() * 700);
-  const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`,
+  // 端口不要自己抽：19000+random(700) 在两个并发运行相撞时（约 0.14%/对）会让第二个浏览器
+  // 连到**第一个**的调试端口上，读到的却是另一局 —— 那种红更难查。
+  // --remote-debugging-port=0 让 Chrome 自己分配，再从 DevToolsActivePort 读回来。
+  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0',
     `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
     '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
   try {
     let page = null;
     for (let i = 0; i < 90 && !page; i++) {
       try {
+        const portFile = path.join(profile, 'DevToolsActivePort');
+        const port = Number(fs.readFileSync(portFile, 'utf8').split('\n')[0]);
         const j = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
         page = j.find((t) => t.type === 'page');
       } catch { /* not up yet */ }
@@ -65,11 +69,26 @@ async function playArm(dir) {
     await c.send('Runtime.enable');
     await c.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await c.send('Page.navigate', { url: `file://${DIST}?seed=${SEED}` });
-    await sleep(1600);
+    // 等**游戏对象**出现，而不是等一个固定毫秒数：机器忙的时候 1600ms 不够，
+    // 下面的 ev() 就会读到 null 并报「no direction screen」——那种红看不出原因。
+    {
+      let up = false;
+      for (let i = 0; i < 200 && !up; i++) {
+        const r = await c.send('Runtime.evaluate', {
+          expression: '!!(window.__monopoly12 && window.__monopoly12.g)', returnByValue: true });
+        up = r.result?.result?.value === true;
+        if (!up) await sleep(100);
+      }
+      if (!up) throw new Error('游戏对象在 20 秒内没出现（页面没起来）');
+    }
 
     const ev = async (expr) => {
       const r = await c.send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
-      if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
+      // CDP 把 exceptionDetails 放在**响应顶层**，不在 r.result 里面。
+      // 这里原来读 r.result.exceptionDetails —— 永远是 undefined，于是页面里抛的异常被
+      // **静默吞掉**，磁盘满/浏览器忙时偶发的一次失败就变成「no direction screen」这种
+      // 看不出原因的红（步骤要用同样的写法：steps.mjs / short-fork-browser.mjs）。
+      if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
       return r.result?.result?.value;
     };
 
@@ -178,9 +197,16 @@ async function playArm(dir) {
     return { dir, fork: { day: fork.day, dirs: fork.dirs, hint: fork.hint }, ...end,
       elapsedMs: Date.now() - t0 };
   } finally {
-    try { chrome.kill('SIGKILL'); } catch { /* noop */ }
-    await sleep(250);
-    try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* noop */ }
+    // 先温和地关，等它真的退出再删 profile：SIGKILL 之后立刻 rm 会在机器忙时删到一半失败，
+    // 留下 /tmp 里的半截 profile（并发跑时更常见）。
+    try { chrome.kill('SIGTERM'); } catch { /* noop */ }
+    for (let i = 0; i < 40 && chrome.exitCode === null && chrome.signalCode === null; i++) await sleep(100);
+    if (chrome.exitCode === null && chrome.signalCode === null) {
+      try { chrome.kill('SIGKILL'); } catch { /* noop */ }
+      await sleep(300);
+    }
+    try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 125 }); }
+    catch { /* 删不掉也不算失败：这里不是清场判据 */ }
   }
 }
 
