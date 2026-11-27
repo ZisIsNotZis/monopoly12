@@ -271,6 +271,66 @@ check('1280 capped box', cap1280,
       {'hasCapClass': True, 'maxHeight': 'none', 'overflowY': 'visible', 'clientHeight': 238})
 cited('max-height: none', 'wide-screen cap is inert')
 
+# ---------------- keyboard: Enter/Space on a focused cell really buys ----------------
+# The README used to attribute "121 次真按键" to a `.scratch/` directory: wrong number (121 is the
+# MOUSE story's click count, pinned above) and an unshippable location (§5 T16). The shipped probe
+# `keyboard-buy.mjs` is the replacement; these lines pin what it prints.
+KBUY = json.load(open(os.path.join(STORY, 'keyboard-buy.json'), encoding='utf-8'))
+kb = {(r['viewport'], r['key']): r for r in KBUY['runs']}
+need(sorted(kb) == [('1280x900', 'Enter'), ('1280x900', 'Space'),
+                    ('390x844', 'Enter'), ('390x844', 'Space')],
+     f'keyboard-buy run set: {sorted(kb)}')
+need(KBUY['mouseDispatchCalls'] == 0, 'keyboard-buy dispatched a mouse event')
+for k, r in kb.items():
+    need(r['bought'] is True, f'keyboard-buy {k} did not buy')
+    check(f'keyboard-buy {k} cash before', r['before']['cash'], 12200)
+    check(f'keyboard-buy {k} cash after', r['after']['cash'], 8200)
+    check(f'keyboard-buy {k} log line', r['buyLogLine'], '你 买下 (5,2)，付 4000，剩现金 8200')
+    need(r['ext'] == 0, f'keyboard-buy {k} made external requests')
+    need(r['distSame'] is True, f'keyboard-buy {k} changed the dist')
+    need(r['cleanup']['aliveAfterKill0'] is False, f'keyboard-buy {k} browser survived the kill')
+    need(r['cleanup']['profileGone'] is True, f'keyboard-buy {k} left a profile behind')
+check('keyboard-buy keys at 390', kb[('390x844', 'Enter')]['keys'], 12)
+check('keyboard-buy keys at 1280', kb[('1280x900', 'Enter')]['keys'], 11)
+check('keyboard-buy Tab count at 390', kb[('390x844', 'Enter')]['toRoll'], 3)
+check('keyboard-buy Tab count to the cell at 390', kb[('390x844', 'Enter')]['toCell'], 7)
+check('keyboard-buy Tab count to the cell at 1280', kb[('1280x900', 'Enter')]['toCell'], 6)
+# The prose prints "11–12" as a range, so pin both ends by name rather than the numeral alone.
+need('11–12' in text, 'README does not state the measured key range 11–12')
+need('12,200' in text and '8,200' in text, 'README does not cite the cash before/after the key buy')
+need('game/story/keyboard-buy.mjs' in text, 'README does not name the probe behind the keyboard claim')
+need('.scratch/kbd' not in text, 'README still cites .scratch/kbd, which does not ship (§5 T16)')
+
+# ---------------- keyboard focus visibility (§5 T17) ----------------
+# The README's keyboard paragraph states a DEFECT, not a pass: 390x844 the focused buyable cell
+# is 0/25 topmost because the sticky head covers it, 1280x900 it is 25/25. Pinning the defect is
+# the point — when T17 is fixed this block goes red and whoever fixed it has to come back here,
+# change these two numbers and the sentence, and mark the row 已结清.
+FOCUS = json.load(open(os.path.join(STORY, 'focus-visibility.json'), encoding='utf-8'))
+focus = {r['viewport']: r for r in FOCUS['runs']}
+need(sorted(focus) == ['1280x900', '390x844'], f'focus run viewports: {sorted(focus)}')
+check('390 focused-cell topmost samples', focus['390x844']['look']['topmost'], 0)
+check('390 focused-cell in-viewport samples', focus['390x844']['look']['inViewport'], 25)
+check('390 focus head height', focus['390x844']['look']['headHeight'], 306.4)
+check('390 focus scrollY', focus['390x844']['look']['scrollY'], 407)
+check('390 the cell is 25-of-25 inside the viewport yet covered',
+      (focus['390x844']['look']['topmost'], focus['390x844']['look']['inViewport']), (0, 25))
+check('390 blocker is the hint box', focus['390x844']['look']['blockers'], ['#hint'])
+check('1280 focused-cell topmost samples', focus['1280x900']['look']['topmost'], 25)
+check('1280 head is not sticky', focus['1280x900']['look']['headPos'], 'static')
+for v in ('390x844', '1280x900'):
+    need(focus[v]['look']['focusVisible'] is True, f'{v}: the ring is not even computed')
+    check(f'{v} ring', focus[v]['look']['outline'], 'solid 3px rgb(27, 110, 168) offset 1px')
+    need(focus[v]['ext'] == 0, f'{v} focus run made external requests')
+    need(focus[v]['cleanup']['aliveAfterKill0'] is False, f'{v} browser survived the kill')
+    need(focus[v]['cleanup']['profileGone'] is True, f'{v} left a profile behind')
+check('focus run dist bytes', FOCUS['dist']['bytes'], WALK['dist_bytes'])
+check('focus run saw the same dist', FOCUS['dist']['sha256'], WALK['dist_sha256'])
+for y in (306.4, 407, 340):
+    cited(y, 'keyboard focus geometry')
+need('T17' in text, 'README does not name the debt row it points at')
+need('--control' in text, 'README does not say how the focus judgement is proven to have teeth')
+
 # ---------------- prose that points somewhere ----------------
 need('game/story/decide-probe.mjs' in text, 'README does not name the probe that backs its strongest claim')
 # The debt range is the same class of number (T1–T11 drifted to T1–T12 when a row was added).

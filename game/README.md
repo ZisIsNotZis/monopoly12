@@ -163,6 +163,30 @@ GOAL 的「一切皆为块」里第一个动词：**角色走动会把路面上�
 三步都做完 = 一回合。他能不能说出「我刚才为什么往那边走」和「我犹豫了没有」，
 就是这个原型要回答的东西。
 
+## 窄屏键盘：到得了，但看不见自己停在哪（已知缺陷，未修）
+
+全部输入用真键盘（`Input.dispatchKeyEvent`，鼠标事件 0 个）也能走完一回合：Tab 到「掷骰」→ Enter 掷骰 →
+Tab 到盘面角标格 → Enter 或 Space 都能买下地。**但 390×844 上焦点落在盘面格上时，格整个在钉住的顶栏后面**：
+浏览器把格滚进视野后停在 `scrollY=407`，而 `#pane-head` 在 ≤860px 是 `position: sticky`、限高后的 `#hint.buy-capped`
+让它高 306.4 px ⇒ 格矩形落在 y 16.4–60，**25 个采样点 0 个**以它自己为最上层（全部命中 `#hint`）。
+焦点环确实画了（`solid 3px rgb(27,110,168)`、`:focus-visible` 为真）——所以「有没有环」这个判据看不出来，
+得用「那格的像素最上层是不是它」去量。1280×900 同一格 25/25 可见。
+
+「Enter/Space 在格上真买得下」与「买下之后看不看得见自己停在哪」是两件事，两个探针各管一件：
+
+```
+node game/story/keyboard-buy.mjs                 # 两档 × 两个键：每组 11–12 下键、现金 12,200→8,200
+node game/story/focus-visibility.mjs             # 两档；判词是「与基线一致」（390 被盖住 / 1280 可见）
+node game/story/focus-visibility.mjs --control   # 同一条 Tab 路径、只注入一条 CSS ⇒ 390 转 25/25
+```
+
+按键盘把这一回合从开屏走到买下：`390×844` 一共 **12 下**（Tab×3 → Enter → Tab×7 → Enter 或 Space），
+`1280×900` **11 下**（同一格 `(5,2)` 少一次 Tab）——这一对数来自 `game/story/keyboard-buy.mjs`，
+不是估算。
+
+修法已实测可行（窄屏给 `.cell` 加 `scroll-margin-top: 340px`，280px 也够、200px 不够），
+**没在本轮落地**：它要重建产物，而产物 sha 被钉在 8 处证据里。完整记账见 `docs/IMPLEMENTATION.md` §5 **T17**。
+
 ## 进度和存档
 
 **进度会自动留住**（`docs/IMPLEMENTATION.md` §1 的 H2 硬断言，2026-11-21 补上）。

@@ -27,7 +27,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 CHECKER = os.path.join(ROOT, 'game', 'story', 'verify-readme.py')
 README = os.path.join(ROOT, 'README.md')
 STORY = os.path.join(ROOT, 'game', 'story')
-EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json')
+EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json',
+            'focus-visibility.json', 'keyboard-buy.json')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 
 
@@ -273,6 +274,70 @@ def _(tmp):
     def f(d):
         d['steps'][0]['layout']['logs']['latest'] = {'inBand': False}
     edit_json(os.path.join(tmp, 'walk.json'), f)
+
+
+# ---------------- keyboard focus visibility (T17) ----------------
+# These two exist because the README sentence states a DEFECT. A claim of the form "390 is 0/25"
+# gets green by accident if the pin is written loosely ("topmost" alone matches 25 too), so each
+# case breaks exactly one half of the pair and expects the named judgement.
+@case('M25 the narrow-screen focus defect is fixed and nobody updated the page', 'focused-cell topmost samples')
+def _(tmp):
+    def f(d):
+        for r in d['runs']:
+            if r['viewport'] == '390x844':
+                r['look']['topmost'] = 25
+    edit_json(os.path.join(tmp, 'focus-visibility.json'), f)
+
+
+@case('M26 the wide screen loses its focus too', 'focused-cell topmost samples')
+def _(tmp):
+    def f(d):
+        for r in d['runs']:
+            if r['viewport'] == '1280x900':
+                r['look']['topmost'] = 0
+    edit_json(os.path.join(tmp, 'focus-visibility.json'), f)
+
+
+# ---------------- keyboard-buy (Enter/Space on a focused cell) ----------------
+# The README states a POSITIVE here ("it really buys"), which is the easy kind of claim to pin
+# loosely: `bought: true` alone would stay green if the probe stopped pressing anything and the
+# cash moved for another reason. So the cases break one half each, including the cash numbers
+# and the "no .scratch/ reference" rule that this paragraph violated when it was written.
+@case('M27 the key buy stops working (bought flips false)', 'keyboard-buy')
+def _(tmp):
+    def f(d):
+        d['runs'][0]['bought'] = False
+    edit_json(os.path.join(tmp, 'keyboard-buy.json'), f)
+
+
+@case('M28 the key buy moves a different amount of cash', 'keyboard-buy')
+def _(tmp):
+    def f(d):
+        d['runs'][1]['after']['cash'] = 8600
+    edit_json(os.path.join(tmp, 'keyboard-buy.json'), f)
+
+
+@case('M29 the probe silently starts dispatching mouse events', 'keyboard-buy')
+def _(tmp):
+    def f(d):
+        d['mouseDispatchCalls'] = 1
+    edit_json(os.path.join(tmp, 'keyboard-buy.json'), f)
+
+
+@case('M31 the keyboard paragraph goes back to citing .scratch (T16 class)', '.scratch/kbd')
+def _(tmp):
+    p = os.path.join(tmp, 'README.md')
+    t = open(p, encoding='utf-8').read()
+    assert 'game/story/keyboard-buy.mjs' in t
+    open(p, 'w', encoding='utf-8').write(
+        t.replace('game/story/keyboard-buy.mjs', '.scratch/kbd/keyboard-probe.mjs', 1))
+
+
+@case('M30 the key count drifts (12 -> 13 at 390)', 'keys at 390')
+def _(tmp):
+    def f(d):
+        d['runs'][0]['keys'] = 13
+    edit_json(os.path.join(tmp, 'keyboard-buy.json'), f)
 
 
 def main():
