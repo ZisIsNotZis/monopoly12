@@ -87,6 +87,13 @@
     "zeros": 0
    }
   },
+  "shape": {
+   "equal": 9,
+   "dominated": 9,
+   "tradeoff": 0,
+   "other": 2
+  },
+  "tradeoffExamples": [],
   "distinctStates": 20,
   "duplicateScreens": 4,
   "sameNumbersDifferentOutcomes": [

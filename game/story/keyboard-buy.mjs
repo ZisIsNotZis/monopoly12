@@ -110,11 +110,11 @@ async function oneRun(W, H, keyName) {
     // 这个探针在整套扫里偶发 rc=1 过三次，根因就是这类“等得不够就往下读”。
     // 现在等的是真正要被用到的那个东西（`g.phase` 存在），等不到就明确报错。
     const waitReady = async (label) => {
-      for (let i = 0; i < 120; i++) {
+      for (let i = 0; i < 450; i++) {
         if (await b.ev('!!(window.__monopoly12 && window.__monopoly12.g && window.__monopoly12.g.phase)')) return;
         await delay(100);
       }
-      throw new Error(`页面没就绪：等 12 秒仍没有 window.__monopoly12.g.phase（${label}）`);
+      throw new Error(`页面没就绪：等 45 秒仍没有 window.__monopoly12.g.phase（${label}）`);
     };
     await b.send('Page.navigate', { url: 'file://' + HTML });
     await waitReady('第一次打开-清存档');

@@ -640,6 +640,16 @@ for _key, _want in (('付租低者优先', 9), ('付租高者优先', 8), ('估�
 need(len(DF['sameNumbersDifferentOutcomes']) == 3,
      f"dir-fork: {len(DF['sameNumbersDifferentOutcomes'])} ambiguous screens, README says 3")
 
+# T32: is there ever a moment with two live reasons? The screen shows exactly two quantities
+# (landing rent, lots buyable). The probe classifies each screen into equal / one-sided / trade-off.
+# Trade-off is 0 today and that is the whole point of the debt row — if it ever rises above 0 the
+# row must be rewritten (the decision became interesting), so both directions are pinned.
+SH = DF['shape']
+check('dir-fork equal screens', SH['equal'], 9)
+check('dir-fork one-sided screens', SH['dominated'], 9)
+check('dir-fork trade-off screens', SH['tradeoff'], 0)
+need('一边全占优 9 个' in text, 'README does not cite the one-sided count as 9')
+
 # ---------------- buy screen: does its verdict match the ending? ----------------
 # T30 was rewritten after supervision found TWO defects in the first probe: the opponent never
 # bought, and screens where nothing was affordable were counted as buy decisions (29 of 58). The

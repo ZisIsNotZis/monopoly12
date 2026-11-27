@@ -123,11 +123,11 @@ async function measure(b) {
   // 2026-11-27：原来只睡 1200ms 就往下读，与 keyboard-buy 是同一类“等得不够”。
   // 等真正的就绪条件，等不到就报错，不要静默读半个页面。
   let ok = false;
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 450; i++) {
     if (await b.ev('!!(window.__monopoly12 && window.__monopoly12.g && window.__monopoly12.g.phase)')) { ok = true; break; }
     await delay(100);
   }
-  if (!ok) throw new Error('页面没就绪：等 12 秒仍没有 window.__monopoly12.g.phase');
+  if (!ok) throw new Error('页面没就绪：等 45 秒仍没有 window.__monopoly12.g.phase');
   if (CONTROL) {
     /* T17 修好之后，这颗牙反过来了：原来证明「加一条 CSS 就能转绿」，现在要证明
      * 「去掉那条 CSS 就变回看不见」——否则探针可能只是在旁边看着一个本来就好的屏。

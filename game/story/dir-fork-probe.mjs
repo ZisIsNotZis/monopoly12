@@ -186,6 +186,33 @@ for (const r of withChoice) {
     + `${String(r.spread).padStart(6)}  ${r.right === null ? '无法判（候选落点未定）' : r.right ? '对' : '错'}`);
 }
 console.log('');
+// —— 「有没有真需要权衡的那一刻」（T32，主人提出的口径）——
+// 屏上只有两个量：落点付租、到站可买块数。按付租把两张候选分成便宜的一边与贵的一边，看机会怎么站：
+//   两项都相等        ⇒ 没有可比的
+//   一边全占优        ⇒ **有明确答案**，玩家不需要思考
+//   少付租但少拿机会  ⇒ **真正需要权衡**（这才是主人要的那种屏）
+// 机制（读源码）：付租数落点四邻里「别人的地」，可买数四邻里「无主的地」，四邻总数固定
+// ⇒ 两者此消彼长 ⇒ 真取舍结构性地接近 0。这个计数就是 T32 的判据。
+const shape = { equal: 0, dominated: 0, tradeoff: 0, other: 0 };
+const tradeoffExamples = [];
+for (const r of uniqRows) {
+  const kn = r.cands.filter((c) => c.known);
+  if (kn.length < 2) continue;
+  const lo = kn.slice().sort((a, b) => a.rent - b.rent || b.count - a.count)[0];
+  const hi = kn.slice().sort((a, b) => b.rent - a.rent || a.count - b.count)[0];
+  if (lo.rent === hi.rent && lo.count === hi.count) shape.equal += 1;
+  else if (lo.rent < hi.rent && lo.count >= hi.count) shape.dominated += 1;
+  else if (lo.rent < hi.rent && lo.count < hi.count) {
+    shape.tradeoff += 1;
+    tradeoffExamples.push({ day: r.day, cheap: `${lo.d} 租${lo.rent}/可买${lo.count}`,
+      dear: `${hi.d} 租${hi.rent}/可买${hi.count}` });
+  } else shape.other += 1;
+}
+console.log('');
+console.log('屏上有没有「两种理由都成立」的那一刻（T32 的口径）：');
+console.log(`  两项都相等 ${shape.equal} · 一边全占优 ${shape.dominated} · 真取舍 ${shape.tradeoff} · 其它 ${shape.other}`);
+for (const e of tradeoffExamples.slice(0, 5)) console.log(`    第 ${e.day} 天：${e.cheap} vs ${e.dear}`);
+
 console.log(`① 分叉有后果吗：资产差 中位 ${med(spreads)}、最大 ${Math.max(...spreads)}、为 0 的 ${spreads.filter(x => x === 0).length}/${spreads.length} 张`);
 console.log(`② 屏上那个数指对了吗：按屏上的量选，指对 ${rightN}/${scored.length} 张`);
 // —— 屏上现在真正印出来的量里，有没有一个能拿来排序？——
@@ -274,6 +301,8 @@ const out = {
     screenPickedScored: scored.length,
     keyScores,
     byScreen,
+    shape,
+    tradeoffExamples,
     distinctStates: uniqRows.length,
     duplicateScreens: allRows.length - uniqRows.length,
     sameNumbersDifferentOutcomes: ambiguous,

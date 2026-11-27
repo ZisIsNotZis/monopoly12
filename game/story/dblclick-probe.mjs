@@ -81,11 +81,11 @@ try {
     // 而日志里 first open / after play 全是 undefined —— 页面刚导航完、脚本还没跑完就被读了。
     // 现在等的是**真正要被读的那个东西**（`g` 与 `g.phase`），等不到就明确报错，不静默往下读。
     let ready = false;
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 450; i++) {
       if (await ev('!!(window.__monopoly12 && window.__monopoly12.g && window.__monopoly12.g.phase)')) { ready = true; break; }
       await delay(100);
     }
-    if (!ready) throw new Error(`页面没就绪：等 12 秒仍没有 window.__monopoly12.g.phase（${label}）`);
+    if (!ready) throw new Error(`页面没就绪：等 45 秒仍没有 window.__monopoly12.g.phase（${label}）`);
     // ② 新文档里不应该再有旧文档的令牌；③ 主框架导航计数必须比打开前多。
     const stale = await ev('!!window.__probeDocToken');
     if (stale) throw new Error(`「${label}」读到的还是旧文档（导航前埋的令牌还在）——这次"打开"没真的发生`);
