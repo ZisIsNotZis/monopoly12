@@ -1,8 +1,8 @@
 {
   "mode": "keyboard-buy",
   "dist": {
-    "sha256": "938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71",
-    "bytes": 314902
+    "sha256": "7f42afca2a187bcc350e194981a4bba176b4b8e873d12e52025862ee7eb0652a",
+    "bytes": 316802
   },
   "mouseDispatchCalls": 0,
   "runs": [
@@ -51,13 +51,13 @@
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71",
+      "distShaAfter": "7f42afca2a187bcc350e194981a4bba176b4b8e873d12e52025862ee7eb0652a",
       "distSame": true,
       "keys": 13,
       "mouse": 0,
       "ext": 0,
       "cleanup": {
-        "pid": 2058754,
+        "pid": 2085519,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
@@ -108,13 +108,13 @@
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71",
+      "distShaAfter": "7f42afca2a187bcc350e194981a4bba176b4b8e873d12e52025862ee7eb0652a",
       "distSame": true,
       "keys": 13,
       "mouse": 0,
       "ext": 0,
       "cleanup": {
-        "pid": 2058963,
+        "pid": 2085723,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
@@ -165,13 +165,13 @@
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71",
+      "distShaAfter": "7f42afca2a187bcc350e194981a4bba176b4b8e873d12e52025862ee7eb0652a",
       "distSame": true,
       "keys": 12,
       "mouse": 0,
       "ext": 0,
       "cleanup": {
-        "pid": 2059164,
+        "pid": 2085955,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
@@ -222,13 +222,13 @@
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71",
+      "distShaAfter": "7f42afca2a187bcc350e194981a4bba176b4b8e873d12e52025862ee7eb0652a",
       "distSame": true,
       "keys": 12,
       "mouse": 0,
       "ext": 0,
       "cleanup": {
-        "pid": 2059388,
+        "pid": 2086677,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true

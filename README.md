@@ -8,7 +8,7 @@
 game/dist/monopoly12.html
 ```
 
-克隆后双击它（`file://`，不需要服务器、npm、任何伴生文件、不需要联网）。**314,902 B / SHA-256 `938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71`**，干净检出里它已经存在，并且与 `game/src/` 逐字节对得上（`node game/tools/check_dist.mjs`）。一局约 121 次点击、走到第 60 天结算。
+克隆后双击它（`file://`，不需要服务器、npm、任何伴生文件、不需要联网）。**316,802 B / SHA-256 `7f42afca2a187bcc350e194981a4bba176b4b8e873d12e52025862ee7eb0652a`**，干净检出里它已经存在，并且与 `game/src/` 逐字节对得上（`node game/tools/check_dist.mjs`）。一局约 121 次点击、走到第 60 天结算。
 
 想先看它到底怎么玩、边界在哪，往下读：
 
@@ -184,7 +184,7 @@ node game/story/steps.mjs 1280 1
 node game/story/compare.mjs
 
 # 4) 离线测试
-node game/test/engine.test.mjs      # 54 条
+node game/test/engine.test.mjs      # 55 条
 node game/test/ui.smoke.mjs         # 38 条
 node game/test/save-probe.mjs       # 8 条：存档机制本身（检查点、回退、校验、槽隔离）
 python3 game/test/teeth-negctl.py    # 9 个用例：负对照 N2-a 的判据真能分辨出红（只跑临时副本，真件 sha 不变）
@@ -200,6 +200,7 @@ python3 game/story/teeth-dblclick.py  # 9 个用例：每条变异只红自己�
 node game/story/keyboard-buy.mjs     # 每组 12–13 下键：现金 12,200→8,200、日志多一条「你 买下 (5,2)…」、ext=0
 node game/story/log-view.mjs         # 日志窗：默认跟随新消息；往上回看时位置与那一行都守住（两档）
 node game/story/trace-probe.mjs       # 点一行租金看算式：鼠标与键盘都打开、不可解释的行毫无反应（两档）
+node game/story/ledger-probe.mjs      # 一停的账面：每条可点记录同一套账；钱不够时写缺口而不是「对不上」
 python3 game/story/teeth-log-view.py  # 6 个用例：四条典型写法各只红自己那一条（临时副本，约 3 分钟）
 
 # 5d) 键盘：Tab 到盘面格的那一瞬，格真的看得见吗（两档；--control 证明这条判据有牙）
@@ -215,7 +216,7 @@ python3 game/story/verify-cites.py    # 30 处引用，每处钉一条「关键�
 python3 game/story/teeth-cites.py     # 4 个变异：行号差 1、新增引用无条目、删掉引用留空条目、范围收窄
 ```
 
-干净检出复建得到**逐字节相同的 314,902 B / `938ffd8c8047…`**（`check_dist` 判的就是这一件事）。产物是生成物，但**随源一起提交**，所以「同一份检出一边能打开、一边能复建」两件都成立。
+干净检出复建得到**逐字节相同的 316,802 B / `7f42afca2a18…`**（`check_dist` 判的就是这一件事）。产物是生成物，但**随源一起提交**，所以「同一份检出一边能打开、一边能复建」两件都成立。
 
 `game/story/steps.mjs` 只读 `game/dist/`，只写 `game/story/`（截图 + JSON），跑前跑后各核一次产物 sha；`CHROME_BIN` 可覆盖浏览器路径，其余不读环境。**第 3 组会原地重写 `game/story/` 里的证据文件**（`walk.json`、两份 probe JSON、14 张 PNG；今天跑完逐字节相同，所以 `git status` 应该干净）；另外它打开的是 `?seed=1` 并且先清 `localStorage`，**不是**上面那条「双击」路径（两者今天同局，默认种子都是 1，但语义不同：双击会读回存档）。
 

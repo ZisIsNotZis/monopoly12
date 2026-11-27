@@ -1,0 +1,122 @@
+{
+  "mode": "ledger-probe",
+  "ecorent": 282,
+  "scenarios": [
+    {
+      "cash": 400,
+      "stop": [
+        3,
+        1
+      ],
+      "rows": [
+        {
+          "id": 1,
+          "line": "你 停在 (3,1)：四邻 (4,1) 是 对手 的地，付 现金 282 = 282 租金（进 对手 存款）",
+          "kind": "rent",
+          "due": 282,
+          "paid": 282,
+          "short": 0,
+          "agrees": true
+        },
+        {
+          "id": 2,
+          "line": "你 付不出 282 租金给 对手，宣布破产退出（资产归零，缺口不追）",
+          "kind": null,
+          "due": null,
+          "paid": null,
+          "short": null,
+          "agrees": null
+        },
+        {
+          "id": 3,
+          "line": "你 停在 (3,1)：四邻 (2,1) 是 对手 的地，付 现金 118 = 118 租金（进 对手 存款）",
+          "kind": "rent",
+          "due": 282,
+          "paid": 118,
+          "short": 164,
+          "agrees": true
+        },
+        {
+          "id": 4,
+          "line": "你 停在 (3,1) 这一停共付 400 租金（现金 400）",
+          "kind": "stopTotal",
+          "due": 564,
+          "paid": 400,
+          "short": 164,
+          "agrees": true
+        },
+        {
+          "id": 5,
+          "line": "对手 的存款 +400（来自 (4,1)、(2,1)）",
+          "kind": "credit",
+          "due": 564,
+          "paid": 400,
+          "short": 164,
+          "agrees": true
+        }
+      ],
+      "perCellCount": 2,
+      "perCellPaidSum": 400,
+      "perCellDueSum": 564,
+      "paidIntoPayee": 400
+    },
+    {
+      "cash": 5000,
+      "stop": [
+        3,
+        1
+      ],
+      "rows": [
+        {
+          "id": 1,
+          "line": "你 停在 (3,1)：四邻 (4,1) 是 对手 的地，付 现金 282 = 282 租金（进 对手 存款）",
+          "kind": "rent",
+          "due": 282,
+          "paid": 282,
+          "short": 0,
+          "agrees": true
+        },
+        {
+          "id": 2,
+          "line": "你 停在 (3,1)：四邻 (2,1) 是 对手 的地，付 现金 282 = 282 租金（进 对手 存款）",
+          "kind": "rent",
+          "due": 282,
+          "paid": 282,
+          "short": 0,
+          "agrees": true
+        },
+        {
+          "id": 3,
+          "line": "你 停在 (3,1)：四邻 (3,0) 是 对手 的地，付 现金 282 = 282 租金（进 对手 存款）",
+          "kind": "rent",
+          "due": 282,
+          "paid": 282,
+          "short": 0,
+          "agrees": true
+        },
+        {
+          "id": 4,
+          "line": "你 停在 (3,1) 这一停共付 846 租金（现金 846）",
+          "kind": "stopTotal",
+          "due": 846,
+          "paid": 846,
+          "short": 0,
+          "agrees": true
+        },
+        {
+          "id": 5,
+          "line": "对手 的存款 +846（来自 (4,1)、(2,1)、(3,0)）",
+          "kind": "credit",
+          "due": 846,
+          "paid": 846,
+          "short": 0,
+          "agrees": true
+        }
+      ],
+      "perCellCount": 3,
+      "perCellPaidSum": 846,
+      "perCellDueSum": 846,
+      "paidIntoPayee": 846
+    }
+  ]
+}

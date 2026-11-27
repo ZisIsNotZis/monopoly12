@@ -16,7 +16,7 @@ node game/tools/check_dist.mjs
 
 **双击产出的 HTML 即可玩**（`file://`，不需要伴生文件）。已有一份的玩家不必重建。主游戏产物是生成物，但**随源码一起提交**（`#3257` 改）：干净检出里 `game/dist/monopoly12.html` 直接双击可玩，同一份检出也能用上面两条命令复建出同一字节（`check_dist` 重建后逐字节对账，产物落后于源即退出 1）。`src/maps.js`、`src/mapfit.js` 与 `src/landfit.js` 是已生成、随源码保留的输入；恢复本版本不需要重跑上游实验。
 
-当前双击件：**306,500 B**，SHA-256 `795b5432081798dfd31d63f8cb20504f477e5b064b40fea0ccc5f3efb60690ea`（源 `game/src/main.js` `d883d951d89c5b488e48a7c04302221de58f620cf70bbfffee71f987842dbff6`、`game/style.css` `1d497c4485c585d14295a0b4135ccd2d36efd8fd53000a035818b57a9211ce87`）。按上面两条命令从当前工作树复建得同一字节（`check_dist.mjs` 同源：10 个内联模块全过）。
+当前双击件：**316,802 B**，SHA-256 `7f42afca2a187bcc350e194981a4bba176b4b8e873d12e52025862ee7eb0652a`（源 `game/src/main.js` `d883d951d89c5b488e48a7c04302221de58f620cf70bbfffee71f987842dbff6`、`game/style.css` `1d497c4485c585d14295a0b4135ccd2d36efd8fd53000a035818b57a9211ce87`）。按上面两条命令从当前工作树复建得同一字节（`check_dist.mjs` 同源：10 个内联模块全过）。
 **#3296 这一版修的是「买地屏看不见要买的地」**，不是文案：390×844 上买地屏原来盘面只露 81.4 px / 26%，三块待买地的格中心在 724.7 / 771.3 / 818.0、可见带底 697.3 ⇒ **0/3** 在带内；提示条只用文字点名三个坐标，三块地彼此什么位置关系读不出来。两处一起上：① `main.js` 的 `renderBoard()` 给 `g.pendingBuy` 每格加 `.buyable` 与角标（≥2 块用 ①②③，1 块用「买」），可点，走的是与「买 (col,row)」**同一条** `buy()` + `finishPlayerTurn()`；② `@media (max-width:860px)` 内 `#hint.buy-capped{max-height:240px;overflow-y:auto}`，按帧 add/remove 挂类（不用 `classList.toggle(x, force)`：桩不接受第二参）。
 
 取 240 的依据是实测四档（`.scratch/buyslice-measure/measure-390.json`，研发期证据，`.scratch/` 不进库：干净检出里复现要重跑那支测量脚本，本页发布后能直接跑的是下一句的 `decide-probe`）：200 ⇒ 3/3 但【回本】首行被挤出 17.5 px；**240 ⇒ 3/3、整盘 49/49 格在带内**；280 同 240 但少留 40 px 给更高的按钮条；320 ⇒ 棋盘钻进条下 30.1 px。真浏览器复核（`game/story/decide-probe.mjs`，两档、离线、真鼠标、dist sha 跑前跑后一致，13+12=25 条断言全过）：390 三块 3/3（格中心 445.2 / 491.8 / 538.5）、盘面 311/311，点角标 ② 真买下（日志 `你 买下 (5,4)，付 4000，剩现金 8200`、`pendingBuy` 清空、`phase` 离开 `decide`）；1280 上该类虽被加上但 `max-height: none`、`overflow-y: visible`，版式不动。
@@ -39,7 +39,7 @@ node game/tools/check_dist.mjs
 
 先前 **269,848 B / `76536b7e…`** 这一版已被上面的换版取代；它作为前像保留在 `.scratch/3202/before/`（`dist-monopoly12.html` 与 `main.js` 各一份），一行即可回退：`cp .scratch/3202/before/dist-monopoly12.html game/dist/monopoly12.html && cp .scratch/3202/before/main.js game/src/main.js`。
 
-先前的 **267,679 B** 正式件 `25cba2608d10945ca8638a86cd44abcb8a76497ebfb1b249cbf8250bc333d7e2` 能从本地 `review/monopoly12-push-verified@a816bcdb` 的干净归档复建；该引用未推远端。它的 Windows Edge `file://` 验收（Edge 158、1280×900、页面离线）覆盖 **seed 1 推挤反馈**：南推后货物落点有实线框，点「不买」离开后消失；第 2 天同一买地阶段挖开 `(2,4)`，货物落点的框仍在。本次未在新件重跑。
+先前的 **316,802 B** 正式件 `25cba2608d10945ca8638a86cd44abcb8a76497ebfb1b249cbf8250bc333d7e2` 能从本地 `review/monopoly12-push-verified@a816bcdb` 的干净归档复建；该引用未推远端。它的 Windows Edge `file://` 验收（Edge 158、1280×900、页面离线）覆盖 **seed 1 推挤反馈**：南推后货物落点有实线框，点「不买」离开后消失；第 2 天同一买地阶段挖开 `(2,4)`，货物落点的框仍在。本次未在新件重跑。
 
 旧件 `4ca3cfbe…` 曾在真实 Windows Edge `file://` 验过裸开、选方向、选地成交、同种子骰序、刷新续玩，以及 **seed 9 第 5 天的买／不买分岔**（Edge 158、1280×900、页面离线）：买 `(2,5)` 后第 6 天结束，日志可同屏读到应付 **282**、破产原因及实付 **116**，随后可重开；不买则第 6 天仍能真掷出 `6+3=9`。本次未在新件重验 seed 9；以上验收不覆盖所有种子、视口或整局。
 
@@ -253,7 +253,7 @@ node game/story/focus-visibility.mjs --control   # 把 --head-h 强制为 0px �
 
 以下命令依赖开发工作树的测试/历史夹具；最小恢复只运行本页开头的两条 Node 命令。
 ```
-node game/test/engine.test.mjs        # 53 条：引擎不变量 + 地图驱动 + 闸门/landfit
+node game/test/engine.test.mjs        # 55 条：引擎不变量 + 地图驱动 + 闸门/landfit
 node game/test/ui.smoke.mjs           # 38 条：真 import main.js 跑渲染 + H2 存盘 + #794 维持费可见（不进浏览器）
 node game/test/upkeep.test.mjs        # 6 条：持有维持费（默认 40；含「关时一分不扣」「开时恰好扣 n×单价」
                                       #        与 #801 的可达性护栏：默认参数下玩家持不到 6 块地）

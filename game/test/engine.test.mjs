@@ -1091,5 +1091,47 @@ t('自动直行·步数与停下原因来自引擎本身（不是界面另数一
   assert.ok(checked > 0, '这一段必须真的跑到掷骰，否则断言是空转');
 });
 
+t('T19·一停钱不够时，合计行与收款行也按这一停的账算（不是块数×单价）', () => {
+  /* 主人的局：停在 (1,2)，只有 400 现金，先付 282 再付 118。
+   * 逐块行的账是对的（第二行写清欠 164），但「这一停共付 400」与「对手存款 +400」
+   * 却说「账面对不上」——它们拿「块数 × 单价」（564）去对实付（400），
+   * 把「钱不够」又当成了「程序出错」。合计/收款行的判据必须同样是「实付 + 缺口 = 应收」。 */
+  const g = makeGame();
+  const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let stop = null;
+  for (const s of g.cells) {
+    if (s.kind !== 'road') continue;
+    const around = DIRS4.map(([dc, dr]) => g.cells.find((x) => x.col === s.col + dc && x.row === s.row + dr))
+      .filter((x) => x && x.kind === 'ground');
+    if (around.length >= 2) { stop = s; break; }
+  }
+  assert.ok(stop);
+  for (const c of g.cells) { if (c.kind === 'ground') { c.owner = g.players[1].id; c.mortgaged = false; } }
+  g.players[0].seat = g.cells.indexOf(stop);
+  g.players[0].cash = 400; g.players[0].deposit = 0;
+  g.log.length = 0; g.logIds = [];
+  collectRentNow(g);
+
+  const rows = [];
+  for (let i = 0; i < g.log.length; i++) rows.push({ line: g.log[i], why: explainLine(g, g.log[i], g.logIds[i]) });
+  const perCell = rows.filter((r) => r.why && r.why.kind === 'rent');
+  const total = rows.find((r) => r.why && r.why.kind === 'stopTotal');
+  const credit = rows.find((r) => r.why && r.why.kind === 'credit');
+  assert.ok(perCell.length >= 2, '这一停应当至少两行逐块账，实际 ' + perCell.length);
+  assert.ok(total, '应当有一行「这一停共付」，实际：' + JSON.stringify(g.log));
+  assert.ok(credit, '应当有一行收款人存款');
+
+  const dueExpected = perCell.length * ECON.rent;
+  for (const r of [total, credit]) {
+    assert.equal(r.why.due, dueExpected, r.why.kind + ': 应收应是 ' + dueExpected);
+    assert.equal(r.why.paidActual, 400, r.why.kind + ': 实付应是 400');
+    assert.equal(r.why.shortfall, dueExpected - 400, r.why.kind + ': 缺口应是 ' + (dueExpected - 400));
+    assert.equal(r.why.agrees, true, r.why.kind + ': 两本账对得上，不许报「对不上」');
+  }
+  const sumPaid = perCell.reduce((a, r) => a + r.why.paidActual, 0);
+  assert.equal(sumPaid, 400, '逐块实付之和应等于 400，实际 ' + sumPaid);
+  assert.equal(perCell.reduce((a, r) => a + r.why.due, 0), dueExpected, '逐块应收之和应等于合计应收');
+});
+
 console.log(`
 ${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);

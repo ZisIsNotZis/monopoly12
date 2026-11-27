@@ -65,10 +65,10 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 314902)
-cited(314902, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
+check('dist bytes', WALK['dist_bytes'], 316802)
+cited(316802, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
 check('dist sha256', WALK['dist_sha256'],
-      '938ffd8c8047e22f5fbe961c91de4a23053085b4e7867a115cd4ebd2fedc1d71')
+      '7f42afca2a187bcc350e194981a4bba176b4b8e873d12e52025862ee7eb0652a')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
 
@@ -338,6 +338,24 @@ for y in (306.4, 319.4, 104):
 need('T17' in text, 'README does not name the debt row it points at')
 need('--control' in text, 'README does not say how the focus judgement is proven to have teeth')
 
+# ---------------- one stop's ledger (ledger-probe) ----------------
+# 主人两次抓到的都是同一种错：**钱不够**被当成**程序出错**。所以这里钉的是账面等式，
+# 而不是某个措辞：同一停点的每条可点记录都要满足 实付 + 缺口 = 应收，逐块实付之和
+# 必须等于这一停真正付出去的钱，合计行/收款行必须与逐块行同一套数。
+LEDGER = json.load(open(os.path.join(STORY, 'ledger-probe.json'), encoding='utf-8'))
+need(len(LEDGER['scenarios']) >= 2, 'ledger-probe 至少要覆盖「钱够」与「钱不够」两种局')
+for _s in LEDGER['scenarios']:
+    _rows = [r for r in _s['rows'] if r['kind'] in ('rent', 'stopTotal', 'credit')]
+    need(len(_rows) >= 3, f"现金 {_s['cash']}: 可点记录太少（{len(_rows)}）")
+    for _r in _rows:
+        check(f"ledger 现金 {_s['cash']} {_r['kind']} 账面", _r['paid'] + _r['short'], _r['due'])
+        need(_r['agrees'] is True, f"ledger 现金 {_s['cash']} {_r['kind']} 报了「对不上」")
+    check(f"ledger 现金 {_s['cash']} 逐块实付之和", _s['perCellPaidSum'], _s['paidIntoPayee'])
+    _total = [r for r in _rows if r['kind'] == 'stopTotal'][0]
+    check(f"ledger 现金 {_s['cash']} 合计应收", _total['due'], _s['perCellDueSum'])
+    check(f"ledger 现金 {_s['cash']} 合计实付", _total['paid'], _s['perCellPaidSum'])
+need('game/story/ledger-probe.mjs' in text, 'README does not name the ledger probe')
+
 # ---------------- prose that points somewhere ----------------
 need('game/story/decide-probe.mjs' in text, 'README does not name the probe that backs its strongest claim')
 # The debt range is the same class of number (T1–T11 drifted to T1–T12 when a row was added).
@@ -450,7 +468,7 @@ if _claim_bytes:
     check('game/README dist bytes', int(_claim_bytes.group(1).replace(',', '')), WALK['dist_bytes'])
 need(WALK['dist_sha256'] in _gm, 'game/README.md does not stamp the current dist sha')
 
-for _claimed, _cmd in ((54, 'engine.test.mjs'), (38, 'ui.smoke.mjs')):
+for _claimed, _cmd in ((55, 'engine.test.mjs'), (38, 'ui.smoke.mjs')):
     _src = open(os.path.join(ROOT, 'game', 'test', _cmd), encoding='utf-8').read()
     _n = len(re.findall(r"^\s*t\(", _src, re.M))
     check(f'{_cmd} registered cases', _n, _claimed)

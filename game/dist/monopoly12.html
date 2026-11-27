@@ -2751,6 +2751,12 @@ function collectRentNow(g) {
     pushLog(g, totalLine);
     g.rentTrace[g.logIds[g.log.length - 1]] = {
       kind: 'stopTotal', stop: [here.col, here.row], total, totalCash, totalDeposit,
+      /* 这一停的账面：应收 = 真正付过的块数 × 单价；实付 = 真实扣款合计；缺口 = 差额。
+       * 为什么三样都要存：合计行的判据也是「实付 + 缺口 = 应收」，
+       * 拿「块数 × 单价」直接去对「实付」会把「钱不够」又报成「账面对不上」
+       * （主人 400 现金付 282+118 那一次）。 */
+      unit: ECON.rent, due: paidCellsAtStop.length * ECON.rent, paidActual: total,
+      shortfall: Math.max(0, paidCellsAtStop.length * ECON.rent - total),
       paidCells: paidCellsAtStop.slice(),
     };
     for (const [name, m] of credits) {
@@ -2760,6 +2766,9 @@ function collectRentNow(g) {
       g.rentTrace[g.logIds[g.log.length - 1]] = {
         kind: 'credit', payee: name, sum: m.sum, cells: m.cells.slice(),
         stop: [here.col, here.row], paidCells: paidCellsAtStop.slice(),
+        // 收款侧同一套账：应收 = 他名下付过钱的块数 × 单价；实付 = 真正进他存款的数。
+        unit: ECON.rent, due: m.cells.length * ECON.rent, paidActual: m.sum,
+        shortfall: Math.max(0, m.cells.length * ECON.rent - m.sum),
       };
     }
   }
@@ -2873,45 +2882,62 @@ function explainRedeem(g, line) {
 }
 
 
-/** 一停的合计行：`这一停共付 N 租金`。数 = 每块地单价之和。 */
+/** 一停的合计行：`这一停共付 N 租金`。
+ * 账面口径与逐块行一致：**应收**由这一停真正付过钱的地块数给出，**实付**是真实扣款合计；
+ * 判据是「实付 + 缺口 = 应收」。不要拿「块数 × 单价」去对实付——钱不够时那就是错的。 */
 function explainStopTotal(g, line, snap) {
   const m = line.match(/^(.+?) 停在 \((\d+),(\d+)\) 这一停共付 (\d+) 租金（(.+)）$/);
   if (!m) return null;
   const shown = +m[4];
   const facts = snap && snap.kind === 'stopTotal' ? snap : null;
-  const cells = facts ? facts.paidCells : null;
+  const due = facts ? facts.due : null;
+  const paidActual = facts ? facts.paidActual : shown;
+  const shortfall = facts ? facts.shortfall : null;
   return {
     kind: 'stopTotal',
-    due: shown, paidActual: shown, shortfall: 0, factsKnown: true,
-    formula: '这一停的合计 = 每块地的单价之和（四邻里每块他人、未抵押的地各收一次）',
+    due, paidActual, shortfall,
+    factsKnown: !!facts,
+    formula: !facts
+      ? `这一停共付 ${shown}；应收多少这份记录里没有`
+      : (shortfall > 0
+        ? `应收 ${due}（${facts.paidCells.length} 块 × ${ECON.rent}）；他两本账合起来只有 ${paidActual}，按「不够就都交出去、缺口不追」`
+        : `实付 ${paidActual} = 应收 ${due}（${facts.paidCells.length} 块 × ${ECON.rent}）`),
     terms: [
-      { what: '这一停真正付过的地', value: cells ? cells.length : '这份记录里没有' },
+      { what: '这一停真正付过的地', value: facts ? facts.paidCells.length : '这份记录里没有' },
       { what: '每块单价（ECON.rent）', value: ECON.rent },
+      { what: '实付合计', value: paidActual },
     ],
-    paidCells: cells,
-    alsoPaidCells: cells ? cells.slice() : null,
-    agrees: cells ? shown === cells.length * ECON.rent : null,
+    paidCells: facts ? facts.paidCells : null,
+    alsoPaidCells: facts ? facts.paidCells.slice() : null,
+    agrees: facts ? paidActual + shortfall === due : null,
     nowMortgaged: false, nowOwner: null, factsAmbiguous: false,
   };
 }
 
-/** 收款人行：`X 的存款 +N（来自 (a,b)、(c,d)）`。 */
+/** 收款人行：`X 的存款 +N（来自 (a,b)、(c,d)）`。同一套账：应收 = 块数 × 单价，实付 = 真正进的数。 */
 function explainCredit(g, line, snap) {
   const m = line.match(/^(.+?) 的存款 \+(\d+)（来自 (.+)）$/);
   if (!m) return null;
   const shown = +m[2];
   const from = m[3].split('、');
+  const facts = snap && snap.kind === 'credit' ? snap : null;
+  const due = facts ? facts.due : from.length * ECON.rent;
+  const paidActual = facts ? facts.paidActual : shown;
+  const shortfall = Math.max(0, due - paidActual);
   return {
     kind: 'credit',
-    due: shown, paidActual: shown, shortfall: 0, factsKnown: true,
-    formula: '这一笔进存款的合计 = 这一停里每块属于他的地各付一次单价',
+    due, paidActual, shortfall,
+    factsKnown: true,
+    formula: shortfall > 0
+      ? `应收 ${due}（${from.length} 块 × ${ECON.rent}）；实际进账 ${paidActual}，差 ${shortfall} 没进来`
+      : `进账 ${paidActual} = 应收 ${due}（${from.length} 块 × ${ECON.rent}）`,
     terms: [
       { what: '来自的地块', value: from.join('、') },
       { what: '块数 × 单价', value: `${from.length} × ${ECON.rent}` },
     ],
     paidCells: from,
     alsoPaidCells: from.slice(),
-    agrees: shown === from.length * ECON.rent,
+    agrees: paidActual + shortfall === due,
     nowMortgaged: false, nowOwner: null, factsAmbiguous: false,
   };
 }

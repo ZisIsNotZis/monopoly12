@@ -28,7 +28,7 @@ CHECKER = os.path.join(ROOT, 'game', 'story', 'verify-readme.py')
 README = os.path.join(ROOT, 'README.md')
 STORY = os.path.join(ROOT, 'game', 'story')
 EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json',
-            'focus-visibility.json', 'keyboard-buy.json', 'log-view.json')
+            'focus-visibility.json', 'keyboard-buy.json', 'log-view.json', 'ledger-probe.json')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 
 
@@ -80,7 +80,7 @@ def case(name, expectation):
 # ---------------- the browser numbers drift ----------------
 @case('M1 README stops citing the current dist', 'dist bytes')
 def _(tmp):
-    edit_text(tmp, '314,902 B', '276,016 B', all_=True)
+    edit_text(tmp, '316,802 B', '276,016 B', all_=True)
 
 
 @case('M2 story is re-run and one offer centre moves', '390 offer centres')
