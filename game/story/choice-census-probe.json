@@ -1,0 +1,25 @@
+{
+ "probe": "choice-census-probe",
+ "what": "玩家回合的每种决定有多少、其中有后果的多少；屏面读数相同时两边是否仍真有差别",
+ "seeds": 600,
+ "games": 600,
+ "dir": {
+  "screens": 600,
+  "identicalReadings": 316,
+  "distinctReadings": 284,
+  "withConsequence": 567,
+  "spreadMedian": 564,
+  "spreadMax": 17684,
+  "identicalButConsequential": 315,
+  "identicalTotal": 316
+ },
+ "buy": {
+  "screens": 1546,
+  "twoPlus": 871,
+  "withConsequence": 1511,
+  "spreadMedian": 2360,
+  "spreadMax": 17684
+ },
+ "mortgageCellTurns": 75081,
+ "note": "只有玩家回合（g.active===0）；金额/位置一律按行动者取。默认 12 个骰序，M12_SEEDS 可放宽。"
+}

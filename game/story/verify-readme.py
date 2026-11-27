@@ -720,6 +720,18 @@ if os.path.exists(REL):
     for _cmd in _re.findall(r'node (game/story/[\w.-]+\.mjs)', _rel):
         need(os.path.exists(os.path.join(ROOT, _cmd)), f'RELEASE.md tells the reader to run {_cmd}, which is not in the tree')
 
+# T35: the wide-sample census. The point of this row is that the choice IS real but the screen
+# cannot inform it, so the load-bearing number is "identical readings but consequential endings".
+# Pinned at 600 seeds because a 12-seed run gave me two wrong conclusions in a row (T32/T34).
+CC = json.load(open(os.path.join(STORY, 'choice-census-probe.json'), encoding='utf-8'))
+check('census seeds', CC['seeds'], 600)
+check('census direction screens', CC['dir']['screens'], 600)
+check('census identical-reading screens', CC['dir']['identicalReadings'], 316)
+check('census identical-but-consequential', CC['dir']['identicalButConsequential'], 315)
+check('census buy screens', CC['buy']['screens'], 1546)
+check('census buy with consequence', CC['buy']['withConsequence'], 1511)
+need('315/316' in text, 'docs do not cite the 315/316 identical-but-consequential figure')
+
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，
 # 所以 git status 应该干净". That sentence was FALSE for four files: each probe persisted its Chrome PID
