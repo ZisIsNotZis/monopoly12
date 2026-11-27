@@ -1042,6 +1042,52 @@ need(any('cleanup' in json.dumps(json.load(open(os.path.join(STORY, f), encoding
 need(not _leaks,
      '证据文件里带着每次运行都变的过程量（重跑会让 git status 变脏，与 README:235 相反）：'
      + ', '.join(_leaks[:6]))
+# T48: README §8b walks the reader through a five-minute trade-off. Its numbers come from a real
+# browser run on THIS build, so they are read from the JSON beside the probe and checked twice:
+# present in the README, and equal to the evidence. Both are load-bearing — dropping the "cash +
+# deposit" half makes the section read as a clean win for one arm.
+SF = json.load(open(os.path.join(STORY, 'short-fork-browser-26.json'), encoding='utf-8'))
+need(SF['samePosition'] is True, 'short-fork browser run did not fork from one position')
+need(SF.get('sameHint') is True, 'the two arms did not see the same hint')
+_sf = {a['dir']: a for a in SF['arms']}
+need(len(_sf) == 2, f'short-fork run has {len(_sf)} arms, not 2')
+check('short-fork south rent', _sf['南']['rentIn'], 4905)
+check('short-fork north rent', _sf['北']['rentIn'], 3270)
+check('short-fork south assets', _sf['南']['end']['assets'], 16797)
+check('short-fork north assets', _sf['北']['end']['assets'], 13887)
+check('short-fork south lands', _sf['南']['end']['lands'], 3)
+check('short-fork north lands', _sf['北']['end']['lands'], 2)
+check('short-fork south liquid', _sf['南']['end']['liquid'], 4797)
+check('short-fork north liquid', _sf['北']['end']['liquid'], 5887)
+for _v in ('4,905', '3,270', '16,797', '13,887', '4,797', '5,887'):
+    cited(_v, f'short-fork number {_v}')
+# The window must be measured AFTER the fork. A whole-log sum would fold in the previous turn's
+# rent and silently inflate both arms (that was a real defect in the probe's first version).
+for _a in SF['arms']:
+    need(_a['rentBefore'] == 0,
+         f"rent collected BEFORE the fork is not zero ({_a['dir']}: {_a['rentBefore']})")
+need('分叉之后' in text, 'README no longer says the rent figure is measured after the fork')
+need('两条付租都是 0' in text, 'README no longer quotes the screen sentence it claims to quote')
+need(SF['hint'].count('两条付租都是 0') == 1,
+     'the quoted screen sentence is not in the run the section cites')
+# The instruction must match the page: one click on 买 hands the turn over, and buying both day-1
+# lots is impossible (buying one ends the turn). Measured in this build.
+need('两块都买' not in text, 'README tells the reader to buy both day-1 lots (impossible)')
+need('不需要按「结束回合」' in text,
+     'README no longer says the 买 click itself ends the turn (the page has no 结束回合 step there)')
+# The two-account rule the section states, read back off the engine instead of trusted from prose.
+ENGINE_JS = os.environ.get('M12_ENGINE') or os.path.join(ROOT, 'game', 'src', 'engine.js')
+_eng = open(ENGINE_JS, encoding='utf-8').read()
+for _why, _pat in (
+        ('buy only spends cash', r'if \(p\.cash < cost\) return false;'),
+        ('dig only spends cash', r'if \(p\.cash < ECON\.digCost\)'),
+        ('redeem only spends cash', r'if \(p\.cash < due\) return \{ ok: false'),
+        ('rent accepts cash+deposit', r'const have = payer\.cash \+ payer\.deposit;'),
+        ('upkeep accepts cash+deposit', r'\} else if \(p\.cash \+ p\.deposit >= due\) \{')):
+    need(re.search(_pat, _eng) is not None,
+         f'README 写的两本账规则不再成立：{_why}')
+need('存款不能买地' in text, 'README no longer tells the reader that deposit cannot buy land')
+
 
 if fails:
     print(f'README CLAIMS: FAIL ({len(fails)})')
