@@ -110,6 +110,15 @@ body {
 }
 .cell.buyable:hover { background: #f0cd80; }
 /* 焦点环与候选格同一套：实线内框在内、焦点环在外，两件事同时可见。 */
+/* #T17：窄屏按 Tab 走到盘面格时，浏览器自己那次「把焦点滚进视野」不知道屏顶压着一层钉住的
+   `#pane-head` —— 实测 390×844 格停在 y 16.4–60，而头底 240.4 ⇒ 焦点环画了、整格被盖住
+   （25 点采样 0/25）。`scroll-margin-top` 由浏览器在算滚动位置时自己加上，所以时机天然对；
+   值由 `main.js:syncFocusMargin()` 每帧实测写入（头高随 `#hint` 长短变，写死会不够）。
+   宽屏头是 static、变量为 0px ⇒ 这一条在 ≥861px 上不改变任何位置。 */
+@media (max-width: 860px) {
+  .cell { scroll-margin-top: var(--head-h, 0px); }
+}
+
 .cell.buyable:focus-visible {
   outline: 3px solid #1b6ea8;
   outline-offset: 1px;

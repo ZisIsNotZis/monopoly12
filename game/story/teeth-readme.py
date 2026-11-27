@@ -80,7 +80,7 @@ def case(name, expectation):
 # ---------------- the browser numbers drift ----------------
 @case('M1 README stops citing the current dist', 'dist bytes')
 def _(tmp):
-    edit_text(tmp, '281,445 B', '276,016 B', all_=True)
+    edit_text(tmp, '287,761 B', '276,016 B', all_=True)
 
 
 @case('M2 story is re-run and one offer centre moves', '390 offer centres')
@@ -169,9 +169,15 @@ def _(tmp):
     edit_text(tmp, '30 处引用', '29 处引用', all_=True)
 
 
-@case('M13 README cites the old main.js line count', 'main.js as 1,896 行')
+# The literal here is the DEFECT this case injects, not the current truth: it must be
+# whatever the page currently prints, read from the page, so growing main.js does not turn this
+# case red while the page is still correct (measured 2026-11-27: 1,896 -> 1,984 did exactly that).
+_MAIN_LINES = len(open(os.path.join(ROOT, 'game', 'src', 'main.js'), encoding='utf-8').read().splitlines())
+
+
+@case('M13 README cites the old main.js line count', f'main.js as {_MAIN_LINES:,} 行')
 def _(tmp):
-    edit_text(tmp, '1,896 行', '1,895 行', all_=True)
+    edit_text(tmp, f'{_MAIN_LINES:,} 行', f'{_MAIN_LINES - 1:,} 行', all_=True)
 
 
 @case('M15 README overstates the citation teeth', 'teeth-cites has 4 mutations')
@@ -280,16 +286,33 @@ def _(tmp):
 # These two exist because the README sentence states a DEFECT. A claim of the form "390 is 0/25"
 # gets green by accident if the pin is written loosely ("topmost" alone matches 25 too), so each
 # case breaks exactly one half of the pair and expects the named judgement.
-@case('M25 the narrow-screen focus defect is fixed and nobody updated the page', 'focused-cell topmost samples')
+# T17 is fixed (2026-11-27), so these two cases were re-aimed: the old M25 injected the FIXED
+# value (25) and expected a red — correct then, useless now that 25 is the healthy reading.
+# What must red today is the opposite: the defect coming back.
+@case('M25 the narrow-screen focus defect comes back', '390 focused-cell topmost samples')
 def _(tmp):
     def f(d):
         for r in d['runs']:
             if r['viewport'] == '390x844':
-                r['look']['topmost'] = 25
+                r['look']['topmost'] = 0
+                r['look']['blockers'] = ['#hint']
     edit_json(os.path.join(tmp, 'focus-visibility.json'), f)
 
 
-@case('M26 the wide screen loses its focus too', 'focused-cell topmost samples')
+@case('M32 the cell is topmost yet sits in the sliver under the head',
+      'the focused cell sits under the sticky head again')
+def _(tmp):
+    # The sharpest case for this fix: keep topmost=25 (so the count-based pins stay green) and
+    # only move the cell above the head's bottom edge. Without the cellTop > headBottom pin this
+    # would pass — "topmost at every sample" can be true of a cell hidden behind a bar.
+    def f(d):
+        for r in d['runs']:
+            if r['viewport'] == '390x844':
+                r['look']['cellTop'] = 240.4
+    edit_json(os.path.join(tmp, 'focus-visibility.json'), f)
+
+
+@case('M26 the wide screen loses its focus too', '1280 focused-cell topmost samples')
 def _(tmp):
     def f(d):
         for r in d['runs']:

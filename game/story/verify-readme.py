@@ -65,10 +65,10 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 281445)
-cited(281445, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
+check('dist bytes', WALK['dist_bytes'], 287761)
+cited(287761, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
 check('dist sha256', WALK['dist_sha256'],
-      '3fe8d9868a6b7466752c60b090c6b7a01cc11cd217bd85498fb9843d9c47b81c')
+      'adddce87e4b28bbe7de13b95fd77122e2b7026f1a900fc507b6f4b2286563ddd')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
 
@@ -301,21 +301,26 @@ need('12,200' in text and '8,200' in text, 'README does not cite the cash before
 need('game/story/keyboard-buy.mjs' in text, 'README does not name the probe behind the keyboard claim')
 need('.scratch/kbd' not in text, 'README still cites .scratch/kbd, which does not ship (§5 T16)')
 
-# ---------------- keyboard focus visibility (§5 T17) ----------------
-# The README's keyboard paragraph states a DEFECT, not a pass: 390x844 the focused buyable cell
-# is 0/25 topmost because the sticky head covers it, 1280x900 it is 25/25. Pinning the defect is
-# the point — when T17 is fixed this block goes red and whoever fixed it has to come back here,
-# change these two numbers and the sentence, and mark the row 已结清.
+# ---------------- keyboard focus visibility (§5 T17 — FIXED 2026-11-27) ----------------
+# This block used to pin a DEFECT (390: 0/25 topmost because the sticky head covered the cell).
+# That is exactly how it earned its keep: the fix made it go red, and the red is what forced these
+# numbers and the prose to be rewritten rather than quietly leaving a stale "known bug" line.
+# It now pins the FIXED geometry — and the pin that matters is not "25/25" but `cellTop >
+# headBottom`: topmost can be 25/25 while the cell sits in the sliver between the head and the
+# bar. The defect is re-provable on demand via `focus-visibility.mjs --control` (forces
+# --head-h:0px), which is where the teeth for this claim live.
 FOCUS = json.load(open(os.path.join(STORY, 'focus-visibility.json'), encoding='utf-8'))
 focus = {r['viewport']: r for r in FOCUS['runs']}
 need(sorted(focus) == ['1280x900', '390x844'], f'focus run viewports: {sorted(focus)}')
-check('390 focused-cell topmost samples', focus['390x844']['look']['topmost'], 0)
+check('390 focused-cell topmost samples', focus['390x844']['look']['topmost'], 25)
 check('390 focused-cell in-viewport samples', focus['390x844']['look']['inViewport'], 25)
 check('390 focus head height', focus['390x844']['look']['headHeight'], 306.4)
-check('390 focus scrollY', focus['390x844']['look']['scrollY'], 407)
-check('390 the cell is 25-of-25 inside the viewport yet covered',
-      (focus['390x844']['look']['topmost'], focus['390x844']['look']['inViewport']), (0, 25))
-check('390 blocker is the hint box', focus['390x844']['look']['blockers'], ['#hint'])
+# The cell must clear the sticky head, not merely be inside the viewport — that was the defect.
+need(focus['390x844']['look']['cellTop'] > focus['390x844']['look']['headBottom'],
+     'the focused cell sits under the sticky head again (cellTop '
+     f"{focus['390x844']['look']['cellTop']} vs headBottom {focus['390x844']['look']['headBottom']})")
+check('390 the focused cell is topmost at every sample',
+      (focus['390x844']['look']['topmost'], focus['390x844']['look']['blockers']), (25, ['BUTTON.cell']))
 check('1280 focused-cell topmost samples', focus['1280x900']['look']['topmost'], 25)
 check('1280 head is not sticky', focus['1280x900']['look']['headPos'], 'static')
 for v in ('390x844', '1280x900'):
@@ -326,7 +331,7 @@ for v in ('390x844', '1280x900'):
     need(focus[v]['cleanup']['profileGone'] is True, f'{v} left a profile behind')
 check('focus run dist bytes', FOCUS['dist']['bytes'], WALK['dist_bytes'])
 check('focus run saw the same dist', FOCUS['dist']['sha256'], WALK['dist_sha256'])
-for y in (306.4, 407, 340):
+for y in (306.4, 319.4, 104):
     cited(y, 'keyboard focus geometry')
 need('T17' in text, 'README does not name the debt row it points at')
 need('--control' in text, 'README does not say how the focus judgement is proven to have teeth')
@@ -394,6 +399,48 @@ need(not _scratch_cmds, f'README prints commands inside the uncommitted research
 # block, and my first M23 case was green for that reason (the case was wrong, not the pin).
 need(all(block_counts), f'an `sh` block has no runnable command line (only prose/comments): '
      f'{block_counts} (README has {len(_blocks)} such blocks)')
+
+# ---------------- prototyper's own page: same rule, and the fence that licenses .scratch ------
+# `game/README.md` is the main entry point for the prototype, so it carries the same defect class
+# as this page (T16). Measured 2026-11-27: its historical block asked the reader to run
+# `node .scratch/660/save-probe.mjs`, which has not shipped since that probe became
+# `game/test/save-probe.mjs` (§5 T14) — and it printed `42 条` / `20 条` for suites that had grown
+# to 44 / 38. Nothing red, because only this README's command block was ever checked.
+# The block is TITLED as dev-only, and `.scratch/` inside it is honest — the defect was that the
+# title was prose nobody enforced, and that a *shipped* replacement sat in the same list looking
+# like the old one. So: paths must resolve; `.scratch/` is allowed ONLY inside that dev section;
+# and the test counts it quotes must match what the suites print.
+GAME_MD = os.path.join(ROOT, 'game', 'README.md')
+gtext = open(GAME_MD, encoding='utf-8').read()
+_dev_at = gtext.find('历史研发自测')
+need(_dev_at > 0, 'game/README.md no longer has the dev-only section its .scratch/ commands need')
+_gcmds = []          # (path, inside_dev_section)
+for _m in re.finditer(r'```(\w*)\n(.*?)```', gtext, re.S):
+    for _ln in _m.group(2).split('\n'):
+        _s = _ln.strip()
+        if not _s or _s.startswith('#'):
+            continue
+        for _c in _cmd_arg.finditer(_s):
+            _gcmds.append((_c.group(1).rstrip('`'), _m.start() > _dev_at))
+need(len(_gcmds) >= 15, f'game/README.md printed only {len(_gcmds)} commands — did a block lose its lines?')
+_gmiss = [a for a, _ in _gcmds if a != '-c' and not a.startswith('.scratch')
+          and not os.path.exists(os.path.join(ROOT, a))]
+need(not _gmiss, f'game/README.md prints commands whose file is not in the tree: {_gmiss}')
+_gscratch_out = [a for a, dev in _gcmds if dev is False and a.startswith('.scratch')]
+need(not _gscratch_out,
+     f'game/README.md prints a .scratch/ command OUTSIDE its dev-only section: {_gscratch_out}')
+# "42 条 / 20 条" drifted because the number lived only in prose. Neither suite keeps a list a
+# checker can read at runtime — each prints a counter it accumulates — so the honest static pin is
+# the REGISTRATION COUNT: how many `t('...')` calls exist. Measured 2026-11-27: those counts are
+# 44 and 38, exactly what the suites print, so the number printed in prose can be held to them.
+# Boundary to say out loud: a `t()` whose body makes zero assertions would still be counted, so
+# this pins "the page agrees with the file", not "every case asserts something".
+for _claimed, _cmd in ((44, 'engine.test.mjs'), (38, 'ui.smoke.mjs')):
+    _src = open(os.path.join(ROOT, 'game', 'test', _cmd), encoding='utf-8').read()
+    _n = len(re.findall(r"^\s*t\(", _src, re.M))
+    check(f'{_cmd} registered cases', _n, _claimed)
+    need(re.search(r'game/test/' + re.escape(_cmd) + r'\s+#\s*' + str(_claimed) + ' 条', gtext)
+         is not None, f'game/README.md does not print {_claimed} 条 for {_cmd}')
 
 # ---------------- the self-check counts (drifted once, uncaught) ----------------
 # These three are counts of *other gates*, so no evidence JSON holds them: the number in

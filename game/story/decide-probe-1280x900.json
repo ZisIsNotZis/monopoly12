@@ -6,12 +6,12 @@
     900
   ],
   "dist_before": {
-    "sha256": "3fe8d9868a6b7466752c60b090c6b7a01cc11cd217bd85498fb9843d9c47b81c",
-    "bytes": 281445
+    "sha256": "adddce87e4b28bbe7de13b95fd77122e2b7026f1a900fc507b6f4b2286563ddd",
+    "bytes": 287761
   },
   "dist_after": {
-    "sha256": "3fe8d9868a6b7466752c60b090c6b7a01cc11cd217bd85498fb9843d9c47b81c",
-    "bytes": 281445
+    "sha256": "adddce87e4b28bbe7de13b95fd77122e2b7026f1a900fc507b6f4b2286563ddd",
+    "bytes": 287761
   },
   "external_requests": [],
   "before": {

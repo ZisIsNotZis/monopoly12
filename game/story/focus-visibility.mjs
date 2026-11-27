@@ -120,8 +120,12 @@ async function measure(b) {
   await b.send('Page.navigate', { url: 'file://' + HTML + '?seed=1' });
   await delay(1200);
   if (CONTROL) {
+    /* T17 修好之后，这颗牙反过来了：原来证明「加一条 CSS 就能转绿」，现在要证明
+     * 「去掉那条 CSS 就变回看不见」——否则探针可能只是在旁边看着一个本来就好的屏。
+     * 做法：把产物自己的 `--head-h` 强制成 0px（等价于那条 `scroll-margin-top` 失效），
+     * 其余一个字节不动。`!important` 是为了压过 `syncFocusMargin()` 每帧写进去的内联值。 */
     await b.ev(`(() => { const s = document.createElement('style'); s.id = '__smt';
-      s.textContent = '@media (max-width:860px){ .cell { scroll-margin-top: 340px } }';
+      s.textContent = ':root, body { --head-h: 0px !important; }';
       document.head.append(s); return true; })()`);
   }
   let toRoll = -1;
@@ -167,38 +171,47 @@ for (const [W, H] of [[390, 844], [1280, 900]]) {
 }
 
 // 判词。
-// 这是一条**已知欠债的绊线**，不是一条会自己变绿的验收：T17 还开着，所以基线是
-// 「390 看不见、1280 看得见」。它 rc=0 当且仅当实测与基线逐项相同；一旦变了就 rc=1：
-//   · 修好了 → 结清 T17、把 BASELINE 改成新的实测值，别让绊线挡住修好的东西；
-//   · 更坏了 → 1280 也掉了，或者 390 从「被 #hint 盖住」变成别的原因。
-// 牙齿在 --control：同一条 Tab 路径，只加一条 CSS，390 必须转成 25/25。
-const BASELINE = { '390x844': null, '1280x900': null };   // null = 期望「看得见」；数字 = 已知看得见几个点
-BASELINE['390x844'] = 0;
+// **T17 已结清（2026-11-27）**：两档现在都应该是「看得见」，所以基线两档都是 null（= 期望 25/25）。
+// 这条仍留着当绊线：它 rc=0 当且仅当实测与「看得见」相符，一旦变回看不见就 rc=1，
+// 并印出是谁盖住的、头有多高——那正是下一次要读的三个数。
+// 牙齿在 --control：把 `--head-h` 强制成 0px（等价于去掉那条 `scroll-margin-top`），
+// 390 必须变回「被 #hint 盖住」。没有这颗牙，「看得见」可能只是因为屏上本来就没东西盖着。
+const BASELINE = { '390x844': null, '1280x900': null };   // null = 期望「看得见」
 const shown = (r) => r.look.topmost;
 for (const r of results) {
   const l = r.look;
   const want = BASELINE[r.viewport];
   const visible = l.topmost === l.total && l.focusVisible;
-  const ok = CONTROL ? visible : (want === null ? visible : (l.topmost === want && l.focusVisible));
+  // 对照期望的是**缺陷回来**，但只在窄屏上——宽屏没有那条 CSS（头是 static），把 --head-h
+  // 强制成 0px 本来就不该改变它；把 1280 也要求翻面，会红掉一颗本来正确的牙。
+  const ok = CONTROL
+    ? (r.viewport === '390x844' ? !visible : visible)
+    : (want === null ? visible : (l.topmost === want && l.focusVisible));
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${r.viewport} ${CONTROL ? '对照' : '原样'}：焦点格在最上层 ${l.topmost}/${l.total}`
     + (visible ? '' : `（被 ${l.blockers.join(',')} 盖住；scrollY=${l.scrollY}，头 ${l.headPos} 高 ${l.headHeight}）`)
     + (want === null ? '' : `，T17 基线 ${want}/${l.total}`));
 }
 if (CONTROL) {
-  const allGreen = results.every((r) => visible_(r));
-  console.log(allGreen
-    ? 'FOCUS-PROBE：对照成立（同一产物、同一条 Tab 路径，只加 `scroll-margin-top:340px` ⇒ 390 也 25/25）'
-    : 'FOCUS-PROBE：对照**不**成立——候选规则没解决问题，别拿它当修法');
-  process.exit(allGreen ? 0 : 1);
+  // 只有窄屏该翻面；宽屏头是 static、这条 CSS 本来就不影响它，所以只要求 390 变回被盖住。
+  const narrow = results.filter((r) => r.viewport === '390x844');
+  const allRed = narrow.every((r) => !visible_(r));
+  console.log(allRed
+    ? `FOCUS-PROBE：对照成立（把 --head-h 强制为 0px ⇒ 390 又变成被 ${narrow.map((r) => r.look.blockers.join('/')).join(',')} 盖住、最上层 ${narrow.map((r) => r.look.topmost + '/' + r.look.total).join(',')}）`
+    : 'FOCUS-PROBE：对照**不**成立——去掉那条 CSS 之后仍然看得见，说明「看得见」不是那条修法给的，别当它有效');
+  process.exit(allRed ? 0 : 1);
 }
 await writeFile(OUT, JSON.stringify({ mode: 'baseline', dist: { sha256: distSha, bytes: distBytes },
   baseline: BASELINE, runs: results }, null, 2) + '\n');
-const offBase = results.filter((r) => BASELINE[r.viewport] !== null && !(r.look.topmost === BASELINE[r.viewport] && r.look.focusVisible));
+const offBase = results.filter((r) => {
+  const want = BASELINE[r.viewport];
+  return want === null ? !visible_(r) : !(r.look.topmost === want && r.look.focusVisible);
+});
 if (offBase.length) {
-  console.log(`FOCUS-PROBE: 基线与实测不符（${offBase.map((r) => r.viewport + ' ' + r.look.topmost + '/' + r.look.total).join('，')}）`
-    + '——要么 T17 修好了（那就结清那一行、改本文件顶部的 BASELINE），要么更坏了（看 blockers 与 head 高度）');
+  console.log(`FOCUS-PROBE: 与「看得见」不符（${offBase.map((r) => r.viewport + ' 最上层 ' + r.look.topmost + '/' + r.look.total
+    + '，盖它的是 ' + r.look.blockers.join(',')).join('；')}）`
+    + '——要么变坏了（看 blockers 与 head 高度），要么是又一次修好/变坏之后基线该改');
   process.exit(1);
 }
-console.log('FOCUS-PROBE: 与 T17 基线一致（390x844 焦点格被 sticky 头完全盖住、1280x900 看得见）；'
-  + '`--control` 证明加一条 CSS 就能转绿');
+console.log('FOCUS-PROBE: 两档聚焦格都看得见（390×844 与 1280×900 均 25/25 最上层）；'
+  + '`--control` 把 --head-h 强制为 0px ⇒ 390 变回被盖住，证明「看得见」是那条 scroll-margin-top 给的');
 process.exit(0);

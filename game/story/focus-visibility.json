@@ -1,11 +1,11 @@
 {
   "mode": "baseline",
   "dist": {
-    "sha256": "3fe8d9868a6b7466752c60b090c6b7a01cc11cd217bd85498fb9843d9c47b81c",
-    "bytes": 281445
+    "sha256": "adddce87e4b28bbe7de13b95fd77122e2b7026f1a900fc507b6f4b2286563ddd",
+    "bytes": 287761
   },
   "baseline": {
-    "390x844": 0,
+    "390x844": null,
     "1280x900": null
   },
   "runs": [
@@ -16,25 +16,25 @@
       "decide": true,
       "look": {
         "cell": "5,2|cell ground buyable",
-        "topmost": 0,
+        "topmost": 25,
         "inViewport": 25,
         "total": 25,
         "blockers": [
-          "#hint"
+          "BUTTON.cell"
         ],
         "outline": "solid 3px rgb(27, 110, 168) offset 1px",
         "focusVisible": true,
-        "scrollY": 407,
+        "scrollY": 104,
         "scrollMax": 610,
         "headPos": "sticky",
         "headHeight": 306.4,
-        "headBottom": 240.4,
-        "cellTop": 16.4,
-        "cellBottom": 60
+        "headBottom": 306.4,
+        "cellTop": 319.4,
+        "cellBottom": 363
       },
       "ext": 0,
       "cleanup": {
-        "pid": 1556092,
+        "pid": 1607261,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
@@ -65,7 +65,7 @@
       },
       "ext": 0,
       "cleanup": {
-        "pid": 1556299,
+        "pid": 1607482,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true

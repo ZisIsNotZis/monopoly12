@@ -51,8 +51,8 @@ SHORT = {'balance.md': 'docs/REQUIREMENT/balance.md',
 # (resolved path, start, end) -> (key line number, exact text of that line, why that line is the one)
 TABLE = {
     # -- 「可操作」: the action bar pinned to the viewport bottom below 860px
-    ('game/style.css', 240, 262):
-        (251, 'position: fixed;', 'the rule that pins #actions on narrow screens'),
+    ('game/style.css', 249, 271):
+        (260, 'position: fixed;', 'the rule that pins #actions on narrow screens'),
     # -- 这些数从哪来: screen number -> generated rule -> spec clause
     ('docs/REQUIREMENT/content/generated/maps.md', 7, 7):
         (7, '| 旧原 | old-flat | map/T1/1 | T1 | 开局 |', 'the old-flat map record the prose quotes'),

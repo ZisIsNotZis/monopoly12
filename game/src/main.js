@@ -1604,6 +1604,32 @@ function bandBaseOf(body, id) {
   if (Math.round(window.scrollY || 0) !== sy) window.scrollTo(0, sy);   // 量基线时被夹住 ⇒ 同帧还回去
   return base;
 }
+const FOCUS_GAP_PX = 12;   // 焦点环与屏顶那块之间的缝（与 revealFocusedCell 的 FOCUS_GAP 一致）
+
+/* T17：把「窄屏屏顶那块钉住的东西有多少高」写成一个 CSS 变量 `--head-h`，
+ * 让 `.cell { scroll-margin-top: var(--head-h) }` 能在**浏览器自己那次 focus 滚动**里生效。
+ * 为什么必须是这条路径：实测（`.scratch/m1final/focusorder.mjs`）`#pane-head` 不是格的祖先，
+ * 而且 Chrome 在 `focusin` 之前就已经把「把焦点滚进视野」做完了——从处理函数里改 scrollY
+ * 要跟浏览器抢，两版都只抢到一部分（407 → 171，仍被盖住）。`scroll-margin-top` 是浏览器
+ * 自己算的，天然就是对的时机；它只能吃常量，所以这里每帧把**实测值**写进变量。
+ * 宽度断点与 `.css` 里 `@media (max-width: 860px)` 对齐：宽屏头上是 static、不盖内容 ⇒ 0。
+ * 桩环境没布局 ⇒ 什么都不写（照 `syncTailSpace` 的环境自检写法）。 */
+function syncFocusMargin() {
+  const head = $('pane-head');
+  const body = document.body;
+  if (!head || !body || !body.style || typeof body.style.setProperty !== 'function') return;
+  if (typeof getComputedStyle !== 'function' || typeof window.innerWidth !== 'number'
+    || typeof head.getBoundingClientRect !== 'function') return;
+  let h = 0;
+  const cs = getComputedStyle(head);
+  if (cs && cs.position === 'sticky' && window.innerWidth <= 860) {
+    const r = head.getBoundingClientRect();
+    if (r && r.height > 0) h = Math.ceil(r.height);
+  }
+  const want = h ? `${h + FOCUS_GAP_PX}px` : '0px';
+  if (body.style.getPropertyValue('--head-h') !== want) body.style.setProperty('--head-h', want);
+}
+
 function syncTailSpace() {
   const box = $('actions');
   const body = document.body;
@@ -1619,6 +1645,7 @@ function syncTailSpace() {
     if (body.style.paddingBottom) body.style.paddingBottom = '';
     return;
   }
+  syncFocusMargin();
   const appPB = parseFloat(getComputedStyle($('app')).paddingBottom) || 0;
   const barH = box.getBoundingClientRect().height;
   const band = bandBaseOf(body, bandId(window.innerWidth));
@@ -1865,6 +1892,63 @@ function botTurn() {
 }
 
 render();
+
+/* #3296/T17：键盘焦点落在盘面格上时，浏览器自己那次「把焦点滚进视野」不知道屏顶压着一层
+ * 钉住的 `#pane-head` —— 390×844 实测它把格停在 scrollY=407，而头高 306.4 ⇒ 格矩形 y 16.4–60
+ * 完全在头后面（25 点采样 0 个以自己为最上层），焦点环画了却看不见。
+ * 修法照 `ensureCandidatesVisible()` 的老写法：**现量头顶那块的底边**，不用常量 ——
+ * `scroll-margin-top` 是定值，而头高随 `#hint` 长短变（买地屏 306.4、方向屏更长），
+ * 常量在提示更长的屏上会不够（T17 里已写明）。这里只在焦点真的被盖住时滚，
+ * 已经看得见就一个像素不动（与 ensureCandidatesVisible 的「够得着就不滚」同一条纪律）。
+ */
+const FOCUS_GAP = 12;
+function revealFocusedCell() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return 0;
+  const el = document.activeElement;
+  if (!el || !el.classList || !el.classList.contains('cell')) return 0;
+  if (typeof el.getBoundingClientRect !== 'function' || typeof window.scrollTo !== 'function') return 0;
+  if (typeof window.innerHeight !== 'number' || !window.innerHeight) return 0;
+  /* 头顶那层怎么找：**不能只沿祖先走**。实测（`.scratch/m1final/focusorder.mjs`）：真 Tab 到格上时
+   * `#pane-head` 不是格的祖先（它在 `#board-pane` 外面），"往上找最近的 sticky" 一条都找不到 ⇒
+   * ceiling 永远是 0 ⇒ 函数算出「看得见」而实际整个被盖住。第一版就是这个错，量完才发现。
+   * `ensureCandidatesVisible()` 能用祖先查法是因为它从 `#hint` 出发，而 `#hint` 正在头的里面。
+   * 所以这里的判据是「**谁真的盖在那儿**」：用 `elementFromPoint` 探格上沿那一行，
+   * 命中不是格本身且它的底边落在格上沿之上 ⇒ 那就是盖住它的东西，取它的底边当 ceiling。
+   * 宽屏头上是 static、格在头下面 ⇒ 探测点命中的是格自己 ⇒ ceiling 0、一个像素不滚。 */
+  const r = el.getBoundingClientRect();
+  let ceiling = 0;
+  if (typeof document.elementFromPoint === 'function' && r.width > 0) {
+    for (const fx of (r.width > 24 ? [0.5, 0.2, 0.8] : [0.5])) {
+      const hit = document.elementFromPoint(Math.round(r.left + r.width * fx), Math.max(1, Math.round(r.top + 1)));
+      if (!hit || hit === el || el.contains(hit)) continue;
+      if (typeof hit.getBoundingClientRect !== 'function') continue;
+      const hr = hit.getBoundingClientRect();
+      if (hr.bottom > r.top) ceiling = Math.max(ceiling, Math.round(hr.bottom) + FOCUS_GAP);
+    }
+  }
+  // 下沿被动作条压住时也要往回滚（与候选格同一条规则），只有上沿被盖住才算本函数的活。
+  let limit = window.innerHeight;
+  const bar = $('actions');
+  if (bar && typeof bar.getBoundingClientRect === 'function' && typeof getComputedStyle === 'function') {
+    const bcs = getComputedStyle(bar);
+    if (bcs && bcs.position === 'fixed') {
+      const br = bar.getBoundingClientRect();
+      if (br && br.top > 0) limit = Math.min(limit, Math.round(br.top));
+    }
+  }
+  if (r.top >= ceiling && r.bottom <= limit) return 0;   // 已经看得见 ⇒ 不滚
+  const dy = r.bottom > limit
+    ? Math.round(r.bottom - limit + FOCUS_GAP)
+    : Math.round(r.top - ceiling);
+  if (!dy) return 0;
+  window.scrollTo(0, Math.max(0, (window.scrollY || 0) + dy));
+  return dy;
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  // `focusin` 冒泡（`focus` 不冒泡），所以挂一次就覆盖所有盘面格。
+  document.addEventListener('focusin', () => { revealFocusedCell(); });
+}
+
 // #3256d：改窗宽会跨过 860/699/399 三档断点，条可能从 fixed 变 static（或反过来）⇒ 重算一次。
 // 只在有变化时才写（syncTailSpace 自己判「已够就不写」），所以静止时是 0 像素。
 if (typeof window !== 'undefined' && window.addEventListener) {
@@ -1891,6 +1975,10 @@ window.__monopoly12 = { g, render, playable: PLAYABLE, mapId: BOARD.mapId, fit: 
   // #1871：短视口下候选可达性的唯一实现。测试要能直接量它滚了多少（探针 `dirprobe.py`
   // 在真 Edge 上量同一件事），否则「短视口不裁」只能靠截图目测。
   ensureCandidatesVisible,
+  // T17：键盘焦点可见性的唯一实现。探针 `focus-visibility.mjs` 靠它复量
+  // 「格上沿是否被 sticky 头盖住」，否则只能靠截图目测。
+  revealFocusedCell,
+  syncFocusMargin,
   // #1415：把模式开关交出去。守护测试要能区分「本进程没开挖（默认盘，不该有这一段）」
   // 与「开挖了但屏上没说」—— 否则那条断言在默认盘上会静默通过，看起来像绿的。
   RULES };

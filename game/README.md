@@ -16,7 +16,7 @@ node game/tools/check_dist.mjs
 
 **双击产出的 HTML 即可玩**（`file://`，不需要伴生文件）。已有一份的玩家不必重建。主游戏产物是生成物，但**随源码一起提交**（`#3257` 改）：干净检出里 `game/dist/monopoly12.html` 直接双击可玩，同一份检出也能用上面两条命令复建出同一字节（`check_dist` 重建后逐字节对账，产物落后于源即退出 1）。`src/maps.js`、`src/mapfit.js` 与 `src/landfit.js` 是已生成、随源码保留的输入；恢复本版本不需要重跑上游实验。
 
-当前双击件：**281,445 B**，SHA-256 `3fe8d9868a6b7466752c60b090c6b7a01cc11cd217bd85498fb9843d9c47b81c`（源 `game/src/main.js` `598634384416388b60fc0b3ea3309fb527ce4fde94e2041f702742faa6222a49`、`game/style.css` `1d497c4485c585d14295a0b4135ccd2d36efd8fd53000a035818b57a9211ce87`）。按上面两条命令从当前工作树复建得同一字节（`check_dist.mjs` 同源：10 个内联模块全过）。
+当前双击件：**287,761 B**，SHA-256 `adddce87e4b28bbe7de13b95fd77122e2b7026f1a900fc507b6f4b2286563ddd`（源 `game/src/main.js` `598634384416388b60fc0b3ea3309fb527ce4fde94e2041f702742faa6222a49`、`game/style.css` `1d497c4485c585d14295a0b4135ccd2d36efd8fd53000a035818b57a9211ce87`）。按上面两条命令从当前工作树复建得同一字节（`check_dist.mjs` 同源：10 个内联模块全过）。
 **#3296 这一版修的是「买地屏看不见要买的地」**，不是文案：390×844 上买地屏原来盘面只露 81.4 px / 26%，三块待买地的格中心在 724.7 / 771.3 / 818.0、可见带底 697.3 ⇒ **0/3** 在带内；提示条只用文字点名三个坐标，三块地彼此什么位置关系读不出来。两处一起上：① `main.js` 的 `renderBoard()` 给 `g.pendingBuy` 每格加 `.buyable` 与角标（≥2 块用 ①②③，1 块用「买」），可点，走的是与「买 (col,row)」**同一条** `buy()` + `finishPlayerTurn()`；② `@media (max-width:860px)` 内 `#hint.buy-capped{max-height:240px;overflow-y:auto}`，按帧 add/remove 挂类（不用 `classList.toggle(x, force)`：桩不接受第二参）。
 
 取 240 的依据是实测四档（`.scratch/buyslice-measure/measure-390.json`，研发期证据，`.scratch/` 不进库：干净检出里复现要重跑那支测量脚本，本页发布后能直接跑的是下一句的 `decide-probe`）：200 ⇒ 3/3 但【回本】首行被挤出 17.5 px；**240 ⇒ 3/3、整盘 49/49 格在带内**；280 同 240 但少留 40 px 给更高的按钮条；320 ⇒ 棋盘钻进条下 30.1 px。真浏览器复核（`game/story/decide-probe.mjs`，两档、离线、真鼠标、dist sha 跑前跑后一致，13+12=25 条断言全过）：390 三块 3/3（格中心 445.2 / 491.8 / 538.5）、盘面 311/311，点角标 ② 真买下（日志 `你 买下 (5,4)，付 4000，剩现金 8200`、`pendingBuy` 清空、`phase` 离开 `decide`）；1280 上该类虽被加上但 `max-height: none`、`overflow-y: visible`，版式不动。
@@ -163,29 +163,32 @@ GOAL 的「一切皆为块」里第一个动词：**角色走动会把路面上�
 三步都做完 = 一回合。他能不能说出「我刚才为什么往那边走」和「我犹豫了没有」，
 就是这个原型要回答的东西。
 
-## 窄屏键盘：到得了，但看不见自己停在哪（已知缺陷，未修）
+## 窄屏键盘：到得了、按得动、也看得见自己停在哪
 
 全部输入用真键盘（`Input.dispatchKeyEvent`，鼠标事件 0 个）也能走完一回合：Tab 到「掷骰」→ Enter 掷骰 →
-Tab 到盘面角标格 → Enter 或 Space 都能买下地。**但 390×844 上焦点落在盘面格上时，格整个在钉住的顶栏后面**：
-浏览器把格滚进视野后停在 `scrollY=407`，而 `#pane-head` 在 ≤860px 是 `position: sticky`、限高后的 `#hint.buy-capped`
-让它高 306.4 px ⇒ 格矩形落在 y 16.4–60，**25 个采样点 0 个**以它自己为最上层（全部命中 `#hint`）。
-焦点环确实画了（`solid 3px rgb(27,110,168)`、`:focus-visible` 为真）——所以「有没有环」这个判据看不出来，
-得用「那格的像素最上层是不是它」去量。1280×900 同一格 25/25 可见。
+Tab 到盘面角标格 → Enter 或 Space 都能买下地。两档各 25 个采样点都在格自己身上（**25/25**）：
+`390×844` 聚焦后停在 `scrollY=104`，格顶 319.4 在钉住的顶栏底部 306.4 之下；`1280×900` 头是 `static`、不覆盖。
+
+**这里原先是个缺陷**（`docs/IMPLEMENTATION.md` §5 T17，2026-11-27 结清）：同一屏原先停在 `scrollY=407`，
+`#pane-head` 在 ≤860px 是 `position: sticky`、高 306.4 px ⇒ 格落在 y 16.4–60，**25 个采样点 0 个**以自己为最上层
+（全命中 `#hint`）。当时焦点环**照样**算出来是 `solid 3px rgb(27,110,168)`、`:focus-visible` 为真——
+所以「样式里有没有环」这个判据看不出来，得用「那格的像素最上层是不是它」去量：**环存在 ≠ 环可见**。
+修法是让浏览器自己把位置算对：`main.js:syncFocusMargin()` 每帧写实测头高到 `--head-h`，窄屏 `.cell` 用
+`scroll-margin-top: var(--head-h)`（不用常量：头高随提示长短变）。
 
 「Enter/Space 在格上真买得下」与「买下之后看不看得见自己停在哪」是两件事，两个探针各管一件：
 
 ```
 node game/story/keyboard-buy.mjs                 # 两档 × 两个键：每组 11–12 下键、现金 12,200→8,200
-node game/story/focus-visibility.mjs             # 两档；判词是「与基线一致」（390 被盖住 / 1280 可见）
-node game/story/focus-visibility.mjs --control   # 同一条 Tab 路径、只注入一条 CSS ⇒ 390 转 25/25
+node game/story/focus-visibility.mjs             # 两档都是 25/25；变红会印出盖它的是谁
+node game/story/focus-visibility.mjs --control   # 把 --head-h 强制为 0px ⇒ 390 必须变回被 #hint 盖住的 0/25
 ```
 
 按键盘把这一回合从开屏走到买下：`390×844` 一共 **12 下**（Tab×3 → Enter → Tab×7 → Enter 或 Space），
 `1280×900` **11 下**（同一格 `(5,2)` 少一次 Tab）——这一对数来自 `game/story/keyboard-buy.mjs`，
 不是估算。
 
-修法已实测可行（窄屏给 `.cell` 加 `scroll-margin-top: 340px`，280px 也够、200px 不够），
-**没在本轮落地**：它要重建产物，而产物 sha 被钉在 8 处证据里。完整记账见 `docs/IMPLEMENTATION.md` §5 **T17**。
+完整记账（含两次失败的修法与它们各自为何不成立）见 `docs/IMPLEMENTATION.md` §5 **T17**。
 
 ## 进度和存档
 
@@ -250,13 +253,13 @@ node game/story/focus-visibility.mjs --control   # 同一条 Tab 路径、只注
 
 以下命令依赖开发工作树的测试/历史夹具；最小恢复只运行本页开头的两条 Node 命令。
 ```
-node game/test/engine.test.mjs        # 42 条：引擎不变量 + 地图驱动 + 闸门/landfit
-node game/test/ui.smoke.mjs           # 20 条：真 import main.js 跑渲染 + H2 存盘 + #794 维持费可见（不进浏览器）
+node game/test/engine.test.mjs        # 44 条：引擎不变量 + 地图驱动 + 闸门/landfit
+node game/test/ui.smoke.mjs           # 38 条：真 import main.js 跑渲染 + H2 存盘 + #794 维持费可见（不进浏览器）
 node game/test/upkeep.test.mjs        # 6 条：持有维持费（默认 40；含「关时一分不扣」「开时恰好扣 n×单价」
                                       #        与 #801 的可达性护栏：默认参数下玩家持不到 6 块地）
 node game/test/negctl.mjs             # 1 条：负对照，证明冒烟测试有牙
 node game/test/negctl-660.mjs         # 2 条：负对照，证明 H2 的两条断言有牙
-node .scratch/660/save-probe.mjs      # 8 条：存盘/恢复/损坏兑底/槽隔离
+node game/test/save-probe.mjs          # 8 条：存盘/恢复/损坏兑底/槽隔离（随源提交；原身是 .scratch/660/ 那份，见 IMPLEMENTATION §5 T14）
 python .scratch/660/h2-cdp.py         # 真浏览器：玩三回合 → 真刷新 → 逐字段比对（C1/C2/C3）
 python .scratch/660/h2-corrupt-cdp.py # 真浏览器：把存档改坏再刷新（C4 三档）
 python .scratch/playtest-cdp.py       # 真浏览器跑 20 回合，输出 SUMMARY + VERDICT
