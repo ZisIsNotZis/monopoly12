@@ -201,6 +201,7 @@ node game/story/keyboard-buy.mjs     # 每组 12–13 下键：现金 12,200→8
 node game/story/log-view.mjs         # 日志窗：默认跟随新消息；往上回看时位置与那一行都守住（两档）
 node game/story/trace-probe.mjs       # 点一行租金看算式：鼠标与键盘都打开、不可解释的行毫无反应（两档）
 node game/story/ledger-probe.mjs      # 一停的账面：每条可点记录同一套账；钱不够时写缺口而不是「对不上」
+node game/story/firstgame-probe.mjs    # 首局：决定出现几次、盘面问过几次方向、不同策略轨迹是否不同（T20 的基线）
 python3 game/story/teeth-log-view.py  # 6 个用例：四条典型写法各只红自己那一条（临时副本，约 3 分钟）
 
 # 5d) 键盘：Tab 到盘面格的那一瞬，格真的看得见吗（两档；--control 证明这条判据有牙）
@@ -249,7 +250,7 @@ python3 -c "import yaml,glob,os;ys={os.path.basename(f):yaml.safe_load(open(f,en
 
 读数：`yaml 16 | record tables 15 | records 472 | effect groups 33 | entities 439 | design md 12 | views 14`。读法：16 个 yaml 里 15 张是记录表、共 472 条记录，其中 `effects.yaml` 的 33 条是效果组；**扣掉这 33 条得 439 条实体记录**，与 `docs/META.md`「唯一实体合计 439 条」对得上（角色按 25 个计、3 个版本嵌在同一条记录里，不另计）；第 16 个 `lists.yaml` 只放轴权重，不出视图。配 12 份手写设计说明，生成 14 张只读视图。这些数**不是**从任何文档抄的，是上面那条命令打印的；`python3 tools/check_all.py` 一条命令全绿。
 - **不在这批里**：编辑器、内容浏览器与教学；多人 / 网络；两套完整玩法循环；发布步骤（`README.md` 这一页本身就是发布的一部分，而发布清单位于 `docs/IMPLEMENTATION.md` §6.5，标注**不在 M1 范围**）。
-- **已知的文档债**记在 `docs/IMPLEMENTATION.md` §5（T1–T19），每条都带实测现状；原型侧的已知限制在 `game/README.md`（窄屏版式、视口假设、窄屏限高与按钮条高的绑定）。
+- **已知的文档债**记在 `docs/IMPLEMENTATION.md` §5（T1–T20），每条都带实测现状；原型侧的已知限制在 `game/README.md`（窄屏版式、视口假设、窄屏限高与按钮条高的绑定）。
 
 ## 接下来读什么
 

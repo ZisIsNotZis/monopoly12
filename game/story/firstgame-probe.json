@@ -1,0 +1,241 @@
+{
+  "mode": "firstgame-probe",
+  "ecorent": 282,
+  "cost": 4000,
+  "summary": {
+    "medianStops": 60,
+    "medianOffers": 3,
+    "medianAffordable": 3,
+    "medianDistinctCells": 3,
+    "medianPingPong": 58,
+    "medianDirectionChoices": 2,
+    "seedsWherePoliciesDiffer": 0,
+    "seeds": 12,
+    "leverBotMinusNone": 17604,
+    "winsBot": 6,
+    "winsNone": 0
+  },
+  "targets": {
+    "directionChoicesPerGame": "≥ 与停下次数同一量级（现在中位 2 对 60）",
+    "offersShare": "≥ 30%（现在 4/60）",
+    "policiesShouldDiffer": "不同策略必须产出不同轨迹（现在 0/12 种子有差别）"
+  },
+  "runs": [
+    {
+      "seed": 1,
+      "stops": 60,
+      "offers": 3,
+      "affordable": 3,
+      "bought": 3,
+      "distinctCells": 4,
+      "longestPingPong": 57,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 16838,
+      "assetsNone": 0,
+      "winBot": false,
+      "winNone": false
+    },
+    {
+      "seed": 2,
+      "stops": 3,
+      "offers": 3,
+      "affordable": 3,
+      "bought": 3,
+      "distinctCells": 3,
+      "longestPingPong": 0,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 12960,
+      "assetsNone": 6234,
+      "winBot": true,
+      "winNone": false
+    },
+    {
+      "seed": 3,
+      "stops": 60,
+      "offers": 2,
+      "affordable": 2,
+      "bought": 2,
+      "distinctCells": 3,
+      "longestPingPong": 58,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 19682,
+      "assetsNone": 0,
+      "winBot": true,
+      "winNone": false
+    },
+    {
+      "seed": 4,
+      "stops": 60,
+      "offers": 3,
+      "affordable": 3,
+      "bought": 3,
+      "distinctCells": 3,
+      "longestPingPong": 58,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 17322,
+      "assetsNone": 5952,
+      "winBot": true,
+      "winNone": false
+    },
+    {
+      "seed": 5,
+      "stops": 3,
+      "offers": 2,
+      "affordable": 2,
+      "bought": 2,
+      "distinctCells": 3,
+      "longestPingPong": 0,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 13040,
+      "assetsNone": 6234,
+      "winBot": true,
+      "winNone": false
+    },
+    {
+      "seed": 7,
+      "stops": 60,
+      "offers": 3,
+      "affordable": 3,
+      "bought": 3,
+      "distinctCells": 4,
+      "longestPingPong": 57,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 17080,
+      "assetsNone": 0,
+      "winBot": false,
+      "winNone": false
+    },
+    {
+      "seed": 11,
+      "stops": 60,
+      "offers": 3,
+      "affordable": 3,
+      "bought": 3,
+      "distinctCells": 3,
+      "longestPingPong": 58,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 17604,
+      "assetsNone": 0,
+      "winBot": false,
+      "winNone": false
+    },
+    {
+      "seed": 13,
+      "stops": 60,
+      "offers": 3,
+      "affordable": 3,
+      "bought": 3,
+      "distinctCells": 4,
+      "longestPingPong": 57,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 25500,
+      "assetsNone": 6234,
+      "winBot": true,
+      "winNone": false
+    },
+    {
+      "seed": 42,
+      "stops": 60,
+      "offers": 3,
+      "affordable": 3,
+      "bought": 3,
+      "distinctCells": 3,
+      "longestPingPong": 58,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 17604,
+      "assetsNone": 0,
+      "winBot": false,
+      "winNone": false
+    },
+    {
+      "seed": 99,
+      "stops": 60,
+      "offers": 3,
+      "affordable": 3,
+      "bought": 3,
+      "distinctCells": 3,
+      "longestPingPong": 58,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 17604,
+      "assetsNone": 0,
+      "winBot": false,
+      "winNone": false
+    },
+    {
+      "seed": 123,
+      "stops": 60,
+      "offers": 3,
+      "affordable": 3,
+      "bought": 3,
+      "distinctCells": 3,
+      "longestPingPong": 58,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 17886,
+      "assetsNone": 6234,
+      "winBot": false,
+      "winNone": false
+    },
+    {
+      "seed": 256,
+      "stops": 60,
+      "offers": 3,
+      "affordable": 3,
+      "bought": 3,
+      "distinctCells": 3,
+      "longestPingPong": 58,
+      "directionChoices": 2,
+      "directionCandidateHist": {
+        "2": 2
+      },
+      "sameTrajectoryAsTurnPolicy": true,
+      "assetsBot": 34242,
+      "assetsNone": 0,
+      "winBot": true,
+      "winNone": false
+    }
+  ]
+}
