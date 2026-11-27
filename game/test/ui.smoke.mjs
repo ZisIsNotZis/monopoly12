@@ -2160,5 +2160,44 @@ t('T20·买地屏要说出「这一步压上了什么」，且不预测胜负', 
   g.day = save.day; g.phase = save.phase; g.active = save.active; g.pendingBuy = null;
 });
 
+// ── 抵押：这一屏必须说出「维持费照付」 ───────────────────────────────────────
+// 实测（12 种子 × 完整 60 天）：从不抵押 0/12 破产、资产中位 17,604；缺少付租就抵押
+// 7/12 破产、中位 0。机制是 `engine.js:451` 的维持费按**全部持有地块**计（抵押中的也算），
+// 而抵押中的地停收租 —— 这两个事实缺一个，玩家就看不出自己在做什么。
+// 这是这一屏的第一条断言：此前它的文案没有任何闸门。
+t('抵押·屏上必须写出维持费照付与它的金额', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const save = { day: g.day, phase: g.phase, active: g.active, cash: g.players[0].cash };
+  const owners = g.cells.map((c) => c.owner);
+  const mortgaged = g.cells.map((c) => c.mortgaged);
+
+  const me = g.players[0];
+  g.active = 0; g.phase = 'idle'; g.day = 5;
+  me.cash = 500; me.deposit = 0;
+  const lands = g.cells.filter((c) => c.kind === 'ground').slice(0, 3);
+  for (const c of lands) { c.owner = me.id; c.built = true; c.mortgaged = false; }
+  api.render();
+  const h = registry.get('hint').textContent;
+  const upkeep = (ECON.upkeepPerLand || 0) * lands.length;
+
+  assert.ok(h.includes('维持费照付'), '抵押提示没有说维持费照付，实际：' + h);
+  assert.ok(h.includes(`每回合 ${upkeep} 不变`), `应当报出维持费总额 ${upkeep} 并说明押了也不变，实际：` + h);
+  // 仍然不许给建议。
+  for (const w of ['建议', '应该', '最好', '值得']) {
+    assert.ok(!h.includes(w), `抵押提示不许出现建议词「${w}」，实际：` + h);
+  }
+  // 负对照：一块地都没有时不许出现这段话（否则就是与局面无关的常量文案）。
+  for (const c of g.cells) c.owner = null;
+  api.render();
+  const hNone = registry.get('hint').textContent;
+  assert.ok(!hNone.includes('维持费照付'), '没有地时不该出现抵押提示，实际：' + hNone);
+
+  for (let i = 0; i < g.cells.length; i++) { g.cells[i].owner = owners[i]; g.cells[i].mortgaged = mortgaged[i]; }
+  me.cash = save.cash; me.deposit = save.deposit;
+  g.day = save.day; g.phase = save.phase; g.active = save.active;
+});
+
 console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);
 

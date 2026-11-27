@@ -36,8 +36,22 @@ print('CONTROL\n  PASS: baseline green')
 
 MUT = []
 
+# 1/4 都要**从基线里现取一个引用**再改，不能写死行号：写死的那两个（644-645 / 804-809）
+# 在 main.js 增长后已经不存在了，变异因此变成空操作 —— 而空操作报的是「mutation did not
+# change anything」，看起来像套件坏了，其实是它自己在拿旧地图。2026-11-27 实测踩到一次。
+def _first_cite(prefix='`game/src/main.js:'):
+    import re as _re
+    m = _re.search(_re.escape(prefix) + r'(\d+)(?:-(\d+))?`', base)  # 注意是 README 正文 base，不是检查器输出 green
+    assert m, f'no citation found for {prefix}'
+    lo, hi = m.group(1), m.group(2) or m.group(1)
+    return f'{prefix}{lo}' + (f'-{hi}`' if m.group(2) else '`'), lo, hi
+
+_CITE, _LO, _HI = _first_cite()
+_MOVED = _CITE.replace(f'{_LO}' + (f'-{_HI}' if _HI != _LO else ''), f'{int(_LO) - 1}' + (f'-{_HI}' if _HI != _LO else ''), 1)
+assert _MOVED != _CITE, 'mutation 1 would be a no-op'
+
 # 1. the cited line number is off by one -> the range has moved
-MUT.append(('range moved by 1', base.replace('main.js:644-645', 'main.js:643-645'),
+MUT.append(('range moved by 1', base.replace(_CITE, _MOVED, 1),
             'the cited range has moved'))
 
 # 2. a citation with no table entry -> the guard cannot fall behind the prose
@@ -50,9 +64,15 @@ MUT.append(('citation removed from prose', base.replace('`game/src/board.js:149`
             .replace('`game/src/board.js:149`', ''),
             'that README no longer cites'))
 
-# 4. the cited range shrinks so it no longer covers the key line
-MUT.append(('range too narrow', base.replace('main.js:804-809', 'main.js:804-806'),
-            'the cited range has moved'))
+# 4. the cited range shrinks so it no longer covers the key line（同样现取，不写死）
+if _HI != _LO:
+    _NARROW = _CITE.replace(f'{_LO}-{_HI}', f'{_LO}-{int(_LO) + 0}', 1) if int(_HI) > int(_LO) else _CITE
+    _NARROW = _CITE.replace(f'{_LO}-{_HI}', f'{_LO}-{_LO}', 1)
+    assert _NARROW != _CITE, 'mutation 4 would be a no-op'
+    MUT.append(('range too narrow', base.replace(_CITE, _NARROW, 1),
+                'the cited range has moved'))
+else:
+    raise SystemExit('teeth-cites: 第一条引用不是范围，无法做「范围收窄」变异')  # 宁可红，不要静默少一条
 
 
 def expected_kinds(text):

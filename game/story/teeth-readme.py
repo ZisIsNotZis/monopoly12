@@ -175,9 +175,16 @@ def _(tmp):
     edit_text(tmp, '三个生成器', '两个生成器', all_=True)
 
 
-@case('M12 README says verify-cites holds 29 citations', 'does not say verify-cites holds 30 citations')
+@case('M12 README understates the verify-cites table size', 'does not say verify-cites holds')
 def _(tmp):
-    edit_text(tmp, '30 处引用', '29 处引用', all_=True)
+    # 变异量必须是**相对**的：写死 '30 处引用' 的人一改真值，这条就成空操作（已踩过一次）。
+    # 这里从临时 README 里现取一个「N 处引用」，改小 1。
+    import re as _re
+    t = open(os.path.join(tmp, 'README.md'), encoding='utf-8').read()
+    m = _re.search(r'(\d+) 处引用', t)
+    assert m, 'the case assumed README prints a 「N 处引用」 count and it does not'
+    n = int(m.group(1))
+    edit_text(tmp, f'{n} 处引用', f'{n - 1} 处引用', all_=True)
 
 
 # The literal here is the DEFECT this case injects, not the current truth: it must be

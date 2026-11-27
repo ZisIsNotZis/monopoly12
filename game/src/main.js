@@ -360,9 +360,18 @@ function mortgageBlock(you, addBtn, rentGap = 0) {
       render();
     });
   }
-  // 提示句只报世界事实：抵押额、今天赎回要多少、以及代价（这块地停发租）。不给建议。
+  // 提示句只报世界事实：抵押额、今天赎回要多少、以及代价。不给建议。
+  // #T21b（2026-11-27 实测）：原先只写「这块地从此不收租」，**没写维持费照付**。
+  // 这两个事实单看都不错，合起来才是这个决定的全部代价：`engine.js:451` 的维持费按
+  // `owned = 所有归属于你的地块`计，抵押中的地**照样计**；而抵押中的地停收租。
+  // 实测后果（12 种子 × 完整 60 天）：从不抵押 0/12 破产、资产中位 17,604；
+  // 「不够付租就抵押」 7/12 破产、资产中位 0；加「留两次租缓冲」也一样 8/12 破产。
+  // 所以这屏必须把「抵押之后每回合净多少」直接算给玩家 —— 那是他判断的根据。
+  const upkeepAll = (ECON.upkeepPerLand || 0) * g.cells.filter((c) => c.owner === you.id).length;
   const head = free.length
-    ? ` 你有 ${free.length} 块地可以抵押：一块换 ${amount.toLocaleString()} 现金，但这块地从此不收租；赎回额每天涨 ${Math.round(amount * 0.01)}。`
+    ? ` 你有 ${free.length} 块地可以抵押：一块换 ${amount.toLocaleString()} 现金，但这块地从此不收租，`
+      + `维持费照付（每回合 ${upkeepAll} 不变）；`
+      + `赎回额每天涨 ${Math.round(amount * 0.01)}。`
     : '';
   const tail = held.length
     ? ` 抵押中的 ${held.length} 块（${held.map((c) => `(${c.col},${c.row})`).join('、')}）：今天赎回共要 `
