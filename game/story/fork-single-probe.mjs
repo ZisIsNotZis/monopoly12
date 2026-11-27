@@ -209,7 +209,9 @@ let firstDiff = -1;
 for (let i = 0; i < Math.min(tailA.length, tailB.length); i++) {
   if (tailA[i] !== tailB[i]) { firstDiff = i; break; }
 }
-console.log(`  后续动作序列：A ${tailA.length} 步 / B ${tailB.length} 步，首个分歧 ${firstDiff < 0 ? '无（同形）' : '第 ' + firstDiff + ' 步'}`);
+console.log(`  后续动作序列：A ${tailA.length} 步 / B ${tailB.length} 步，`
+  + `首个分歧 ${firstDiff < 0 ? '无' : '第 ' + firstDiff + ' 步（同一条规则、轨迹自然分开）'}`);
+// 这句不是缺陷：策略只看状态，两条路自会走到不同分支；要的是「规则同一条」，不是「轨迹同一条」。
 if (firstDiff >= 0) {
   console.log(`    A: ${tailA[firstDiff]}`);
   console.log(`    B: ${tailB[firstDiff]}`);
