@@ -106,11 +106,22 @@ async function oneRun(W, H, keyName) {
   const b = await open(W, H);
   const rec = { viewport: `${W}x${H}`, key: keyName };
   try {
+    // 2026-11-27：这里原来只睡固定毫秒（900 / 1300），**不确认页面已经起来**。
+    // 这个探针在整套扫里偶发 rc=1 过三次，根因就是这类“等得不够就往下读”。
+    // 现在等的是真正要被用到的那个东西（`g.phase` 存在），等不到就明确报错。
+    const waitReady = async (label) => {
+      for (let i = 0; i < 120; i++) {
+        if (await b.ev('!!(window.__monopoly12 && window.__monopoly12.g && window.__monopoly12.g.phase)')) return;
+        await delay(100);
+      }
+      throw new Error(`页面没就绪：等 12 秒仍没有 window.__monopoly12.g.phase（${label}）`);
+    };
     await b.send('Page.navigate', { url: 'file://' + HTML });
-    await delay(900);
+    await waitReady('第一次打开-清存档');
     await b.ev(`localStorage.clear()`);
     await b.send('Page.navigate', { url: 'file://' + HTML + '?seed=1' });
-    await delay(1300);
+    await waitReady('第二次打开-带seed');
+    await delay(200);   // 留一点渲染余量（Tab 序列依赖按钮已排好）
     let toRoll = -1;
     for (let i = 1; i <= 25; i++) {
       await b.press('Tab');
