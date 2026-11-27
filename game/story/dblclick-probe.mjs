@@ -61,9 +61,37 @@ try {
   await send('Network.setBlockedURLs', { urls: ['http://*', 'https://*', 'ws://*', 'wss://*'] });
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
 
+  // 主人 2026-11-27 指出的漏报：如果「第二次打开」根本没发生，旧页面还在，探针照样能读到
+  // 「第 2 天 / 现金 8,200」而 PASS —— 那就把「读回存档」和「页面一直在」当成了同一件事。
+  // 所以每次打开都打一个**本文档唯一**的标记，并核对导航是否真的换成了新文档：
+  //   ① 在导航前给当前文档写一个令牌；② 导航后令牌必须不存在（否则还是旧文档）；
+  //   ③ 计数器 `documentPatch` 必须递增（每次导航 +1，Page.frameNavigated 里加）。
+  let frameNavigations = 0;
+  socket.addEventListener('message', (evn) => {
+    const m = JSON.parse(evn.data);
+    if (m.method === 'Page.frameNavigated' && m.params && !m.params.frame.parentId) frameNavigations += 1;
+  });
   const openOnce = async (label) => {
+    // ① 在旧文档上埋令牌：能读到它 = 还是这个文档
+    await ev(`window.__probeDocToken = ${JSON.stringify(label)}; 1`);
+    const navBefore = frameNavigations;
     await send('Page.navigate', { url: pathToFileURL(HTML).href });
-    for (let i = 0; i < 80; i++) { if (await ev('!!window.__monopoly12')) break; await delay(100); }
+    // 2026-11-27 实测到的偶发失败就在这里：原来只等 `window.__monopoly12`，那只说明**模块挂上了**，
+    // 不说明 `g` 已经赋值。实测失败现场：`Cannot read properties of undefined (reading 'phase')`，
+    // 而日志里 first open / after play 全是 undefined —— 页面刚导航完、脚本还没跑完就被读了。
+    // 现在等的是**真正要被读的那个东西**（`g` 与 `g.phase`），等不到就明确报错，不静默往下读。
+    let ready = false;
+    for (let i = 0; i < 120; i++) {
+      if (await ev('!!(window.__monopoly12 && window.__monopoly12.g && window.__monopoly12.g.phase)')) { ready = true; break; }
+      await delay(100);
+    }
+    if (!ready) throw new Error(`页面没就绪：等 12 秒仍没有 window.__monopoly12.g.phase（${label}）`);
+    // ② 新文档里不应该再有旧文档的令牌；③ 主框架导航计数必须比打开前多。
+    const stale = await ev('!!window.__probeDocToken');
+    if (stale) throw new Error(`「${label}」读到的还是旧文档（导航前埋的令牌还在）——这次"打开"没真的发生`);
+    if (frameNavigations <= navBefore) {
+      throw new Error(`「${label}」没有发生主框架导航（${navBefore} -> ${frameNavigations}）——不可能读到新页面`);
+    }
     await delay(400);
     const s = await ev(`(() => { const el = document.querySelector('#seed-note'); return {
       phase: window.__monopoly12.g.phase, day: window.__monopoly12.g.day,
@@ -73,7 +101,7 @@ try {
       logTop: [...document.querySelectorAll('#log li')].slice(0,2).map(x=>x.textContent),
       storage: Object.keys(localStorage).length,
     }; })()`);
-    out[label] = s;
+    out[label] = { ...s, navCount: frameNavigations, freshDocument: true };
   };
 
   // First open on a virgin profile, then play a few real clicks so something is saved.
@@ -93,7 +121,16 @@ try {
   out.afterPlay = await ev(`({phase: window.__monopoly12.g.phase, day: window.__monopoly12.g.day, storage: Object.keys(localStorage).length})`);
 
   // Now the SECOND double-click: bare URL, nothing cleared.
+  //
+  // 主人 2026-11-27 的漏报：**只要第二次打开没真的发生**，旧页面还在，而读数恰好还是
+  // 「第 2 天 / 现金 8,200」，探针就 PASS —— 于是「读回存档」与「页面一直在」被当成了同一件事。
+  // 所以旧文档上先埋一个令牌，读完再验它没了。这一步必须在**调用处**做，不能只写在 openOnce
+  // 里面：如果 openOnce 根本没被调用，里面的防护根本没机会运行（我第一版就是这个漏洞）。
+  await ev("window.__probeStaleDoc = 'still-the-played-page'; 1");
   await openOnce('secondOpen');
+  if (await ev('!!window.__probeStaleDoc')) {
+    throw new Error('「第二次打开」读到的还是旧文档（令牌还在）—— 这次打开没有真的发生');
+  }
   // ── assertions: the probe fails unless all three README claims hold.
   const ok = (cond, msg) => { if (!cond) fails.push(msg); };
   ok(out.firstOpen.phase === 'idle' && out.firstOpen.day === 1,

@@ -196,7 +196,9 @@ async function probe(W) {
     await delay(500);
     await ev('localStorage.clear(); 1');
     await send('Page.navigate', { url: pathToFileURL(HTML).href + '?seed=' + SEED });
-    for (let i = 0; i < 80; i++) { if (await ev('!!window.__monopoly12')) break; await delay(100); }
+    // 等的是真正要被读的东西（`g.phase`），不是只等模块挂上：2026-11-27 在 dblclick-probe 上
+    // 实测到过「模块已挂、`g` 还没赋值」的瞬间，读 `g.phase` 就抛 undefined。
+    for (let i = 0; i < 120; i++) { if (await ev('!!(window.__monopoly12 && window.__monopoly12.g && window.__monopoly12.g.phase)')) break; await delay(100); }
     await delay(300);
 
     // Reach the buy screen the way a player does: press `掷骰` with a real mouse event.

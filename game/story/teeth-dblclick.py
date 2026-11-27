@@ -31,10 +31,24 @@ def run(probe_path, html=None):
     if html: e['PROBE_HTML'] = str(html)
     p = subprocess.run([NODE, str(probe_path)], capture_output=True, text=True, timeout=180,
                        cwd=str(ROOT), env=e)
-    return p.returncode, p.stdout + p.stderr
+    out = p.stdout + p.stderr
+    note_profiles(out)
+    return p.returncode, out
 
 def fails_of(out):
     return [ln[5:].strip() for ln in out.splitlines() if ln.startswith('FAIL ')]
+
+# 探针在 cleanup 行里报出它自己创建的 profile 目录。只把它登记下来 —— 清理只针对本进程
+# 真实创建的那几个，不再按名字/时间扫整个临时目录（主人 2026-11-27 指出的越界删除）。
+import re as _re
+created_profiles = []
+PROFILE_RE = _re.compile(r'cleanup\s*:\s*pid=\d+ alive=\S+ profile=(\S+)')
+
+def note_profiles(out):
+    for m in PROFILE_RE.finditer(out or ''):
+        p = Path(m.group(1))
+        if p not in created_profiles:
+            created_profiles.append(p)
 
 # "only its own": a mutation may red SEVERAL assertions, but every one of them must be about the
 # SAME broken thing. The resume case legitimately reds three lines (day, top bar, log) because one
@@ -47,6 +61,8 @@ OWN_GROUPS = {
   'profile dir not removed': 'cleanup',
   'chrome still alive': 'cleanup',
   'dist must be untouched': 'dist',
+  # 2026-11-27：主人指出的漏报 —— 「第二次打开没真的发生」时必须红在**这一句话**上。
+  '读到的还是旧文档': 'stale-document',
 }
 def group_of(f):
     for k, g in OWN_GROUPS.items():
@@ -85,8 +101,20 @@ try:
     ctrl = rc == 0 and EXPECT in out
     print(f'  {"ok  " if ctrl else "BAD "} control (real gate): rc={rc}')
     if not ctrl:
-        print('         | ' + (out.strip().splitlines() or [''])[-1])
+        # 2026-11-27：这里原先只印最后一行（「DBLCLICK-PROBE: FAIL」），而那正是最没信息的一行。
+        # 主人问「是候选坏了还是验收偶发」时我手里只有这一句 —— 证据在终端上被丢掉了。
+        _fails = fails_of(out)
+        for _f in _fails[:6]:
+            print('         · ' + _f[:160])
+        if not _fails:
+            for _l in out.strip().splitlines()[-8:]:
+                print('         | ' + _l[:160])
     results.append(ctrl)
+    # 控制失败就**停下来**：八个变异都建立在「真门禁是绿的」之上，继续跑只会把一次偶发
+    # 连坐成一串 BAD，看起来像候选整体坏了。
+    if not ctrl and os.environ.get('TEETH_STRICT_CONTROL', '1') == '1':
+        print('TEETH-DBLCLICK: ABORT — 对照组（真门禁）红了，后面的变异结果不可解释')
+        raise SystemExit(1)
 
     def mutant(name, text, want, html=None, needle=None, expect_fail=True):
         p = write_mutant(name.split()[0] + '.mjs', text)
@@ -166,6 +194,16 @@ try:
     assert 'mutated mid-run' in p6.read_text(encoding='utf-8')
     rc, out = run(p6, copy6)
     report('M6 artifact changed during the run reds only dist-untouched', rc, out, 'dist must be untouched')
+    # M7：主人 2026-11-27 复现的漏报 —— **跳过第二次打开**，旧页面还在，探针照样 PASS。
+    # 现在探针会核对「读到的是不是一个新文档」（导航计数器 + 旧文档里埋的令牌），
+    # 主人复现的正是这个：**第二次打开根本没有发生**，旧页面还在，读数照旧「第 2 天」。
+    # 复现方式：把 openOnce('secondOpen') 整个换成复用上一屏读数（不导航、不重读）。
+    m7 = src.replace("  await openOnce('secondOpen');",
+                     '  out.secondOpen = out.afterPlay; /* M7: no second open at all */', 1)
+    assert 'M7: no second open at all' in m7, 'M7 mutation did not apply'
+    mutant('M7 second open never happens (old document reused) must red', m7,
+           '读到的还是旧文档')
+
     # the guard itself: the same mutant without PROBE_HTML must refuse, not touch game/dist
     rc, out = run(p6)
     unchanged = (ROOT / 'game/dist/monopoly12.html').read_text(encoding='utf-8') == html
@@ -178,16 +216,18 @@ finally:
         try: p.unlink()
         except FileNotFoundError: pass
     shutil.rmtree(artdir, ignore_errors=True)
-    # M4 deliberately neutralises the removal, so that case LEAVES a profile behind — otherwise
-    # 11 /tmp/m1resume-* dirs accumulated over a few runs. Measured, not assumed: the dirs' mtimes
-    # tracked this suite's runs one-for-one. Sweep the ones the cases just made; leave older ones
-    # alone (they are somebody else's leak, and deleting them would hide that fact).
+    # M4 故意让删除失效，所以那个用例会**留下**一个 profile —— 不收拾就会越积越多。
+    #
+    # 2026-11-27 主人指出这里的漏洞：原来是按「名字前缀 + mtime >= 本进程启动时间」扫
+    # `m1resume-*`，而在同一个临时目录里**并发的另一份运行**也符合这两个条件 ⇒ 会把别人
+    # 正在用的 profile 删掉。包装器本来就并发跑浏览器，这不是理论问题。
+    # 现在只删**本进程创建并登记过的**目录：每创建一个就记进 `created_profiles`，只清这一份。
     swept = 0
-    for d in Path('/tmp').glob('m1resume-*'):
+    for d in list(created_profiles):
         try:
-            if d.stat().st_mtime >= started_at: shutil.rmtree(d); swept += 1
+            if d.exists(): shutil.rmtree(d); swept += 1
         except (OSError, FileNotFoundError): pass
-    print(f'\n  swept {swept} profile dir(s) left by this run')
+    print(f'\n  swept {swept} profile dir(s) created by this run')
 
 print('\nTEETH-DBLCLICK:', 'PASS' if all(results) else 'FAIL', f'({sum(results)}/{len(results)} incl control)')
 sys.exit(0 if all(results) else 1)
