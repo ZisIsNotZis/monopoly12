@@ -1,7 +1,7 @@
 // 引擎的不变量测试。不靠浏览器，不靠随机：骰子被临时固定。
 //   node game/test/engine.test.mjs
 import assert from 'node:assert/strict';
-import { makeGame, rollDice, advance, declineBuy, endTurn, buy, collectRentNow, assetsOf, cellAt, buyableNear, winner, straightRun, roadNeighbors, chooseDir, botPlan, previewDir, pushForecast, autoAdvance, explainLine, mortgage, unmortgageCost, upkeepDue, payForced } from '../src/engine.js';
+import { makeGame, rollDice, advance, declineBuy, endTurn, buy, collectRentNow, assetsOf, cellAt, buyableNear, winner, straightRun, roadNeighbors, chooseDir, botPlan, previewDir, pushForecast, autoAdvance, explainLine, mortgage, unmortgageCost, upkeepDue, payForced, vacantNear, mortgageableOwned } from '../src/engine.js';
 import { makeRng, nextDie } from '../src/rng.js';
 import * as save from '../src/save.js';
 import { readdirSync } from 'node:fs';
@@ -1255,6 +1255,62 @@ t('T23·抵押真能救急：同一种局面，不押破产、押了还站着', 
   payForced(b.g, b.me, b.g.players[1], 202, '这一停的租');
   assert.equal(b.me.bankrupt, false, '押一块之后应当付得出这 202、活下来');
   assert.ok(assetsOf(b.g, b.me) > 0, '活下来时资产应当大于 0');
+});
+
+// ── 买地窗口按「有没有无主地」开，不按「现在买不买得起」（2026-11-27 实玩发现）─────
+// 死在 cash 门槛上：窗口只在移动结束算一次，抵押改完现金不重算 ⇒ 玩家拿到钱仍买不了。
+t('T26·抵押后买地窗口按新局面重开，买不起的门槛仍在 buy() 里', () => {
+  const g = makeGame();
+  const me = g.players[0];
+  g.active = 0; g.day = 5; g.phase = 'decide';
+  // 让 (3,1) 站着、四邻留三块无主地
+  me.seat = g.cells.findIndex((c) => c.col === 3 && c.row === 1);
+  for (const c of g.cells) { c.owner = null; c.built = false; c.mortgaged = false; }
+  const vac = vacantNear(g, me);
+  assert.ok(vac.length > 0, '这个座位应当有四邻无主地');
+  const elsewhere = g.cells.filter((c) => c.kind === 'ground' && !vac.includes(c)).slice(0, 3);
+  for (const c of elsewhere) { c.owner = me.id; c.built = true; }
+
+  // 现金不够时：`buyableNear` 空、`vacantNear` 非空 —— 窗口该按后者开。
+  me.cash = 680;
+  assert.equal(buyableNear(g, me).length, 0, '现金不够时不应有「买得起」的地');
+  assert.ok(vacantNear(g, me).length > 0, '但无主地是存在的');
+
+  // 抵押两块 → 现金过线 → 真买得成。
+  for (let i = 0; i < 2; i++) {
+    const free = mortgageableOwned(g, me);
+    assert.ok(free.length > 0, '应当还有可抵押的地');
+    assert.equal(mortgage(g, free[0].col, free[0].row).ok, true);
+  }
+  assert.ok(me.cash >= ECON.landPrice + ECON.buildCost, `抵押两块后现金 ${me.cash} 应当买得起`);
+  const target = vacantNear(g, me)[0];
+  g.pendingBuy = vacantNear(g, me);       // UI 现在就是这么开窗的
+  assert.equal(buy(g, target.col, target.row), true, '窗口开着且现金够，应当买成');
+});
+
+// 反向：窗口开着但现金不够时，`buy()` 必须拒绝（UI 不能借走引擎的门）。
+t('T26·窗口开着但没钱，buy() 仍然拒绝', () => {
+  const g = makeGame();
+  const me = g.players[0];
+  g.active = 0;
+  for (const c of g.cells) { c.owner = null; c.built = false; c.mortgaged = false; }
+  // 默认座位 (0,3) 四邻全是路 ⇒ 先找一个真有无主地邻居的路格。
+  let seat = -1;
+  for (const c of g.cells) {
+    if (c.kind !== 'road') continue;
+    const keep = me.seat; me.seat = g.cells.indexOf(c);
+    const n = vacantNear(g, me).length;
+    me.seat = keep;
+    if (n > 0) { seat = g.cells.indexOf(c); break; }
+  }
+  assert.ok(seat >= 0, '这张盘上应有「四邻有无主地」的路格');
+  me.seat = seat;
+  const vac = vacantNear(g, me);
+  assert.ok(vac.length > 0);
+  me.cash = 0;
+  g.pendingBuy = vac;                     // 故意开着
+  assert.equal(buy(g, vac[0].col, vac[0].row), false, '没钱就不该买成，即使窗口开着');
+  assert.equal(g.cells.filter((c) => c.owner === me.id).length, 0, '地也不该易主');
 });
 
 console.log(`

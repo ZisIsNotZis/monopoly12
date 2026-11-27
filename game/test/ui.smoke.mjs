@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { installDom } from './dom-stub.mjs';
 import { BOARD, ECON } from '../src/tuning.js';
 import { LAND_FIT, LAND_FIT_SOURCE } from '../src/landfit.js';
-import { stopForecast } from '../src/engine.js';
+import { stopForecast, vacantNear } from '../src/engine.js';
 
 let pass = 0;
 function t(name, fn) {
@@ -2199,6 +2199,143 @@ t('抵押·屏上必须写出维持费照付与它的金额', () => {
   for (let i = 0; i < g.cells.length; i++) { g.cells[i].owner = owners[i]; g.cells[i].mortgaged = mortgaged[i]; }
   me.cash = save.cash; me.deposit = save.deposit;
   g.day = save.day; g.phase = save.phase; g.active = save.active;
+});
+
+// ── 买地窗口不能因为「现在没钱」就不开（2026-11-27 实玩发现的死路）──────────────
+// seed 13 第 5 天：现金 680、脚下就有一块 4,000 的无主地，屏上只给抵押键；
+// 玩家照着按两次抵押拿到 4,680，买地键仍然不出现 —— 钱只能躺着付维持费。
+// 根因：openBuy() 只在移动结束那一刻按当时现金算一次，抵押/赎回改完现金不重算。
+// 这条钉：抵押之后买地键必须出现，并且按下去**真买成**（不是只有按钮）。
+t('买地窗口·抵押后买地键必须出现，且按下去真买成', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const me = g.players[0];
+  const save = { day: g.day, phase: g.phase, active: g.active, seat: me.seat, cash: me.cash, dep: me.deposit };
+  const owners = g.cells.map((c) => c.owner);
+  const mort = g.cells.map((c) => !!c.mortgaged);
+
+  // 站到一个真有四邻无主地的路格上。
+  let seat = -1;
+  for (const c of g.cells) {
+    if (c.kind !== 'road') continue;
+    const idx = g.cells.indexOf(c);
+    const keep = me.seat;
+    me.seat = idx;
+    const vac = vacantNear(g, me);
+    me.seat = keep;
+    if (vac.length) { seat = idx; break; }
+  }
+  assert.ok(seat >= 0, '这张盘上应当有「四邻有无主地」的路格');
+  me.seat = seat;
+
+  for (const c of g.cells) { c.owner = null; c.mortgaged = false; c.built = false; }
+  const vac = vacantNear(g, me);
+  assert.ok(vac.length > 0, '这个座位应当有四邻无主地');
+  // 让玩家持有三块**不在这几格上**的地（这样抵押键存在）。
+  const elsewhere = g.cells.filter((c) => c.kind === 'ground' && !vac.includes(c)).slice(0, 3);
+  for (const c of elsewhere) { c.owner = me.id; c.built = true; }
+
+  // 修前的状态：现金不够 ⇒ 窗口没开（pendingBuy = null）
+  me.cash = 680; me.deposit = 202;
+  g.active = 0; g.phase = 'decide'; g.pendingDir = null; g.pendingBuy = null;
+  api.render();
+  let btns = registry.get('actions').children.map((c) => c.textContent);
+  assert.ok(!btns.some((t2) => t2.startsWith('买 ')),
+    '现金不够时不该出现「买」键，实际：' + JSON.stringify(btns));
+
+  // 照着屏上的抵押键点两次 —— 这就是玩家走的路径。
+  for (let i = 0; i < 2; i++) {
+    const b = registry.get('actions').children.find((c) => c.textContent.startsWith('抵押 '));
+    if (!b) break;
+    b.click();
+  }
+  api.render();
+  btns = registry.get('actions').children.map((c) => c.textContent);
+  const realBuy = btns.find((t2) => t2.startsWith('买 ') && !t2.includes('现金不够'));
+  assert.ok(realBuy, `抵押完后现金 ${me.cash}，买地键必须出现，实际：` + JSON.stringify(btns));
+
+  // 按下去要真买成（不能只是有个按钮）
+  const before = g.cells.filter((c) => c.owner === me.id).length;
+  registry.get('actions').children.find((c) => c.textContent === realBuy).click();
+  const after = g.cells.filter((c) => c.owner === me.id).length;
+  assert.equal(after, before + 1, `按下「${realBuy}」应当多一块地（${before} -> ${after}）`);
+
+  for (let i = 0; i < g.cells.length; i++) { g.cells[i].owner = owners[i]; g.cells[i].mortgaged = mort[i]; }
+  me.cash = save.cash; me.deposit = save.dep; me.seat = save.seat;
+  g.day = save.day; g.phase = save.phase; g.active = save.active; g.pendingBuy = null;
+});
+
+// ── 盘面格与买键必须说同一句话、走同一条规则（2026-11-27 主人实测）───────────────
+// 修前：现金 680 时盘面格仍写「这一回合可以买下（4,000）」，点下去 `buy()` 返回 false，
+// 而那条路径无条件 `finishPlayerTurn()` ⇒ **替玩家结束了回合**，抵押机会也没了。
+// 这条钉三步：① 钱不够时格是买不起态、点它不结束回合；② 钱够后格与买键同一规则成交。
+t('买地屏·盘面格与买键同一规则：钱不够点格不结束回合，钱够两处都成交', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const me = g.players[0];
+  const save = { day: g.day, phase: g.phase, active: g.active, seat: me.seat, cash: me.cash, dep: me.deposit };
+  const owners = g.cells.map((c) => c.owner);
+  const mort = g.cells.map((c) => !!c.mortgaged);
+
+  // 站到一个真有四邻无主地的路格上。
+  let seat = -1;
+  for (const c of g.cells) {
+    if (c.kind !== 'road') continue;
+    const keep = me.seat;
+    me.seat = g.cells.indexOf(c);
+    const n = vacantNear(g, me).length;
+    me.seat = keep;
+    if (n > 0) { seat = g.cells.indexOf(c); break; }
+  }
+  assert.ok(seat >= 0, '这张盘上应当有「四邻有无主地」的路格');
+  me.seat = seat;
+  for (const c of g.cells) { c.owner = null; c.built = false; c.mortgaged = false; }
+  const vac = vacantNear(g, me);
+  const elsewhere = g.cells.filter((c) => c.kind === 'ground' && !vac.includes(c)).slice(0, 3);
+  for (const c of elsewhere) { c.owner = me.id; c.built = true; }
+
+  me.cash = 680; me.deposit = 202;
+  g.active = 0; g.phase = 'decide'; g.pendingDir = null; g.pendingBuy = vac;
+  api.render();
+
+  const board = registry.get('board');
+  const cellOf = (col, row) => (board.children || [])
+    .find((el) => el.dataset && String(el.dataset.col) === String(col) && String(el.dataset.row) === String(row));
+  const t0 = vac[0];
+  const el0 = cellOf(t0.col, t0.row);
+  assert.ok(el0, '盘面上应当找到这块无主地');
+  assert.ok(el0.classList.contains('buyable-broke'),
+    '钱不够时盘面格应是「买不起」态，实际类：' + [...el0.classList._s].join(' '));
+  assert.ok(/现金不够/.test(el0.title || ''), '格状提示必须说现金不够，实际：' + el0.title);
+  assert.ok(/不会结束这一回合/.test(el0.title || ''), '格状提示必须说点它不结束回合，实际：' + el0.title);
+
+  // ① 钱不够时点格：不买、且**不结束回合**
+  const phaseBefore = g.phase, activeBefore = g.active;
+  const landsBefore = g.cells.filter((c) => c.owner === me.id).length;
+  el0.click();
+  assert.equal(g.phase, phaseBefore, '点买不起的格不许改 phase（修前这里会替玩家结束回合）');
+  assert.equal(g.active, activeBefore, '点买不起的格不许换行动者');
+  assert.equal(g.cells.filter((c) => c.owner === me.id).length, landsBefore, '点买不起的格不许改归属');
+
+  // ② 抵押两块 → 钱够了 → 盘面格与买键同一规则成交
+  for (let i = 0; i < 2; i++) {
+    const b = registry.get('actions').children.find((c) => c.textContent.startsWith('抵押 '));
+    if (!b) break;
+    b.click();
+  }
+  api.render();
+  const el1 = cellOf(t0.col, t0.row);
+  assert.ok(el1.classList.contains('buyable'), '钱够后盘面格应是「可买」态');
+  const before = g.cells.filter((c) => c.owner === me.id).length;
+  el1.click();
+  const after = g.cells.filter((c) => c.owner === me.id).length;
+  assert.equal(after, before + 1, `盘面格点下去应当真买下（${before} -> ${after}）`);
+
+  for (let i = 0; i < g.cells.length; i++) { g.cells[i].owner = owners[i]; g.cells[i].mortgaged = mort[i]; }
+  me.cash = save.cash; me.deposit = save.dep; me.seat = save.seat;
+  g.day = save.day; g.phase = save.phase; g.active = save.active; g.pendingBuy = null;
 });
 
 console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);

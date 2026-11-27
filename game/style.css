@@ -109,6 +109,25 @@ body {
   box-shadow: inset 0 0 0 6px rgba(255, 251, 240, 0.4);
 }
 .cell.buyable:hover { background: #f0cd80; }
+
+/* 2026-11-27：钱不够的待买地。主人实测到的 bug 是盘面格仍写着「这一回合可以买下」而
+   点下去既不买也不该结束回合。现在它与 `买` 键同一句话（「现金不够（差 N）」），
+   样式上也要能一眼分开：虚框、不上色，看得出「在这儿，但还买不起」。 */
+.cell.buyable-broke {
+  cursor: pointer;
+  background: transparent;
+  color: #8a7a5c;
+  font-weight: 600;
+  font-size: 13px;
+  outline: 2px dashed #b9a887;
+  outline-offset: -4px;
+}
+.cell.buyable-broke:hover { background: #f6efdf; }
+.cell.buyable-broke:focus-visible {
+  outline: 3px solid #1b6ea8;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 6px rgba(27, 110, 168, 0.28);
+}
 /* 焦点环与候选格同一套：实线内框在内、焦点环在外，两件事同时可见。 */
 /* #T17：窄屏按 Tab 走到盘面格时，浏览器自己那次「把焦点滚进视野」不知道屏顶压着一层钉住的
    `#pane-head` —— 实测 390×844 格停在 y 16.4–60，而头底 240.4 ⇒ 焦点环画了、整格被盖住

@@ -3,7 +3,7 @@ import {
   makeGame, advance, rollDice, chooseDir, buy, declineBuy, endTurn,
   dirCandidates, buyableNear, assetsOf, cellAt, neighbor, botPlan, winner,
   straightRun, roadNeighbors, previewDir, landingRent, rentIfSeated, pushForecast, autoAdvance,
-  MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast,
+  MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast, vacantNear,
   dig, diggableNear,
   mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
   explainLine, upkeepDue,
@@ -628,6 +628,7 @@ function renderBoard(directionCosts) {
         n,
         badge: n > 1 ? (BADGE[i] || String(i + 1)) : '买',
         price: (ECON.landPrice + ECON.buildCost).toLocaleString(),
+        cost: ECON.landPrice + ECON.buildCost,   // 盘面格用它判断「这笔买得起吗」
       });
     });
   }
@@ -705,16 +706,32 @@ function renderBoard(directionCosts) {
       // 排在候选方向那一段之前：两者互斥（phase 是 decide / moving 二选一），不会同时命中。
       const mark = buyMarks.get(key(c, r));
       if (mark) {
-        el.classList.add('buyable');
+        // 2026-11-27 主人实测的 bug：现金不够时盘面格仍写「这一回合可以买下」，点下去
+        // `buy()` 返回 false，而这里无条件 `finishPlayerTurn()` ⇒ **替玩家结束了回合**，
+        // 连抵押的机会也没了。盘面与按钮必须说同一句话、走同一条规则：
+        //   ① 钱不够：标成买不起（与按钮同一句「现金不够（差 N）」），点它**不结束回合**；
+        //   ② 钱够：与按钮完全一致地成交。
+        const shortHere = mark.cost - you.cash;
+        el.classList.add(shortHere > 0 ? 'buyable-broke' : 'buyable');
         el.disabled = false;
         el.tabIndex = 0;
         el.dataset.buy = String(mark.idx);
         el.textContent = mark.badge;
-        el.title = `(${c},${r}) 无主地，这一回合可以买下（${mark.price}：地 ${ECON.landPrice.toLocaleString()}`
-          + ` + 建 ${ECON.buildCost.toLocaleString()}）。点这一格等于按「买 (${c},${r})」。`
-          + (mark.n > 1 ? ` 这一回合只能买一块：按任意一块或按「不买」，另 ${mark.n - 1} 块这一回合就买不到了。` : '');
+        el.title = shortHere > 0
+          ? `(${c},${r}) 无主地，但现金不够：要 ${mark.price}，你现在 ${you.cash.toLocaleString()}`
+            + `（现金不够（差 ${shortHere.toLocaleString()}））。点这一格不会买下、也不会结束这一回合。`
+          : `(${c},${r}) 无主地，这一回合可以买下（${mark.price}：地 ${ECON.landPrice.toLocaleString()}`
+            + ` + 建 ${ECON.buildCost.toLocaleString()}）。点这一格等于按「买 (${c},${r})」。`
+            + (mark.n > 1 ? ` 这一回合只能买一块：按任意一块或按「不买」，另 ${mark.n - 1} 块这一回合就买不到了。` : '');
         el.addEventListener('click', () => {
-          buy(g, c, r);
+          const bought = buy(g, c, r);
+          if (!bought) {
+            // 没成交就不能动回合：说明一句，留在这一屏（玩家还可以去抵押或按「不买」）。
+            mortgageNotice = `买不了 (${c},${r})：现金 ${you.cash.toLocaleString()} 不够`
+              + ` ${mark.cost.toLocaleString()}（差 ${Math.max(0, mark.cost - you.cash).toLocaleString()}）。`;
+            render();
+            return;
+          }
           finishPlayerTurn();
         });
       }
@@ -1243,8 +1260,30 @@ function renderActions(directionCosts) {
     return;
   }
   if (g.phase === 'decide') {
-    const opts = g.pendingBuy || [];
-    if (opts.length) {
+    const cost0 = ECON.landPrice + ECON.buildCost;
+    // 2026-11-27（实玩发现的死路）：买地窗口原来只在移动结束那一刻按**当时的现金**算一次，
+    // 而抵押/赎回会改现金却不会重算窗口。seed 13 第 5 天实测：现金 680、脚下就有一块
+    // 4,000 的无主地，屏上只给抵押键；照着按两次抵押拿到 4,680，买地键仍不出现 ——
+    // 钱只能躺着付维持费。12 种子 × 60 天里这种屏 29/606（4.8%），且 100% 能被屏上提供的抵押解掉。
+    // 所以：窗口按「这一停有没有无主地」算（引擎的 `openBuy()` 现在也这么开），
+    // **买不买得起当场按当前现金判断**，买不起的照样列出来但标「现金不够」。
+    // 引擎的门没被借走：`buy()` 仍然拒绝付不起的，按钮不是保证。
+    const opts = (() => {
+      const win = g.pendingBuy;
+      if (Array.isArray(win) && win.length) return win;
+      if (win === null || win === undefined) {
+        // 空窗口且轮到玩家 ⇒ 只可能是「这一停没开过窗口」（`declineBuy` 会立刻结束回合），
+        // 所以按当前局面现算一次，抵押/赎回之后再进来就能看到买地键了。
+        //
+        // 2026-11-27 自己的 bug：只“算给 UI 看”不够 —— `buy()` 会检查 `g.pendingBuy` 里有没有
+        // 这一格，UI 列了而引擎没开窗 ⇒ 按钮点下去没反应（实测就是这样）。所以这里必须**真的开窗**。
+        const opened = vacantNear(g, you);
+        if (opened.length) g.pendingBuy = opened;
+        return opened;
+      }
+      return [];
+    })();
+    if (opts.length && opts.some((c) => you.cash >= cost0)) {
       const cost = ECON.landPrice + ECON.buildCost;
       // #948（上级裁定一）：回本这把尺子必须与**计分**那把是同一把，否则同一屏会自相矛盾。
       // 事实（`engine.js:470-474 assetsOf`）：资产 = 现金 + 存款 + 每块地 ×(地价+建造费)。
@@ -1610,10 +1649,24 @@ function renderActions(directionCosts) {
         const label = m === null
           ? `买 (${cell.col},${cell.row}) — ${cost.toLocaleString()} · 四邻 ${near} 格路${canPay}`
           : `买 (${cell.col},${cell.row}) — ${cost.toLocaleString()} · 剩 ${leftDays} 天${prog}${warn}${canPay}`;
-        addBtn(label, 'buy', () => {
-          buy(g, cell.col, cell.row);
-          finishPlayerTurn();
-        });
+        // 2026-11-27：买不起的地也列出来（标「现金不够」），不再因为现金门槛而**整块消失**。
+        // 这就是那条死路的另一面：屏上明明有一块 4,000 的地，玩家拿到钱后却看不到买地键。
+        // 按钮仍然可以按 —— 按下去引擎会拒绝（`buy()` 只看 `p.cash`），拒绝理由由 `buy()` 给。
+        // 不假装它“能买”：标签直接写差多少，与赎回键「· 现金不够」同一写法。
+        const short = cost - you.cash;
+        if (short > 0) {
+          addBtn(`买 (${cell.col},${cell.row}) — ${cost.toLocaleString()} · 现金不够（差 ${short.toLocaleString()}）`,
+            'buy-broke', () => {
+              const okBuy = buy(g, cell.col, cell.row);
+              if (!okBuy) mortgageNotice = `买不了 (${cell.col},${cell.row})：现金 ${you.cash.toLocaleString()} 不够 ${cost.toLocaleString()}。`;
+              render();
+            });
+        } else {
+          addBtn(label, 'buy', () => {
+            buy(g, cell.col, cell.row);
+            finishPlayerTurn();
+          });
+        }
       }
       // 「不买」必须一直在：它是另一条分支，也是不想买贵/收不回的地时的唯一出路。
       // （这条被覆盖写漏过一次：真按钮驱动当场报 stuck-decide，hint 说有 1 块无主地，

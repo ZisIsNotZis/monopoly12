@@ -342,21 +342,6 @@ export function rentIfSeated(g, payer, seat) {
   return n * ECON.rent;
 }
 
-/** 四邻中尚未被买下的地块（买地前置：无主、在四邻内、现金 >= 价）。 */
-export function buyableNear(g, player) {
-  const here = g.cells[player.seat];
-  return Object.keys(DIRS)
-    .map((d) => neighbor(g, here, d))
-    // 本原型把「买地」与「建造」合成一步，所以可负担门槛是地价 + 建造费（与 UI 一致）。
-    .filter(
-      (c) =>
-        c &&
-        c.kind === 'ground' &&
-        c.owner === null &&
-        player.cash >= ECON.landPrice + ECON.buildCost,
-    );
-}
-
 /* ── #1784 抵押 / 赎回（T3 动词）───────────────────────────────────────
  * 为什么现在接：诊断显示第 4 天之后就零真实选择（`.scratch/1784/diag.mjs` seed 1：
  *   有真实选择的最后一天 = 4，61 天里 58 天枯竭）。机制是三条规则相乘，逐条指到行：
@@ -767,8 +752,35 @@ export function chooseDir(g, dir) {
 
 function openBuy(g) {
   const p = g.players[g.active];
-  const options = buyableNear(g, p);
+  // 窗口按「有没有无主地」开，不按「现在买不买得起」。
+  const options = vacantNear(g, p);
   g.pendingBuy = options.length ? options : null;
+  // `sellableNow` 只是给 UI 的一个便利读法：哪些现在真买得起（买不起的也要显示，标「现金不够」）。
+  // 不写进存档（save.js 只认已知字段），也不参与任何判定。
+  g.sellableNow = options.filter((c) => p.cash >= ECON.landPrice + ECON.buildCost);
+}
+
+/** 座位四邻里**买得起**的待卖地（买地窗口用）。
+ *  口径仍是「无主地 + 现金够」—— 与 `buy()` 的两个门槛一致。 */
+export function buyableNear(g, player) {
+  return vacantNear(g, player).filter((c) => player.cash >= ECON.landPrice + ECON.buildCost);
+}
+
+/** 只按「无主地」筛，不看现金。
+ *
+ *  为什么要有它（2026-11-27 实玩发现）：`buyableNear()` 把现金门槛写进了过滤器，
+ *  而买地窗口 `openBuy()` 只在移动结束那一刻算一次 ⇒ **抵押、赎回改完现金不会重算窗口**。
+ *  seed 13 第 5 天实测：现金 680、脚下就有一块 4,000 的无主地，屏上只给抵押键；
+ *  玩家照屏按两次抵押拿到 4,680，买地键仍然不出现 —— 钱只能躺着付维持费。
+ *  12 种子 × 60 天里这种屏占 4.8%（29/606），且 **100% 都能被屏上提供的抵押解掉**。
+ *  所以把「有没有地」与「买不买得起」拆开：窗口按**有没有地**开，买不买得起由 UI 当场算，
+ *  `buy()` 自己仍然拒绝付不起的（引擎的门不能被 UI 借走）。 */
+export function vacantNear(g, player) {
+  const D = { 东: [1, 0], 南: [0, 1], 西: [-1, 0], 北: [0, -1] };
+  const here = g.cells[player.seat];
+  return Object.values(D)
+    .map(([dc, dr]) => g.cells.find((c) => c.col === here.col + dc && c.row === here.row + dr))
+    .filter((c) => c && c.kind === 'ground' && c.owner === null);
 }
 
 /** 买下四邻中的一块地：付地价 + 建造费（本原型把买与建合成一步）。 */
