@@ -8,6 +8,7 @@
 // 有牙的证明：`node game/test/negctl.mjs` 删掉 DIRS 再导入，应当报红。
 //   node game/test/ui.smoke.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { installDom } from './dom-stub.mjs';
 import { BOARD, ECON } from '../src/tuning.js';
@@ -2201,6 +2202,12 @@ t('抵押·屏上必须写出维持费照付与它的金额', () => {
   g.day = save.day; g.phase = save.phase; g.active = save.active;
 });
 
+
+/** 读 main.js 源码（给「句子本身」类判据用；不 import，避免副作用）。 */
+function uiSmokeSource() {
+  return readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+}
+
 // ── 买地窗口不能因为「现在没钱」就不开（2026-11-27 实玩发现的死路）──────────────
 // seed 13 第 5 天：现金 680、脚下就有一块 4,000 的无主地，屏上只给抵押键；
 // 玩家照着按两次抵押拿到 4,680，买地键仍然不出现 —— 钱只能躺着付维持费。
@@ -2338,5 +2345,130 @@ t('买地屏·盘面格与买键同一规则：钱不够点格不结束回合，
   g.day = save.day; g.phase = save.phase; g.active = save.active; g.pendingBuy = null;
 });
 
+// ── 「手上明明有选择，屏上却不提」——2026-11-27 实玩量到的 18/80 张屏 ─────────────
+// 那一支（有无主地但一块也买不起）原来只写「差 3,320」，动作区也没有买键；
+// 而盘面上那块**是可点的**。玩家手上有一个选择，屏上却不提它、也不说怎么让它变可行。
+t('买地屏·买不起时也必须说「盘面上那块能点」以及怎么凑够', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const me = g.players[0];
+  const save = { day: g.day, phase: g.phase, active: g.active, seat: me.seat, cash: me.cash, dep: me.deposit };
+  const owners = g.cells.map((c) => c.owner);
+  const mort = g.cells.map((c) => !!c.mortgaged);
+
+  let seat = -1;
+  for (const c of g.cells) {
+    if (c.kind !== 'road') continue;
+    const keep = me.seat;
+    me.seat = g.cells.indexOf(c);
+    const n = vacantNear(g, me).length;
+    me.seat = keep;
+    if (n > 0) { seat = g.cells.indexOf(c); break; }
+  }
+  assert.ok(seat >= 0, '应当有「四邻有无主地」的路格');
+  me.seat = seat;
+  for (const c of g.cells) { c.owner = null; c.built = false; c.mortgaged = false; }
+  const vac = vacantNear(g, me);
+  const elsewhere = g.cells.filter((c) => c.kind === 'ground' && !vac.includes(c)).slice(0, 3);
+  for (const c of elsewhere) { c.owner = me.id; c.built = true; }
+
+  me.cash = 680; me.deposit = 202;
+  g.active = 0; g.phase = 'decide'; g.pendingDir = null; g.pendingBuy = vac;
+  api.render();
+  const h = registry.get('hint').textContent;
+
+  assert.ok(/差 [\d,]+/.test(h), '必须报出差多少，实际：' + h);
+  assert.ok(h.includes('点棋盘上那一格'), '必须告诉玩家盘面上那块可以点，实际：' + h);
+  assert.ok(h.includes('不会结束这一回合'), '必须说明钱不够时点它不会结束回合，实际：' + h);
+  // 凑钱路径：3 块可押、每块 1,500 ⇒ 4,500 ≥ 4,000，应当说「押掉 N 块就能凑够」
+  assert.ok(/押掉 \d+ 块地（每块 [\d,]+）/.test(h), '必须给出凑钱的条数，实际：' + h);
+  // 负对照：一块地都没有时，不许出现「押掉 N 块」
+  for (const c of g.cells) c.owner = null;
+  api.render();
+  const h2 = registry.get('hint').textContent;
+  assert.ok(!/押掉 \d+ 块地/.test(h2), '没有地时不许说「押掉 N 块」，实际：' + h2);
+
+  for (let i = 0; i < g.cells.length; i++) { g.cells[i].owner = owners[i]; g.cells[i].mortgaged = mort[i]; }
+  me.cash = save.cash; me.deposit = save.dep; me.seat = save.seat;
+  g.day = save.day; g.phase = save.phase; g.active = save.active; g.pendingBuy = null;
+});
+
+// ── 同一屏的数字必须与引擎一致（2026-11-27 主人实测：一句「每块 1,500」，按钮写 2,000）──
+// 原来那句凑钱提示自己用 `landPrice × 0.5` 算（1,500），而抵押键与引擎都用
+// `landValue() × MORTGAGE_RATE`（2,000）⇒ 同一屏两个数，玩家没法相信哪个是真的。
+t('买地屏·凑钱提示里的每块金额必须等于抵押键与引擎的金额', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const me = g.players[0];
+  const save = { day: g.day, phase: g.phase, active: g.active, seat: me.seat, cash: me.cash, dep: me.deposit };
+  const owners = g.cells.map((c) => c.owner);
+  const mort = g.cells.map((c) => !!c.mortgaged);
+
+  let seat = -1;
+  for (const c of g.cells) {
+    if (c.kind !== 'road') continue;
+    const keep = me.seat;
+    me.seat = g.cells.indexOf(c);
+    const n = vacantNear(g, me).length;
+    me.seat = keep;
+    if (n > 0) { seat = g.cells.indexOf(c); break; }
+  }
+  assert.ok(seat >= 0);
+  me.seat = seat;
+  for (const c of g.cells) { c.owner = null; c.built = false; c.mortgaged = false; }
+  const vac = vacantNear(g, me);
+  const elsewhere = g.cells.filter((c) => c.kind === 'ground' && !vac.includes(c)).slice(0, 3);
+  for (const c of elsewhere) { c.owner = me.id; c.built = true; }
+
+  me.cash = 680; me.deposit = 202;
+  g.active = 0; g.phase = 'decide'; g.pendingDir = null; g.pendingBuy = vac;
+  api.render();
+  const h = registry.get('hint').textContent;
+  const btns = registry.get('actions').children.map((c) => c.textContent);
+
+  // 屏上的「每块 N」与按钮上的「拿 N 现金」必须是同一个数
+  const per = /（每块 ([\d,]+)）/.exec(h);
+  assert.ok(per, '凑钱提示应当给出每块金额，实际：' + h);
+  const hintAmount = Number(per[1].replace(/,/g, ''));
+  const btnAmounts = btns.filter((t) => t.startsWith('抵押 '))
+    .map((t) => Number((/拿 ([\d,]+) 现金/.exec(t) || [])[1].replace(/,/g, '')));
+  assert.ok(btnAmounts.length > 0, '应当有抵押键');
+  assert.ok(btnAmounts.every((x) => x === hintAmount),
+    `屏上写每块 ${hintAmount}，按钮却是 ${JSON.stringify(btnAmounts)} —— 同一屏两个数`);
+
+  // 并且必须等于引擎真的会给的数额（真押一块，看现金加了多少）
+  const before = me.cash;
+  const free = g.cells.filter((c) => c.owner === me.id && !c.mortgaged)[0];
+  const r = (() => {
+    const b = registry.get('actions').children.find((c) => c.textContent.startsWith('抵押 '));
+    b.click();
+    return null;
+  })();
+  assert.equal(me.cash - before, hintAmount,
+    `引擎实际给了 ${me.cash - before}，屏上说 ${hintAmount}`);
+
+  for (let i = 0; i < g.cells.length; i++) { g.cells[i].owner = owners[i]; g.cells[i].mortgaged = mort[i]; }
+  me.cash = save.cash; me.deposit = save.dep; me.seat = save.seat;
+  g.day = save.day; g.phase = save.phase; g.active = save.active; g.pendingBuy = null;
+});
+
+// ── 走动走完 ≠ 回合结束（2026-11-27 主人实测的落差）──────────────────────────
+// 那句话原来写「这一回合就结束」，而同一屏还在给买地/抵押键 ⇒ 玩家读到「结束了」却还能操作。
+// 判据只看**字符串字面量**，不看注释（注释里提到旧说法是正常的，说明为什么要改）。
+// 另外：买地确实会结束回合（`buy()` 之后 `finishPlayerTurn()`），所以「买地屏」那处说法是真的，
+// 这里只钉「走动走完」那一句（它的上下文是 `return steps === 0 ? ... : ...`）。
+t('移动走完的句子把「走完一条移动」与「回合结束」分开说', () => {
+  const src = uiSmokeSource();
+  // 去掉行注释，避免把说明文字当成屏上文案
+  const code = src.split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
+  const literals = code.match(/`[^`]*`/g) || [];
+  const bad = literals.filter((t2) => /这一回合就结束/.test(t2) && !/块这一回合就买不到/.test(t2));
+  assert.equal(bad.length, 0,
+    '屏上仍有「这一回合就结束」这类说法（走动走完不等于回合结束）：' + JSON.stringify(bad.slice(0, 2)));
+  assert.ok(/这一条移动就到头了/.test(code), '应改成「这一条移动就到头了」');
+  assert.ok(/这一回合还没结束/.test(code), '应明确说「这一回合还没结束」');
+});
 console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);
 

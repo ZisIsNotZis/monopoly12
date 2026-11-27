@@ -6,6 +6,7 @@ import {
   MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast, vacantNear,
   dig, diggableNear,
   mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
+  MORTGAGE_RATE,
   explainLine, upkeepDue,
 } from './engine.js';
 import { BOARD, ECON, DEFAULT_MAP, RULES } from './tuning.js';
@@ -153,7 +154,7 @@ function turnPhrase(mom, steps) {
   if (steps >= mom) return '';
   // 0 步不能说成「走 0 步」—— 那是「一步也没走出去」，两种读法会引出相反的决定。
   return steps === 0
-    ? `一步也没走出去，这一回合就结束，剩下的 ${mom} 步用不上`
+    ? `一步也没走出去，这一条移动就到头了，剩下的 ${mom} 步用不上`
     : `走 ${steps} 步就结束，剩下的 ${mom - steps} 步用不上`;
 }
 
@@ -316,7 +317,8 @@ function mortgageBlock(you, addBtn, rentGap = 0) {
   const free = mortgageableOwned(g, you);
   const held = mortgagedOwned(g, you);
   if (!free.length && !held.length) return '';
-  const amount = Math.round(landValue() * 0.5);
+  // 与引擎同一个数（`engine.js` 的 MORTGAGE_RATE），不写死 0.5。
+  const amount = Math.round(landValue() * MORTGAGE_RATE);
   const coversRent = rentGap > 0 && amount >= rentGap ? ' · 可补足本次租金' : '';
   // #3168：把这一屏日志里已经写着的「对手为哪块地付了租」贴到对应按钮上。
   // 眼下几个抵押键只差坐标，玩家得自己把日志里的 `停在 (0,2)：四邻 (1,2)` 对回按钮。
@@ -476,9 +478,18 @@ function rollSentence(mom, steps, stop, phase, left, why) {
       : why && why.kind === 'wall' && why.col !== null && why.col !== undefined
         ? `被 (${why.col},${why.row}) 挡住（那一格不是路面）`
         : '走到了棋盘边缘';
+    // 2026-11-27 主人实测的落差：这句原来写「这一回合就结束」，而**同一屏**还在给买地与
+    // 抵押键 —— 玩家读到「结束了」却还能操作，自然不信这屏。走完的只是**这一条移动**，
+    // 不是整个回合（买/不买/抵押/结束回合都还归这个回合）。改成说清到底哪件事结束了。
+    // 2026-11-27 主人实测的第二个落差：我在这里列了「还可以买地、抵押，或者按结束回合」，
+    // 但那串按钮在这屏上可能根本不存在（第 1 天没地产 ⇒ 没有抵押键；买/不买屏没有结束回合键）。
+    // 提前列按钮等于又欠一句「屏上说了、实际没有」。所以只说清**哪件事结束了**：
+    // 走完的是这一条移动，回合还在（具体能按什么，看下面真实排出来的按钮）。
     return steps === 0
-      ? `刚才掷出 ${mom} 步，一步也没走出去：${where}；这一回合就结束，${mom} 步都没用上。`
-      : `刚才掷出 ${mom} 步，走了 ${steps} 步后${where}；这一回合就结束，剩下的 ${mom - steps} 步没用上。`;
+      ? `刚才掷出 ${mom} 步，一步也没走出去：${where}；这一条移动就到头了，${mom} 步都没用上。`
+        + ` 这一回合还没结束。`
+      : `刚才掷出 ${mom} 步，走了 ${steps} 步后${where}；这一条移动就到头了，剩下的 ${mom - steps} 步没用上。`
+        + ` 这一回合还没结束。`;
   }
   if (stop === 'nopath') {
     return `刚才掷出 ${mom} 步，走了 ${steps} 步后无路可走，剩下的 ${mom - steps} 步没用上。`;
@@ -1697,10 +1708,29 @@ function renderActions(directionCosts) {
         if (c && c.kind === 'ground' && c.owner === null) free.push(`(${c.col},${c.row})`);
       }
       const costAll = ECON.landPrice + ECON.buildCost;
+      // 2026-11-27 实玩量到：seed 13 一局 80 张玩家屏里有 **18 张**是「盘面上有一个可点的
+      // 待买格，但动作区没有买键」，而提示条也没说盘面上那块能点 —— 玩家手上明明有一个选择，
+      // 屏上却只写了「差 3,320」。所以这一支要把两件事说全：那块地可点，以及怎么把它变成买得起。
+      const shortBy = costAll - you.cash;
+      // 2026-11-27 主人实测抓到的自相矛盾：这一句原来写「每块 1,500」（= landPrice×0.5），
+      // 而同一屏的抵押键与引擎都用 `landValue()×MORTGAGE_RATE` = **2,000**
+      // （`engine.js:370` 的 landValue = 地价 + 建价）。同一屏两个数，玩家当然会怀疑
+      // 游戏到底按哪个执行。现在**直接取按钮用的那个数**，不另算一套。
+      const mortPer = Math.round(landValue() * MORTGAGE_RATE);
+      const mortgageN = Math.ceil(Math.max(0, shortBy) / Math.max(1, mortPer));
+      const canMort = free.length ? g.cells.filter((c) => c.owner === you.id && !c.mortgaged).length : 0;
+      const howTo = (mortgageN > 0 && canMort >= mortgageN)
+        ? `点棋盘上那一格可以试买（钱不够时只会提醒、不会结束这一回合）。`
+          + ` 押掉 ${mortgageN} 块地（每块 ${mortPer.toLocaleString()}）就能凑够。`
+        : (mortgageN > 0
+          ? `点棋盘上那一格可以试买（钱不够时只会提醒、不会结束这一回合）。`
+            + ` 你只有 ${canMort} 块可押，押满也凑不够 ${costAll.toLocaleString()} —— 这一块这一回合买不成。`
+          : `点棋盘上那一格可以买下。`);
       $('hint').textContent = (free.length
         ? `这一回合走到了头。脚下四邻有 ${free.length} 块无主地：${free.join('、')}，`
           + `一块要 ${costAll.toLocaleString()}（地 ${ECON.landPrice.toLocaleString()} + 建 ${ECON.buildCost.toLocaleString()}）。`
-          + `你现在现金 ${you.cash.toLocaleString()}，差 ${(costAll - you.cash).toLocaleString()} —— 买地只能付现金，存款不算。`
+          + `你现在现金 ${you.cash.toLocaleString()}，差 ${shortBy.toLocaleString()} —— 买地只能付现金，存款不算。`
+          + howTo
         : '这一回合走到了头，四邻没有可买的地。'
           // #1730（纯显示缺口）：这一支原来把「这里没地」说成了终点。
           // 实测（60 种子／36 张盘／真按钮，一进程一种子）：无买键 decide 屏 2880 张里

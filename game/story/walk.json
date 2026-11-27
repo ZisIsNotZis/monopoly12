@@ -1,7 +1,7 @@
 {
   "entry": "game/dist/monopoly12.html (file://, offline; http/https/ws/wss blocked)",
-  "dist_sha256": "25154394dc7f8265e20429b1093cdcbd4a8a4fa28aff07ef8a03dc81a5f05447",
-  "dist_bytes": 336099,
+  "dist_sha256": "ec8b702c3e7756b3084423aea0675d9f06b322abfab5e58ec170851b016b1976",
+  "dist_bytes": 339015,
   "seed": "1",
   "policy": "script policy: buy when offered, first candidate direction, else end turn (not a human)",
   "offline": {
@@ -33,8 +33,8 @@
     "390x844": true,
     "1280x900": true,
     "sha_after": {
-      "390x844": "25154394dc7f8265e20429b1093cdcbd4a8a4fa28aff07ef8a03dc81a5f05447",
-      "1280x900": "25154394dc7f8265e20429b1093cdcbd4a8a4fa28aff07ef8a03dc81a5f05447"
+      "390x844": "ec8b702c3e7756b3084423aea0675d9f06b322abfab5e58ec170851b016b1976",
+      "1280x900": "ec8b702c3e7756b3084423aea0675d9f06b322abfab5e58ec170851b016b1976"
     },
     "why": "both runs only read the dist; the hash is re-read after the last screenshot"
   },
