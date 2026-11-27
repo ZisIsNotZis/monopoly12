@@ -774,6 +774,20 @@ check('blind-sensitivity under always-buy', BS['byPolicy']['always'], 156)
 check('blind-sensitivity lands differ', BS['landsDiffer'], 10)
 need('19.7%' in text, 'README does not qualify the consequence figure with the never-buy continuation')
 
+# T39: "label each turn with the kind of choice it is" only covers 9.3% of direction screens.
+# The load-bearing part is BOTH numbers: the coverage (56/600) and the fact that a quarter of screens
+# (152) get no label at all. If coverage ever jumps, the design note changes; if it drops, worse.
+DK = json.load(open(os.path.join(STORY, 'dir-kind-probe.json'), encoding='utf-8'))
+check('dir-kind screens', DK['screens'], 600)
+check('dir-kind exclusive', DK['exclusive'], 56)
+check('dir-kind exclusive and undominated', DK['exclusiveAndUndominated'], 56)
+check('dir-kind dominated', DK['dominated'], 37)
+check('dir-kind untagged', DK['untagged'], 152)
+check('dir-kind safe count', DK['kindCount']['safe'], 0)
+check('dir-kind claim count', DK['kindCount']['claim'], 56)
+check('dir-kind home count', DK['kindCount']['home'], 56)
+need('9.3%' in text, 'docs do not cite the 9.3% coverage of the kind labels')
+
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，
 # 所以 git status 应该干净". That sentence was FALSE for four files: each probe persisted its Chrome PID
