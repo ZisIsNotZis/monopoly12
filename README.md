@@ -206,6 +206,7 @@ node game/story/map-step-probe.mjs      # 环距扫档：方向决策 vs 买地�
 node game/story/map-boards-probe.mjs    # 15 张盘：只有 1 张与 makeGame() 同尺寸，换盘这条路被引擎结构挡住
 node game/story/buy-screen-probe.mjs     # 买地屏逐次读数：候选数/价/预估收租/买下后的维持费
 node game/story/buy-policy-probe.mjs     # 三种买地策略对比：更谨慎在这盘上是负策略（资产中位 -33%、破产翻倍）
+node game/story/upkeep-sweep-probe.mjs    # 维持费扫档：谨慎能变成正回报，但只有 upkeep=120 一个点宽
 python3 game/story/teeth-log-view.py  # 6 个用例：四条典型写法各只红自己那一条（临时副本，约 3 分钟）
 
 # 5d) 键盘：Tab 到盘面格的那一瞬，格真的看得见吗（两档；--control 证明这条判据有牙）
