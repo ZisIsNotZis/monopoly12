@@ -5103,6 +5103,15 @@ function renderActions(directionCosts) {
       // 实际后果（保住这笔现金），不出现「唯一 / 不亏的选择 / 最优」。
       // 为什么「跳过能保住 N 现金」不是估算：买地要付的地价 + 建造费是 `ECON` 常量（规则恒等式），
       // 不买就确实不扣这 4000；这里不断言「不买更值」，只说它保住了哪笔钱。
+      // 对称性（主人 2026-11-27 的要求）：**两种理由都要在实际决定前看得见**。
+      // 原先只有 allBad 那一侧有一句带后果的结论（「跳过能保住这 4,000 现金」），买这一侧只有账、
+      // 没有一句把它收口。主人在同一份离线产物上独立核过这一屏的收益：seed 1 第 3 天买 (0,5)，
+      // 29 笔不同 ID 的入账、共 8,178 = 屏上预估的 29 次 × 282（`/var/tmp/m12-forecast-review.*/receipt.json`）。
+      // 所以「买这一侧的后果」可以只从屏上已有的两个数推出来，不需要新的预测，也不需要引外部读数：
+      //   预计收租次数 × 每停一次租 = 这块地预计能收多少钱，再与这块地自己的持有成本并列。
+      // 措辞纪律沿用 allBad 那一句：只报这笔估算**能支撑**的事（「按这个估算」），
+      // 不出现「该买 / 值得 / 更划算 / 唯一 / 最优」这类判决词，也不报胜负。
+      // 对称 ≠ 同样长：买这一侧报的是「能收回多少」，不报「你放弃什么」——后者要重跑整局，界面里做不到。
       const allNote = allBad
         ? `这一屏每一块预计都收不回本：按本局余 ${leftDays} 天、每停一次 ${ECON.rent} 租、` +
           `以及上面逐个候选算出的预计收款次数折算，这 ${rowsFit.length} 块收的租都盖不住维持费 ${upkeepTotal}` +
@@ -5120,6 +5129,9 @@ function renderActions(directionCosts) {
       const knownM = rowsFit.filter((r) => r.m !== null).map((r) => r.m);
       // 同屏各候选的 m 在真盘上恒相等（200 种子的 600 屏逐屏全等，与 #538 的机制一致），
       // 所以这里可以说一个屏一级的数；万一不等就报区间，绝不在这屏上说「这一块」。
+      // 买这一侧的后果句。声明必须晚于 knownM（第一版写在它上面，TDZ 报错、6 条买地文案
+      // 断言全红 —— 这正是 ui.smoke 存在的意义）。
+      // （买这一侧的结论句在下面第一段里，与「买完现金剩 N」并排 —— 位置由实测定，见那段注释。）
       const mText = knownM.length === 0
         ? null
         : (Math.min(...knownM) === Math.max(...knownM)
@@ -5188,10 +5200,22 @@ function renderActions(directionCosts) {
       // #948（上级裁定二）：**两件事分两行报**，不再挤在一把尺子上：
       //   第一行 = 流动性（买完手上还剩多少）；第二行 = 回本（只比租金与维持费）。
       // 合在一句里的后果是：地价被当成「成本」又当成「已花掉的钱」，两边都不是计分用的那把。
+      // 买这一侧的结论句**必须与「买完现金剩 N」相邻**。主人 2026-11-27 在 390×844 上量过：
+      // 这句原先排在【回本】段之后（y=366），而限高框止于 y=336 ⇒ 首屏看不到；同一屏的
+      // 「买完现金剩 8,600」在 y=124.5 本来就看得到（`/var/tmp/m12-buy-reason-mobile.*/receipt.json`）。
+      // 所以问题不是「屏上没有理由」，是**理由与其参照物被放在了不同屏**。移到这里以后，
+      // 读者在同一段里拿到「压上多少 → 能收回多少 → 持有成本多少」，不靠滚。
+      const allGood = rowsFit.length > 0 && rowsFit.every((r) => r.m !== null && r.m >= need);
+      const goodNote = allGood && knownM.length > 0
+        ? `按这个估算这块地能收回 ${(Math.min(...knownM) * ECON.rent).toLocaleString()}` +
+          `（每停一次 ${ECON.rent} 租 × 预计 ${Math.min(...knownM)} 次；持有成本 ${upkeepTotal.toLocaleString()}）。`
+        // 不重复「买下就压上 N 现金」：紧接着的下一句已经逐字报过。
+        : '';
       $('hint').textContent =
         `站在这里，四邻有 ${opts.length} 块无主地。买一块要 ${cost.toLocaleString()}` +
         `（地 ${ECON.landPrice.toLocaleString()} + 建 ${ECON.buildCost.toLocaleString()}），` +
         `买完现金剩 ${(you.cash - cost).toLocaleString()}。` +
+        goodNote +
         thisBuy +
         // #1450（屏上说了、实际不成立）：这一屏列了 N 块，但按任何一块（或按「不买」）
         // 处理器都是 `buy()` 紧跟 `endTurn()`（`main.js` 的买地按钮），回合当场结束 ——

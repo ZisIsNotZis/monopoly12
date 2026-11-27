@@ -29,7 +29,7 @@ README = os.path.join(ROOT, 'README.md')
 STORY = os.path.join(ROOT, 'game', 'story')
 EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json',
             'focus-visibility.json', 'keyboard-buy.json', 'log-view.json', 'ledger-probe.json',
-            'firstgame-probe.json')
+            'firstgame-probe.json', 'buy-reason-probe.json')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 
 
@@ -402,6 +402,35 @@ def _(tmp):
     def f(d):
         d['runs'][0]['keys'] = d['runs'][0]['keys'] + 1
     edit_json(os.path.join(tmp, 'keyboard-buy.json'), f)
+
+
+@case('M38 the buy-side reason slips back below the capped hint box', '买这一侧的理由不在首屏')
+def _(tmp):
+    # The defect this file's README paragraph describes: the sentence existed but sat at y=366,
+    # under a box that ends at 336. Put it back outside and the geometry pin must red.
+    def f(d):
+        for day in d['days']:
+            for it in day['measured']['items']:
+                if it['phrase'] == '按这个估算这块地能收回':
+                    it['top'] = it.get('top', 366.2)
+                    it['bottom'] = it.get('bottom', 385.2)
+                    it['inside'] = False
+    edit_json(os.path.join(tmp, 'buy-reason-probe.json'), f)
+
+
+@case('M39 the day-1 skip-side tail is described as first-screen content',
+      '长尾句进了首屏')
+def _(tmp):
+    # 主人 2026-11-27 的提醒就是这个：页面不许把滚动区里的句子写成首屏内容。
+    # 把第 1 天那句长尾标成「框内」，页面的表述就变成假话，必须红。
+    def f(d):
+        for day in d['days']:
+            if day['day'] != 1:
+                continue
+            for it in day['measured']['items']:
+                if it['phrase'] == '跳过能保住这':
+                    it['inside'] = True
+    edit_json(os.path.join(tmp, 'buy-reason-probe.json'), f)
 
 
 @case('M37 the never-buy arm is quietly dropped back to the buy-always number', 'never-buy arm')

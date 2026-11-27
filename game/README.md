@@ -16,7 +16,7 @@ node game/tools/check_dist.mjs
 
 **双击产出的 HTML 即可玩**（`file://`，不需要伴生文件）。已有一份的玩家不必重建。主游戏产物是生成物，但**随源码一起提交**（`#3257` 改）：干净检出里 `game/dist/monopoly12.html` 直接双击可玩，同一份检出也能用上面两条命令复建出同一字节（`check_dist` 重建后逐字节对账，产物落后于源即退出 1）。`src/maps.js`、`src/mapfit.js` 与 `src/landfit.js` 是已生成、随源码保留的输入；恢复本版本不需要重跑上游实验。
 
-当前双击件：**320,130 B**，SHA-256 `382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f`（源 `game/src/main.js` `81ab014e42198e8989c82f207f85dcb71835d4d43be47f9cfb6bd516c9c77f1d`、`game/style.css` `f57b200d39dc0cf18b14374f95378ec2f52c32b3d3c0e7a6376aa14caa3285fa`）。按上面两条命令从当前工作树复建得同一字节（`check_dist.mjs` 同源：10 个内联模块全过）。
+当前双击件：**322,745 B**，SHA-256 `3c32f29485a1a1717b7940651f70c914feb951400c5c585fff91ace62f8d1453`（源 `game/src/main.js` `24247ab5a61e2758a8c2c626bc03041def15977d2d5f33999648eeab29198d4e`、`game/style.css` `f57b200d39dc0cf18b14374f95378ec2f52c32b3d3c0e7a6376aa14caa3285fa`）。按上面两条命令从当前工作树复建得同一字节（`check_dist.mjs` 同源：10 个内联模块全过）。
 **#3296 这一版修的是「买地屏看不见要买的地」**，不是文案：390×844 上买地屏原来盘面只露 81.4 px / 26%，三块待买地的格中心在 724.7 / 771.3 / 818.0、可见带底 697.3 ⇒ **0/3** 在带内；提示条只用文字点名三个坐标，三块地彼此什么位置关系读不出来。两处一起上：① `main.js` 的 `renderBoard()` 给 `g.pendingBuy` 每格加 `.buyable` 与角标（≥2 块用 ①②③，1 块用「买」），可点，走的是与「买 (col,row)」**同一条** `buy()` + `finishPlayerTurn()`；② `@media (max-width:860px)` 内 `#hint.buy-capped{max-height:240px;overflow-y:auto}`，按帧 add/remove 挂类（不用 `classList.toggle(x, force)`：桩不接受第二参）。
 
 取 240 的依据是实测四档（`.scratch/buyslice-measure/measure-390.json`，研发期证据，`.scratch/` 不进库：干净检出里复现要重跑那支测量脚本，本页发布后能直接跑的是下一句的 `decide-probe`）：200 ⇒ 3/3 但【回本】首行被挤出 17.5 px；**240 ⇒ 3/3、整盘 49/49 格在带内**；280 同 240 但少留 40 px 给更高的按钮条；320 ⇒ 棋盘钻进条下 30.1 px。真浏览器复核（`game/story/decide-probe.mjs`，两档、离线、真鼠标、dist sha 跑前跑后一致，13+12=25 条断言全过）：390 三块 3/3（格中心 445.2 / 491.8 / 538.5）、盘面 311/311，点角标 ② 真买下（日志 `你 买下 (5,4)，付 4000，剩现金 8200`、`pendingBuy` 清空、`phase` 离开 `decide`）；1280 上该类虽被加上但 `max-height: none`、`overflow-y: visible`，版式不动。
@@ -272,7 +272,7 @@ node game/story/focus-visibility.mjs --control   # 把 --head-h 强制为 0px �
 以下命令依赖开发工作树的测试/历史夹具；最小恢复只运行本页开头的两条 Node 命令。
 ```
 node game/test/engine.test.mjs        # 56 条：引擎不变量 + 地图驱动 + 闸门/landfit
-node game/test/ui.smoke.mjs           # 39 条：真 import main.js 跑渲染 + H2 存盘 + #794 维持费可见（不进浏览器）
+node game/test/ui.smoke.mjs           # 40 条：真 import main.js 跑渲染 + H2 存盘 + #794 维持费可见 + 买地屏两侧理由（不进浏览器）
 node game/test/upkeep.test.mjs        # 6 条：持有维持费（默认 40；含「关时一分不扣」「开时恰好扣 n×单价」
                                       #        与 #801 的可达性护栏：默认参数下玩家持不到 6 块地）
 node game/test/negctl.mjs             # 1 条：负对照，证明冒烟测试有牙

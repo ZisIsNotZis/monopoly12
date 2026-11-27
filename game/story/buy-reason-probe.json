@@ -1,0 +1,106 @@
+{
+  "mode": "buy-reason-probe",
+  "viewport": "390x844",
+  "days": [
+    {
+      "day": 1,
+      "viewport": "390x844",
+      "measured": {
+        "hintTop": 96.375,
+        "hintBottom": 336.375,
+        "clientHeight": 240,
+        "scrollHeight": 439,
+        "scrollTop": 0,
+        "maxHeight": "240px",
+        "visibleBottom": 336.375,
+        "items": [
+          {
+            "phrase": "买完现金剩",
+            "top": 124.515625,
+            "bottom": 143.515625,
+            "inside": true
+          },
+          {
+            "phrase": "按这个估算这块地能收回"
+          },
+          {
+            "phrase": "按这个估算收不回",
+            "top": 164.796875,
+            "bottom": 183.796875,
+            "inside": true
+          },
+          {
+            "phrase": "跳过能保住这",
+            "top": 406.484375,
+            "bottom": 425.484375,
+            "inside": false
+          },
+          {
+            "phrase": "这一次买地的账",
+            "top": 124.515625,
+            "bottom": 163.65625,
+            "inside": true
+          },
+          {
+            "phrase": "这一步压上的是",
+            "top": 406.484375,
+            "bottom": 445.625,
+            "inside": false
+          }
+        ]
+      },
+      "cleanup": {
+        "aliveAfterKill0": false
+      }
+    },
+    {
+      "day": 3,
+      "viewport": "390x844",
+      "measured": {
+        "hintTop": 96.375,
+        "hintBottom": 336.375,
+        "clientHeight": 240,
+        "scrollHeight": 399,
+        "scrollTop": 0,
+        "maxHeight": "240px",
+        "visibleBottom": 336.375,
+        "items": [
+          {
+            "phrase": "买完现金剩",
+            "top": 124.515625,
+            "bottom": 143.515625,
+            "inside": true
+          },
+          {
+            "phrase": "按这个估算这块地能收回",
+            "top": 124.515625,
+            "bottom": 143.515625,
+            "inside": true
+          },
+          {
+            "phrase": "按这个估算收不回"
+          },
+          {
+            "phrase": "跳过能保住这"
+          },
+          {
+            "phrase": "这一次买地的账",
+            "top": 144.65625,
+            "bottom": 163.65625,
+            "inside": true
+          },
+          {
+            "phrase": "这一步压上的是",
+            "top": 366.203125,
+            "bottom": 385.203125,
+            "inside": false
+          }
+        ]
+      },
+      "cleanup": {
+        "aliveAfterKill0": false
+      }
+    }
+  ],
+  "fails": []
+}

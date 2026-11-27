@@ -467,6 +467,77 @@ t('买地文案·整屏全收不回：必须说出「预计都收不回」且不
   g.pendingBuy = null;
 });
 
+// ── 两种理由都要在实际决定前看得见：买这一侧也要有一句带后果的结论 ──────────────
+// 主人 2026-11-27 的要求。原来只有 allBad 那一侧有结论句（「跳过能保住这 N 现金」），
+// 买这一侧只有账、没有收口。主人在同一份离线产物上独立核过收益：seed 1 第 3 天买 (0,5)，
+// 29 笔入账共 8,178 = 29 × 282。所以这句只从屏上已有的两个数推：预计次数 × 每停一次租。
+// 判据：① 有结论、带可核的金额；② 不许出现判决词；③ 一旦有一块不过线就必须闭嘴（否则就是把估算升成保证）。
+t('买地文案·买这一侧也要说清能收回多少，且有一块不过线就闭嘴', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  const at = (c, r) => g.cells.find((x) => x.col === c && x.row === r);
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const save = { day: g.day, phase: g.phase, active: g.active, seat: g.players[0].seat };
+  for (const c of g.cells) { c.owner = null; c.built = false; }
+  g.active = 0; g.phase = 'decide'; g.pendingDir = null;
+  g.players[0].cash = 12000; g.players[0].deposit = 0;
+
+  // ① 第 1 天 (0,1)：m=29 ≥ need=9 ⇒ 必须给出「能收回多少」这一句。
+  g.day = 1;
+  g.pendingBuy = [at(0, 1)];
+  api.render();
+  const h = registry.get('hint').textContent;
+  assert.ok(h.includes('按这个估算这块地能收回'), '买这一侧缺少带后果的结论句，实际：' + h);
+  // 金额必须与同一屏上的两个数自洽：29 × 282 = 8,178（不是另算的一个数）。
+  assert.ok(h.includes(`按这个估算这块地能收回 ${(29 * 282).toLocaleString()}`),
+    '结论句的金额必须等于「预计次数 × 每停一次租」，实际：' + h);
+  assert.ok(h.includes('持有成本'), '结论句必须把这块地自己的持有成本并列，实际：' + h);
+  // 位置也是判据（主人 2026-11-27 在 390×844 上量过）：这句必须出现在「买完现金剩」**之后**、
+  // 「这一次买地的账」**之前** —— 也就是第一段里，与那句现金并排；排到末尾会让它落到限高框之下。
+  const iCash = h.indexOf('买完现金剩');
+  const iWhy = h.indexOf('按这个估算这块地能收回');
+  const iNext = h.indexOf('这一次买地的账');
+  assert.ok(iCash >= 0 && iWhy > iCash && (iNext < 0 || iWhy < iNext),
+    `买这一侧的理由必须与「买完现金剩」相邻，实际位置 cash=${iCash} why=${iWhy} next=${iNext}`);
+  for (const forbidden of ['该买', '值得', '更划算', '最优', '唯一', '应该']) {
+    assert.ok(!h.includes(forbidden), `买这一侧也不许出现判决词「${forbidden}」，实际：` + h);
+  }
+  // 不许预测胜负：那是重跑整局才有的结论，界面里做不到。
+  assert.ok(!/会赢|能赢|一定赢/.test(h), '买这一侧不得预测胜负，实际：' + h);
+
+  // ② 负对照：剩 4 天、真有一块 m < need ⇒ 结论句必须消失。
+  // 注意 (0,1) 在第 57 天仍读 m=1、need=1（刚好过线），拿它当反例会把规则写成
+  // 「天数少就闭嘴」——实测过的正是这条陷阱，所以这里必须先读出 m 与 need 再挑。
+  g.day = 57;
+  const badCell = g.cells.find((c) => {
+    if (c.kind !== 'ground') return false;
+    g.pendingBuy = [c];
+    api.render();
+    const h1 = registry.get('hint').textContent;
+    const m1 = /预计可收租 (\d+) 次/.exec(h1);
+    return m1 && /估算收不回/.test(h1);
+  });
+  assert.ok(badCell, '第 57 天应当至少有一块 m < need 的地，否则这条反例是空的');
+  g.pendingBuy = [badCell];
+  api.render();
+  const hBad = registry.get('hint').textContent;
+  assert.ok(!hBad.includes('按这个估算这块地能收回'),
+    '有块不过线时不得说这块地收得回，实际：' + hBad);
+
+  // ③ 负对照（混屏）：一块过线一块不过线 —— 这也是「不是每一块都收得回」，必须闭嘴。
+  // 上面已经拿到 badCell（m < need），这里拿第 1 天的 (0,1) 当过线的那一块。
+  g.day = 57;
+  g.pendingBuy = [at(0, 1), badCell];
+  api.render();
+  const hMix = registry.get('hint').textContent;
+  assert.ok(/预计可收租 \d+ 次/.test(hMix), '混屏应能读出预计次数，实际：' + hMix);
+  assert.ok(!hMix.includes('按这个估算这块地能收回'),
+    'mixed 屏（有块不过线）不得说这块地收得回，实际：' + hMix);
+
+  g.day = save.day; g.phase = save.phase; g.active = save.active;
+  g.players[0].seat = save.seat; g.pendingBuy = null;
+});
+
 // ── 同折算值只说「估算相同」，不说「挑哪块都不更划算」（#538 → #948 降级）──────
 // 背景：默认盘上对手 99.7% 的落脚只在 (0,2)/(0,4) 两格，而每一对同 pays 的地恰好
 // **共用其中一格**收租（`.scratch/439/hub-share.mjs`）⇒ 两块的收款次数在机制上接近同一个样子。

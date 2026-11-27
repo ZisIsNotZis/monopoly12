@@ -65,10 +65,10 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 320130)
-cited(320130, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
+check('dist bytes', WALK['dist_bytes'], 322745)
+cited(322745, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
 check('dist sha256', WALK['dist_sha256'],
-      '382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f')
+      '3c32f29485a1a1717b7940651f70c914feb951400c5c585fff91ace62f8d1453')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
 
@@ -470,7 +470,7 @@ if _claim_bytes:
     check('game/README dist bytes', int(_claim_bytes.group(1).replace(',', '')), WALK['dist_bytes'])
 need(WALK['dist_sha256'] in _gm, 'game/README.md does not stamp the current dist sha')
 
-for _claimed, _cmd in ((56, 'engine.test.mjs'), (39, 'ui.smoke.mjs')):
+for _claimed, _cmd in ((56, 'engine.test.mjs'), (40, 'ui.smoke.mjs')):
     _src = open(os.path.join(ROOT, 'game', 'test', _cmd), encoding='utf-8').read()
     _n = len(re.findall(r"^\s*t\(", _src, re.M))
     check(f'{_cmd} registered cases', _n, _claimed)
@@ -553,6 +553,40 @@ for _r in LV['runs']:
 cited(110, 'log-view read-back position')
 need(f'自己的 {teeth_cases} 个变异' in text,
      f'README does not say teeth-readme has {teeth_cases} variants')
+
+# ---------------- 买地屏两侧的理由：位置也是判据 ----------------
+# README 引了 y=124.5 / y=336 来证明「理由在首屏」。那是几何读数，会跟着文案长度变，
+# 所以它必须来自一条随源提交的探针（`game/story/buy-reason-probe.mjs`），不是手抄。
+# 这条闸]门的价值在于：下次有人把那句话挪回【回本】之后，y 会跳回 366，这里先红。
+BR = json.load(open(os.path.join(STORY, 'buy-reason-probe.json'), encoding='utf-8'))
+need(BR.get('fails') == [], f'buy-reason-probe 自己报了失败：{BR.get("fails")}')
+# 两天各一条：第 3 天管「买这一侧的理由在首屏」，第 1 天管「跳过侧的判决在框内、长尾句在框外」。
+# 后者是主人 2026-11-27 的提醒 —— 页面不许把滚动区里的句子写成首屏内容，所以它也得钉。
+_d1 = [d for d in BR['days'] if d['day'] == 1]
+_d3 = [d for d in BR['days'] if d['day'] == 3]
+need(_d1 and _d3, 'buy-reason-probe 应当同时量第 1 天与第 3 天')
+_i1 = {x['phrase']: x for x in _d1[0]['measured']['items']}
+need(_i1['按这个估算收不回']['inside'] is True, '第 1 天：跳过侧的判决句不在首屏')
+need(_i1['跳过能保住这']['inside'] is False,
+     '第 1 天：长尾句进了首屏 —— README 不能再把它说成滚动内容')
+_bm = _d3[0]['measured']
+_bi = {x['phrase']: x for x in _bm['items']}
+need(_bi['买完现金剩']['inside'] is True, '买地屏首屏看不到「买完现金剩」')
+need(_bi['按这个估算这块地能收回']['inside'] is True,
+     '买这一侧的理由不在首屏（它又被排到框下了）')
+# 顺序也是判据：先现金、后理由、再「这一次买地的账」—— 理由必须与它的参照物相邻。
+need(_bi['买完现金剩']['top'] <= _bi['按这个估算这块地能收回']['top']
+     <= _bi['这一次买地的账']['top'],
+     '买地屏第一段的顺序变了：理由不再紧跟「买完现金剩」')
+# 这两个字面量是 README 里印的 y 值。差超过 1 px 就说明文案或版式变了，页面必须重写。
+for _v, _what in ((124.5, '「买完现金剩」/理由的首屏 y'), (336.4, '提示条限高框的底')):
+    need(abs(float(_bm['visibleBottom']) - _v) < 1 if _what.startswith('提示条') else
+         abs(float(_bi['买完现金剩']['top']) - _v) < 1,
+         f'README 印的 {_what} 已经不是 {_v}')
+    cited(_v, _what)
+# 第 1 天那两个 y 也印在页面上：判决句在框内、长尾句在框外。
+need(abs(float(_i1['按这个估算收不回']['top']) - 164.8) < 1, '第 1 天判决句的 y 变了')
+cited(164.8, '第 1 天跳过侧判决句的 y')
 
 # ---------------- first game: how often the decision appears ----------------
 # README:80 quotes 3–4 「买不买」 per 60 stops and **24/56** on the never-buy arm. Both numbers are

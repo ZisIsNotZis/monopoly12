@@ -1,8 +1,8 @@
 {
   "mode": "keyboard-buy",
   "dist": {
-    "sha256": "382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f",
-    "bytes": 320130
+    "sha256": "3c32f29485a1a1717b7940651f70c914feb951400c5c585fff91ace62f8d1453",
+    "bytes": 322745
   },
   "mouseDispatchCalls": 0,
   "runs": [
@@ -51,7 +51,7 @@
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f",
+      "distShaAfter": "3c32f29485a1a1717b7940651f70c914feb951400c5c585fff91ace62f8d1453",
       "distSame": true,
       "keys": 13,
       "mouse": 0,
@@ -107,7 +107,7 @@
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f",
+      "distShaAfter": "3c32f29485a1a1717b7940651f70c914feb951400c5c585fff91ace62f8d1453",
       "distSame": true,
       "keys": 13,
       "mouse": 0,
@@ -163,7 +163,7 @@
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f",
+      "distShaAfter": "3c32f29485a1a1717b7940651f70c914feb951400c5c585fff91ace62f8d1453",
       "distSame": true,
       "keys": 12,
       "mouse": 0,
@@ -219,7 +219,7 @@
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f",
+      "distShaAfter": "3c32f29485a1a1717b7940651f70c914feb951400c5c585fff91ace62f8d1453",
       "distSame": true,
       "keys": 12,
       "mouse": 0,
