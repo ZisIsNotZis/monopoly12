@@ -99,8 +99,14 @@ for (const seed of SEEDS) {
               const pick = rows.slice().sort((a, b) =>
                 b.viable - a.viable || (b.best ?? -1) - (a.best ?? -1))[0];
               const pickArm = arms.find((a) => a.d === pick.d);
-              stat.ruleJudged += 1;
-              if (pickArm.assets === bestAssets) stat.ruleRight += 1;
+              // 主人指正：两臂终局**相同**时，「选中资产更高那一边」这句话没有意义
+              // （两边一样高）。把它们从分母里剔除，并单独计数。
+              if (bestAssets === worstAssets) {
+                stat.ruleTies = (stat.ruleTies || 0) + 1;
+              } else {
+                stat.ruleJudged += 1;
+                if (pickArm.assets === bestAssets) stat.ruleRight += 1;
+              }
             }
             void key;
           }
@@ -126,8 +132,9 @@ console.log(`① 租金+可买块数相同（T35 口径的「盲屏」）：${st
 console.log(`② 再加上「覆盖持有费块数 / 最高预计收租次数」后仍能分开两边：${stat.stillSeparable} 张`
   + `（${pct(stat.stillSeparable, stat.sameRentLots)}）`);
 console.log(`③ 其中两臂终局真的不同：${stat.separableAndConsequential} 张`);
-console.log(`④ 用「先比覆盖块数、再比最高估收」去选，选中资产更高那一边：`
-  + `${stat.ruleRight}/${stat.ruleJudged}（${pct(stat.ruleRight, stat.ruleJudged)}）`);
+console.log(`④ 用「先比覆盖块数、再比最高估收」去选，选中**资产更高**那一边：`
+  + `${stat.ruleRight}/${stat.ruleJudged}（${pct(stat.ruleRight, stat.ruleJudged)}）`
+  + `；另有 ${stat.ruleTies || 0} 张两臂终局相同，已剔除（「更高」对它们没有意义）`);
 
 const out = { probe: 'printed-clues-probe', ...stat,
   note: '只统计玩家回合；两臂都用 botPlan() 打到终局（共享后续打法，换打法结论会变，见 T37）。'

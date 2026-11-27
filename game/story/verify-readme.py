@@ -758,9 +758,9 @@ check('printed-clues screens', PC['dirScreens'], 600)
 check('printed-clues same rent+lots', PC['sameRentLots'], 316)
 check('printed-clues still separable', PC['stillSeparable'], 271)
 check('printed-clues separable and consequential', PC['separableAndConsequential'], 270)
-check('printed-clues rule judged', PC['ruleJudged'], 271)
-check('printed-clues rule right', PC['ruleRight'], 196)
-need('72.3%' in text, 'README does not cite the 72.3% hit rate of the on-screen clues')
+check('printed-clues rule judged', PC['ruleJudged'], 270)
+check('printed-clues rule right', PC['ruleRight'], 195)
+need('72.2%' in text, 'README does not cite the 72.2% hit rate (ties excluded) of the on-screen clues')
 
 # T37: T35's "consequential" figure is CONDITIONAL. Under botPlan() and an always-buy continuation
 # it holds at 99.4%, but if the player never buys again it collapses to 19.7% — and only 6.4% of the
