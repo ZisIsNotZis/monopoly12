@@ -204,6 +204,7 @@ node game/story/ledger-probe.mjs      # 一停的账面：每条可点记录同�
 node game/story/firstgame-probe.mjs    # 首局：决定出现几次、盘面问过几次方向、不同策略轨迹是否不同（T20 的基线）
 node game/story/map-step-probe.mjs      # 环距扫档：方向决策 vs 买地选项这条前沿（证明 step 不是那个旋钮）
 node game/story/map-boards-probe.mjs    # 15 张盘：只有 1 张与 makeGame() 同尺寸，换盘这条路被引擎结构挡住
+node game/story/buy-screen-probe.mjs     # 买地屏逐次读数：候选数/价/预估收租/买下后的维持费
 python3 game/story/teeth-log-view.py  # 6 个用例：四条典型写法各只红自己那一条（临时副本，约 3 分钟）
 
 # 5d) 键盘：Tab 到盘面格的那一瞬，格真的看得见吗（两档；--control 证明这条判据有牙）
