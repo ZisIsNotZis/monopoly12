@@ -512,8 +512,8 @@ wrote = len(assigned(gates_dir, 'GENERATORS')) + (1 if assigned(gates_dir, 'GAME
 check('generators check_all runs', wrote, 3)
 need('三个生成器' in text, 'README does not say check_all runs three generators')
 check('entries in verify-cites.py TABLE',
-      len(assigned(os.path.join(ROOT, 'game', 'story', 'verify-cites.py'), 'TABLE')), 33)
-need('33 处引用' in text, 'README does not say verify-cites holds 33 citations')
+      len(assigned(os.path.join(ROOT, 'game', 'story', 'verify-cites.py'), 'TABLE')), 34)
+need('34 处引用' in text, 'README does not say verify-cites holds 34 citations')
 with open(os.path.join(ROOT, 'game', 'src', 'main.js'), encoding='utf-8') as fh:
     # splitlines, not wc -l: `game/src/main.js` has no trailing newline, so wc prints one
     # fewer. Citation line numbers are counted the same way (verify-cites.py:203).
@@ -640,6 +640,28 @@ for _key, _want in (('付租低者优先', 10), ('付租高者优先', 11), ('�
 need(len(DF['sameNumbersDifferentOutcomes']) == 4,
      f"dir-fork: {len(DF['sameNumbersDifferentOutcomes'])} ambiguous screens, README says 4 — "
      'if this became 0 the direction screen now has enough information to decide')
+
+# ---------------- buy screen: does its verdict match the ending? ----------------
+# T30's argument is that the screen's own verdict (收得回 / 收不回) disagrees with the ending on a
+# minority of screens, and that the consequences are NOT uniformly zero. Both halves are load-bearing:
+# if the mismatch ever goes away the debt is closed, and if the spread ever collapses the sentence
+# "后果不是常数" becomes false. Pinned so neither can rot silently.
+BF = json.load(open(os.path.join(STORY, 'buy-fork-probe.json'), encoding='utf-8'))['summary']
+check('buy-fork distinct states', BF['distinctStates'], 58)
+check('buy-fork screens', BF['screens'], 63)
+check('buy-fork zero-spread screens', BF['zeroSpread'], 29)
+check('buy-fork max spread', BF['spreadMax'], 17080)
+check('buy-fork "decline" is best', BF['declineBest'], 39)
+check('buy-fork screens judged', BF['declineJudged'], 58)
+check('buy-fork all-good screens', BF['byScreen']['allGood'], 50)
+check('buy-fork all-bad screens', BF['byScreen']['allBad'], 8)
+# The nonzero median is quoted as 2,360 — the same figure the buy story prints for seed 1 day 1.
+need('非零中位 2,360' in text, 'README does not cite the nonzero median spread as 2,360')
+need('4,442–6,722' in text, 'README does not cite the 4,442–6,722 mismatch band')
+# A vacuous pass would be a probe that never produced a disagreement; the mismatch count is what the
+# debt is ABOUT, so it must stay > 0 while the row says 未修.
+need(BF['declineBest'] < BF['declineJudged'],
+     'every screen now agrees with "decline" — T30 is about a disagreement, rewrite the row')
 
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，

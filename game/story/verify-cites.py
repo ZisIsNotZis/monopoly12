@@ -50,6 +50,10 @@ SHORT = {'balance.md': 'docs/REQUIREMENT/balance.md',
 
 # (resolved path, start, end) -> (key line number, exact text of that line, why that line is the one)
 TABLE = {
+    # -- 买地屏: stopForecast counts opponent stops, i.e. a POOL, not net worth (T30)
+    ('game/src/engine.js', 209, 209):
+        (209, 'export function stopForecast(g, cell, opts = {}) {',
+         'the pool-style forecast T30 says diverges from the asset ending'),
     # -- 方向屏: the table path drops the 'pick by these numbers' clause (T29)
     ('game/src/main.js', 1232, 1232):
         (1232, "      return diffSentence(preview).replace('，按上面每条写的数挑。', '。');",

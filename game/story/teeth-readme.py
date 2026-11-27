@@ -29,7 +29,8 @@ README = os.path.join(ROOT, 'README.md')
 STORY = os.path.join(ROOT, 'game', 'story')
 EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json',
             'focus-visibility.json', 'keyboard-buy.json', 'log-view.json', 'ledger-probe.json',
-            'firstgame-probe.json', 'buy-reason-probe.json', 'dir-fork-probe.json')
+            'firstgame-probe.json', 'buy-reason-probe.json', 'dir-fork-probe.json',
+            'buy-fork-probe.json')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 GAME_MD = os.path.join(ROOT, 'game', 'README.md')
 
@@ -511,6 +512,24 @@ def _(tmp):
     def f(d):
         d['summary']['sameNumbersDifferentOutcomes'] = []
     edit_json(os.path.join(tmp, 'dir-fork-probe.json'), f)
+
+
+@case('M44 every buy screen now agrees with the screen verdict (T30 would be closed)',
+      'T30 is about a disagreement')
+def _(tmp):
+    # The debt row says 未修 because 39/58 screens favour decline. If that ever becomes 58/58 the
+    # screen learned nothing wrong and the row must be rewritten — red instead of letting it stand.
+    def f(d):
+        d['summary']['declineBest'] = d['summary']['declineJudged']
+    edit_json(os.path.join(tmp, 'buy-fork-probe.json'), f)
+
+
+@case('M45 the consequence spread collapses to zero everywhere', 'buy-fork')
+def _(tmp):
+    def f(d):
+        d['summary']['zeroSpread'] = d['summary']['distinctStates']
+        d['summary']['spreadMax'] = 0
+    edit_json(os.path.join(tmp, 'buy-fork-probe.json'), f)
 
 
 def main():

@@ -1,0 +1,2900 @@
+{
+ "probe": "buy-fork-probe",
+ "what": "同一张买地屏，每个候选与「不买」各分叉到终局（后续打法固定 botPlan），看屏上的量能否挑出更好的那一手",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  7,
+  11,
+  13,
+  42,
+  99,
+  123,
+  256
+ ],
+ "note": "BOARD 钉死在 DEFAULT_SEED(=1)：换的只是骰序，盘面始终是正式入口那一张。",
+ "econ": {
+  "rent": 282,
+  "cost": 4000,
+  "upkeepPerLand": 40,
+  "days": 60
+ },
+ "summary": {
+  "screens": 63,
+  "distinctStates": 58,
+  "seedsWithAScreen": 12,
+  "spreadMedian": 80,
+  "spreadMax": 17080,
+  "zeroSpread": 29,
+  "declineBest": 39,
+  "declineJudged": 58,
+  "keyScores": {
+   "估收高者优先": {
+    "ok": 13,
+    "n": 18
+   },
+   "估收低者优先": {
+    "ok": 11,
+    "n": 18
+   },
+   "回本差小者优先（收−需 大）": {
+    "ok": 13,
+    "n": 18
+   },
+   "买完现金多者优先": {
+    "ok": 13,
+    "n": 18
+   },
+   "买完现金少者优先": {
+    "ok": 13,
+    "n": 18
+   }
+  },
+  "byScreen": {
+   "allBad": 8,
+   "allGood": 50,
+   "mixed": 0
+  }
+ },
+ "screens": [
+  {
+   "seed": 1,
+   "day": 1,
+   "cash": 12200,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 6,
+     "row": 3,
+     "hits": 0,
+     "need": 9,
+     "payback": false,
+     "cashLeft": 8200,
+     "shortBy": 9
+    },
+    {
+     "col": 5,
+     "row": 4,
+     "hits": 0,
+     "need": 9,
+     "payback": false,
+     "cashLeft": 8200,
+     "shortBy": 9
+    },
+    {
+     "col": 5,
+     "row": 2,
+     "hits": 0,
+     "need": 9,
+     "payback": false,
+     "cashLeft": 8200,
+     "shortBy": 9
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 6,
+     "row": 3,
+     "bought": true,
+     "assets": 16838,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 5,
+     "row": 4,
+     "bought": true,
+     "assets": 16838,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 5,
+     "row": 2,
+     "bought": true,
+     "assets": 16838,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 19198,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    }
+   ],
+   "spread": 2360,
+   "bestAssets": 19198,
+   "worstAssets": 16838,
+   "bestArms": [
+    "不买"
+   ]
+  },
+  {
+   "seed": 1,
+   "day": 3,
+   "cash": 8520,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 5,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4520,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 5,
+     "bought": true,
+     "assets": 16838,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 0,
+     "bankrupt": true,
+     "day": 29,
+     "lands": 0
+    }
+   ],
+   "spread": 16838,
+   "bestAssets": 16838,
+   "worstAssets": 0,
+   "bestArms": [
+    "(0,5)"
+   ]
+  },
+  {
+   "seed": 1,
+   "day": 4,
+   "cash": 4358,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 28,
+     "need": 8,
+     "payback": true,
+     "cashLeft": 358,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": true,
+     "assets": 16838,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 0,
+     "bankrupt": true,
+     "day": 30,
+     "lands": 0
+    }
+   ],
+   "spread": 16838,
+   "bestAssets": 16838,
+   "worstAssets": 0,
+   "bestArms": [
+    "(0,1)"
+   ]
+  },
+  {
+   "seed": 2,
+   "day": 1,
+   "cash": 12200,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 3,
+     "row": 4,
+     "hits": 0,
+     "need": 9,
+     "payback": false,
+     "cashLeft": 8200,
+     "shortBy": 9
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 3,
+     "row": 4,
+     "bought": true,
+     "assets": 12960,
+     "bankrupt": false,
+     "day": 4,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 13040,
+     "bankrupt": false,
+     "day": 4,
+     "lands": 2
+    }
+   ],
+   "spread": 80,
+   "bestAssets": 13040,
+   "worstAssets": 12960,
+   "bestArms": [
+    "不买"
+   ]
+  },
+  {
+   "seed": 2,
+   "day": 2,
+   "cash": 8360,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 4,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -21
+    },
+    {
+     "col": 0,
+     "row": 5,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -21
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 4,
+     "bought": true,
+     "assets": 12960,
+     "bankrupt": false,
+     "day": 4,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 5,
+     "bought": true,
+     "assets": 12960,
+     "bankrupt": false,
+     "day": 4,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 17402,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 4442,
+   "bestAssets": 17402,
+   "worstAssets": 12960,
+   "bestArms": [
+    "不买"
+   ]
+  },
+  {
+   "seed": 2,
+   "day": 3,
+   "cash": 4480,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 2,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 480,
+     "shortBy": -20
+    },
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 480,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 2,
+     "bought": true,
+     "assets": 12960,
+     "bankrupt": false,
+     "day": 4,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": true,
+     "assets": 12960,
+     "bankrupt": false,
+     "day": 4,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 17402,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 4442,
+   "bestAssets": 17402,
+   "worstAssets": 12960,
+   "bestArms": [
+    "不买"
+   ]
+  },
+  {
+   "seed": 3,
+   "day": 2,
+   "cash": 12400,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 4,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 8400,
+     "shortBy": -21
+    },
+    {
+     "col": 0,
+     "row": 5,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 8400,
+     "shortBy": -21
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 4,
+     "bought": true,
+     "assets": 19682,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 5,
+     "bought": true,
+     "assets": 19682,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    },
+    {
+     "kind": "decline",
+     "assets": 19480,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    }
+   ],
+   "spread": 202,
+   "bestAssets": 19682,
+   "worstAssets": 19480,
+   "bestArms": [
+    "(1,4)",
+    "(0,5)"
+   ]
+  },
+  {
+   "seed": 3,
+   "day": 3,
+   "cash": 8560,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 2,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4560,
+     "shortBy": -20
+    },
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4560,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 2,
+     "bought": true,
+     "assets": 19682,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": true,
+     "assets": 19682,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    },
+    {
+     "kind": "decline",
+     "assets": 19480,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    }
+   ],
+   "spread": 202,
+   "bestAssets": 19682,
+   "worstAssets": 19480,
+   "bestArms": [
+    "(1,2)",
+    "(0,1)"
+   ]
+  },
+  {
+   "seed": 4,
+   "day": 1,
+   "cash": 12200,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 2,
+     "row": 2,
+     "hits": 0,
+     "need": 9,
+     "payback": false,
+     "cashLeft": 8200,
+     "shortBy": 9
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 2,
+     "row": 2,
+     "bought": true,
+     "assets": 17322,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 19682,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    }
+   ],
+   "spread": 2360,
+   "bestAssets": 19682,
+   "worstAssets": 17322,
+   "bestArms": [
+    "不买"
+   ]
+  },
+  {
+   "seed": 4,
+   "day": 2,
+   "cash": 8360,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 4,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -20
+    },
+    {
+     "col": 0,
+     "row": 5,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 4,
+     "bought": true,
+     "assets": 17322,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 5,
+     "bought": true,
+     "assets": 17322,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 17120,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 202,
+   "bestAssets": 17322,
+   "worstAssets": 17120,
+   "bestArms": [
+    "(1,4)",
+    "(0,5)"
+   ]
+  },
+  {
+   "seed": 4,
+   "day": 3,
+   "cash": 4480,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 2,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 480,
+     "shortBy": -20
+    },
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 480,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 2,
+     "bought": true,
+     "assets": 17322,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": true,
+     "assets": 17322,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 17120,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 202,
+   "bestAssets": 17322,
+   "worstAssets": 17120,
+   "bestArms": [
+    "(1,2)",
+    "(0,1)"
+   ]
+  },
+  {
+   "seed": 5,
+   "day": 2,
+   "cash": 12400,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 4,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 8400,
+     "shortBy": -21
+    },
+    {
+     "col": 0,
+     "row": 5,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 8400,
+     "shortBy": -21
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 4,
+     "bought": true,
+     "assets": 13040,
+     "bankrupt": false,
+     "day": 4,
+     "lands": 2
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 5,
+     "bought": true,
+     "assets": 13040,
+     "bankrupt": false,
+     "day": 4,
+     "lands": 2
+    },
+    {
+     "kind": "decline",
+     "assets": 19762,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    }
+   ],
+   "spread": 6722,
+   "bestAssets": 19762,
+   "worstAssets": 13040,
+   "bestArms": [
+    "不买"
+   ]
+  },
+  {
+   "seed": 5,
+   "day": 3,
+   "cash": 8560,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 2,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4560,
+     "shortBy": -20
+    },
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4560,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 2,
+     "bought": true,
+     "assets": 13040,
+     "bankrupt": false,
+     "day": 4,
+     "lands": 2
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": true,
+     "assets": 13040,
+     "bankrupt": false,
+     "day": 4,
+     "lands": 2
+    },
+    {
+     "kind": "decline",
+     "assets": 19762,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    }
+   ],
+   "spread": 6722,
+   "bestAssets": 19762,
+   "worstAssets": 13040,
+   "bestArms": [
+    "不买"
+   ]
+  },
+  {
+   "seed": 7,
+   "day": 1,
+   "cash": 12200,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 2,
+     "row": 2,
+     "hits": 0,
+     "need": 9,
+     "payback": false,
+     "cashLeft": 8200,
+     "shortBy": 9
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 2,
+     "row": 2,
+     "bought": true,
+     "assets": 17080,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 19440,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    }
+   ],
+   "spread": 2360,
+   "bestAssets": 19440,
+   "worstAssets": 17080,
+   "bestArms": [
+    "不买"
+   ]
+  },
+  {
+   "seed": 7,
+   "day": 2,
+   "cash": 8360,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 4,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -21
+    },
+    {
+     "col": 1,
+     "row": 2,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 4,
+     "bought": true,
+     "assets": 17080,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 2,
+     "bought": true,
+     "assets": 17040,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 16838,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 242,
+   "bestAssets": 17080,
+   "worstAssets": 16838,
+   "bestArms": [
+    "(1,4)"
+   ]
+  },
+  {
+   "seed": 7,
+   "day": 4,
+   "cash": 4318,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 28,
+     "need": 8,
+     "payback": true,
+     "cashLeft": 318,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": true,
+     "assets": 17080,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 0,
+     "bankrupt": true,
+     "day": 32,
+     "lands": 0
+    }
+   ],
+   "spread": 17080,
+   "bestAssets": 17080,
+   "worstAssets": 0,
+   "bestArms": [
+    "(0,1)"
+   ]
+  },
+  {
+   "seed": 11,
+   "day": 1,
+   "cash": 12200,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 2,
+     "row": 2,
+     "hits": 0,
+     "need": 9,
+     "payback": false,
+     "cashLeft": 8200,
+     "shortBy": 9
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 2,
+     "row": 2,
+     "bought": true,
+     "assets": 17604,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 19964,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    }
+   ],
+   "spread": 2360,
+   "bestAssets": 19964,
+   "worstAssets": 17604,
+   "bestArms": [
+    "不买"
+   ]
+  },
+  {
+   "seed": 11,
+   "day": 2,
+   "cash": 8360,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 4,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -21
+    },
+    {
+     "col": 0,
+     "row": 5,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -21
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 4,
+     "bought": true,
+     "assets": 17604,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 5,
+     "bought": true,
+     "assets": 17604,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 17402,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 202,
+   "bestAssets": 17604,
+   "worstAssets": 17402,
+   "bestArms": [
+    "(1,4)",
+    "(0,5)"
+   ]
+  },
+  {
+   "seed": 11,
+   "day": 3,
+   "cash": 4480,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 2,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 480,
+     "shortBy": -20
+    },
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 480,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 2,
+     "bought": true,
+     "assets": 17604,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": true,
+     "assets": 17604,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 17402,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 202,
+   "bestAssets": 17604,
+   "worstAssets": 17402,
+   "bestArms": [
+    "(1,2)",
+    "(0,1)"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 1,
+   "cash": 12200,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 3,
+     "row": 4,
+     "hits": 0,
+     "need": 9,
+     "payback": false,
+     "cashLeft": 8200,
+     "shortBy": 9
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 3,
+     "row": 4,
+     "bought": true,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 22000,
+     "bankrupt": false,
+     "day": 28,
+     "lands": 3
+    }
+   ],
+   "spread": 3500,
+   "bestAssets": 25500,
+   "worstAssets": 22000,
+   "bestArms": [
+    "(3,4)"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 2,
+   "cash": 8360,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 4,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -20
+    },
+    {
+     "col": 1,
+     "row": 2,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 4,
+     "bought": true,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 2,
+     "bought": true,
+     "assets": 17604,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 17684,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 7896,
+   "bestAssets": 25500,
+   "worstAssets": 17604,
+   "bestArms": [
+    "(1,4)"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 3,
+   "cash": 4480,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 5,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 480,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 5,
+     "bought": true,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 17644,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 7856,
+   "bestAssets": 25500,
+   "worstAssets": 17644,
+   "bestArms": [
+    "(0,5)"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 4,
+   "cash": 560,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 2,
+     "hits": 29,
+     "need": 8,
+     "payback": true,
+     "cashLeft": -3440,
+     "shortBy": -21
+    },
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 29,
+     "need": 8,
+     "payback": true,
+     "cashLeft": -3440,
+     "shortBy": -21
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 2,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(1,2)",
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 6,
+   "cash": 720,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 28,
+     "need": 8,
+     "payback": true,
+     "cashLeft": -3280,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 8,
+   "cash": 598,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 27,
+     "need": 8,
+     "payback": true,
+     "cashLeft": -3402,
+     "shortBy": -19
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 10,
+   "cash": 476,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 26,
+     "need": 8,
+     "payback": true,
+     "cashLeft": -3524,
+     "shortBy": -18
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 12,
+   "cash": 354,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 25,
+     "need": 7,
+     "payback": true,
+     "cashLeft": -3646,
+     "shortBy": -18
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 14,
+   "cash": 232,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 24,
+     "need": 7,
+     "payback": true,
+     "cashLeft": -3768,
+     "shortBy": -17
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 16,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 23,
+     "need": 7,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -16
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 18,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 22,
+     "need": 6,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -16
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 20,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 21,
+     "need": 6,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -15
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 22,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 20,
+     "need": 6,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -14
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 24,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 19,
+     "need": 6,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -13
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 26,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 18,
+     "need": 5,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -13
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 28,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 17,
+     "need": 5,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -12
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 30,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 16,
+     "need": 5,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -11
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 32,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 15,
+     "need": 4,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -11
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 34,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 14,
+     "need": 4,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -10
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 36,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 13,
+     "need": 4,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -9
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 38,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 12,
+     "need": 4,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -8
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 40,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 11,
+     "need": 3,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -8
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 42,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 10,
+     "need": 3,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -7
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 44,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 9,
+     "need": 3,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -6
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 46,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 8,
+     "need": 2,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -6
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 48,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 7,
+     "need": 2,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -5
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 50,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 6,
+     "need": 2,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -4
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 52,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 5,
+     "need": 2,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -3
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 54,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 4,
+     "need": 1,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -3
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 56,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 3,
+     "need": 1,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -2
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 58,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 2,
+     "need": 1,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -1
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 13,
+   "day": 60,
+   "cash": 160,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 1,
+     "need": 0,
+     "payback": true,
+     "cashLeft": -3840,
+     "shortBy": -1
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": false,
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 25500,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 0,
+   "bestAssets": 25500,
+   "worstAssets": 25500,
+   "bestArms": [
+    "(0,1)",
+    "不买"
+   ]
+  },
+  {
+   "seed": 42,
+   "day": 1,
+   "cash": 12200,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 3,
+     "row": 4,
+     "hits": 0,
+     "need": 9,
+     "payback": false,
+     "cashLeft": 8200,
+     "shortBy": 9
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 3,
+     "row": 4,
+     "bought": true,
+     "assets": 17604,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 19964,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    }
+   ],
+   "spread": 2360,
+   "bestAssets": 19964,
+   "worstAssets": 17604,
+   "bestArms": [
+    "不买"
+   ]
+  },
+  {
+   "seed": 123,
+   "day": 1,
+   "cash": 12200,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 3,
+     "row": 4,
+     "hits": 0,
+     "need": 9,
+     "payback": false,
+     "cashLeft": 8200,
+     "shortBy": 9
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 3,
+     "row": 4,
+     "bought": true,
+     "assets": 17886,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 13040,
+     "bankrupt": false,
+     "day": 4,
+     "lands": 2
+    }
+   ],
+   "spread": 4846,
+   "bestAssets": 17886,
+   "worstAssets": 13040,
+   "bestArms": [
+    "(3,4)"
+   ]
+  },
+  {
+   "seed": 123,
+   "day": 2,
+   "cash": 8360,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 4,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -21
+    },
+    {
+     "col": 0,
+     "row": 5,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -21
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 4,
+     "bought": true,
+     "assets": 17886,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 5,
+     "bought": true,
+     "assets": 17886,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 17684,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 202,
+   "bestAssets": 17886,
+   "worstAssets": 17684,
+   "bestArms": [
+    "(1,4)",
+    "(0,5)"
+   ]
+  },
+  {
+   "seed": 123,
+   "day": 3,
+   "cash": 4480,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 2,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 480,
+     "shortBy": -20
+    },
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 480,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 2,
+     "bought": true,
+     "assets": 17886,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": true,
+     "assets": 17886,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 17684,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 202,
+   "bestAssets": 17886,
+   "worstAssets": 17684,
+   "bestArms": [
+    "(1,2)",
+    "(0,1)"
+   ]
+  },
+  {
+   "seed": 256,
+   "day": 1,
+   "cash": 12200,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 4,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 8200,
+     "shortBy": -21
+    },
+    {
+     "col": 1,
+     "row": 2,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 8200,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 4,
+     "bought": true,
+     "assets": 34242,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 2,
+     "bought": true,
+     "assets": 33678,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 19964,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    }
+   ],
+   "spread": 14278,
+   "bestAssets": 34242,
+   "worstAssets": 19964,
+   "bestArms": [
+    "(1,4)"
+   ]
+  },
+  {
+   "seed": 256,
+   "day": 2,
+   "cash": 8360,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 0,
+     "row": 5,
+     "hits": 30,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 4360,
+     "shortBy": -21
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 5,
+     "bought": true,
+     "assets": 34242,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 19924,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 2
+    }
+   ],
+   "spread": 14318,
+   "bestAssets": 34242,
+   "worstAssets": 19924,
+   "bestArms": [
+    "(0,5)"
+   ]
+  },
+  {
+   "seed": 256,
+   "day": 3,
+   "cash": 4480,
+   "momentum": 0,
+   "cands": [
+    {
+     "col": 1,
+     "row": 2,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 480,
+     "shortBy": -20
+    },
+    {
+     "col": 0,
+     "row": 1,
+     "hits": 29,
+     "need": 9,
+     "payback": true,
+     "cashLeft": 480,
+     "shortBy": -20
+    }
+   ],
+   "arms": [
+    {
+     "kind": "buy",
+     "col": 1,
+     "row": 2,
+     "bought": true,
+     "assets": 34242,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "buy",
+     "col": 0,
+     "row": 1,
+     "bought": true,
+     "assets": 34242,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    },
+    {
+     "kind": "decline",
+     "assets": 34040,
+     "bankrupt": false,
+     "day": 61,
+     "lands": 3
+    }
+   ],
+   "spread": 202,
+   "bestAssets": 34242,
+   "worstAssets": 34040,
+   "bestArms": [
+    "(1,2)",
+    "(0,1)"
+   ]
+  }
+ ]
+}
