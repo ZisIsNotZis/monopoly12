@@ -1,0 +1,262 @@
+{
+ "seeds": 20,
+ "forks": 20,
+ "rows": [
+  {
+   "seed": 12,
+   "day": 2,
+   "rents": [
+    1500,
+    2625
+   ],
+   "rent": true,
+   "hits": true,
+   "count": true,
+   "any": true
+  },
+  {
+   "seed": 26,
+   "day": 2,
+   "rents": [
+    4905,
+    3270
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 64,
+   "day": 2,
+   "rents": [
+    4905,
+    3270
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 75,
+   "day": 2,
+   "rents": [
+    1410,
+    842
+   ],
+   "rent": false,
+   "hits": false,
+   "count": false,
+   "any": false
+  },
+  {
+   "seed": 76,
+   "day": 2,
+   "rents": [
+    2820,
+    1410
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 81,
+   "day": 2,
+   "rents": [
+    2820,
+    1410
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 85,
+   "day": 2,
+   "rents": [
+    3750,
+    1875
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 103,
+   "day": 2,
+   "rents": [
+    3750,
+    1875
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 112,
+   "day": 2,
+   "rents": [
+    3030,
+    2020
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 118,
+   "day": 4,
+   "rents": [
+    1410,
+    1410
+   ],
+   "rent": false,
+   "hits": null,
+   "count": false,
+   "any": false
+  },
+  {
+   "seed": 124,
+   "day": 2,
+   "rents": [
+    3750,
+    1875
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 143,
+   "day": 2,
+   "rents": [
+    3030,
+    2020
+   ],
+   "rent": true,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 156,
+   "day": 2,
+   "rents": [
+    4230,
+    2820
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 163,
+   "day": 2,
+   "rents": [
+    2020,
+    1010
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 173,
+   "day": 2,
+   "rents": [
+    2820,
+    1410
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 178,
+   "day": 2,
+   "rents": [
+    4905,
+    3270
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 184,
+   "day": 2,
+   "rents": [
+    2820,
+    1410
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 186,
+   "day": 2,
+   "rents": [
+    2820,
+    1410
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  },
+  {
+   "seed": 189,
+   "day": 2,
+   "rents": [
+    1974,
+    1684
+   ],
+   "rent": false,
+   "hits": true,
+   "count": true,
+   "any": true
+  },
+  {
+   "seed": 190,
+   "day": 2,
+   "rents": [
+    2820,
+    1410
+   ],
+   "rent": false,
+   "hits": true,
+   "count": false,
+   "any": true
+  }
+ ],
+ "readable": 18,
+ "tally": {
+  "rent": 2,
+  "hits": 18,
+  "count": 2
+ },
+ "unreadable": [
+  {
+   "seed": 75,
+   "day": 2
+  },
+  {
+   "seed": 118,
+   "day": 4
+  }
+ ]
+}

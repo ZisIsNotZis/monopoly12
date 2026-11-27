@@ -1158,6 +1158,21 @@ need('每十局一次' not in text,
      'README again turns the census into a rate per N games (unmeasured: it counts game days)')
 
 
+# Readability: of those 20 trade-offs, how many can be decided from a number the screen already
+# prints? Measured: 18 via 「预计可收 N 次」, 2 via rent, 2 via lot count; 2 are unreadable.
+FR = json.load(open(os.path.join(STORY, 'fork-readability.json'), encoding='utf-8'))
+check('readability forks', FR['forks'], 20)
+check('readability readable', FR['readable'], 18)
+check('readability via hits', FR['tally']['hits'], 18)
+check('readability via rent', FR['tally']['rent'], 2)
+check('readability via count', FR['tally']['count'], 2)
+check('readability unreadable', len(FR['unreadable']), 2)
+for _v in ('18/20', '2/20'):
+    cited(_v, f'readability {_v}')
+need('预计可收 N 次' in text, 'README no longer names the quantity that carries the signal')
+
+
+
 
 
 

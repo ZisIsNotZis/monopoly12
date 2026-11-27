@@ -24,7 +24,7 @@ NEEDED = ['walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json'
           'printed-clues-probe.json', 'dir-kind-probe.json', 'home-value-probe.json',
           'blind-sensitivity-probe.json', 'mobile-viewport-probe.json', 'mobile-decide-probe.json',
           'contrast-probe.json', 'contrast-replay.json', 'fork-evidence-probe.json',
-          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json']
+          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json']
 
 
 def fresh():
@@ -147,6 +147,13 @@ def _(tmp):
     # The page quotes how often an ORDINARY start shows a trade-off; those four numbers must come
     # from first-fork-census.json, not from memory.
     edit_readme(tmp, '**117 局**', '**110 局**')
+
+
+@case('R14 the readability result is exaggerated (18 -> 20)', 'readability')
+def _(tmp):
+    # 18/20 decide from 「预计可收 N 次」; the other 2 are ties. Claiming all 20 would be
+    # the same class of overstatement the owner caught in the frequency wording.
+    edit_readme(tmp, '指对 **18/20**', '指对 **20/20**')
 
 
 def main():
