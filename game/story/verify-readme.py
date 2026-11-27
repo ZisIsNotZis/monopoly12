@@ -65,10 +65,10 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 318365)
-cited(318365, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
+check('dist bytes', WALK['dist_bytes'], 320130)
+cited(320130, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
 check('dist sha256', WALK['dist_sha256'],
-      '9127311ca057def435a07d47dbd4b8a5d0cede0c8bcf7ce43fb8f5a3fc15c9b4')
+      '382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
 
@@ -133,13 +133,15 @@ check('390 board rows in band', cells['rowsInBand'], 7)
 s2 = step('1280x900', 'decide')
 centres2 = {(c['col'], c['row']): c['cy'] for c in s2['layout']['offers']['cells']}
 check('1280 offers in band', s2['layout']['offers']['inBandCount'], 3)
-check('1280 offer centres', centres2, {(5, 2): 552.2, (6, 3): 651.3, (5, 4): 750.3})
-for y in (552.2, 651.3, 750.3):
+check('1280 offer centres', centres2, {(5, 2): 592.4, (6, 3): 691.6, (5, 4): 790.6})
+for y in (592.4, 691.6, 790.6):
     cited(y, '1280 offer centre')
-check('1280 board visible px', s2['layout']['boardVisible']['visiblePx'], 587.8)
-cited(587.8, '1280 board visible px')
+check('1280 board visible px', s2['layout']['boardVisible']['visiblePx'], 547.5)
+cited(547.5, '1280 board visible px')
+cited('109.4', '1280 last offer distance to the fold')
 check('1280 board px', s2['layout']['board']['height'], 678)
-check('1280 board visible ratio', s2['layout']['boardVisible']['ratio'], 0.867)
+check('1280 board visible ratio', s2['layout']['boardVisible']['ratio'], 0.808)
+cited('81%', '1280 board visible ratio as prose')
 cells2 = s2['layout']['boardCells']
 check('1280 board cells in band', cells2['centreInBand'], 42)
 check('1280 board rows in band', cells2['rowsInBand'], 6)
@@ -150,7 +152,7 @@ cited('bar.position = static', 'action bar placement')
 sm390 = [x['scrollMax'] for x in WALK['steps'] if x['viewport'] == '390x844']
 sm1280 = [x['scrollMax'] for x in WALK['steps'] if x['viewport'] == '1280x900']
 check('390 scrollMax', sm390, [421, 610, 610, 728, 828, 795, 611])
-check('1280 scrollMax', sm1280, [0, 122, 122, 173, 66, 271, 0])
+check('1280 scrollMax', sm1280, [0, 163, 163, 173, 66, 271, 0])
 for v in (421, 610, 728, 828, 795, 611, 122, 173, 271):
     cited(v, 'scrollMax reading')
 need(step('390x844', 'boot')['layout']['logs']['latest'] is None,
@@ -258,19 +260,19 @@ for pair in ('①`=(6,3)', '②`=(5,4)', '③`=(5,2)'):
     need(pair in text, f'README does not render the badge mapping as {pair}')
 check('390 hint sentences at scrollTop=0', pick('readable at scrollTop=0'),
       ['这一次买地的账@48.3', '这一屏列了 3 块@108.7', '【流动性】@169.1',
-       '【回本】@189.3', '（「预计可收租 N 次」@451.1(needs scroll)'])
-for y in (48.3, 108.7, 169.1, 189.3, 451.1):
+       '【回本】@189.3', '（「预计可收租 N 次」@511.5(needs scroll)'])
+for y in (48.3, 108.7, 169.1, 189.3, 511.5):
     cited(y, 'hint sentence offset')
 check('390 footnote geometry', pick('footnote is honestly below'),
-      {'footnoteTop': 451.1, 'boxHeight': 240, 'needScrollPx': 320})
-for v in (240, 320):
+      {'footnoteTop': 511.5, 'boxHeight': 240, 'needScrollPx': 380})
+for v in (240, 380, 620):
     cited(v, 'hint cap geometry')
 check('390 capped box', pick('hint cap takes effect only below 860px'),
       {'hasCapClass': True, 'maxHeight': '240px', 'overflowY': 'auto', 'clientHeight': 240})
 cap1280 = [c for c in PROBE['1280x900']['checks']
            if 'hint cap takes effect only below 860px' in c['name']][0]['detail']
 check('1280 capped box', cap1280,
-      {'hasCapClass': True, 'maxHeight': 'none', 'overflowY': 'visible', 'clientHeight': 238})
+      {'hasCapClass': True, 'maxHeight': 'none', 'overflowY': 'visible', 'clientHeight': 278})
 cited('max-height: none', 'wide-screen cap is inert')
 
 # ---------------- keyboard: Enter/Space on a focused cell really buys ----------------
@@ -468,7 +470,7 @@ if _claim_bytes:
     check('game/README dist bytes', int(_claim_bytes.group(1).replace(',', '')), WALK['dist_bytes'])
 need(WALK['dist_sha256'] in _gm, 'game/README.md does not stamp the current dist sha')
 
-for _claimed, _cmd in ((56, 'engine.test.mjs'), (38, 'ui.smoke.mjs')):
+for _claimed, _cmd in ((56, 'engine.test.mjs'), (39, 'ui.smoke.mjs')):
     _src = open(os.path.join(ROOT, 'game', 'test', _cmd), encoding='utf-8').read()
     _n = len(re.findall(r"^\s*t\(", _src, re.M))
     check(f'{_cmd} registered cases', _n, _claimed)

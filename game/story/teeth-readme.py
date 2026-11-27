@@ -80,7 +80,11 @@ def case(name, expectation):
 # ---------------- the browser numbers drift ----------------
 @case('M1 README stops citing the current dist', 'dist bytes')
 def _(tmp):
-    edit_text(tmp, '318,365 B', '276,016 B', all_=True)
+    # The healthy value must be read from the evidence, never typed here: a literal byte count
+    # silently turns this case into a no-op (or a false red) the moment the dist is rebuilt.
+    # That is exactly what happened when the buy-screen sentence changed the artifact.
+    n = json.load(open(os.path.join(tmp, 'walk.json'), encoding='utf-8'))['dist_bytes']
+    edit_text(tmp, f'{n:,} B', '276,016 B', all_=True)
 
 
 @case('M2 story is re-run and one offer centre moves', '390 offer centres')

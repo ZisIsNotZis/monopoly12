@@ -6,12 +6,12 @@
     900
   ],
   "dist_before": {
-    "sha256": "9127311ca057def435a07d47dbd4b8a5d0cede0c8bcf7ce43fb8f5a3fc15c9b4",
-    "bytes": 318365
+    "sha256": "382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f",
+    "bytes": 320130
   },
   "dist_after": {
-    "sha256": "9127311ca057def435a07d47dbd4b8a5d0cede0c8bcf7ce43fb8f5a3fc15c9b4",
-    "bytes": 318365
+    "sha256": "382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f",
+    "bytes": 320130
   },
   "external_requests": [],
   "before": {
@@ -70,26 +70,26 @@
       {
         "col": 6,
         "row": 3,
-        "cy": 651.3,
+        "cy": 691.5,
         "inBand": true
       },
       {
         "col": 5,
         "row": 4,
-        "cy": 750.3,
+        "cy": 790.6,
         "inBand": true
       },
       {
         "col": 5,
         "row": 2,
-        "cy": 552.2,
+        "cy": 592.5,
         "inBand": true
       }
     ],
-    "boardVisiblePx": 587.8,
+    "boardVisiblePx": 547.5,
     "boardRect": {
-      "top": 312.2,
-      "bottom": 990.2,
+      "top": 352.5,
+      "bottom": 1030.5,
       "height": 678,
       "width": 678,
       "left": 124.5,
@@ -109,8 +109,8 @@
       "hasCapClass": true,
       "maxHeight": "none",
       "overflowY": "visible",
-      "clientHeight": 238,
-      "scrollHeight": 238,
+      "clientHeight": 278,
+      "scrollHeight": 278,
       "needScrollPx": 0,
       "sentences": [
         {
@@ -139,8 +139,8 @@
         },
         {
           "needle": "（「预计可收租 N 次」",
-          "top": 189.3,
-          "bottom": 208.3,
+          "top": 209.4,
+          "bottom": 228.4,
           "inBox": true
         }
       ]
@@ -225,9 +225,9 @@
       "ok": true,
       "detail": {
         "offers": [
-          "6,3@651.3",
-          "5,4@750.3",
-          "5,2@552.2"
+          "6,3@691.5",
+          "5,4@790.6",
+          "5,2@592.5"
         ],
         "bandBottom": 900
       }
@@ -236,10 +236,10 @@
       "name": "at 1280×900 the board runs past the fold (and the docs say so)",
       "ok": true,
       "detail": {
-        "visiblePx": 587.8,
+        "visiblePx": 547.5,
         "height": 678,
-        "top": 312.2,
-        "bottom": 990.2
+        "top": 352.5,
+        "bottom": 1030.5
       }
     },
     {
@@ -249,7 +249,7 @@
         "hasCapClass": true,
         "maxHeight": "none",
         "overflowY": "visible",
-        "clientHeight": 238
+        "clientHeight": 278
       }
     },
     {
@@ -260,7 +260,7 @@
         "这一屏列了 3 块@48.3",
         "【流动性】@68.4",
         "【回本】@68.4",
-        "（「预计可收租 N 次」@189.3"
+        "（「预计可收租 N 次」@209.4"
       ]
     },
     {

@@ -2043,5 +2043,39 @@ t('#3296·买地屏：待买地在盘面上有标、编号按 pendingBuy 顺序�
   }
 });
 
+// 主人实测（普通入口、两臂各 121 次点击、策略相同、只差第一下）：
+//   seed 1 第 1 天 (6,3)：买 → 资产 17,402（输 19,118）；不买 → 19,762（赢）。
+//   seed 42 同两臂：17,040（输）/ 19,400（平）。差价在一次买地（4,000）的量级。
+// 屏上前几段只答「这笔买卖划不划算」，这一条钉的是「这一步压上了什么」。
+t('T20·买地屏要说出「这一步压上了什么」，且不预测胜负', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  const me = g.players[0];
+  const save = { day: g.day, phase: g.phase, active: g.active, seat: me.seat,
+    cash: me.cash, deposit: me.deposit };
+  const owners = g.cells.map((c) => c.owner);
+  for (const c of g.cells) { c.owner = null; c.built = false; }
+  const target = g.cells.find((c) => c.kind === 'ground');
+  g.active = 0; g.phase = 'decide'; g.pendingDir = null;
+  g.pendingBuy = [target];
+  me.cash = 12200; me.deposit = 0;
+
+  api.render();
+  const h = registry.get('hint').textContent;
+  const cost = ECON.landPrice + ECON.buildCost;
+  assert.ok(h.includes('这一步压上的是'), '没有说这一步压上了什么：' + h.slice(0, 100));
+  assert.ok(h.includes(`${cost.toLocaleString()} 现金`), '压上的金额没写出来');
+  assert.ok(h.includes(`${(12200 - cost).toLocaleString()}`) && h.includes(`${(12200).toLocaleString()}`),
+    '两条支路的现金没并排给出');
+  // 不再要求「等于 N 次收租」：4000/282 与屏上正确的回本口径（need 次）冲突，已删。
+  assert.ok(h.includes(`一次租 ${ECON.rent}`), '没报本盘一次租多少（口径不可核）');
+  assert.ok(h.includes(`一次租 ${ECON.rent}`), '没写本盘一次租多少（口径不可核）');
+  assert.ok(!/你(会|将)?(赢|输)/.test(h), '不许在屏上预测胜负');
+
+  for (let i = 0; i < g.cells.length; i++) g.cells[i].owner = owners[i];
+  me.cash = save.cash; me.deposit = save.deposit; me.seat = save.seat;
+  g.day = save.day; g.phase = save.phase; g.active = save.active; g.pendingBuy = null;
+});
+
 console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);
 

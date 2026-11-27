@@ -1,8 +1,8 @@
 {
   "mode": "baseline",
   "dist": {
-    "sha256": "9127311ca057def435a07d47dbd4b8a5d0cede0c8bcf7ce43fb8f5a3fc15c9b4",
-    "bytes": 318365
+    "sha256": "382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f",
+    "bytes": 320130
   },
   "baseline": {
     "390x844": null,
@@ -34,7 +34,7 @@
       },
       "ext": 0,
       "cleanup": {
-        "pid": 2322122,
+        "pid": 2606256,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true
@@ -56,16 +56,16 @@
         "outline": "solid 3px rgb(27, 110, 168) offset 1px",
         "focusVisible": true,
         "scrollY": 0,
-        "scrollMax": 122,
+        "scrollMax": 163,
         "headPos": "static",
-        "headHeight": 280.2,
-        "headBottom": 312.2,
-        "cellTop": 504.1,
-        "cellBottom": 600.2
+        "headHeight": 320.5,
+        "headBottom": 352.5,
+        "cellTop": 544.4,
+        "cellBottom": 640.5
       },
       "ext": 0,
       "cleanup": {
-        "pid": 2322375,
+        "pid": 2606785,
         "aliveAfterKill0": false,
         "profileGone": true,
         "removed": true

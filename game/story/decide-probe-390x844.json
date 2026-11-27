@@ -6,12 +6,12 @@
     844
   ],
   "dist_before": {
-    "sha256": "9127311ca057def435a07d47dbd4b8a5d0cede0c8bcf7ce43fb8f5a3fc15c9b4",
-    "bytes": 318365
+    "sha256": "382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f",
+    "bytes": 320130
   },
   "dist_after": {
-    "sha256": "9127311ca057def435a07d47dbd4b8a5d0cede0c8bcf7ce43fb8f5a3fc15c9b4",
-    "bytes": 318365
+    "sha256": "382b2c43164a77647cc997194a5a25270eb7427fd7cfbb0e7c1245113b5c185f",
+    "bytes": 320130
   },
   "external_requests": [],
   "before": {
@@ -110,8 +110,8 @@
       "maxHeight": "240px",
       "overflowY": "auto",
       "clientHeight": 240,
-      "scrollHeight": 560,
-      "needScrollPx": 320,
+      "scrollHeight": 620,
+      "needScrollPx": 380,
       "sentences": [
         {
           "needle": "这一次买地的账",
@@ -139,8 +139,8 @@
         },
         {
           "needle": "（「预计可收租 N 次」",
-          "top": 451.1,
-          "bottom": 490.2,
+          "top": 511.5,
+          "bottom": 550.7,
           "inBox": false
         }
       ]
@@ -260,16 +260,16 @@
         "这一屏列了 3 块@108.7",
         "【流动性】@169.1",
         "【回本】@189.3",
-        "（「预计可收租 N 次」@451.1(needs scroll)"
+        "（「预计可收租 N 次」@511.5(needs scroll)"
       ]
     },
     {
       "name": "the footnote is honestly below the box (the docs say it needs a scroll)",
       "ok": true,
       "detail": {
-        "footnoteTop": 451.1,
+        "footnoteTop": 511.5,
         "boxHeight": 240,
-        "needScrollPx": 320
+        "needScrollPx": 380
       }
     },
     {
