@@ -432,7 +432,9 @@ need(all(block_counts), f'an `sh` block has no runnable command line (only prose
 # title was prose nobody enforced, and that a *shipped* replacement sat in the same list looking
 # like the old one. So: paths must resolve; `.scratch/` is allowed ONLY inside that dev section;
 # and the test counts it quotes must match what the suites print.
-GAME_MD = os.path.join(ROOT, 'game', 'README.md')
+# Overridable so the mutation suite can point this at a broken copy. Same seam as M12_IMPL:
+# a judgement that cannot be fed a defect cannot be shown to have teeth.
+GAME_MD = os.environ.get('M12_GAME_MD') or os.path.join(ROOT, 'game', 'README.md')
 gtext = open(GAME_MD, encoding='utf-8').read()
 _dev_at = gtext.find('历史研发自测')
 need(_dev_at > 0, 'game/README.md no longer has the dev-only section its .scratch/ commands need')
@@ -469,6 +471,12 @@ need(_claim_bytes is not None, 'game/README.md no longer prints the dist byte co
 if _claim_bytes:
     check('game/README dist bytes', int(_claim_bytes.group(1).replace(',', '')), WALK['dist_bytes'])
 need(WALK['dist_sha256'] in _gm, 'game/README.md does not stamp the current dist sha')
+# The identity line stamps THREE files. Only the main.js sha was gated; the style.css slot had
+# been filled with a copy of the dist sha (measured 2026-11-27), and nothing could go red because
+# the check only asked "is the dist sha present" — it always was. Gate the stylesheet on its own.
+_real_css_sha = hashlib.sha256(open(os.path.join(ROOT, 'game', 'style.css'), 'rb').read()).hexdigest()
+need(_real_css_sha in _gm, f'game/README.md does not stamp the real game/style.css sha ({_real_css_sha[:12]}\u2026)')
+need(_real_css_sha != WALK['dist_sha256'], 'style.css and dist hash to the same bytes — one of the two files is wrong')
 
 for _claimed, _cmd in ((62, 'engine.test.mjs'), (46, 'ui.smoke.mjs')):
     _src = open(os.path.join(ROOT, 'game', 'test', _cmd), encoding='utf-8').read()
@@ -511,6 +519,14 @@ with open(os.path.join(ROOT, 'game', 'src', 'main.js'), encoding='utf-8') as fh:
     # fewer. Citation line numbers are counted the same way (verify-cites.py:203).
     main_lines = len(fh.read().splitlines())
 need(f'{main_lines:,} 行' in text, f'README does not cite main.js as {main_lines:,} 行')
+# The same sentence also prints the number `wc -l` would show, to explain why the two differ.
+# That second number was stale for two rebuilds (said 2,128 while the file had 2,262 lines):
+# gating only the splitlines count let half the sentence rot. Measure wc's answer, not a guess.
+with open(os.path.join(ROOT, 'game', 'src', 'main.js'), encoding='utf-8') as fh:
+    wc_lines = fh.read().count('\n')
+check('main.js wc -l line count', wc_lines, main_lines - 1)  # the premise of the sentence
+need(f'`wc -l` \u4f1a\u5370 {wc_lines:,}' in text,
+     f'README does not say `wc -l` prints {wc_lines:,}')
 
 
 # The two teeth suites are the same kind of claim ("this checker has teeth"), so the count the

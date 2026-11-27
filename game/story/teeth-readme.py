@@ -31,12 +31,15 @@ EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.jso
             'focus-visibility.json', 'keyboard-buy.json', 'log-view.json', 'ledger-probe.json',
             'firstgame-probe.json', 'buy-reason-probe.json')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
+GAME_MD = os.path.join(ROOT, 'game', 'README.md')
 
 
-def run(readme, story, impl=None):
+def run(readme, story, impl=None, game_md=None):
     env = dict(os.environ)
     if impl:
         env['M12_IMPL'] = impl
+    if game_md:
+        env['M12_GAME_MD'] = game_md
     p = subprocess.run([sys.executable, CHECKER, readme, story], capture_output=True, text=True, env=env)
     return p.returncode, p.stdout + p.stderr
 
@@ -45,6 +48,7 @@ def fresh():
     tmp = tempfile.mkdtemp(prefix='m12teeth-')
     shutil.copy(README, os.path.join(tmp, 'README.md'))
     shutil.copy(IMPL_DOC, os.path.join(tmp, 'IMPLEMENTATION.md'))
+    shutil.copy(GAME_MD, os.path.join(tmp, 'game-README.md'))
     for f in EVIDENCE:
         shutil.copy(os.path.join(STORY, f), os.path.join(tmp, f))
     return tmp
@@ -464,11 +468,38 @@ def _(tmp):
     edit_json(os.path.join(tmp, 'log-view.json'), f)
 
 
+@case('M40 the `wc -l` half of the line-count sentence drifts back to a stale number', 'wc -l')
+def _(tmp):
+    # The real defect (measured 2026-11-27): the sentence printed `2,263 行（… wc -l 会印 2,128 …）`
+    # while the file had 2,262 newlines. Only the splitlines count was gated, so half the sentence
+    # rotted unnoticed. Keep the gated half intact, move only the explanatory number.
+    t = open(os.path.join(tmp, 'README.md'), encoding='utf-8').read()
+    m = re.search(r'`wc -l` \u4f1a\u5370 ([\d,]+)', t)
+    assert m, 'the case assumed README still explains what wc -l prints'
+    edit_text(tmp, m.group(0), '`wc -l` \u4f1a\u5370 2,128')
+
+
+@case('M41 game/README stamps the dist sha in the style.css slot (the real copy-paste defect)',
+      'game/style.css sha')
+def _(tmp):
+    # Measured 2026-11-27: the identity line read「源 main.js 97ab754f…、style.css ec8b702c…」—
+    # that second sha is the dist's own. Nothing went red because the check only asked whether the
+    # dist sha appears in the file, and it always did. Reproduce by putting it back.
+    css_path = os.path.join(tmp, 'game-README.md')
+    t = open(css_path, encoding='utf-8').read()
+    sha = re.search(r'SHA-256 `([0-9a-f]{64})`', t).group(1)
+    real_css = re.search(r'`game/style\.css` `([0-9a-f]{64})`', t)
+    assert real_css, 'the case assumed game/README still stamps a style.css sha'
+    assert real_css.group(1) in t, 'the case assumed the stamped css sha is in the copy'
+    open(css_path, 'w', encoding='utf-8').write(t.replace(real_css.group(1), sha))
+
+
 def main():
     print(f'TEETH: {len(CASES)} cases against game/story/verify-readme.py')
     # Control: the untouched copy must be green, or "red" means nothing.
     tmp = fresh()
-    rc, out = run(os.path.join(tmp, 'README.md'), tmp, os.path.join(tmp, 'IMPLEMENTATION.md'))
+    gm_tmp = os.path.join(tmp, 'game-README.md')
+    rc, out = run(os.path.join(tmp, 'README.md'), tmp, os.path.join(tmp, 'IMPLEMENTATION.md'), gm_tmp)
     shutil.rmtree(tmp)
     if rc != 0:
         print('CONTROL FAILED (pristine copy is already red):')
@@ -480,7 +511,8 @@ def main():
     for name, expectation, fn in CASES:
         tmp = fresh()
         fn(tmp)
-        rc, out = run(os.path.join(tmp, 'README.md'), tmp, os.path.join(tmp, 'IMPLEMENTATION.md'))
+        rc, out = run(os.path.join(tmp, 'README.md'), tmp, os.path.join(tmp, 'IMPLEMENTATION.md'),
+                      os.path.join(tmp, 'game-README.md'))
         shutil.rmtree(tmp)
         ok = rc == 1 and expectation in out
         bad += not ok
