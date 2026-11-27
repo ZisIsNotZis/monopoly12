@@ -702,6 +702,24 @@ check('trade sentence lot gap', '还多 1 块可买' in DT['tradeText'], True)
 cited('248.2', 'trade sentence top')
 cited('267.2', 'trade sentence bottom')
 
+# ---------------- RELEASE.md: the separately-publishable statement ----------------
+# The owner asked for a version that can be published on its own, so the page that *is* that
+# statement needs the same treatment as README.md: its identity line must match the artifact, and it
+# must keep saying that the distance trade-off is only a hypothesis. (I had typed one digit of the
+# sha wrong when writing it — this is the gate for exactly that.)
+REL = os.path.join(ROOT, 'RELEASE.md')
+if os.path.exists(REL):
+    _rel = open(REL, encoding='utf-8').read()
+    need(WALK['dist_sha256'] in _rel, 'RELEASE.md does not stamp the current dist sha')
+    need(f"{WALK['dist_bytes']:,}" in _rel, 'RELEASE.md does not stamp the current dist byte count')
+    need('假设' in _rel or '无实证支持' in _rel,
+         'RELEASE.md no longer says the distance trade-off is only a hypothesis')
+    need('这一拐' in _rel, 'RELEASE.md no longer names the shipped hint sentence')
+    # the two probes it tells the reader to run must actually exist
+    import re as _re
+    for _cmd in _re.findall(r'node (game/story/[\w.-]+\.mjs)', _rel):
+        need(os.path.exists(os.path.join(ROOT, _cmd)), f'RELEASE.md tells the reader to run {_cmd}, which is not in the tree')
+
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，
 # 所以 git status 应该干净". That sentence was FALSE for four files: each probe persisted its Chrome PID
