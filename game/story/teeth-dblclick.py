@@ -13,6 +13,7 @@ Each case breaks exactly ONE thing in a COPY of the probe and runs it against th
 This lives beside the probe on purpose: "this gate has teeth" is itself a claim, and it has to be
 checkable from a clean checkout, not from the research directory that produced it.
 """
+import shutil
 import subprocess, tempfile, sys, shutil, os, time
 from pathlib import Path
 
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 started_at = time.time() - 1   # so this run's own profile dirs are distinguishable from older ones
 PROBE = ROOT / 'game/story/dblclick-probe.mjs'
 NODE = os.environ.get('NODE_BIN') or shutil.which('node') \
-    or '/home/z/.fnm/node-versions/v24.22.3/installation/bin/node'
+    or shutil.which('node')
 EXPECT = 'DBLCLICK-PROBE: PASS'
 
 def run(probe_path, html=None):

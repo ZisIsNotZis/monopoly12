@@ -1,0 +1,263 @@
+{
+ "probe": "contrast-probe",
+ "seeds": 600,
+ "cases": 433,
+ "top": [
+  {
+   "seed": 25,
+   "day": 2,
+   "dirs": [
+    {
+     "d": "南",
+     "rent": 0,
+     "lots": 1
+    },
+    {
+     "d": "北",
+     "rent": 0,
+     "lots": 2
+    }
+   ],
+   "arms": [
+    {
+     "d": "南",
+     "assets": 34242,
+     "lands": 3,
+     "stops": 59,
+     "bought": 2,
+     "firstBuys": [
+      "D2+(0,5)",
+      "D3+(1,2)",
+      "D4·不买",
+      "D5·不买"
+     ]
+    },
+    {
+     "d": "北",
+     "assets": 19602,
+     "lands": 2,
+     "stops": 59,
+     "bought": 1,
+     "firstBuys": [
+      "D2+(1,2)",
+      "D3·不买",
+      "D4·不买",
+      "D5·不买"
+     ]
+    }
+   ],
+   "spread": 14640,
+   "firstDiff": {
+    "index": 0,
+    "a": "D2+(0,5)",
+    "b": "D2+(1,2)"
+   },
+   "url": "game/dist/monopoly12.html?seed=25"
+  },
+  {
+   "seed": 34,
+   "day": 2,
+   "dirs": [
+    {
+     "d": "南",
+     "rent": 0,
+     "lots": 1
+    },
+    {
+     "d": "北",
+     "rent": 0,
+     "lots": 2
+    }
+   ],
+   "arms": [
+    {
+     "d": "南",
+     "assets": 34242,
+     "lands": 3,
+     "stops": 59,
+     "bought": 2,
+     "firstBuys": [
+      "D2+(0,5)",
+      "D3+(1,2)",
+      "D4·不买",
+      "D5·不买"
+     ]
+    },
+    {
+     "d": "北",
+     "assets": 19602,
+     "lands": 2,
+     "stops": 59,
+     "bought": 1,
+     "firstBuys": [
+      "D2+(1,2)",
+      "D3·不买",
+      "D4·不买",
+      "D5·不买"
+     ]
+    }
+   ],
+   "spread": 14640,
+   "firstDiff": {
+    "index": 0,
+    "a": "D2+(0,5)",
+    "b": "D2+(1,2)"
+   },
+   "url": "game/dist/monopoly12.html?seed=34"
+  },
+  {
+   "seed": 55,
+   "day": 2,
+   "dirs": [
+    {
+     "d": "南",
+     "rent": 0,
+     "lots": 1
+    },
+    {
+     "d": "北",
+     "rent": 0,
+     "lots": 2
+    }
+   ],
+   "arms": [
+    {
+     "d": "南",
+     "assets": 34242,
+     "lands": 3,
+     "stops": 59,
+     "bought": 2,
+     "firstBuys": [
+      "D2+(0,5)",
+      "D3+(1,2)",
+      "D4·不买",
+      "D5·不买"
+     ]
+    },
+    {
+     "d": "北",
+     "assets": 19602,
+     "lands": 2,
+     "stops": 59,
+     "bought": 1,
+     "firstBuys": [
+      "D2+(1,2)",
+      "D3·不买",
+      "D4·不买",
+      "D5·不买"
+     ]
+    }
+   ],
+   "spread": 14640,
+   "firstDiff": {
+    "index": 0,
+    "a": "D2+(0,5)",
+    "b": "D2+(1,2)"
+   },
+   "url": "game/dist/monopoly12.html?seed=55"
+  },
+  {
+   "seed": 61,
+   "day": 2,
+   "dirs": [
+    {
+     "d": "南",
+     "rent": 0,
+     "lots": 1
+    },
+    {
+     "d": "北",
+     "rent": 0,
+     "lots": 2
+    }
+   ],
+   "arms": [
+    {
+     "d": "南",
+     "assets": 34242,
+     "lands": 3,
+     "stops": 59,
+     "bought": 2,
+     "firstBuys": [
+      "D2+(0,5)",
+      "D3+(1,2)",
+      "D4·不买",
+      "D5·不买"
+     ]
+    },
+    {
+     "d": "北",
+     "assets": 19602,
+     "lands": 2,
+     "stops": 59,
+     "bought": 1,
+     "firstBuys": [
+      "D2+(1,2)",
+      "D3·不买",
+      "D4·不买",
+      "D5·不买"
+     ]
+    }
+   ],
+   "spread": 14640,
+   "firstDiff": {
+    "index": 0,
+    "a": "D2+(0,5)",
+    "b": "D2+(1,2)"
+   },
+   "url": "game/dist/monopoly12.html?seed=61"
+  },
+  {
+   "seed": 67,
+   "day": 2,
+   "dirs": [
+    {
+     "d": "南",
+     "rent": 0,
+     "lots": 1
+    },
+    {
+     "d": "北",
+     "rent": 282,
+     "lots": 1
+    }
+   ],
+   "arms": [
+    {
+     "d": "南",
+     "assets": 34242,
+     "lands": 3,
+     "stops": 59,
+     "bought": 2,
+     "firstBuys": [
+      "D2+(0,5)",
+      "D3+(0,1)",
+      "D4·不买",
+      "D5·不买"
+     ]
+    },
+    {
+     "d": "北",
+     "assets": 19602,
+     "lands": 2,
+     "stops": 59,
+     "bought": 1,
+     "firstBuys": [
+      "D2+(0,1)",
+      "D3·不买",
+      "D4·不买",
+      "D5·不买"
+     ]
+    }
+   ],
+   "spread": 14640,
+   "firstDiff": {
+    "index": 0,
+    "a": "D2+(0,5)",
+    "b": "D2+(0,1)"
+   },
+   "url": "game/dist/monopoly12.html?seed=67"
+  }
+ ],
+ "note": "只统计玩家回合、≥2 候选、两臂都走到第 60 天且没破产、且两臂买入序列不同的屏。"
+}

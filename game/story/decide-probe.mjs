@@ -24,6 +24,8 @@
 // Offline: http/https/ws/wss blocked at the CDP layer and counted. Nothing is written outside
 // `game/story/`. CHROME_BIN overrides the browser path.
 import { spawn } from 'node:child_process';
+
+
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -31,9 +33,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { once } from 'node:events';
 
+import { findChrome } from './chrome-path.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HTML = join(HERE, '..', 'dist', 'monopoly12.html');
-const CHROME = process.env.CHROME_BIN || '/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome';
+const CHROME = process.env.CHROME_BIN || findChrome();
 const WANT = process.argv[2] ? [Number(process.argv[2])] : [390, 1280];
 const SEED = '1';
 const BUDGET_MS = 120000; // per viewport; the wait loops below check it

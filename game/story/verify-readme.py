@@ -815,7 +815,8 @@ if os.path.exists(_SWEEP):
     _probes = {f for f in os.listdir(os.path.join(ROOT, 'game', 'story'))
                if f.endswith('.mjs')}
     # 只要求「随源探针」进闸门；steps/compare 这类是复建用的工具，不算门禁。
-    _TOOLS = {'steps.mjs', 'compare.mjs', 'save-probe.mjs'}
+    _TOOLS = {'steps.mjs', 'compare.mjs', 'save-probe.mjs',
+              'chrome-path.mjs'}   # 共享模块，不是验收入口
     _missing = sorted(p for p in _probes - _ran - _TOOLS)
     need(not _missing, f'这些探针没有进 all-gates.sh（绿了也不代表它们跑过）：{_missing}')
     _ghost = sorted(f for f in _ran if not os.path.exists(os.path.join(ROOT, 'game', 'story', f)))
@@ -863,8 +864,150 @@ if os.path.exists(REL):
     if len(_bullets) >= 2:
         need('唯一的新东西' not in _rel2,
              'RELEASE.md 开头列了多件事，正文却还说「唯一的新东西」')
-        need('两件' in _rel2 or '两件已' in _rel2,
-             'RELEASE.md 列了多件事，开头应明说是几件')
+        # 按**实际条数**校验，不写死「两件」—— 这条判据第一次就是靠写死的词才没抓到
+        # RELEASE.md 从两件变成三件。中文数字只有一个到三就够用（再多就该改写格式了）。
+        _ZH = {1: '一件', 2: '两件', 3: '三件', 4: '四件', 5: '五件'}
+        _want = _ZH.get(len(_bullets))
+        if _want:
+            need(_want in _rel2,
+                 f'RELEASE.md 列了 {len(_bullets)} 件事，开头却没说「{_want}」')
+
+# T42: the owner played both arms of one direction screen with real touch and both finished —
+# so that fork really does serve two plans (south wins on assets at day 60; north forces a
+# bankruptcy on day 8). The probe pins the population of such forks so the claim cannot quietly rot.
+CR = json.load(open(os.path.join(STORY, 'contrast-probe.json'), encoding='utf-8'))
+check('contrast seeds', CR['seeds'], 600)
+check('contrast fork count', CR['cases'], 433)
+check('contrast top fork seed', CR['top'][0]['seed'], 25)
+check('contrast top fork spread', CR['top'][0]['spread'], 14640)
+need('18,732' in text and '13,680' in text,
+     'docs do not cite the owner-run contrast pair (18,732 / 13,680)')
+
+# T43: within a SAME-LENGTH window, the only quantity that both separates the arms and predicts
+# the better ending is "did you buy within 5 of your turns" (133/133). Notably `assetsAt10` looks
+# even better (99.2%) but agrees with the final ranking 492/496 — it is just the ending in advance.
+# Both facts pinned: the good one so it is not lost, the leak so nobody sells it as a reason.
+FE = json.load(open(os.path.join(STORY, 'fork-evidence-probe.json'), encoding='utf-8'))
+check('fork-evidence bought5 separates', FE['byKey']['bought5']['separates'], 133)
+check('fork-evidence bought5 judged', FE['byKey']['bought5']['judged'], 133)
+check('fork-evidence bought5 right', FE['byKey']['bought5']['right'], 133)
+check('fork-evidence cashAt10 right', FE['byKey']['cashAt10']['right'], 137)
+check('fork-evidence cashAt10 judged', FE['byKey']['cashAt10']['judged'], 273)
+check('fork-evidence assetsAt10 agrees with final', FE['a10Agrees'], 492)
+check('fork-evidence assetsAt10 judged', FE['a10Judged'], 496)
+# NOTE: these two used to pin 0 (my reading bug: wrong regex + no window clamp). The owner caught it;
+# the corrected reading is what is pinned now, and the paid/taken asymmetry is the interesting part.
+check('fork-evidence rentTaken separates', FE['byKey']['rentTaken']['separates'], 567)
+check('fork-evidence rentTaken right', FE['byKey']['rentTaken']['right'], 538)
+check('fork-evidence rentTaken judged', FE['byKey']['rentTaken']['judged'], 539)
+check('fork-evidence rentPaid separates', FE['byKey']['rentPaid']['separates'], 596)
+check('fork-evidence rentPaid right', FE['byKey']['rentPaid']['right'], 74)
+need('538/539' in text, 'docs do not cite the 538/539 received-rent figure')
+
+# T42's contrast was run by the OWNER on real touch, so the only evidence is his receipt. It used to
+# live under /var/tmp (host temp, disappears); it is now in the repo and this judgement keeps it
+# readable AND re-checkable: the numbers the docs quote must be in that file.
+_RC = os.path.join(ROOT, 'game', 'story', 'contrast-receipt', 'operator-seed25-receipt.json')
+need(os.path.exists(_RC), 'contrast receipt is not in the repo (it was under /var/tmp before)')
+if os.path.exists(_RC):
+    _rc = json.load(open(_RC, encoding='utf-8'))
+    _by = {r['branch']: r for r in _rc}
+    need(set(_by) == {'南', '北'}, f'receipt branches changed: {sorted(_by)}')
+    for _b, _want in (('南', '18,732'), ('北', '13,680')):
+        need(_want in _by[_b]['status'],
+             f'receipt for {_b} does not contain {_want} (docs quote it)')
+    # 两支都赢是这份回执的事实，文档里不许再说「胜负不同」
+    need('资产判' in _by['南']['hint'] or '赢（资产' in _by['南']['hint'],
+         'south arm no longer reads as an asset win')
+    need('破产' in _by['北']['hint'], 'north arm no longer reads as a bankruptcy')
+    need('胜负不同' not in text, 'docs claim 胜负不同, but both arms won')
+
+# The receipt under contrast-receipt/ is an ARCHIVE (its operator script points at another project's
+# playwright and a root-level game.html that does not exist), so a fresh checkout needs a runnable
+# entry. contrast-replay.mjs is that entry: shipped page + CHROME_BIN. Pinned so the "you can re-run
+# this" claim stays true, and so the archived script is never silently presented as runnable.
+_CREC = os.path.join(ROOT, 'game', 'story', 'contrast-receipt')
+need(os.path.exists(os.path.join(_CREC, 'README.md')),
+     'contrast-receipt has no README saying what is archive vs runnable')
+if os.path.exists(os.path.join(_CREC, 'README.md')):
+    _crm = open(os.path.join(_CREC, 'README.md'), encoding='utf-8').read()
+    need('归档原稿' in _crm and 'contrast-replay.mjs' in _crm,
+         'contrast-receipt/README.md must mark the operator script as archive AND name the runnable entry')
+    _op = open(os.path.join(_CREC, 'operator-play.mjs'), encoding='utf-8').read()
+    # 原稿里的本机路径已被清掉（见下面的发布内容扫描）；这里只需确认它仍指向随源产物，
+    # 而不是根目录那个并不存在的 game.html。
+    need('game/dist/monopoly12.html' in _op,
+         'the archived operator script no longer points at the shipped page')
+CRP = json.load(open(os.path.join(STORY, 'contrast-replay.json'), encoding='utf-8'))
+check('contrast-replay reaches the fork', bool(CRP['arms']['南']['fork']['hint']), True)
+# 这两条是主人指出来的洞：先前两支 assets 都是 null，检查却整体 OK。
+check('contrast-replay south assets', CRP['arms']['南']['assets'], 18732)
+check('contrast-replay north assets', CRP['arms']['北']['assets'], 13680)
+need(CRP['arms']['南']['assets'] is not None and CRP['arms']['北']['assets'] is not None,
+     'contrast-replay reported null assets — a reading failure must not pass as evidence')
+need(CRP['arms']['南']['timedOut'] is False and CRP['arms']['北']['timedOut'] is False,
+     'a contrast-replay arm hit its time budget; the run has no conclusion')
+check('contrast-replay both arms finished', CRP['checks']['两支都到终局'], True)
+check('contrast-replay first buys differ', CRP['checks']['两支首买不同'], True)
+check('contrast-replay outcomes differ', CRP['checks']['两支结局不同'], True)
+
+# No builder-machine paths in the files that actually SHIP. The owner caught two holes in my earlier
+# version: (a) it skipped the checker itself, so this very block's examples went un-scanned;
+# (b) it walked the directory and white-listed dev notes by name, which is a rule that can rot.
+# The honest rule is: scan exactly what the release contains — `git ls-files` — and nothing else.
+# Dev notes are not in that list, so they need no whitelist.
+# NOTE: this block must not contain a literal machine path either (it is scanned like everything
+# else); the marks are assembled from fragments for that reason.
+_LOCAL_MARKS = ('/mnt' + '/d/vibe/', '/home' + '/z/', '/var' + '/tmp/', '.' + 'anim-linux-deps',
+                'hyper' + 'maker')
+_TEXT_EXT = ('.md', '.mjs', '.js', '.py', '.json', '.sh', '.css', '.html')
+_tracked = []
+try:
+    import subprocess as _sp
+    _out = _sp.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    _tracked = [x for x in _out.split('\n') if x.strip()]
+except Exception:
+    # 没有 git（例如从 tar 解出的树）时退回遍历，但**不跳过任何文件**。
+    for _root, _dirs, _files in os.walk(ROOT):
+        if any(x in _root for x in ('.git', '.scratch', '.praxis2', 'node_modules')):
+            continue
+        for _f in _files:
+            _tracked.append(os.path.relpath(os.path.join(_root, _f), ROOT))
+_leaks = []
+for _rel in _tracked:
+    if not _rel.endswith(_TEXT_EXT):
+        continue
+    _p = os.path.join(ROOT, _rel)
+    if not os.path.exists(_p):
+        continue
+    try:
+        _txt = open(_p, encoding='utf-8').read()
+    except (UnicodeDecodeError, OSError):
+        continue
+    for _m in _LOCAL_MARKS:
+        if _m in _txt:
+            _leaks.append(f'{_rel}: {_m}')
+need(not _leaks, f'发布内容里出现本机路径：{sorted(set(_leaks))[:5]}')
+
+# "换浏览器只改一处" is a maintenance claim the owner asked for; until now 13 probe files each
+# carried their own copy of the resolution rule (and leaked machine paths with it). Gate: exactly one
+# file may define it, and every browser probe must import that one.
+_CHROME_DEF = []
+_STORY = os.path.join(ROOT, 'game', 'story')
+for _f in sorted(os.listdir(_STORY)):
+    if not _f.endswith('.mjs'):
+        continue
+    _txt = open(os.path.join(_STORY, _f), encoding='utf-8').read()
+    if 'function findChrome' in _txt:
+        _CHROME_DEF.append(_f)
+check('files defining findChrome', _CHROME_DEF, ['chrome-path.mjs'])
+_USERS = [f for f in sorted(os.listdir(_STORY))
+          if f.endswith('.mjs') and f != 'chrome-path.mjs'
+          and 'chrome.launch' in open(os.path.join(_STORY, f), encoding='utf-8').read()]
+for _u in _USERS:
+    _txt = open(os.path.join(_STORY, _u), encoding='utf-8').read()
+    need("from './chrome-path.mjs'" in _txt,
+         f'{_u} 启动浏览器却不 import 共享的 chrome-path.mjs —— 换浏览器就要改两处')
 
 # ---------------- shipped evidence must not embed per-run values ----------------
 # README:235 tells the reader that group 3 rewrites `game/story/` in place and that "今天跑完逐字节相同，

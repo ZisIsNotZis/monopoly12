@@ -1,6 +1,6 @@
 // 买地屏：屏上给的那些量，能不能挑出更好的那一手？
 //
-//   TMPDIR=/home/z/m12tmp node game/story/buy-fork-probe.mjs
+//   TMPDIR=$(mktemp -d) node game/story/buy-fork-probe.mjs
 //   M12_OUT=game/story/buy-fork-probe.json node game/story/buy-fork-probe.mjs
 //
 // 与 `dir-fork-probe.mjs` 同一把尺，用在后果大得多的那一类选择上：走到每一张真实的买地屏，

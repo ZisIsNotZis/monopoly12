@@ -3,8 +3,13 @@
 # Usage: bash game/story/all-gates.sh
 set -u
 cd "$(dirname "$0")/../.." || exit 1
-NODE=/home/z/.fnm/node-versions/v24.22.3/installation/bin/node
-export CHROME_BIN=/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome
+# 本机路径不进公开树：node 取 PATH 里的（可用 M12_NODE 覆盖），
+# 浏览器取 CHROME_BIN（调用方给），没给就用 puppeteer 缓存里最新的 chromium。
+NODE=${M12_NODE:-node}
+if [ -z "${CHROME_BIN:-}" ]; then
+  CHROME_BIN=$(ls -d "$HOME"/.cache/puppeteer/chrome/*/chrome-linux64/chrome 2>/dev/null | tail -1)
+  export CHROME_BIN
+fi
 
 sha() { sha256sum game/dist/monopoly12.html | cut -d' ' -f1; }
 bytes() { stat -c %s game/dist/monopoly12.html; }
@@ -57,6 +62,9 @@ run third-quantity       env M12_SEEDS=600 M12_OUT="$TMPDIR/m12third.json" M12_E
 run printed-clues        env M12_SEEDS=600 M12_OUT="$TMPDIR/m12printed.json" M12_EXPECT=game/story/printed-clues-probe.json "$NODE" game/story/printed-clues-probe.mjs
 run blind-sensitivity    env M12_SEEDS=300 M12_OUT="$TMPDIR/m12blind.json" M12_EXPECT=game/story/blind-sensitivity-probe.json "$NODE" game/story/blind-sensitivity-probe.mjs
 run dir-kind             env M12_SEEDS=600 M12_OUT="$TMPDIR/m12kind.json" M12_EXPECT=game/story/dir-kind-probe.json "$NODE" game/story/dir-kind-probe.mjs
+run contrast             env M12_SEEDS=600 M12_OUT="$TMPDIR/m12contrast.json" M12_EXPECT=game/story/contrast-probe.json "$NODE" game/story/contrast-probe.mjs
+run contrast-replay     "$NODE" game/story/contrast-replay.mjs
+run fork-evidence        env M12_SEEDS=600 M12_OUT="$TMPDIR/m12forkev.json" M12_EXPECT=game/story/fork-evidence-probe.json "$NODE" game/story/fork-evidence-probe.mjs
 run home-value            env M12_SEEDS=600 M12_OUT="$TMPDIR/m12home.json" M12_EXPECT=game/story/home-value-probe.json "$NODE" game/story/home-value-probe.mjs
 run buy-reason-probe    "$NODE" game/story/buy-reason-probe.mjs
 run buy-fork-probe           "$NODE" game/story/buy-fork-probe.mjs

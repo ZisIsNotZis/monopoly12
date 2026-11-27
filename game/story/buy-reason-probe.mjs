@@ -1,5 +1,5 @@
 // 390×844、初始未滚动：买地屏上「买」与「不买」两侧的理由，各自到底看不看得见。
-//   TMPDIR=/home/z/m12tmp node game/story/buy-reason-probe.mjs [day]
+//   TMPDIR=$(mktemp -d) node game/story/buy-reason-probe.mjs [day]
 //
 // 为什么需要它：README 引了几个 y 坐标来证明「理由在首屏 / 在滚动区」。那是**几何读数**，会跟着
 // 文案长度变 —— 没有这条探针，它们就是又一批「写在页面里、没有任何东西会为它变红」的数字
@@ -11,15 +11,18 @@
 //     （`跳过能保住这 N 现金`）**在框外、要滚** —— 页面必须按实际可见的内容写，不能把
 //     滚动区里的句子写成首屏内容（主人 2026-11-27 提醒）。
 import { spawn } from 'node:child_process';
+
+
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 
+import { findChrome } from './chrome-path.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HTML = 'file://' + join(HERE, '..', '..', 'game', 'dist', 'monopoly12.html') + '?seed=1';
-const CHROME = process.env.CHROME_BIN || '/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome';
+const CHROME = process.env.CHROME_BIN || findChrome();
 const DAYS = process.argv[2] ? [Number(process.argv[2])] : [1, 3];
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 

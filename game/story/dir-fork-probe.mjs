@@ -1,6 +1,6 @@
 // 方向屏：屏上给的那几个数，指不指向更好的那条路？
 //
-//   TMPDIR=/home/z/m12tmp node game/story/dir-fork-probe.mjs
+//   TMPDIR=$(mktemp -d) node game/story/dir-fork-probe.mjs
 //
 // 为什么要有这一支：主人的问题不是「方向屏好不好读」，而是**「在我真能选路线的那一步，
 // 能否看懂往哪走、为何值得去」**。屏上现在给每个候选两样东西 —— 落点要付多少租、

@@ -1,6 +1,6 @@
 // 方向屏那句「这一拐放弃什么、换到什么」——真浏览器里到底出没出现、在不在首屏。
 //
-//   TMPDIR=/home/z/m12tmp node game/story/dir-trade-probe.mjs
+//   TMPDIR=$(mktemp -d) node game/story/dir-trade-probe.mjs
 //
 // 为什么必须有这一支：`ui.smoke` 那条用例是在 DOM 桩上**造**出一个两边不同的局面；
 // 桩证明得了「逻辑对」，证明不了「真盘上这句话会出来、而且不用滚就能读到」。
@@ -12,14 +12,16 @@
 //   ② 若出现「这一拐」，它必须同时说出钱与块数两条腿；
 //   ③ 若不出现，必须能证明这一屏两个方向在「付租/可买块数」上确实相同（不是漏了）。
 import { spawn } from 'node:child_process';
+
+
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { findChrome } from './chrome-path.mjs';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const DIST = path.join(ROOT, 'game', 'dist', 'monopoly12.html');
-const CHROME = process.env.CHROME_BIN
-  || '/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome';
+const CHROME = process.env.CHROME_BIN || findChrome();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'm12dirtrade-'));

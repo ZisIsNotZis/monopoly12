@@ -1,7 +1,7 @@
 // 只隔离「第一下」的浏览器分叉（第三版）。主人指出前两版的致命缺陷：
 // 两条分支**后续玩法也不同**，那只能说明「两种玩法不同」，量不出第一下的后果。
 //
-//   TMPDIR=/home/z/m12tmp node .scratch/m1final/browserfork3.mjs [seed]
+//   TMPDIR=$(mktemp -d) node .scratch/m1final/browserfork3.mjs [seed]
 //
 // 纪律（这一版的核心，缺一条这个实验就无效）：
 //   ① 两条分支在**同一局面**分叉：同种子、同一天、同站点、同现金、同候选列表（全部逐字段比对）；
@@ -11,15 +11,18 @@
 //   ④ 每一步动作都记进 `trace`，交付时**两边 trace 逐条对照**，证明后续同形；
 //   ⑤ 若两边 trace 在任意一步之后出现分歧（除第 1 步），报告 invalid，不给结论。
 import { spawn } from 'node:child_process';
+
+
 import { mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 
+import { findChrome } from './chrome-path.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HTML = join(HERE, '..', '..', 'game', 'dist', 'monopoly12.html');
-const CHROME = process.env.CHROME_BIN || '/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome';
+const CHROME = process.env.CHROME_BIN || findChrome();
 const SEED = Number(process.argv[2] || 1);
 const OUT = process.env.M12_OUT || join(HERE, 'fork-shots');
 await mkdir(OUT, { recursive: true });

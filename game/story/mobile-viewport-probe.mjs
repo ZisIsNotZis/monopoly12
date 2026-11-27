@@ -1,6 +1,6 @@
 // 真手机模式验收：viewport meta 有没有让窄屏断点真正生效。
 //
-//   TMPDIR=/home/z/m12tmp node game/story/mobile-viewport-probe.mjs
+//   TMPDIR=$(mktemp -d) node game/story/mobile-viewport-probe.mjs
 //
 // 起因（主人 2026-11-27 真机发现）：离线单页**没有 viewport meta**，于是手机浏览器按
 // 980 CSS 像素排版、再缩到约 39.8% 显示 —— 390×844 的真手机看到的是「980 宽的双栏小字」，
@@ -14,14 +14,16 @@
 //   ② 页面上确实生效了窄屏断点（单栏：侧栏在棋盘下方，而不是并排）；
 //   ③ 两个候选格的中心点都命中它们自己（能点到）。
 import { spawn } from 'node:child_process';
+
+
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { findChrome } from './chrome-path.mjs';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const DIST = process.env.PROBE_HTML || path.join(ROOT, 'game', 'dist', 'monopoly12.html');
-const CHROME = process.env.CHROME_BIN
-  || '/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome';
+const CHROME = process.env.CHROME_BIN || findChrome();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'm12vp-'));

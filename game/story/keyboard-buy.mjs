@@ -14,6 +14,8 @@
 // 只读 dist，不重建；只写本目录的 `keyboard-buy.json`。
 
 import { spawn } from 'node:child_process';
+
+
 import { mkdtemp, readFile, rm, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -21,10 +23,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 
+import { findChrome } from './chrome-path.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 const HTML = join(ROOT, 'game', 'dist', 'monopoly12.html');
-const CHROME = process.env.CHROME_BIN || '/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome';
+const CHROME = process.env.CHROME_BIN || findChrome();
 const WANT = Number(process.argv.find((a) => /^\d+$/.test(a)) || 0);
 const OUT = join(HERE, 'keyboard-buy.json');
 

@@ -23,7 +23,7 @@ All mutations run on a temp copy of the tree.
 import hashlib, os, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-NODE = '/home/z/.fnm/node-versions/v24.22.3/installation/bin/node'
+NODE = os.environ.get('M12_NODE', 'node')
 SAVE = os.path.join(ROOT, 'game', 'src', 'save.js')
 
 fails, passes = [], []

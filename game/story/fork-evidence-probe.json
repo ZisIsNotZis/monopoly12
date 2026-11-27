@@ -1,0 +1,42 @@
+{
+ "probe": "fork-evidence-probe",
+ "seeds": 600,
+ "screens": 600,
+ "byKey": {
+  "bought5": {
+   "separates": 133,
+   "judged": 133,
+   "right": 133
+  },
+  "stops5": {
+   "separates": 78,
+   "judged": 70,
+   "right": 70
+  },
+  "rentPaid": {
+   "separates": 596,
+   "judged": 566,
+   "right": 74
+  },
+  "rentTaken": {
+   "separates": 567,
+   "judged": 539,
+   "right": 538
+  },
+  "cashAt10": {
+   "separates": 296,
+   "judged": 273,
+   "right": 137
+  },
+  "assetsAt10": {
+   "separates": 519,
+   "judged": 496,
+   "right": 492
+  }
+ },
+ "finalSplits": 567,
+ "a10Splits": 586,
+ "a10Agrees": 492,
+ "a10Judged": 496,
+ "note": "窗口量都截到分叉后第 10 个自己回合；两臂后续打法相同（botPlan）。判据与 T36 相同：必须「分得开」且「判得对」两件事同时成立。"
+}

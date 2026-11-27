@@ -1,6 +1,6 @@
 // T19 真浏览器验收：点一行租金，能不能看到「这个数怎么来的」。
 //
-//   TMPDIR=/home/z/m12tmp node game/story/trace-probe.mjs      # 两档，写 trace-probe.json
+//   TMPDIR=$(mktemp -d) node game/story/trace-probe.mjs      # 两档，写 trace-probe.json
 //
 // 两条路都要验，因为玩家两条都会用：
 //   A 鼠标：真 Input.dispatchMouseEvent 点那一行 → 算式出现，且写的是 ECON.rent 那个数；
@@ -9,6 +9,8 @@
 // 零外部请求；只读 dist。
 
 import { spawn } from 'node:child_process';
+
+
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -16,10 +18,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 
+import { findChrome } from './chrome-path.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 const HTML = join(ROOT, 'game', 'dist', 'monopoly12.html');
-const CHROME = process.env.CHROME_BIN || '/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome';
+const CHROME = process.env.CHROME_BIN || findChrome();
 const OUT = join(HERE, 'trace-probe.json');
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 

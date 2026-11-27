@@ -13,6 +13,8 @@
 // artifact instead of game/dist/monopoly12.html — the teeth test uses it to break a copy, never
 // the shipped file.
 import { spawn } from 'node:child_process';
+
+
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
@@ -21,10 +23,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { once } from 'node:events';
 
+import { findChrome } from './chrome-path.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HTML = process.env.PROBE_HTML || join(HERE, '..', 'dist', 'monopoly12.html');
 // PROBE_HTML exists so the gate's own teeth can point it at a deliberately broken copy.
-const CHROME = process.env.CHROME_BIN || '/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome';
+const CHROME = process.env.CHROME_BIN || findChrome();
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 const before = createHash('sha256').update(await readFile(HTML)).digest('hex');
 const profile = await mkdtemp(join(tmpdir(), 'm1resume-'));
@@ -80,12 +83,22 @@ try {
     // 不说明 `g` 已经赋值。实测失败现场：`Cannot read properties of undefined (reading 'phase')`，
     // 而日志里 first open / after play 全是 undefined —— 页面刚导航完、脚本还没跑完就被读了。
     // 现在等的是**真正要被读的那个东西**（`g` 与 `g.phase`），等不到就明确报错，不静默往下读。
-    let ready = false;
-    for (let i = 0; i < 450; i++) {
-      if (await ev('!!(window.__monopoly12 && window.__monopoly12.g && window.__monopoly12.g.phase)')) { ready = true; break; }
-      await delay(100);
+    // 2026-11-27：实测**连跑三次会红一次**（冷启动偶发），不是产品问题而是就绪竞态。
+    // 允许**整个导航重来一次**（而不是放宽断言）：新起一个文档、重新等真正的就绪信号。
+    // 第二次仍不就绪才报错 —— 那时是真的起不来，不是抖一下。
+    const waitReady = async (budget) => {
+      for (let i = 0; i < budget; i++) {
+        if (await ev('!!(window.__monopoly12 && window.__monopoly12.g && window.__monopoly12.g.phase)')) return true;
+        await delay(100);
+      }
+      return false;
+    };
+    let ready = await waitReady(450);
+    if (!ready) {
+      await send('Page.navigate', { url: pathToFileURL(HTML).href });
+      ready = await waitReady(450);
+      if (!ready) throw new Error(`页面没就绪：重试一次导航后仍没有 window.__monopoly12.g.phase（${label}）`);
     }
-    if (!ready) throw new Error(`页面没就绪：等 45 秒仍没有 window.__monopoly12.g.phase（${label}）`);
     // ② 新文档里不应该再有旧文档的令牌；③ 主框架导航计数必须比打开前多。
     const stale = await ev('!!window.__probeDocToken');
     if (stale) throw new Error(`「${label}」读到的还是旧文档（导航前埋的令牌还在）——这次"打开"没真的发生`);

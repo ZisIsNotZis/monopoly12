@@ -13,6 +13,8 @@
 // CHROME_BIN overrides the browser path; anything else is read from the repo, nothing is written
 // outside game/story/.
 import { spawn } from 'node:child_process';
+
+
 import { mkdtemp, writeFile, readFile, rm, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -20,13 +22,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { once } from 'node:events';
 
+import { findChrome } from './chrome-path.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const W = Number(process.argv[2] ?? 390);
 const SEED = String(process.argv[3] ?? 1);
 const H = W === 390 ? 844 : 900;
 const TAG = `${W}x${H}-seed${SEED}`;
 const HTML = join(HERE, '..', 'dist', 'monopoly12.html');
-const CHROME = process.env.CHROME_BIN || '/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome';
+const CHROME = process.env.CHROME_BIN || findChrome();
 const OUT = join(HERE, 'shots');
 await mkdir(OUT, { recursive: true });
 const buf = await readFile(HTML);

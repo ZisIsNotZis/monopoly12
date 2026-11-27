@@ -1,21 +1,23 @@
 // 真手机模式下的买地屏：此前所有「390 能看见三块地」的结论都是在桌面窗口里量的，
 // 补了 viewport 之后真机是**单栏**布局，必须重新验一遍。
 //
-//   TMPDIR=/home/z/m12tmp node game/story/mobile-decide-probe.mjs
+//   TMPDIR=$(mktemp -d) node game/story/mobile-decide-probe.mjs
 //
 // 判据（与桌面 390 那版一致，但这次是真机模式）：
 //   ① 布局宽 = 390，且单栏；
 //   ② 买地屏上三块待买地格中心都在可见带内、且 elementFromPoint 命中自己；
 //   ③ 点盘面角标能真买下（现金 -4,000、日志出现「你 买下」）。
 import { spawn } from 'node:child_process';
+
+
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { findChrome } from './chrome-path.mjs';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const DIST = process.env.PROBE_HTML || path.join(ROOT, 'game', 'dist', 'monopoly12.html');
-const CHROME = process.env.CHROME_BIN
-  || '/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome';
+const CHROME = process.env.CHROME_BIN || findChrome();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'm12mdec-'));

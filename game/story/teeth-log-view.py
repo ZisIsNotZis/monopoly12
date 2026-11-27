@@ -21,7 +21,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-NODE = shutil.which('node') or '/home/z/.fnm/node-versions/v24.22.3/installation/bin/node'
+NODE = shutil.which('node') or 'node'
 
 ANCHOR_PIN = "ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);"
 
@@ -68,7 +68,7 @@ def main():
 
         def run():
             env = dict(os.environ)
-            env.setdefault('CHROME_BIN', '/home/z/.cache/puppeteer/chrome/linux-157.0.8103.78/chrome-linux64/chrome')
+            env.setdefault('CHROME_BIN', '')  # 由调用方给；没给时探针自己找
             # 浏览器 profile 的落点：沿用调用者的 TMPDIR（本机 /tmp 是 7.7G tmpfs，满了以后
             # Chrome 起不来；但把 profile 放到仓库所在的 9p/drvfs 上 Chrome 也会在 zygote 阶段
             # 断管）。两种情况都实测过，所以**不在这里猜**：调用者给什么就用什么，
