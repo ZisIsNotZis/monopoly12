@@ -66,6 +66,7 @@ run contrast             env M12_SEEDS=600 M12_OUT="$TMPDIR/m12contrast.json" M1
 run contrast-replay     "$NODE" game/story/contrast-replay.mjs
 run fork-evidence        env M12_SEEDS=600 M12_OUT="$TMPDIR/m12forkev.json" M12_EXPECT=game/story/fork-evidence-probe.json "$NODE" game/story/fork-evidence-probe.mjs
 run teeth-short-fork      python3 game/story/teeth-short-fork.py
+run short-fork-200         env M12_EXPECT=game/story/short-fork-probe.json "$NODE" game/story/short-fork-probe.mjs
 run short-fork-browser     env M12_SEED=26 M12_DAY=2 "$NODE" game/story/short-fork-browser.mjs
 run home-value            env M12_SEEDS=600 M12_OUT="$TMPDIR/m12home.json" M12_EXPECT=game/story/home-value-probe.json "$NODE" game/story/home-value-probe.mjs
 run buy-reason-probe    "$NODE" game/story/buy-reason-probe.mjs

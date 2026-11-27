@@ -1087,6 +1087,48 @@ for _why, _pat in (
     need(re.search(_pat, _eng) is not None,
          f'README 写的两本账规则不再成立：{_why}')
 need('存款不能买地' in text, 'README no longer tells the reader that deposit cannot buy land')
+# seed 189 is quoted too, and the first version of this section said "that game ends day 4-5".
+# MEASURED: both arms run to a real ending (opponent bankrupt) at days 5 and 11, so the windows are
+# 2 and 8 own turns — the rent difference is a length artifact, not a same-window comparison.
+# Pinned so the corrected wording cannot silently revert to the old false claim.
+SF9 = json.load(open(os.path.join(STORY, 'short-fork-browser-189.json'), encoding='utf-8'))
+_sf9 = {a['dir']: a for a in SF9['arms']}
+check('189 south own turns', _sf9['南']['ownTurns'], 2)
+check('189 north own turns', _sf9['北']['ownTurns'], 8)
+check('189 south end day', _sf9['南']['end']['day'], 5)
+check('189 north end day', _sf9['北']['end']['day'], 11)
+check('189 south rent', _sf9['南']['rentIn'], 640)
+check('189 north rent', _sf9['北']['rentIn'], 2168)
+for _a in SF9['arms']:
+    need(_a['end']['over'] is True, f"seed 189 arm {_a['dir']} did not reach a real ending")
+need(SF9['windowTruncated'] is True, 'seed 189 is no longer a truncated-window case')
+need('第 4–5 天就结束' not in text,
+     'README repeats the false claim that the seed-189 game ends on day 4-5 '
+     '(measured: days 5 and 11, windows 2 and 8)')
+need('不是同一个十回合里的差价' in text,
+     'README no longer warns that the seed-189 rent difference is a length artifact')
+for _v in ('640', '2,168'):
+    cited(_v, f'189 rent {_v}')
+
+# The 200-seed distribution the page quotes ("不是随便走都有"). It lives in the shipped JSON, so every
+# number on the page is read back from it. Measured 2026-11-28 on the published build: 186 forks,
+# 111 same-window, 110 both-cashed-out, 99 differing, 25 contested, 74 dominated (25+74=99).
+SF200 = json.load(open(os.path.join(STORY, 'short-fork-probe.json'), encoding='utf-8'))
+check('200 seeds', len(SF200['seeds']), 200)
+check('200 forks', SF200['forksSeen'], 186)
+check('200 same-window', SF200['forksEqualWindow'], 111)
+check('200 both cashed out', SF200['forksEqualWindowCashedOut'], 110)
+check('200 differing', SF200['forksCashedOutAndDifferent'], 99)
+check('200 contested', SF200['forksContested'], 25)
+check('200 dominated', SF200['forksDominated'], 74)
+need(SF200['forksContested'] + SF200['forksDominated'] == SF200['forksCashedOutAndDifferent'],
+     'the claimed split no longer adds up: contested + dominated must equal the differing set')
+for _v in ('186', '111', '110', '99', '25', '74'):
+    cited(_v, f'200-seed count {_v}')
+need('25+74=99' in text, 'README no longer shows why 74 is out of 99 and not out of 186')
+need('13%' in text, 'README no longer distinguishes the 186 denominator (13%)')
+
+
 
 
 if fails:

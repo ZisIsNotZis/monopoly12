@@ -1,0 +1,5869 @@
+{
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97,
+  98,
+  99,
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119,
+  120,
+  121,
+  122,
+  123,
+  124,
+  125,
+  126,
+  127,
+  128,
+  129,
+  130,
+  131,
+  132,
+  133,
+  134,
+  135,
+  136,
+  137,
+  138,
+  139,
+  140,
+  141,
+  142,
+  143,
+  144,
+  145,
+  146,
+  147,
+  148,
+  149,
+  150,
+  151,
+  152,
+  153,
+  154,
+  155,
+  156,
+  157,
+  158,
+  159,
+  160,
+  161,
+  162,
+  163,
+  164,
+  165,
+  166,
+  167,
+  168,
+  169,
+  170,
+  171,
+  172,
+  173,
+  174,
+  175,
+  176,
+  177,
+  178,
+  179,
+  180,
+  181,
+  182,
+  183,
+  184,
+  185,
+  186,
+  187,
+  188,
+  189,
+  190,
+  191,
+  192,
+  193,
+  194,
+  195,
+  196,
+  197,
+  198,
+  199,
+  200
+ ],
+ "horizonOwnTurns": 10,
+ "forksSeen": 186,
+ "forksCashedOut": 164,
+ "forksEqualWindow": 111,
+ "forksEqualWindowCashedOut": 110,
+ "forksCashedOutAndDifferent": 99,
+ "forksContested": 25,
+ "forksDominated": 74,
+ "dominatedByLands": 99,
+ "dominatedByLiquid": 74,
+ "dominatedBy": [
+  {
+   "seed": 85,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 103,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 124,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 26,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 64,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 178,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 131,
+   "day": 2,
+   "winner": "北"
+  },
+  {
+   "seed": 76,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 81,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 156,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 173,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 184,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 186,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 190,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 154,
+   "day": 2,
+   "winner": "北"
+  },
+  {
+   "seed": 4,
+   "day": 2,
+   "winner": "北"
+  },
+  {
+   "seed": 12,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 112,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 143,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 163,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 68,
+   "day": 2,
+   "winner": "西"
+  },
+  {
+   "seed": 171,
+   "day": 2,
+   "winner": "西"
+  },
+  {
+   "seed": 41,
+   "day": 1,
+   "winner": "北"
+  },
+  {
+   "seed": 48,
+   "day": 1,
+   "winner": "北"
+  },
+  {
+   "seed": 110,
+   "day": 1,
+   "winner": "北"
+  },
+  {
+   "seed": 180,
+   "day": 1,
+   "winner": "北"
+  },
+  {
+   "seed": 92,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 22,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 57,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 70,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 89,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 96,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 101,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 117,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 139,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 141,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 142,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 159,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 160,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 164,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 187,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 8,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 10,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 49,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 86,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 113,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 146,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 151,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 176,
+   "day": 1,
+   "winner": "北"
+  },
+  {
+   "seed": 1,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 5,
+   "day": 3,
+   "winner": "西"
+  },
+  {
+   "seed": 7,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 18,
+   "day": 3,
+   "winner": "西"
+  },
+  {
+   "seed": 19,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 20,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 24,
+   "day": 3,
+   "winner": "西"
+  },
+  {
+   "seed": 31,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 42,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 45,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 46,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 47,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 51,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 52,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 60,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 69,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 88,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 94,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 104,
+   "day": 1,
+   "winner": "北"
+  },
+  {
+   "seed": 120,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 126,
+   "day": 3,
+   "winner": "西"
+  },
+  {
+   "seed": 129,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 130,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 132,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 133,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 155,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 169,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 179,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 185,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 191,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 192,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 194,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 197,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 174,
+   "day": 2,
+   "winner": "西"
+  },
+  {
+   "seed": 198,
+   "day": 2,
+   "winner": "西"
+  },
+  {
+   "seed": 2,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 55,
+   "day": 3,
+   "winner": "西"
+  },
+  {
+   "seed": 65,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 80,
+   "day": 3,
+   "winner": "西"
+  },
+  {
+   "seed": 98,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 108,
+   "day": 1,
+   "winner": "北"
+  },
+  {
+   "seed": 162,
+   "day": 3,
+   "winner": "西"
+  },
+  {
+   "seed": 181,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 38,
+   "day": 1,
+   "winner": "北"
+  },
+  {
+   "seed": 74,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 95,
+   "day": 1,
+   "winner": "北"
+  },
+  {
+   "seed": 144,
+   "day": 3,
+   "winner": "南"
+  },
+  {
+   "seed": 148,
+   "day": 2,
+   "winner": "南"
+  },
+  {
+   "seed": 161,
+   "day": 3,
+   "winner": "北"
+  },
+  {
+   "seed": 87,
+   "day": 2,
+   "winner": "南"
+  }
+ ],
+ "truncatedForks": [
+  {
+   "seed": 5,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 9,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 2,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 11,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 2,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 14,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 15,
+   "day": 3,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 1,
+     "bankrupt": true
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 16,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 17,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 2,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 18,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 21,
+   "day": 4,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 0,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 24,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 25,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 6,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 27,
+   "day": 3,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 1,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 28,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 30,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 1,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 32,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 33,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 35,
+   "day": 3,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 1,
+     "bankrupt": true
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 37,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 39,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 2,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 40,
+   "day": 4,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 0,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 44,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 1,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 55,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 58,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 1,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 62,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 7,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 63,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 1,
+     "bankrupt": true
+    },
+    {
+     "dir": "南",
+     "ownTurns": 8,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 66,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 4,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 5,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 67,
+   "day": 4,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 0,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 68,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 72,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 1,
+     "bankrupt": true
+    },
+    {
+     "dir": "南",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 73,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 75,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 2,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 79,
+   "day": 4,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 0,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 80,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 82,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 2,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 83,
+   "day": 4,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 0,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 90,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 1,
+     "bankrupt": true
+    },
+    {
+     "dir": "南",
+     "ownTurns": 6,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 93,
+   "day": 3,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 1,
+     "bankrupt": true
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 97,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 99,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 102,
+   "day": 4,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 0,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 105,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 2,
+     "bankrupt": true
+    },
+    {
+     "dir": "南",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 107,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 2,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 109,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 111,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 116,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 4,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 121,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 2,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 122,
+   "day": 4,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 0,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 125,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 126,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 128,
+   "day": 3,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 1,
+     "bankrupt": true
+    },
+    {
+     "dir": "北",
+     "ownTurns": 4,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 137,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 2,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 4,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 140,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 5,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 145,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 145,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "西",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "东",
+     "ownTurns": 4,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 147,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 149,
+   "day": 4,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 0,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 150,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 152,
+   "day": 4,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 5,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 158,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 1,
+     "bankrupt": true
+    },
+    {
+     "dir": "南",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 162,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 165,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 1,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 168,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 170,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 171,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 172,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 6,
+     "bankrupt": true
+    },
+    {
+     "dir": "南",
+     "ownTurns": 9,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 177,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 177,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "西",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "东",
+     "ownTurns": 4,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 182,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 183,
+   "day": 3,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 1,
+     "bankrupt": true
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 188,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 188,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "西",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "东",
+     "ownTurns": 4,
+     "bankrupt": true
+    }
+   ]
+  },
+  {
+   "seed": 189,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 7,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 189,
+   "day": 4,
+   "arms": [
+    {
+     "dir": "东",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "西",
+     "ownTurns": 6,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 193,
+   "day": 4,
+   "arms": [
+    {
+     "dir": "南",
+     "ownTurns": 0,
+     "bankrupt": false
+    },
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    }
+   ]
+  },
+  {
+   "seed": 196,
+   "day": 1,
+   "arms": [
+    {
+     "dir": "北",
+     "ownTurns": 10,
+     "bankrupt": false
+    },
+    {
+     "dir": "南",
+     "ownTurns": 3,
+     "bankrupt": true
+    }
+   ]
+  }
+ ],
+ "explain": {
+  "rent": {
+   "judged": 37,
+   "ok": 26
+  },
+  "hits": {
+   "judged": 63,
+   "ok": 56
+  }
+ },
+ "separable": [
+  {
+   "seed": 85,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1875,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1495,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 375,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 2,
+     "cash": 310,
+     "deposit": 1875,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 103,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1875,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1495,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 375,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 2,
+     "cash": 310,
+     "deposit": 1875,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 124,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1875,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 375,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 1,
+     "cash": 4750,
+     "deposit": 1875,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 26,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1635,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 4717,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "cash": 2617,
+     "deposit": 3270,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 64,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1635,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 4717,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "cash": 2617,
+     "deposit": 3270,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 178,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1635,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 4717,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "cash": 2617,
+     "deposit": 3270,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 76,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1410,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1402,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "cash": 1612,
+     "deposit": 1410,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 81,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1410,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1402,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "cash": 1612,
+     "deposit": 1410,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 156,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1410,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4230,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 4222,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3022,
+     "deposit": 2820,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 173,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1410,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1402,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "cash": 1612,
+     "deposit": 1410,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 184,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1410,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1402,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "cash": 1612,
+     "deposit": 1410,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 186,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1410,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1402,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "cash": 1612,
+     "deposit": 1410,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 190,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1410,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3102,
+     "deposit": 2820,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 1,
+     "cash": 6052,
+     "deposit": 1410,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 12,
+   "day": 2,
+   "stop": "4,3",
+   "spread": 1125,
+   "arms": [
+    {
+     "dir": "北",
+     "rentIn": 1500,
+     "lands": 2,
+     "cash": 2640,
+     "deposit": 1500,
+     "screen": {
+      "dir": "北",
+      "seat": "4,2",
+      "rent": 375,
+      "count": 1,
+      "hits": 14,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "南",
+     "rentIn": 2625,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1615,
+     "screen": {
+      "dir": "南",
+      "seat": "4,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 15,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 112,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1010,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3030,
+     "lands": 3,
+     "cash": 392,
+     "deposit": 3030,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2020,
+     "lands": 2,
+     "cash": 3742,
+     "deposit": 2020,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 143,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1010,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3030,
+     "lands": 3,
+     "cash": 190,
+     "deposit": 3232,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2020,
+     "lands": 2,
+     "cash": 3540,
+     "deposit": 2222,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 202,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 163,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1010,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2020,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1322,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 202,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1010,
+     "lands": 2,
+     "cash": 2732,
+     "deposit": 1010,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 68,
+   "day": 2,
+   "stop": "3,2",
+   "spread": 960,
+   "arms": [
+    {
+     "dir": "西",
+     "rentIn": 1680,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1840,
+     "screen": {
+      "dir": "西",
+      "seat": "2,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 20,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "东",
+     "rentIn": 720,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 160,
+     "screen": {
+      "dir": "东",
+      "seat": "4,2",
+      "rent": 0,
+      "count": 3,
+      "hits": 19,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 171,
+   "day": 2,
+   "stop": "3,2",
+   "spread": 960,
+   "arms": [
+    {
+     "dir": "西",
+     "rentIn": 1680,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1840,
+     "screen": {
+      "dir": "西",
+      "seat": "2,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 20,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "东",
+     "rentIn": 720,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 160,
+     "screen": {
+      "dir": "东",
+      "seat": "4,2",
+      "rent": 0,
+      "count": 3,
+      "hits": 19,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 92,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 427,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4270,
+     "lands": 2,
+     "cash": 2224,
+     "deposit": 4270,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3843,
+     "lands": 2,
+     "cash": 1797,
+     "deposit": 3843,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 22,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2640,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3375,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3375,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 57,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2640,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3375,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3375,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 70,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2640,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3375,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3375,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 89,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1870,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3375,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1120,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 96,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 1500,
+     "lands": 1,
+     "cash": 4615,
+     "deposit": 1500,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 750,
+      "count": 0,
+      "hits": null,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 1,
+     "cash": 4950,
+     "deposit": 1875,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 101,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2640,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3375,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3375,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 117,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2640,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3375,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3375,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 139,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 1500,
+     "lands": 2,
+     "cash": 135,
+     "deposit": 1500,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 750,
+      "count": 0,
+      "hits": null,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 2,
+     "cash": 470,
+     "deposit": 1875,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 141,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2640,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3375,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3375,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 142,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2640,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3375,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3375,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 159,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3375,
+     "lands": 2,
+     "cash": 2090,
+     "deposit": 3375,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 375,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2465,
+     "deposit": 3750,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 160,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2640,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3375,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3375,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 164,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 2245,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3375,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1495,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 187,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 375,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2640,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3375,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3375,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 8,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 327,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 1308,
+     "lands": 2,
+     "cash": 855,
+     "deposit": 1308,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 654,
+      "count": 0,
+      "hits": null,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1635,
+     "lands": 2,
+     "cash": 1142,
+     "deposit": 1635,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 10,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 327,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3270,
+     "lands": 2,
+     "cash": 3024,
+     "deposit": 3270,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2943,
+     "lands": 2,
+     "cash": 2697,
+     "deposit": 2943,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 49,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 327,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3270,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1774,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2943,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1120,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 86,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 327,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3270,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1774,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2943,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1120,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 113,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 327,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3270,
+     "lands": 2,
+     "cash": 3024,
+     "deposit": 3270,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2943,
+     "lands": 2,
+     "cash": 2697,
+     "deposit": 2943,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 146,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 327,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 1308,
+     "lands": 1,
+     "cash": 5335,
+     "deposit": 1308,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 654,
+      "count": 0,
+      "hits": null,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1635,
+     "lands": 1,
+     "cash": 5622,
+     "deposit": 1635,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 151,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 327,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2943,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1280,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 327,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1934,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 1,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 998,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1562,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 5,
+   "day": 3,
+   "stop": "3,4",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "东",
+     "rentIn": 1128,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1482,
+     "screen": {
+      "dir": "东",
+      "seat": "4,4",
+      "rent": 0,
+      "count": 3,
+      "hits": 20,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "西",
+     "rentIn": 1410,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1200,
+     "screen": {
+      "dir": "西",
+      "seat": "2,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 19,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 7,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1240,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 0,
+      "hits": null,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1764,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 18,
+   "day": 3,
+   "stop": "3,4",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "东",
+     "rentIn": 1128,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1482,
+     "screen": {
+      "dir": "东",
+      "seat": "4,4",
+      "rent": 0,
+      "count": 3,
+      "hits": 20,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "西",
+     "rentIn": 1410,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1200,
+     "screen": {
+      "dir": "西",
+      "seat": "2,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 19,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 19,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 998,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1562,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 20,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3384,
+     "deposit": 2820,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 3102,
+     "deposit": 2538,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 24,
+   "day": 3,
+   "stop": "3,4",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "东",
+     "rentIn": 1128,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1482,
+     "screen": {
+      "dir": "东",
+      "seat": "4,4",
+      "rent": 0,
+      "count": 3,
+      "hits": 20,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "西",
+     "rentIn": 1410,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1200,
+     "screen": {
+      "dir": "西",
+      "seat": "2,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 19,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 31,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3384,
+     "deposit": 2820,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 3102,
+     "deposit": 2538,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 42,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1684,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1120,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 45,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1684,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1120,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 46,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1684,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1120,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 47,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 1128,
+     "lands": 2,
+     "cash": 1530,
+     "deposit": 1128,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 564,
+      "count": 0,
+      "hits": null,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "cash": 1772,
+     "deposit": 1410,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 51,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 2738,
+     "deposit": 2538,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3020,
+     "deposit": 2820,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 52,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 998,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1562,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 60,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 998,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1562,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 69,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1684,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1120,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 88,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3384,
+     "deposit": 2820,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 3102,
+     "deposit": 2538,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 94,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 998,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1562,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 120,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1966,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1402,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 126,
+   "day": 3,
+   "stop": "3,4",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "东",
+     "rentIn": 1128,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1482,
+     "screen": {
+      "dir": "东",
+      "seat": "4,4",
+      "rent": 0,
+      "count": 3,
+      "hits": 20,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "西",
+     "rentIn": 1410,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1200,
+     "screen": {
+      "dir": "西",
+      "seat": "2,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 19,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 129,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 998,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1562,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 130,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3384,
+     "deposit": 2820,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 3102,
+     "deposit": 2538,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 132,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1684,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1120,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 133,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3384,
+     "deposit": 2820,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 3102,
+     "deposit": 2538,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 155,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 998,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1562,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 169,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1280,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1844,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 179,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3384,
+     "deposit": 2820,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 3102,
+     "deposit": 2538,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 185,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3384,
+     "deposit": 2820,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 3102,
+     "deposit": 2538,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 191,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3384,
+     "deposit": 2820,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 3102,
+     "deposit": 2538,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 192,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 3020,
+     "deposit": 2538,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3302,
+     "deposit": 2820,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 194,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3384,
+     "deposit": 2820,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 3102,
+     "deposit": 2538,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 197,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 282,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2538,
+     "lands": 2,
+     "cash": 3020,
+     "deposit": 2538,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 2,
+     "cash": 3302,
+     "deposit": 2820,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 174,
+   "day": 2,
+   "stop": "3,2",
+   "spread": 270,
+   "arms": [
+    {
+     "dir": "西",
+     "rentIn": 1080,
+     "lands": 3,
+     "cash": 255,
+     "deposit": 1215,
+     "screen": {
+      "dir": "西",
+      "seat": "2,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "东",
+     "rentIn": 810,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 850,
+     "screen": {
+      "dir": "东",
+      "seat": "4,2",
+      "rent": 0,
+      "count": 3,
+      "hits": 14,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 198,
+   "day": 2,
+   "stop": "3,2",
+   "spread": 270,
+   "arms": [
+    {
+     "dir": "西",
+     "rentIn": 1080,
+     "lands": 3,
+     "cash": 255,
+     "deposit": 1215,
+     "screen": {
+      "dir": "西",
+      "seat": "2,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "东",
+     "rentIn": 810,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 850,
+     "screen": {
+      "dir": "东",
+      "seat": "4,2",
+      "rent": 0,
+      "count": 3,
+      "hits": 14,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 240,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2400,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1600,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2160,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1120,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 55,
+   "day": 3,
+   "stop": "3,4",
+   "spread": 240,
+   "arms": [
+    {
+     "dir": "东",
+     "rentIn": 960,
+     "lands": 3,
+     "cash": 160,
+     "deposit": 1120,
+     "screen": {
+      "dir": "东",
+      "seat": "4,4",
+      "rent": 0,
+      "count": 3,
+      "hits": 20,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "西",
+     "rentIn": 1200,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1200,
+     "screen": {
+      "dir": "西",
+      "seat": "2,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 19,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 65,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 240,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2160,
+     "lands": 2,
+     "cash": 3400,
+     "deposit": 2400,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 240,
+      "count": 0,
+      "hits": null,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2400,
+     "lands": 2,
+     "cash": 3600,
+     "deposit": 2640,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 80,
+   "day": 3,
+   "stop": "3,4",
+   "spread": 240,
+   "arms": [
+    {
+     "dir": "东",
+     "rentIn": 960,
+     "lands": 3,
+     "cash": 160,
+     "deposit": 1120,
+     "screen": {
+      "dir": "东",
+      "seat": "4,4",
+      "rent": 0,
+      "count": 3,
+      "hits": 20,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "西",
+     "rentIn": 1200,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1200,
+     "screen": {
+      "dir": "西",
+      "seat": "2,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 19,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 98,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 240,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2160,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1040,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 240,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2400,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1520,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 162,
+   "day": 3,
+   "stop": "3,4",
+   "spread": 240,
+   "arms": [
+    {
+     "dir": "东",
+     "rentIn": 960,
+     "lands": 3,
+     "cash": 160,
+     "deposit": 1120,
+     "screen": {
+      "dir": "东",
+      "seat": "4,4",
+      "rent": 0,
+      "count": 3,
+      "hits": 20,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "西",
+     "rentIn": 1200,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1200,
+     "screen": {
+      "dir": "西",
+      "seat": "2,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 19,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 181,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 240,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2160,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1040,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 240,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2400,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1520,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 74,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 202,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2020,
+     "lands": 2,
+     "cash": 4024,
+     "deposit": 2020,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1818,
+     "lands": 2,
+     "cash": 3822,
+     "deposit": 1818,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 144,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 202,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2020,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1482,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 202,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1818,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1118,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 148,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 202,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2020,
+     "lands": 2,
+     "cash": 4024,
+     "deposit": 2020,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1818,
+     "lands": 2,
+     "cash": 3822,
+     "deposit": 1818,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 161,
+   "day": 3,
+   "stop": "0,3",
+   "spread": 202,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 1818,
+     "lands": 2,
+     "cash": 3820,
+     "deposit": 1818,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 202,
+      "count": 1,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 2020,
+     "lands": 2,
+     "cash": 4022,
+     "deposit": 2020,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 87,
+   "day": 2,
+   "stop": "4,3",
+   "spread": 167,
+   "arms": [
+    {
+     "dir": "北",
+     "rentIn": 1503,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 285,
+     "screen": {
+      "dir": "北",
+      "seat": "4,2",
+      "rent": 167,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "南",
+     "rentIn": 1670,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 619,
+     "screen": {
+      "dir": "南",
+      "seat": "4,4",
+      "rent": 0,
+      "count": 3,
+      "hits": 30,
+      "steps": 1
+     }
+    }
+   ]
+  }
+ ],
+ "contestedTop": [
+  {
+   "seed": 85,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1875,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1495,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 375,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 2,
+     "cash": 310,
+     "deposit": 1875,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 103,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1875,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1495,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 375,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 2,
+     "cash": 310,
+     "deposit": 1875,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 124,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1875,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 375,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 1,
+     "cash": 4750,
+     "deposit": 1875,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 26,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1635,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 4717,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "cash": 2617,
+     "deposit": 3270,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 64,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1635,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 4717,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "cash": 2617,
+     "deposit": 3270,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 178,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1635,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 4717,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "cash": 2617,
+     "deposit": 3270,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  }
+ ],
+ "cashedTop": [
+  {
+   "seed": 85,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1875,
+   "dominated": true,
+   "dominatedLiquid": false,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1495,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 375,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 2,
+     "cash": 310,
+     "deposit": 1875,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 103,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1875,
+   "dominated": true,
+   "dominatedLiquid": false,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1495,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 375,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 2,
+     "cash": 310,
+     "deposit": 1875,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 124,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1875,
+   "dominated": true,
+   "dominatedLiquid": false,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "cash": 2265,
+     "deposit": 3750,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 375,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 1,
+     "cash": 4750,
+     "deposit": 1875,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 26,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1635,
+   "dominated": true,
+   "dominatedLiquid": false,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 4717,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "cash": 2617,
+     "deposit": 3270,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 64,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1635,
+   "dominated": true,
+   "dominatedLiquid": false,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 4717,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "cash": 2617,
+     "deposit": 3270,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 178,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1635,
+   "dominated": true,
+   "dominatedLiquid": false,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 4717,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "cash": 2617,
+     "deposit": 3270,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 131,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1500,
+   "dominated": true,
+   "dominatedLiquid": false,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3375,
+     "lands": 2,
+     "cash": 2640,
+     "deposit": 3375,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 4875,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 4615,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  },
+  {
+   "seed": 76,
+   "day": 2,
+   "stop": "0,3",
+   "spread": 1410,
+   "dominated": true,
+   "dominatedLiquid": false,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "cash": 80,
+     "deposit": 1402,
+     "screen": {
+      "dir": "南",
+      "seat": "0,4",
+      "rent": 282,
+      "count": 1,
+      "hits": 30,
+      "steps": 1
+     }
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "cash": 1612,
+     "deposit": 1410,
+     "screen": {
+      "dir": "北",
+      "seat": "0,2",
+      "rent": 0,
+      "count": 2,
+      "hits": 29,
+      "steps": 1
+     }
+    }
+   ]
+  }
+ ],
+ "playable": [
+  {
+   "seed": 26,
+   "day": 2,
+   "ownTurns": [
+    10,
+    10
+   ],
+   "rentIn": [
+    4905,
+    3270
+   ],
+   "cashedOut": true,
+   "fullWindow": true,
+   "screen": [
+    {
+     "dir": "南",
+     "rent": 0,
+     "hits": 30,
+     "count": 1
+    },
+    {
+     "dir": "北",
+     "rent": 0,
+     "hits": 29,
+     "count": 2
+    }
+   ]
+  },
+  {
+   "seed": 189,
+   "day": 2,
+   "ownTurns": [
+    10,
+    7
+   ],
+   "rentIn": [
+    1974,
+    1684
+   ],
+   "cashedOut": true,
+   "fullWindow": false,
+   "screen": [
+    {
+     "dir": "北",
+     "rent": 282,
+     "hits": 19,
+     "count": 2
+    },
+    {
+     "dir": "南",
+     "rent": 0,
+     "hits": 1,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "seed": 189,
+   "day": 4,
+   "ownTurns": [
+    10,
+    6
+   ],
+   "rentIn": [
+    2256,
+    1886
+   ],
+   "cashedOut": true,
+   "fullWindow": false,
+   "screen": [
+    {
+     "dir": "东",
+     "rent": 282,
+     "hits": 9,
+     "count": 1
+    },
+    {
+     "dir": "西",
+     "rent": 0,
+     "hits": 19,
+     "count": 2
+    }
+   ]
+  }
+ ]
+}

@@ -24,7 +24,7 @@ NEEDED = ['walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json'
           'printed-clues-probe.json', 'dir-kind-probe.json', 'home-value-probe.json',
           'blind-sensitivity-probe.json', 'mobile-viewport-probe.json', 'mobile-decide-probe.json',
           'contrast-probe.json', 'contrast-replay.json', 'fork-evidence-probe.json',
-          'intent-probe.json', 'short-fork-browser-26.json']
+          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json']
 
 
 def fresh():
@@ -110,6 +110,26 @@ def _(tmp):
     return dst
 
 
+@case('R7 the false "ends day 4-5" claim comes back', 'ends on day 4-5')
+def _(tmp):
+    # Measured: both arms reach a real ending (opponent bankrupt) at days 5 and 11, windows 2 and 8.
+    # The old sentence was a probe bug (a click policy that looked for a button the screen never
+    # rendered), so the page must not say the game ends that early.
+    edit_readme(tmp, '南第 5 天就结束（对手破产）、北走到第 11 天',
+                '那局第 4–5 天就结束')
+
+
+@case('R8 the 189 rent numbers drift off the evidence', '189 rent')
+def _(tmp):
+    edit_readme(tmp, '北收 2,168', '北收 2,000')
+
+
+@case('R9 the 200-seed count drifts', '200 contested')
+def _(tmp):
+    # The statistic the page quotes must come from the shipped JSON; moving one count reds it.
+    edit_json(tmp, 'short-fork-probe.json', lambda d: d.__setitem__('forksContested', 26))
+
+
 def main():
     tmp = fresh()
     rc, out = run(tmp)
@@ -119,6 +139,26 @@ def main():
         print(out)
         return 1
     print('  control  pristine copy → rc=0')
+
+    # 第二个对照：**窗口守卫用尽时必须失败**。真的跑到游戏结束就看不出一条分支（游戏先结束），
+    # 所以这里把守卫压到 6 步，逼它走「步数用完、游戏还没终局」那条路。退出码必须非 0，
+    # 否则「走不到 H 个回合」又会被当成「这一局提前结束」写进读数（主人点名的那件事）。
+    env = dict(os.environ)
+    env['M12_GUARD'] = '6'
+    env['M12_OUT'] = os.path.join(tempfile.mkdtemp(prefix='relguard-'), 'shots')
+    gp = subprocess.run([os.environ.get('M12_NODE', 'node'),
+                         os.path.join(WT, 'game', 'story', 'short-fork-browser.mjs')],
+                        capture_output=True, text=True, env=env, cwd=WT)
+    if gp.returncode == 0:
+        print('CONTROL FAILED (guard exhausted but the probe still exited 0):')
+        print((gp.stdout or '')[-800:])
+        return 1
+    if 'guard' not in (gp.stderr or '') and '守卫' not in (gp.stderr or ''):
+        print('CONTROL FAILED (guard exhausted, but the failure message does not name the guard):')
+        print((gp.stderr or '')[-800:])
+        return 1
+    print('  control  guard exhausted → rc=%d (names the guard)'
+          % gp.returncode)
 
     bad = 0
     for name, expect, fn in CASES:
