@@ -67,6 +67,7 @@ run throw-path          "$NODE" game/story/throw-path-check.mjs
 run contrast-replay     "$NODE" game/story/contrast-replay.mjs
 run fork-evidence        env M12_SEEDS=600 M12_OUT="$TMPDIR/m12forkev.json" M12_EXPECT=game/story/fork-evidence-probe.json "$NODE" game/story/fork-evidence-probe.mjs
 run teeth-short-fork      python3 game/story/teeth-short-fork.py
+run fork-tie-cause        env M12_EXPECT=game/story/fork-tie-cause.json "$NODE" game/story/fork-tie-cause.mjs
 run fork-position           env M12_EXPECT=game/story/fork-position-probe.json "$NODE" game/story/fork-position-probe.mjs
 run fork-outcome-fit         env M12_EXPECT=game/story/fork-outcome-fit.json "$NODE" game/story/fork-outcome-fit.mjs
 run fork-readability        env M12_EXPECT=game/story/fork-readability.json "$NODE" game/story/fork-readability.mjs

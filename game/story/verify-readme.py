@@ -1253,6 +1253,23 @@ for _v in ('91.5%', '76.6%', '75.6%'):
 need('| **91.5%** | 47/135' in text,
      'README quotes the 91.5% without its coverage in the same table row (47 of 135 forks)')
 need('82 个两臂的租完全相同' in text, 'README no longer explains why rent cannot separate 82 forks')
+
+# WHY rent ties: structural, not a display gap. Rent = (opponent's lots adjacent to the landing) x
+# unit price, so a tie means BOTH landings have zero opponent-neighbours. Pinned so the page cannot
+# drift into "the screen forgot to show it".
+TC = json.load(open(os.path.join(STORY, 'fork-tie-cause.json'), encoding='utf-8'))
+check('tie-cause forks', TC['forks'], 135)
+check('tie-cause ties', TC['rentTies'], 82)
+check('tie-cause differs', TC['rentDiffers'], 53)
+check('tie-cause all ties have zero adjacent opponent lots', TC['tiesOppAdjacentBothZero'], 82)
+check('tie-cause opponent owns nothing', TC['tiesWhereOpponentOwnsNothing'], 57)
+for _v in ('57 个',):
+    cited(_v, f'tie-cause {_v}')
+need('付租这一列在最前面几天天然是空的' in text,
+     'README must say the rent column is structurally empty early, not that the screen omitted it')
+need('两处落点的四邻里，对手的地各为 0 块' in text,
+     'README must give the mechanism of the tie (zero opponent lots adjacent to either landing)')
+
 # The 82 rent-tie forks are NOT screen-empty: 76 of them differ on expected collections and 25 on
 # lot count. Saying "nothing on the screen separates them" would erase those. Both the scoping and
 # the counts are pinned, and the strong claim is forbidden.
@@ -1292,9 +1309,19 @@ check('position low-rent loses', FP['lowRentLoses'], 4)
 check('position cheap-first count', FP['crossLowRentIndexWinnerIndex'].get('low=0 win=1'), 1)
 need('91.5%' in text, 'README does not cite the 91.5% low-rent win rate')
 need('6.4%' in text, 'README does not cite the 6.4% figure that rules out a slot bias')
-need('不能证明「玩家看租金就知道往哪走」' in text,
-     'README must say in plain words that these data rule out a pure slot bias but do NOT '
-     'prove that the player can read rent to choose (cheap-first occurs once)')
+# The grouping variable IS "does rent differ", so the two proportions differ by construction —
+# that is a tautology, not causal evidence. Pin the three facts, and forbid the causal claim.
+need('这两组的分组条件就是「租金是否相同」' in text,
+     'README must say the two groups are split BY rent, so differing proportions are tautological')
+for _t in ('62/82（75.6%）', '3/53（6.4%）', '第 1 位只有 1 次'):
+    need(_t in text, f'README must state the pinned fact {_t}')
+need('分不出「租金」与「位置」谁在起作用' in text,
+     'README must say these data cannot separate rent from slot order')
+need('既没证实也没证伪' in text,
+     'README must say whether the player can choose by rent is neither proven nor disproved')
+need('驱动因素是租金差' not in text,
+     'README must not claim rent is THE driver: cheap-first occurs once, so rent and slot are '
+     'collinear in this batch')
 
 need('不能当成' in text,
      'README must not present rent→cash as evidence that the player can pick a better route')

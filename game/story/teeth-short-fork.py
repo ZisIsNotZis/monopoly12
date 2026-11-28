@@ -24,7 +24,7 @@ NEEDED = ['walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json'
           'printed-clues-probe.json', 'dir-kind-probe.json', 'home-value-probe.json',
           'blind-sensitivity-probe.json', 'mobile-viewport-probe.json', 'mobile-decide-probe.json',
           'contrast-probe.json', 'contrast-replay.json', 'fork-evidence-probe.json',
-          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json', 'fork-position-probe.json']
+          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json', 'fork-position-probe.json', 'fork-tie-cause.json']
 
 
 def fresh():
@@ -163,11 +163,11 @@ def _(tmp):
     edit_readme(tmp, '| **91.5%** | 47/135', '| **91.5%** | 全部')
 
 
-@case('R16 the slot-bias ceiling is dropped', 'do NOT')
+@case('R16 rent is claimed to be THE driver', 'must not claim rent is THE driver')
 def _(tmp):
     # The 6.4% flip rules out a PURE slot bias, but cheap-first occurs only once, so rent and
     # slot remain inseparable. Dropping that caveat turns a caveat into a claim.
-    edit_readme(tmp, '不能证明「玩家看租金就知道往哪走」', '已经证明玩家看租金就知道往哪走')
+    edit_readme(tmp, '分不出「租金」与「位置」谁在起作用', '驱动因素是租金差，不是槽位顺序')
 
 
 @case('R17 the early-ending forks are folded into the ten-turn comparison', 'equal-window trade-offs')
@@ -190,6 +190,13 @@ def _(tmp):
 def _(tmp):
     # The arm that ends first is the one whose opponent went bankrupt — a win by the rules.
     edit_readme(tmp, '这既不是「更好」也不是「更差」', '那一条路更差')
+
+
+@case('R20 the rent tie is blamed on the screen instead of the board', 'structurally empty early')
+def _(tmp):
+    # All 82 ties have zero opponent lots adjacent to BOTH landings. Blaming the screen
+    # would send the next fix to copy instead of to the opening position.
+    edit_readme(tmp, '付租这一列在最前面几天天然是空的', '付租这一列是屏幕漏印的')
 
 
 def main():

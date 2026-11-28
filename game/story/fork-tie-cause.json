@@ -1,0 +1,533 @@
+{
+  "forks": 135,
+  "rentTies": 82,
+  "rentDiffers": 53,
+  "tiesOpponentLands": {
+    "0": 57,
+    "1": 8,
+    "2": 17
+  },
+  "differsOpponentLands": {
+    "1": 44,
+    "2": 7,
+    "3": 2
+  },
+  "tiesWhereOpponentOwnsNothing": 57,
+  "tiesOppAdjacentBothZero": 82,
+  "differsCases": [
+    {
+      "seed": 1,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 7,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 8,
+      "day": 3,
+      "adjA": 2,
+      "adjB": 0,
+      "rentA": 654,
+      "rentB": 0,
+      "oppLands": 2
+    },
+    {
+      "seed": 12,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 375,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 15,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 427,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 19,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 23,
+      "day": 5,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 167,
+      "rentB": 0,
+      "oppLands": 3
+    },
+    {
+      "seed": 35,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 375,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 47,
+      "day": 3,
+      "adjA": 2,
+      "adjB": 0,
+      "rentA": 564,
+      "rentB": 0,
+      "oppLands": 2
+    },
+    {
+      "seed": 51,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 2
+    },
+    {
+      "seed": 52,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 60,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 63,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 65,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 240,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 66,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 327,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 72,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 75,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 76,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 81,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 85,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 375,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 87,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 167,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 90,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 327,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 93,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 327,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 94,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 96,
+      "day": 3,
+      "adjA": 2,
+      "adjB": 0,
+      "rentA": 750,
+      "rentB": 0,
+      "oppLands": 2
+    },
+    {
+      "seed": 98,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 240,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 103,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 375,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 105,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 240,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 118,
+      "day": 4,
+      "adjA": 2,
+      "adjB": 1,
+      "rentA": 564,
+      "rentB": 282,
+      "oppLands": 3
+    },
+    {
+      "seed": 124,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 375,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 128,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 129,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 139,
+      "day": 3,
+      "adjA": 2,
+      "adjB": 0,
+      "rentA": 750,
+      "rentB": 0,
+      "oppLands": 2
+    },
+    {
+      "seed": 143,
+      "day": 2,
+      "adjA": 0,
+      "adjB": 1,
+      "rentA": 0,
+      "rentB": 202,
+      "oppLands": 1
+    },
+    {
+      "seed": 144,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 202,
+      "rentB": 0,
+      "oppLands": 2
+    },
+    {
+      "seed": 146,
+      "day": 3,
+      "adjA": 2,
+      "adjB": 0,
+      "rentA": 654,
+      "rentB": 0,
+      "oppLands": 2
+    },
+    {
+      "seed": 151,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 327,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 155,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 158,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 159,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 375,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 161,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 202,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 163,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 202,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 169,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 172,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 173,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 181,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 240,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 183,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 327,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 184,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 186,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 189,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 190,
+      "day": 2,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 192,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    },
+    {
+      "seed": 197,
+      "day": 3,
+      "adjA": 1,
+      "adjB": 0,
+      "rentA": 282,
+      "rentB": 0,
+      "oppLands": 1
+    }
+  ],
+  "sampleTies": [
+    {
+      "seed": 2,
+      "day": 2,
+      "adjA": 0,
+      "adjB": 0,
+      "oppLands": 0
+    },
+    {
+      "seed": 3,
+      "day": 2,
+      "adjA": 0,
+      "adjB": 0,
+      "oppLands": 0
+    },
+    {
+      "seed": 5,
+      "day": 1,
+      "adjA": 0,
+      "adjB": 0,
+      "oppLands": 0
+    },
+    {
+      "seed": 9,
+      "day": 1,
+      "adjA": 0,
+      "adjB": 0,
+      "oppLands": 0
+    },
+    {
+      "seed": 10,
+      "day": 2,
+      "adjA": 0,
+      "adjB": 0,
+      "oppLands": 0
+    }
+  ]
+}
