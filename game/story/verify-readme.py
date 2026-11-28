@@ -512,8 +512,8 @@ wrote = len(assigned(gates_dir, 'GENERATORS')) + (1 if assigned(gates_dir, 'GAME
 check('generators check_all runs', wrote, 3)
 need('三个生成器' in text, 'README does not say check_all runs three generators')
 check('entries in verify-cites.py TABLE',
-      len(assigned(os.path.join(ROOT, 'game', 'story', 'verify-cites.py'), 'TABLE')), 32)
-need('32 处引用' in text, 'README does not say verify-cites holds 32 citations')
+      len(assigned(os.path.join(ROOT, 'game', 'story', 'verify-cites.py'), 'TABLE')), 34)
+need('34 处引用' in text, 'README does not say verify-cites holds 34 citations')
 with open(os.path.join(ROOT, 'game', 'src', 'main.js'), encoding='utf-8') as fh:
     # splitlines, not wc -l: `game/src/main.js` has no trailing newline, so wc prints one
     # fewer. Citation line numbers are counted the same way (verify-cites.py:203).
@@ -1287,6 +1287,46 @@ need('第十回合掷完后' in text,
      'the playable table must label WHEN the cash is read (after the 10th own turn rolled)')
 need('1,360' in text,
      "README must carry the owner's settle-before/after reading for seed 144 (1,562 -> 1,360)")
+
+# 主人两次纠正同一处口径，都是「正文比实测多说了一句」：
+#   · 开口那句原来写「手上的钱确实不同」，可 39 条里有 2 条两臂完全相同（JSON 已记 `same: 2`）；
+#   · seed 144 结算那 202 我写成「维持费」，而真机流水是「付 租金」（维持费在掷骰时就扣了）。
+# 两处都钉成**整句**，并禁止旧说法回来。
+need('手上的钱（现金 + 存款）**多数不同**' in text,
+     'README must say the 39 forks differ MOSTLY, not that all of them differ (2 are exact ties)')
+# 只禁**加粗的那句断言**：README 正文里有一句「所以这句不能写成「都不同」」在讲这个错误，
+# 拿裸串做判据会被它自己满足（今天已经踩过三次同类假绿）。
+need('**都不同**' not in text,
+     'README must not claim all 39 arms differ: 2 of them are exact ties')
+need('**这 202 是按下结束回合时实际付的租金，不是维持费**' in text,
+     'seed 144: the 202 charged when pressing end-turn is RENT actually paid, not upkeep')
+need('维持费会从现金里扣掉' not in text,
+     'README must not say the end-turn charge is upkeep (the engine charges this stop rent)')
+# 「照这条走才能走到表里的金额」：步骤必须写出方向怎么选、买地怎么按、什么时候停手。
+# 只写「照常掷骰」是不够的 —— 主人要求的正是可照走的步骤。
+for _v in ('第一张方向屏就是这一条岔口',
+           '点**第一颗买键**',
+           '数满你自己的十次「掷骰」就停手',
+           '**两者相加**才是表里的数',
+           '| 便宜侧现金 + 存款（第十回合掷完后） |'):
+    need(_v in text, f'README play steps must be followable: missing {_v!r}')
+# 三个种子分叉前 0 张方向屏、分叉后读数日子（12/143 第 12 天、144 第 13 天）由
+# game/story/playable-recipe.json 钉住；这里只钉「README 里写出来的日子」与那份证据一致。
+need('node game/story/playable-recipe.mjs' in text,
+     'README must point at the probe that reproduces the play steps (otherwise the steps rot silently)')
+need('seed 12 / 143 是**第 12 天**，seed 144 是**第 13 天**' in text,
+     'README must state the day each arm is read, matching playable-recipe.json')
+_RC = json.load(open(os.path.join(STORY, 'playable-recipe.json'), encoding='utf-8'))['seeds']
+check('recipe seeds', sorted(r['seed'] for r in _RC), [12, 143, 144])
+for _r in _RC:
+    check(f"recipe seed {_r['seed']} pre-fork dir screens", _r['preForkDirScreens'], 0)
+    for _arm, _a in _r['arms'].items():
+        # 表里的数 = 读数那一刻的现金 + 存款；两臂之和必须真的等于表里的两个金额。
+        check(f"recipe seed {_r['seed']} {_arm} liquid", _a['liquid'], _a['cash'] + _a['deposit'])
+    # 表里印的那两个数 = 两臂读数之和；写死在这里，改坏证据或改坏表都会红。
+    _want = {12: (1695, 4140), 143: (3422, 5762), 144: (1198, 1562)}[_r['seed']]
+    _got = tuple(sorted(a['liquid'] for a in _r['arms'].values()))
+    check(f"recipe seed {_r['seed']} printed pair", _got, _want)
 
 for _v in ('**34**', '**3**', '完全打平 2 个', '26 个', '**11** 个'):
     need(_v in text, f'README must cite the pinned playable figure {_v}')

@@ -24,7 +24,7 @@ NEEDED = ['walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json'
           'printed-clues-probe.json', 'dir-kind-probe.json', 'home-value-probe.json',
           'blind-sensitivity-probe.json', 'mobile-viewport-probe.json', 'mobile-decide-probe.json',
           'contrast-probe.json', 'contrast-replay.json', 'fork-evidence-probe.json',
-          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json', 'fork-position-probe.json', 'fork-tie-cause.json', 'fork-playable-list.json']
+          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json', 'fork-position-probe.json', 'fork-tie-cause.json', 'fork-playable-list.json', 'playable-recipe.json']
 
 
 def fresh():
@@ -204,6 +204,28 @@ def _(tmp):
     # cheap-side wins liquid 34/39 but assets only 26/39 (11 losses). Quoting only the
     # flattering number would turn a 87% tendency into a rule.
     edit_readme(tmp, '11 个是相反的', '11 个也是同向的')
+
+
+@case('R22 the playable list is called "all different" again', 'differ MOSTLY')
+def _(tmp):
+    # 39 forks, but 2 of them are exact ties — the JSON records same: 2 and the table says so.
+    # The owner caught the old sentence; reverting it must red.
+    edit_readme(tmp, '手上的钱（现金 + 存款）**多数不同**', '手上的钱（现金 + 存款）**都不同**')
+
+
+@case('R23 seed 144s end-turn charge is called upkeep', 'RENT actually paid')
+def _(tmp):
+    # The engine charges this stop's rent when the turn ends (engine.js collectRentNow),
+    # and the real-browser log line says "付 现金 80 + 存款 122 = 202 租金". Upkeep is charged
+    # at roll time and was already paid — calling the 202 upkeep is a different, wrong story.
+    edit_readme(tmp, '**这 202 是按下结束回合时实际付的租金，不是维持费**', '**这 202 是这一轮的维持费**')
+
+
+@case('R24 the play steps stop being followable', '第一张方向屏就是这一条岔口')
+def _(tmp):
+    # The owner asked for steps one can actually follow: which candidate to click, which buy key,
+    # when to stop reading. Dropping the fork-is-the-first-screen fact makes the steps unstartable.
+    edit_readme(tmp, '这三个种子里**第一张方向屏就是这一条岔口**', '这三个种子里会先遇到几次方向屏')
 
 
 def main():

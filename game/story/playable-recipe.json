@@ -1,0 +1,802 @@
+{
+  "windowNote": "each arm stops right after its 10th own turn ROLLED, before that turn buy/end-turn decision; the printed number is CASH + DEPOSIT",
+  "seeds": [
+    {
+      "seed": 12,
+      "forkDay": 2,
+      "preForkDirScreens": 0,
+      "here": [
+        0,
+        0
+      ],
+      "cands": [
+        {
+          "d": "北",
+          "land": [
+            4,
+            2
+          ],
+          "rent": 375
+        },
+        {
+          "d": "南",
+          "land": [
+            4,
+            4
+          ],
+          "rent": 0
+        }
+      ],
+      "arms": {
+        "北": {
+          "cash": 2640,
+          "deposit": 1500,
+          "liquid": 4140,
+          "readDay": 12,
+          "phase": "decide",
+          "afterEndTurn": {
+            "cash": 2265,
+            "deposit": 1500,
+            "liquid": 3765,
+            "log": [
+              "你 停在 (2,4)：四邻 (2,5) 是 对手 的地，付 现金 375 = 375 租金（进 对手 存款）"
+            ]
+          },
+          "rolls": 10,
+          "steps": [
+            {
+              "day": 2,
+              "afterRoll": 0,
+              "what": "买 (4,1)"
+            },
+            {
+              "day": 3,
+              "afterRoll": 1,
+              "what": "掷骰"
+            },
+            {
+              "day": 3,
+              "afterRoll": 1,
+              "what": "买 (2,1)"
+            },
+            {
+              "day": 4,
+              "afterRoll": 2,
+              "what": "掷骰"
+            },
+            {
+              "day": 4,
+              "afterRoll": 2,
+              "what": "不买（这一屏的买键都标着现金不够）"
+            },
+            {
+              "day": 5,
+              "afterRoll": 3,
+              "what": "掷骰"
+            },
+            {
+              "day": 5,
+              "afterRoll": 3,
+              "what": "不买（这一屏的买键都标着现金不够）"
+            },
+            {
+              "day": 6,
+              "afterRoll": 4,
+              "what": "掷骰"
+            },
+            {
+              "day": 6,
+              "afterRoll": 4,
+              "what": "结束回合"
+            },
+            {
+              "day": 7,
+              "afterRoll": 5,
+              "what": "掷骰"
+            },
+            {
+              "day": 7,
+              "afterRoll": 5,
+              "what": "结束回合"
+            },
+            {
+              "day": 8,
+              "afterRoll": 6,
+              "what": "掷骰"
+            },
+            {
+              "day": 8,
+              "afterRoll": 6,
+              "what": "不买（这一屏的买键都标着现金不够）"
+            },
+            {
+              "day": 9,
+              "afterRoll": 7,
+              "what": "掷骰"
+            },
+            {
+              "day": 9,
+              "afterRoll": 7,
+              "what": "不买（这一屏的买键都标着现金不够）"
+            },
+            {
+              "day": 10,
+              "afterRoll": 8,
+              "what": "掷骰"
+            },
+            {
+              "day": 10,
+              "afterRoll": 8,
+              "what": "结束回合"
+            },
+            {
+              "day": 11,
+              "afterRoll": 9,
+              "what": "掷骰"
+            },
+            {
+              "day": 11,
+              "afterRoll": 9,
+              "what": "结束回合"
+            },
+            {
+              "day": 12,
+              "afterRoll": 10,
+              "what": "掷骰"
+            }
+          ],
+          "endTurnRentLine": "你 停在 (2,4)：四邻 (2,5) 是 对手 的地，付 现金 375 = 375 租金（进 对手 存款）"
+        },
+        "南": {
+          "cash": 80,
+          "deposit": 1615,
+          "liquid": 1695,
+          "readDay": 12,
+          "phase": "decide",
+          "afterEndTurn": {
+            "cash": 0,
+            "deposit": 1320,
+            "liquid": 1320,
+            "log": [
+              "你 停在 (2,2)：四邻 (1,2) 是 对手 的地，付 现金 80 + 存款 295 = 375 租金（进 对手 存款）"
+            ]
+          },
+          "rolls": 10,
+          "steps": [
+            {
+              "day": 2,
+              "afterRoll": 0,
+              "what": "买 (5,4)"
+            },
+            {
+              "day": 3,
+              "afterRoll": 1,
+              "what": "掷骰"
+            },
+            {
+              "day": 3,
+              "afterRoll": 1,
+              "what": "买 (2,5)"
+            },
+            {
+              "day": 4,
+              "afterRoll": 2,
+              "what": "掷骰"
+            },
+            {
+              "day": 4,
+              "afterRoll": 2,
+              "what": "买 (2,1)"
+            },
+            {
+              "day": 5,
+              "afterRoll": 3,
+              "what": "掷骰"
+            },
+            {
+              "day": 5,
+              "afterRoll": 3,
+              "what": "不买（这一屏的买键都标着现金不够）"
+            },
+            {
+              "day": 6,
+              "afterRoll": 4,
+              "what": "掷骰"
+            },
+            {
+              "day": 6,
+              "afterRoll": 4,
+              "what": "不买（这一屏的买键都标着现金不够）"
+            },
+            {
+              "day": 7,
+              "afterRoll": 5,
+              "what": "掷骰"
+            },
+            {
+              "day": 7,
+              "afterRoll": 5,
+              "what": "结束回合"
+            },
+            {
+              "day": 8,
+              "afterRoll": 6,
+              "what": "掷骰"
+            },
+            {
+              "day": 8,
+              "afterRoll": 6,
+              "what": "结束回合"
+            },
+            {
+              "day": 9,
+              "afterRoll": 7,
+              "what": "掷骰"
+            },
+            {
+              "day": 9,
+              "afterRoll": 7,
+              "what": "不买（这一屏的买键都标着现金不够）"
+            },
+            {
+              "day": 10,
+              "afterRoll": 8,
+              "what": "掷骰"
+            },
+            {
+              "day": 10,
+              "afterRoll": 8,
+              "what": "不买（这一屏的买键都标着现金不够）"
+            },
+            {
+              "day": 11,
+              "afterRoll": 9,
+              "what": "掷骰"
+            },
+            {
+              "day": 11,
+              "afterRoll": 9,
+              "what": "结束回合"
+            },
+            {
+              "day": 12,
+              "afterRoll": 10,
+              "what": "掷骰"
+            }
+          ],
+          "endTurnRentLine": "你 停在 (2,2)：四邻 (1,2) 是 对手 的地，付 现金 80 + 存款 295 = 375 租金（进 对手 存款）"
+        }
+      }
+    },
+    {
+      "seed": 143,
+      "forkDay": 2,
+      "preForkDirScreens": 0,
+      "here": [
+        0,
+        0
+      ],
+      "cands": [
+        {
+          "d": "南",
+          "land": [
+            0,
+            4
+          ],
+          "rent": 0
+        },
+        {
+          "d": "北",
+          "land": [
+            0,
+            2
+          ],
+          "rent": 202
+        }
+      ],
+      "arms": {
+        "南": {
+          "cash": 190,
+          "deposit": 3232,
+          "liquid": 3422,
+          "readDay": 12,
+          "phase": "decide",
+          "afterEndTurn": {
+            "cash": 190,
+            "deposit": 3232,
+            "liquid": 3422,
+            "log": []
+          },
+          "rolls": 10,
+          "steps": [
+            {
+              "day": 2,
+              "afterRoll": 0,
+              "what": "买 (0,5)"
+            },
+            {
+              "day": 3,
+              "afterRoll": 1,
+              "what": "掷骰"
+            },
+            {
+              "day": 3,
+              "afterRoll": 1,
+              "what": "买 (0,1)"
+            },
+            {
+              "day": 4,
+              "afterRoll": 2,
+              "what": "掷骰"
+            },
+            {
+              "day": 4,
+              "afterRoll": 2,
+              "what": "结束回合"
+            },
+            {
+              "day": 5,
+              "afterRoll": 3,
+              "what": "掷骰"
+            },
+            {
+              "day": 5,
+              "afterRoll": 3,
+              "what": "结束回合"
+            },
+            {
+              "day": 6,
+              "afterRoll": 4,
+              "what": "掷骰"
+            },
+            {
+              "day": 6,
+              "afterRoll": 4,
+              "what": "结束回合"
+            },
+            {
+              "day": 7,
+              "afterRoll": 5,
+              "what": "掷骰"
+            },
+            {
+              "day": 7,
+              "afterRoll": 5,
+              "what": "结束回合"
+            },
+            {
+              "day": 8,
+              "afterRoll": 6,
+              "what": "掷骰"
+            },
+            {
+              "day": 8,
+              "afterRoll": 6,
+              "what": "结束回合"
+            },
+            {
+              "day": 9,
+              "afterRoll": 7,
+              "what": "掷骰"
+            },
+            {
+              "day": 9,
+              "afterRoll": 7,
+              "what": "结束回合"
+            },
+            {
+              "day": 10,
+              "afterRoll": 8,
+              "what": "掷骰"
+            },
+            {
+              "day": 10,
+              "afterRoll": 8,
+              "what": "结束回合"
+            },
+            {
+              "day": 11,
+              "afterRoll": 9,
+              "what": "掷骰"
+            },
+            {
+              "day": 11,
+              "afterRoll": 9,
+              "what": "结束回合"
+            },
+            {
+              "day": 12,
+              "afterRoll": 10,
+              "what": "掷骰"
+            }
+          ],
+          "endTurnRentLine": null
+        },
+        "北": {
+          "cash": 3540,
+          "deposit": 2222,
+          "liquid": 5762,
+          "readDay": 12,
+          "phase": "decide",
+          "afterEndTurn": {
+            "cash": 3338,
+            "deposit": 2222,
+            "liquid": 5560,
+            "log": [
+              "你 停在 (0,2)：四邻 (1,2) 是 对手 的地，付 现金 202 = 202 租金（进 对手 存款）"
+            ]
+          },
+          "rolls": 10,
+          "steps": [
+            {
+              "day": 2,
+              "afterRoll": 0,
+              "what": "买 (0,1)"
+            },
+            {
+              "day": 3,
+              "afterRoll": 1,
+              "what": "掷骰"
+            },
+            {
+              "day": 3,
+              "afterRoll": 1,
+              "what": "结束回合"
+            },
+            {
+              "day": 4,
+              "afterRoll": 2,
+              "what": "掷骰"
+            },
+            {
+              "day": 4,
+              "afterRoll": 2,
+              "what": "结束回合"
+            },
+            {
+              "day": 5,
+              "afterRoll": 3,
+              "what": "掷骰"
+            },
+            {
+              "day": 5,
+              "afterRoll": 3,
+              "what": "结束回合"
+            },
+            {
+              "day": 6,
+              "afterRoll": 4,
+              "what": "掷骰"
+            },
+            {
+              "day": 6,
+              "afterRoll": 4,
+              "what": "结束回合"
+            },
+            {
+              "day": 7,
+              "afterRoll": 5,
+              "what": "掷骰"
+            },
+            {
+              "day": 7,
+              "afterRoll": 5,
+              "what": "结束回合"
+            },
+            {
+              "day": 8,
+              "afterRoll": 6,
+              "what": "掷骰"
+            },
+            {
+              "day": 8,
+              "afterRoll": 6,
+              "what": "结束回合"
+            },
+            {
+              "day": 9,
+              "afterRoll": 7,
+              "what": "掷骰"
+            },
+            {
+              "day": 9,
+              "afterRoll": 7,
+              "what": "结束回合"
+            },
+            {
+              "day": 10,
+              "afterRoll": 8,
+              "what": "掷骰"
+            },
+            {
+              "day": 10,
+              "afterRoll": 8,
+              "what": "结束回合"
+            },
+            {
+              "day": 11,
+              "afterRoll": 9,
+              "what": "掷骰"
+            },
+            {
+              "day": 11,
+              "afterRoll": 9,
+              "what": "结束回合"
+            },
+            {
+              "day": 12,
+              "afterRoll": 10,
+              "what": "掷骰"
+            }
+          ],
+          "endTurnRentLine": "你 停在 (0,2)：四邻 (1,2) 是 对手 的地，付 现金 202 = 202 租金（进 对手 存款）"
+        }
+      }
+    },
+    {
+      "seed": 144,
+      "forkDay": 3,
+      "preForkDirScreens": 0,
+      "here": [
+        0,
+        0
+      ],
+      "cands": [
+        {
+          "d": "南",
+          "land": [
+            0,
+            4
+          ],
+          "rent": 202
+        },
+        {
+          "d": "北",
+          "land": [
+            0,
+            2
+          ],
+          "rent": 0
+        }
+      ],
+      "arms": {
+        "南": {
+          "cash": 80,
+          "deposit": 1482,
+          "liquid": 1562,
+          "readDay": 13,
+          "phase": "decide",
+          "afterEndTurn": {
+            "cash": 0,
+            "deposit": 1360,
+            "liquid": 1360,
+            "log": [
+              "你 停在 (0,4)：四邻 (1,4) 是 对手 的地，付 现金 80 + 存款 122 = 202 租金（进 对手 存款）"
+            ]
+          },
+          "rolls": 10,
+          "steps": [
+            {
+              "day": 3,
+              "afterRoll": 0,
+              "what": "买 (0,5)"
+            },
+            {
+              "day": 4,
+              "afterRoll": 1,
+              "what": "掷骰"
+            },
+            {
+              "day": 4,
+              "afterRoll": 1,
+              "what": "买 (1,2)"
+            },
+            {
+              "day": 5,
+              "afterRoll": 2,
+              "what": "掷骰"
+            },
+            {
+              "day": 5,
+              "afterRoll": 2,
+              "what": "结束回合"
+            },
+            {
+              "day": 6,
+              "afterRoll": 3,
+              "what": "掷骰"
+            },
+            {
+              "day": 6,
+              "afterRoll": 3,
+              "what": "结束回合"
+            },
+            {
+              "day": 7,
+              "afterRoll": 4,
+              "what": "掷骰"
+            },
+            {
+              "day": 7,
+              "afterRoll": 4,
+              "what": "结束回合"
+            },
+            {
+              "day": 8,
+              "afterRoll": 5,
+              "what": "掷骰"
+            },
+            {
+              "day": 8,
+              "afterRoll": 5,
+              "what": "结束回合"
+            },
+            {
+              "day": 9,
+              "afterRoll": 6,
+              "what": "掷骰"
+            },
+            {
+              "day": 9,
+              "afterRoll": 6,
+              "what": "结束回合"
+            },
+            {
+              "day": 10,
+              "afterRoll": 7,
+              "what": "掷骰"
+            },
+            {
+              "day": 10,
+              "afterRoll": 7,
+              "what": "结束回合"
+            },
+            {
+              "day": 11,
+              "afterRoll": 8,
+              "what": "掷骰"
+            },
+            {
+              "day": 11,
+              "afterRoll": 8,
+              "what": "结束回合"
+            },
+            {
+              "day": 12,
+              "afterRoll": 9,
+              "what": "掷骰"
+            },
+            {
+              "day": 12,
+              "afterRoll": 9,
+              "what": "结束回合"
+            },
+            {
+              "day": 13,
+              "afterRoll": 10,
+              "what": "掷骰"
+            }
+          ],
+          "endTurnRentLine": "你 停在 (0,4)：四邻 (1,4) 是 对手 的地，付 现金 80 + 存款 122 = 202 租金（进 对手 存款）"
+        },
+        "北": {
+          "cash": 80,
+          "deposit": 1118,
+          "liquid": 1198,
+          "readDay": 13,
+          "phase": "decide",
+          "afterEndTurn": {
+            "cash": 80,
+            "deposit": 1118,
+            "liquid": 1198,
+            "log": []
+          },
+          "rolls": 10,
+          "steps": [
+            {
+              "day": 3,
+              "afterRoll": 0,
+              "what": "买 (1,2)"
+            },
+            {
+              "day": 4,
+              "afterRoll": 1,
+              "what": "掷骰"
+            },
+            {
+              "day": 4,
+              "afterRoll": 1,
+              "what": "结束回合"
+            },
+            {
+              "day": 5,
+              "afterRoll": 2,
+              "what": "掷骰"
+            },
+            {
+              "day": 5,
+              "afterRoll": 2,
+              "what": "买 (0,1)"
+            },
+            {
+              "day": 6,
+              "afterRoll": 3,
+              "what": "掷骰"
+            },
+            {
+              "day": 6,
+              "afterRoll": 3,
+              "what": "结束回合"
+            },
+            {
+              "day": 7,
+              "afterRoll": 4,
+              "what": "掷骰"
+            },
+            {
+              "day": 7,
+              "afterRoll": 4,
+              "what": "结束回合"
+            },
+            {
+              "day": 8,
+              "afterRoll": 5,
+              "what": "掷骰"
+            },
+            {
+              "day": 8,
+              "afterRoll": 5,
+              "what": "结束回合"
+            },
+            {
+              "day": 9,
+              "afterRoll": 6,
+              "what": "掷骰"
+            },
+            {
+              "day": 9,
+              "afterRoll": 6,
+              "what": "结束回合"
+            },
+            {
+              "day": 10,
+              "afterRoll": 7,
+              "what": "掷骰"
+            },
+            {
+              "day": 10,
+              "afterRoll": 7,
+              "what": "结束回合"
+            },
+            {
+              "day": 11,
+              "afterRoll": 8,
+              "what": "掷骰"
+            },
+            {
+              "day": 11,
+              "afterRoll": 8,
+              "what": "结束回合"
+            },
+            {
+              "day": 12,
+              "afterRoll": 9,
+              "what": "掷骰"
+            },
+            {
+              "day": 12,
+              "afterRoll": 9,
+              "what": "结束回合"
+            },
+            {
+              "day": 13,
+              "afterRoll": 10,
+              "what": "掷骰"
+            }
+          ],
+          "endTurnRentLine": null
+        }
+      }
+    }
+  ]
+}

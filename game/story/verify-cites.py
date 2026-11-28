@@ -113,6 +113,13 @@ TABLE = {
     ('game/src/engine.js', 436, 436):
         (436, 'if (ECON.upkeepPerLand > 0) {',
          'upkeep counts every owned lot, mortgaged ones included'),
+    # 「维持费在掷骰时扣、结束回合结的是这一停的租」—— 说明 seed 144 那 202 是什么钱。
+    ('game/src/engine.js', 446, 450):
+        (450, 'pushLog(g, `${p.name} 付维持费 ${due}（${owned} 块地）`);',
+         'upkeep is charged inside rollDice(), i.e. before the buy/end-turn decision'),
+    ('game/src/engine.js', 1273, 1274):
+        (1274, 'collectRentNow(g);',
+         "endTurn() settles THIS STOP's rent — the 202 at seed 144 is rent, not upkeep"),
     ('game/src/main.js', 693, 694):
         (693, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
          'the owned-cell title that carries only coordinates'),
