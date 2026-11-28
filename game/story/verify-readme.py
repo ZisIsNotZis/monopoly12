@@ -301,13 +301,14 @@ for k, r in kb.items():
     need(r['distSame'] is True, f'keyboard-buy {k} changed the dist')
     need(r['cleanup']['aliveAfterKill0'] is False, f'keyboard-buy {k} browser survived the kill')
     need(r['cleanup']['profileGone'] is True, f'keyboard-buy {k} left a profile behind')
-check('keyboard-buy keys at 390', kb[('390x844', 'Enter')]['keys'], 13)
-check('keyboard-buy keys at 1280', kb[('1280x900', 'Enter')]['keys'], 12)
+check('keyboard-buy keys at 390', kb[('390x844', 'Enter')]['keys'], 15)
+check('keyboard-buy keys at 1280', kb[('1280x900', 'Enter')]['keys'], 14)
 check('keyboard-buy Tab count at 390', kb[('390x844', 'Enter')]['toRoll'], 3)
+check('keyboard-buy launcher Tabs', kb[('390x844', 'Enter')]['toOrdinary'], 1)
 check('keyboard-buy Tab count to the cell at 390', kb[('390x844', 'Enter')]['toCell'], 8)
 check('keyboard-buy Tab count to the cell at 1280', kb[('1280x900', 'Enter')]['toCell'], 7)
-# The prose prints "11–12" as a range, so pin both ends by name rather than the numeral alone.
-need('12–13' in text, 'README does not state the measured key range 12–13')
+# The prose prints "14–15" as a range, so pin both ends by name rather than the numeral alone.
+need('14–15' in text, 'README does not state the measured key range 14–15')
 need('12,200' in text and '8,200' in text, 'README does not cite the cash before/after the key buy')
 need('game/story/keyboard-buy.mjs' in text, 'README does not name the probe behind the keyboard claim')
 need('.scratch/kbd' not in text, 'README still cites .scratch/kbd, which does not ship (§5 T16)')

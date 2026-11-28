@@ -220,7 +220,7 @@ test('the opt-in repair is one adjacent void on the human action screen, with at
   assert.equal(E.repairableGap(g), null);
   before.cells[seatOf(3, 3)].kind = 'road';
   assert.deepEqual(g.cells, before.cells);
-  assert.deepEqual(g.roadCollapse, before.roadCollapse);
+  assert.deepEqual(g.roadCollapse, { ...before.roadCollapse, repaired: { col: 3, row: 3 } });
   assert.deepEqual(g.rng, before.rng);
   assert.deepEqual(g.lastRoll, before.lastRoll);
   assert.deepEqual([g.day, g.phase, g.momentum, position(g)], [2, 'decide', 0, [3, 2]]);
@@ -283,6 +283,56 @@ test('only the trial can reinvest deposits; a failed purchase leaves both books 
       assert.equal(receipt.terms.find(t => t.what === '这笔用的存款').value, 120);
     }
   }
+});
+
+function southWindow() {
+  // Shipped seed, genuine first-turn South. The bot crosses the live block while the player is
+  // already on its south neighbor, so the gap opens only after the player's own action window.
+  const g = firstFork();
+  move(g, '南');
+  passBuy(g);
+  finishBot(g);
+  assert.equal(g.day, 2);
+  assert.equal(g.active, 0);
+  assert.equal(g.phase, 'idle');
+  assert.equal(E.repairableGap(g), at(g, 3, 3));
+  assert.equal(E.dig(g, 3, 3).ok, true);
+  assert.deepEqual(g.roadCollapse.repaired, { col: 3, row: 3 });
+  return g;
+}
+
+test('a gap opened on the opponent turn is actionable before the next roll', () => {
+  const g = southWindow();
+  assert.equal(g.players[0].cash, 11700);
+  assert.equal(E.dig(g, 3, 3).ok, false);
+  const copy = structuredClone(g);
+  E.rollDice(g);
+  assert.deepEqual(g.lastRoll, [1, 4]);
+  assert.equal(E.autoAdvance(g).phase, 'dir');
+  assert.deepEqual(position(g), [3, 4]);
+  assert.deepEqual(g.pendingDir, ['东', '西', '北']);
+  assert.equal(E.previewCrossesRepair(g, '北'), true);
+  assert.equal(E.previewCrossesRepair(g, '东'), false);
+  assert.equal(E.previewCrossesRepair(g, '西'), false);
+  const north = structuredClone(g);
+  move(north, '北');
+  assert.deepEqual(position(north), [3, 1]);
+  assert.equal(north.roadCollapse.roadUsedDay, 2);
+  assert.deepEqual(position(north), [3, 1]);
+  assert.notDeepEqual(position(north), position(copy));
+});
+
+test('earlier same-turn crossing does not make both North previews claim the new road', () => {
+  const g = responseOffer();
+  assert.equal(E.dig(g, 3, 3).ok, true);
+  passBuy(g);
+  finishBot(g);
+  assert.equal(g.day, 3);
+  E.rollDice(g);
+  assert.equal(E.autoAdvance(g).phase, 'dir');
+  assert.equal(g.roadCollapse.roadUsed, 1);
+  assert.deepEqual(g.pendingDir, ['东', '西']);
+  for (const d of g.pendingDir) assert.equal(E.previewCrossesRepair(g, d), false);
 });
 
 test('trial rival reserves actual rent before a discretionary purchase, including the exact-cover boundary', () => {

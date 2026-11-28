@@ -51,8 +51,8 @@ SHORT = {'balance.md': 'docs/REQUIREMENT/balance.md',
 # (resolved path, start, end) -> (key line number, exact text of that line, why that line is the one)
 TABLE = {
     # -- 「可操作」: the action bar pinned to the viewport bottom below 860px
-    ('game/style.css', 306, 328):
-        (306, 'position: fixed;', 'the rule that pins #actions on narrow screens'),
+    ('game/style.css', 377, 399):
+        (377, 'position: fixed;', 'the rule that pins #actions on narrow screens'),
     # -- 这些数从哪来: screen number -> generated rule -> spec clause
     ('docs/REQUIREMENT/content/generated/maps.md', 7, 7):
         (7, '| 旧原 | old-flat | map/T1/1 | T1 | 开局 |', 'the old-flat map record the prose quotes'),
@@ -92,44 +92,44 @@ TABLE = {
         (273, '| **抵押** | T3 |', 'the mortgage verb row'),
     ('docs/REQUIREMENT/balance.md', 267, 269):
         (267, '| 抵押额 | 资产估值 × 50% |', 'the 50% mortgage rate'),
-    ('game/src/engine.js', 384, 385):
-        (384, 'const MORTGAGE_RATE = 0.5;', 'the 50% rate constant'),
-    ('game/src/engine.js', 401, 401):
-        (401, 'const amount = Math.round(landValue() * MORTGAGE_RATE);', 'where the mortgage payout is computed'),
-    ('game/src/engine.js', 419, 419):
-        (419, 'const due = Math.round(landValue() * MORTGAGE_RATE * (1 + MORTGAGE_DAY_RATE * days));',
+    ('game/src/engine.js', 393, 394):
+        (393, 'const MORTGAGE_RATE = 0.5;', 'the 50% rate constant'),
+    ('game/src/engine.js', 410, 410):
+        (410, 'const amount = Math.round(landValue() * MORTGAGE_RATE);', 'where the mortgage payout is computed'),
+    ('game/src/engine.js', 428, 428):
+        (428, 'const due = Math.round(landValue() * MORTGAGE_RATE * (1 + MORTGAGE_DAY_RATE * days));',
          'where the redeem price is computed'),
     ('game/README.md', 90, 91):
         (90, '为什么不写「还能直行几格」', 'why the cell reports landing spot, not straight-ahead cells'),
-    ('game/src/main.js', 651, 657):
-        (651, 'const estimates = options.map(c => ({ c, hits:', 'where the 估收 N 次 forecast is computed'),
+    ('game/src/main.js', 727, 733):
+        (727, 'const estimates = options.map(c => ({ c, hits:', 'where the 估收 N 次 forecast is computed'),
     # -- 与文档不一致的四处
     ('docs/PRODUCT.md', 1138, 1138):
         (1138, '4. **每个数值变化都能点到底。**', 'the click-through requirement the prototype does not meet'),
     # -- 抵押是陷阱：抵押中的地停收租，但维持费照付（T22）
-    ('game/src/engine.js', 359, 359):
-        (359, 'if (c && c.owner && c.owner !== undefined && c.owner !== payer.id && !c.mortgaged) n += 1;',
+    ('game/src/engine.js', 368, 368):
+        (368, 'if (c && c.owner && c.owner !== undefined && c.owner !== payer.id && !c.mortgaged) n += 1;',
          'a mortgaged lot stops collecting rent'),
-    ('game/src/engine.js', 461, 461):
-        (461, '原口径按全部持有地计',
+    ('game/src/engine.js', 470, 470):
+        (470, '原口径按全部持有地计',
          'comment recording the historical rule that counted mortgaged lots'),
     # 「维持费在掷骰时扣、结束回合结的是这一停的租」—— 说明 seed 144 那 202 是什么钱。
-    ('game/src/engine.js', 473, 477):
-        (473, 'pushLog(g, `${p.name} 付维持费 ${due}（${owned} 块地）`);',
+    ('game/src/engine.js', 482, 486):
+        (482, 'pushLog(g, `${p.name} 付维持费 ${due}（${owned} 块地）`);',
          'upkeep is charged inside rollDice(), i.e. before the buy/end-turn decision'),
-    ('game/src/engine.js', 1361, 1362):
-        (1361, 'collectRentNow(g);',
+    ('game/src/engine.js', 1393, 1394):
+        (1393, 'collectRentNow(g);',
          "endTurn() settles THIS STOP's rent — the 202 at seed 144 is rent, not upkeep"),
-    ('game/src/main.js', 759, 760):
-        (759, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
+    ('game/src/main.js', 839, 840):
+        (839, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
          'the owned-cell title that carries only coordinates'),
     ('game/README.md', 85, 88):
         (85, '负责人坐在浏览器前，从按下「掷骰」到这一回合结束，要经历三件事：', 'the three-beat turn text the run contradicts'),
-    ('game/src/main.js', 967, 972):
-        (967, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
+    ('game/src/main.js', 1047, 1052):
+        (1047, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
     # -- 可读（整屏）: 日志窗每次重绘都钉到底（T11 修好后；修前是「只在推挤/合并时」）
-    ('game/src/main.js', 1086, 1089):
-        (1086, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
+    ('game/src/main.js', 1166, 1169):
+        (1166, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
          'the whole rule in one line: follow when the reader was at the bottom, otherwise put his '
          'position back — and capture must happen before innerHTML is cleared'),
 }

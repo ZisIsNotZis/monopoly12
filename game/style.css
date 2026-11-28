@@ -488,6 +488,9 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .cell.collapse-repaired[data-collapse-label]::before { background: #276749; }
 .road-response-note { padding: 8px 10px; border: 1px solid #b68a64; border-radius: 4px; background: #fff7ea; font-weight: 400; }
 .road-response-note strong { display: block; margin-bottom: 3px; color: #5c2c10; font-size: 1.05em; }
+.road-response-note .road-repair-what,
+.road-response-note .road-repair-still { display: block; margin-top: 4px; line-height: 1.45; }
+.road-response-note .road-repair-still { color: #4a3a2a; }
 .act.repair { border: 2px solid #276749; background: #edf7f0; color: #174d31; font-weight: 700; }
 .act.repair:disabled { border-color: #9a9a9a; background: #f2f2f2; color: #666; font-weight: 400; }
 .cell[data-collapse-label] { position: relative; }

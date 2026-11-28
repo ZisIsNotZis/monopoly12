@@ -7,7 +7,7 @@ import {
   dig, diggableNear, repairableGap,
   mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
   MORTGAGE_RATE,
-  explainLine, upkeepDue, forecastRoadCollapse, purchaseFunds, pushLog,
+  explainLine, upkeepDue, forecastRoadCollapse, previewCrossesRepair, purchaseFunds, pushLog,
 } from './engine.js';
 import { BOARD, ECON, DEFAULT_MAP, RULES, ROAD_COLLAPSE_TRIAL, modeOf } from './tuning.js';
 import { MAP_FIT } from './mapfit.js';
@@ -527,6 +527,17 @@ let mortgageNotice = '';
  *  是「让你看懂回合怎么走掉的」——不出现「可以停下 / 本可以不走 / 建议」这类词。
  *  数量全部来自引擎：`mom` = `rollDice()` 的返回值（= g.momentum 初值），
  *  `steps` = `autoAdvance().steps`（与方向屏同一个 `stepTally`），`stop` 是引擎记的停下原因。 */
+function blockedKind(why) {
+  // Name the visible kind of the cell that stopped the move. A ground lot and a collapsed
+  // road are different things on the board; saying only “not pavement” made a blind player
+  // mistake a lot at (1,4) for the road they had repaired at (3,3).
+  if (!why || why.kind !== 'wall' || why.col === null || why.col === undefined) return null;
+  const cell = cellAt(g, why.col, why.row);
+  const kind = cell?.kind === 'void' ? '断开的虚空'
+    : cell?.kind === 'ground' ? (cell.owner ? '已买下的地块' : '地块') : '不是路面的格子';
+  return `被 (${why.col},${why.row}) 挡住（那一格是${kind}，不是路面）`;
+}
+
 function rollSentence(mom, steps, stop, phase, left, why) {
   if (stop === 'wall') {
     // #1189（上级点名）：原来的「撞上第 2 次墙」是内部计数 `p.wallHits` —— 玩家得去翻日志
@@ -536,9 +547,7 @@ function rollSentence(mom, steps, stop, phase, left, why) {
     // 同时修掉一条真话病：推挤拒推也记进同一个 `wallHits`，绝不能对它说「撞墙」。
     const where = why && why.kind === 'push'
       ? `推不动 (${why.col},${why.row}) 的${why.content}（${why.why}）`
-      : why && why.kind === 'wall' && why.col !== null && why.col !== undefined
-        ? `被 (${why.col},${why.row}) 挡住（那一格不是路面）`
-        : '走到了棋盘边缘';
+      : blockedKind(why) || '走到了棋盘边缘';
     // 2026-11-27 主人实测的落差：这句原来写「这一回合就结束」，而**同一屏**还在给买地与
     // 抵押键 —— 玩家读到「结束了」却还能操作，自然不信这屏。走完的只是**这一条移动**，
     // 不是整个回合（买/不买/抵押/结束回合都还归这个回合）。改成说清到底哪件事结束了。
@@ -570,9 +579,7 @@ function rollSentence(mom, steps, stop, phase, left, why) {
     if (steps !== 0) return `刚才掷出 ${mom} 步，已自动走了 ${steps} 步，还剩 ${left} 步要选方向。`;
     const blocked = why && why.kind === 'push'
       ? `推不动 (${why.col},${why.row}) 的${why.content}（${why.why}）`
-      : why && why.kind === 'wall' && why.col !== null && why.col !== undefined
-        ? `被 (${why.col},${why.row}) 挡住（那一格不是路面）`
-        : why && why.kind === 'wall' ? '走到了棋盘边缘' : null;
+      : blockedKind(why) || (why && why.kind === 'wall' ? '走到了棋盘边缘' : null);
     return blocked
       ? `刚才掷出 ${mom} 步，一步也没走出去：${blocked}；这一回合还没结束，要先选方向。`
       : `刚才掷出 ${mom} 步，一步也没走出去，要先选方向。`;
@@ -750,6 +757,10 @@ function appendDirectionCosts(costs, summary) {
     if (motion) add(place, 'small', motion);
     if (collapse) add(place, 'small', '会断路');
     else if (costs.some(c => c.collapse)) add(place, 'small', '这段不塌');
+    const repaired = g.roadCollapse?.repaired;
+    if (repaired && previewCrossesRepair(g, d)) {
+      add(place, 'small', `${d === g.players[0].facing ? '走新路' : '上新路'} ${coord(repaired)}`);
+    }
     add(row, 'td', land ? String(rent) : '—');
     add(row, 'td', land ? offer : '落点未定');
   }
@@ -1164,6 +1175,21 @@ function renderLog() {
 const OVER_RESTART = ROAD_COLLAPSE_TRIAL ? '点「重开一局」可重走另一支。'
   : '要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。';
 
+function addRoadRepairAction(you, addBtn) {
+  const repair = repairableGap(g);
+  if (!repair) return null;
+  const fee = ECON.digCost;
+  const button = addBtn(`挖通 ${coord(repair)} · 付 ${fee}`, 'repair', (event) => {
+    const result = dig(g, repair.col, repair.row);
+    if (!result.ok) digNotice = `没挖成：${result.why}。`;
+    render();
+    if (event?.detail === 0) focusTurnStatus();
+  });
+  button.disabled = you.cash < fee;
+  if (button.disabled) button.textContent += '（现金不够）';
+  return repair;
+}
+
 function renderActions(directionCosts) {
   const box = $('actions');
   box.innerHTML = '';
@@ -1293,7 +1319,8 @@ function renderActions(directionCosts) {
     $('hint').textContent = g.roadCollapse
       ? `掷骰继续。${mine ? `${rentable} 块地在收租；每回合净收入 ${net}（收入减维持费）。抵押后停收租，赎回有利息。` : ''}`
       : `掷骰，看看这一回合还剩几步。${skeleton}${mergeNote}${digNote}${mortNote}`;
-    addBtn('掷骰', 'primary', rollPlayer);
+    const repair = addRoadRepairAction(you, addBtn);
+    addBtn(repair ? '留断并掷骰' : '掷骰', 'primary', rollPlayer);
     // 有存档就必须有「不开这局」的出口（IMPLEMENTATION.md §2.3 局档可被覆盖），
     // 否则读回来的局无法结束，想重开只能去清 localStorage。
     if (g.day > 1 || g.cells.some((c) => c.owner)) addBtn('重开一局', '', restart);
@@ -1474,18 +1501,7 @@ function renderActions(directionCosts) {
     return;
   }
   if (g.phase === 'decide') {
-    const repair = repairableGap(g);
-    if (repair) {
-      const fee = ECON.digCost;
-      const button = addBtn(`挖通 ${coord(repair)} · 付 ${fee}`, 'repair', (event) => {
-        const result = dig(g, repair.col, repair.row);
-        if (!result.ok) digNotice = `没挖成：${result.why}。`;
-        render();
-        if (event?.detail === 0) focusTurnStatus();
-      });
-      button.disabled = you.cash < fee;
-      if (button.disabled) button.textContent += '（现金不够）';
-    }
+    const repair = addRoadRepairAction(you, addBtn);
     const cost0 = ECON.landPrice + ECON.buildCost;
     // 2026-11-27（实玩发现的死路）：买地窗口原来只在移动结束那一刻按**当时的现金**算一次，
     // 而抵押/赎回会改现金却不会重算窗口。seed 13 第 5 天实测：现金 680、脚下就有一块
@@ -2337,25 +2353,75 @@ function renderRoadTrialNote(costs) {
     const you = g.players[0];
     const here = g.cells[you.seat];
     const dir = ['北', '南', '西', '东'].find(d => neighbor(g, here, d) === repair);
+    // `neighbor()` returns null off-board: the far side of the gap may not exist at all.
+    // Keep that a renderable case instead of reading through null.
     const beyond = neighbor(g, repair, dir);
-    const run = beyond?.kind === 'road' ? 2 + straightRun(g, beyond, dir) : 1;
+    let runEnd = null;
+    if (beyond?.kind === 'road') {
+      runEnd = beyond;
+      for (let i = 0, n = straightRun(g, beyond, dir); i < n; i++) runEnd = neighbor(g, runEnd, dir);
+    }
+    const endSeat = runEnd ? runEnd.row * BOARD.cols + runEnd.col : null;
+    const endLots = runEnd ? vacantNear(g, { ...you, seat: endSeat }) : [];
+    // Phrased as what happens *if you actually get there*: the next roll is not known yet.
+    const runDetail = runEnd
+      ? `直行尽头是 (${runEnd.col},${runEnd.row})：真走到那里时付租 ${landingRent(g, endSeat)}`
+        + (endLots.length
+          ? `，四邻 ${endLots.length} 块无主地${endLots.length === 1 ? `（${coord(endLots[0])}）` : ''}。`
+          : '，四邻没有无主地。')
+      : (beyond ? '新路另一侧不是路面，走过去只能到这一格。' : '新路另一侧是棋盘外，走过去只能到这一格。');
     const canBuy = g.pendingBuy?.length && purchaseFunds(g, you) >= landValue();
-    const end = canBuy ? '不挖，照常买地或跳过' : '直接结束回合';
+    const beforeRoll = g.phase === 'idle';
+    const end = beforeRoll ? '留断并掷骰' : canBuy ? '不挖，照常买地或跳过' : '不挖，直接结束回合';
     const fee = ECON.digCost;
     note.classList.add('road-response-note');
     const lead = document.createElement('strong');
     lead.textContent = `修不修 ${coord(repair)}？`;
     const cash = you.cash >= fee ? `现金 ${you.cash.toLocaleString()} → ${(you.cash - fee).toLocaleString()}。` : '现金不够，暂时不能挖。';
-    const next = g.day === 60 ? '今天是最后一天。' : dir === you.facing
-      ? `下轮仍朝${dir}掷骰：挖通可先直走最多 ${run} 格；留断会在原地被挡，再找方向。`
-      : `之后可从这里朝${dir}直走最多 ${run} 格（要看掷骰与走法）。`;
-    note.append(lead, `花 ${fee} 把一格挖成公共路，本轮不补步。${cash} ${next} ${end}，省下 ${fee}、保留断点。`);
+    // Two genuinely different moments. Say the action the player can take *here*.
+    const when = beforeRoll
+      ? `你现在还没掷骰：这一回合按「掷骰」就可能走到新路上去。`
+      : g.day === 60 ? '今天是最后一天，这一回合结束后不能再掷骰。'
+      : `你这一回合已经走完，不能再补步：先结束回合，下一次轮到你掷骰时才用得上。`;
+    const leave = beforeRoll ? `留断：省下 ${fee}，直接按「掷骰」。`
+      : `留断：省下 ${fee}，${canBuy ? '照常买地或跳过' : '直接结束回合'}。`;
+    note.append(lead, `花 ${fee}：${coord(repair)} 从断口变公共路，你和对手都能走、都不能买。${cash}`);
+    const what = document.createElement('span');
+    what.className = 'road-repair-what';
+    what.textContent = `买到：把 ${coord(beyond || repair)} 和 ${coord(here)} 重新连上；`
+      + `之后朝${dir}走能穿过 ${coord(repair)}。${runDetail}`;
+    const still = document.createElement('span');
+    still.className = 'road-repair-still';
+    still.textContent = `${when} ${leave}`;
+    note.append(what, still);
   } else if (trial.last) {
     const { from, to, player } = trial.last;
     const who = player === 'you' ? '你' : '对手';
     const broken = cellAt(g, to.col, to.row).kind === 'void';
+    const used = trial.roadUsedDay === g.day && g.active === 0;
+    let nextRoute = '';
+    if (!broken && !used && trial.repaired && g.active === 0) {
+      const me = g.players[0];
+      const here = g.cells[me.seat];
+      const dir = ['北', '南', '西', '东'].find(d => {
+        const n = neighbor(g, here, d);
+        return n && n.col === trial.repaired.col && n.row === trial.repaired.row;
+      });
+      if (dir) {
+        const beyond = neighbor(g, trial.repaired, dir);
+        let end = beyond?.kind === 'road' ? beyond : null;
+        if (end) for (let i = 0, n = straightRun(g, beyond, dir); i < n; i++) end = neighbor(g, end, dir);
+        nextRoute = `之后朝${dir}可穿过它`
+          + (end ? `；真直走到 (${end.col},${end.row}) 时付租 ${landingRent(g, end.row * BOARD.cols + end.col)}。`
+            : '，另一侧没有可直走的路面。');
+      }
+    }
     note.textContent = broken ? `断路 · ${who}踩过 ${coord(from)}；${coord(to)} 现在不能走，也不能买。`
-      : `已挖通 ${coord(to)} · 付了 ${ECON.digCost}，这一格现在是公共路，你和对手都能走，不能买。`;
+      : used ? `这回合你走上了新路 ${coord(to)}。`
+      : `已挖通 ${coord(to)} · 付了 ${ECON.digCost}，这一格现在是公共路，你和对手都能走，不能买。${nextRoute}`
+        + (g.phase === 'idle'
+          ? '你现在还没掷骰：下一步按「掷骰」，这一回合就可能走上去。'
+          : '你这一回合已经走完，不能再补步：先按「结束回合」或「结束并掷骰」，下一次轮到你再掷骰走它。');
   } else if (shifts.length) {
     const hold = costs.filter(c => !c.collapse).map(({ d }) => `往${d}`);
     if (canStopAtFork(g)) hold.push('留步');
@@ -2604,7 +2670,7 @@ function botTurn() {
     }
     const queued = rollAfterBot;
     rollAfterBot = false;
-    if (queued && g.active === 0 && g.phase === 'idle') {
+    if (queued && g.active === 0 && g.phase === 'idle' && !repairableGap(g)) {
       // Preserve the regular checkpoint without consuming notices in an unpainted idle frame.
       checkpoint(g);
       rollPlayer();

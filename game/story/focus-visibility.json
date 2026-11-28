@@ -1,8 +1,8 @@
 {
   "mode": "baseline",
   "dist": {
-    "sha256": "bd2afbb405a9471351f81971db2ec030aad79af54c38f32a803ed3af3a63ff24",
-    "bytes": 362849
+    "sha256": "bf61ed36aa518f7e6baad12b531a5914fbea1ed6fd4930062f76167b09c6b70b",
+    "bytes": 379508
   },
   "baseline": {
     "390x844": null,
@@ -11,6 +11,7 @@
   "runs": [
     {
       "viewport": "390x844",
+      "toOrdinary": 1,
       "toRoll": 3,
       "toCell": 8,
       "decide": true,
@@ -41,6 +42,7 @@
     },
     {
       "viewport": "1280x900",
+      "toOrdinary": 1,
       "toRoll": 3,
       "toCell": 7,
       "decide": true,

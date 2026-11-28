@@ -319,6 +319,15 @@ function simulateDir(g, dir) {
   return { sim, steps: tally.n };
 }
 
+/** Whether the real preview for `dir` actually steps onto the repaired trial road.
+ *  Read from the same simulateDir() run, never inferred from adjacency or destination alone:
+ *  a direction can start beside the tile and still turn away before crossing it. */
+export function previewCrossesRepair(g, dir) {
+  const before = g.roadCollapse?.roadUsed || 0;
+  const result = simulateDir(g, dir);
+  return (result?.sim?.roadCollapse?.roadUsed || 0) > before;
+}
+
 export function previewDir(g, dir) {
   const result = simulateDir(g, dir);
   if (!result) return null;
@@ -631,6 +640,7 @@ function collapseEnteredRoad(g, p, fromSeat, target) {
   g.cells[fromSeat] = { ...to, kind: 'void', owner: null, built: false, content: null };
   trial.at = null;
   trial.last = { from, to, player: p.id };
+  if (p.id === 'bot') trial.botCollapseDay = g.day;
   pushLog(g, `${p.name} 进入 (${from.col},${from.row})，特殊路块退到 (${to.col},${to.row}) 并变成虚空`);
 }
 
@@ -671,6 +681,13 @@ function step(g) {
   p.seat = target.row * BOARD.cols + target.col;
   g.momentum -= 1;
   if (g.roadCollapse?.at) collapseEnteredRoad(g, p, fromSeat, target);
+  if (g.roadCollapse && p.id === 'you' && g.roadCollapse.repaired?.col === target.col && g.roadCollapse.repaired.row === target.row) {
+    // A counter, not a day stamp: the player can already have crossed earlier in this same
+    // turn, and a stamp would then make every later preview look like another crossing.
+    g.roadCollapse.roadUsed = (g.roadCollapse.roadUsed || 0) + 1;
+    g.roadCollapse.roadUsedDay = g.day;
+    pushLog(g, `你走上刚挖通的 (${target.col},${target.row})`);
+  }
   // #1116：只给 `previewDir()` 的推演用（真走时为 null，连一行都不执行）。
   if (stepTally) stepTally.n += 1;
   // #1041：站定之后看四邻有没有能合成的配方对。开关关闭时这一行整段不执行 ——
@@ -763,6 +780,14 @@ export function advance(g) {
       return finishMovement(g);
     }
     const cands = dirCandidates(g);
+    // At a blocked departure, let the human choose the reopened link even if it starts behind them.
+    // Do not allow general U-turns, interrupt straight movement, or alter the opponent's route.
+    const repaired = g.roadCollapse?.repaired;
+    if (g.roadCollapse && g.active === 0 && repaired && Array.isArray(g.lastRoll) && walkMomentum(g.lastRoll) === g.momentum) {
+      const back = BACK[p.facing];
+      const link = neighbor(g, g.cells[p.seat], back);
+      if (passable(link) && link.col === repaired.col && link.row === repaired.row && !cands.includes(back)) cands.push(back);
+    }
     if (cands.length === 0) {
       pushLog(g, `${p.name} 无路可走，移动结束`);
       lastStop = 'nopath';
@@ -882,8 +907,8 @@ export function dig(g, col, row) {
   const gap = g.roadCollapse?.last?.to;
   const repair = gap && gap.col === col && gap.row === row;
   if (!RULES.dig && !repair) return { ok: false, why: '这一局没开挖（试验盘才有的动词）' };
-  if (repair && (g.active !== 0 || g.phase !== 'decide')) {
-    return { ok: false, why: '只能在你走完之后、结束回合之前挖通断点' };
+  if (repair && !canWorkOnTrialRoad(g)) {
+    return { ok: false, why: '只能在你走完后，或对手刚踩断路的下一次掷骰前挖通' };
   }
   // #1391：本原型有两个行动窗口 —— 掷骰前的 idle 屏，以及走完之后的买地屏（买地也是 T3 动词）。
   // 只允许 idle 会让这个动词**实际上碰不到**：玩家是在「停下之后」才可能正好站在虚空旁边的，
@@ -905,14 +930,21 @@ export function dig(g, col, row) {
   cell.built = false;
   g.dugCount = (g.dugCount || 0) + 1;
   g.lastDig = { col, row, cost: ECON.digCost };
+  if (repair) g.roadCollapse.repaired = { col, row };
   pushLog(g, `${p.name} 挖开 (${col},${row}) 的虚空，付 ${ECON.digCost}，那一格变成路面（可走、不能买），剩现金 ${p.cash}`);
   return { ok: true, col, row };
 }
 
 /** 塌路试玩只开放这一个挖掘目标，不打开普通挖掘模式。现金不足仍显示选项。 */
+function canWorkOnTrialRoad(g) {
+  return g.active === 0 && !g.players[0].bankrupt && (g.phase === 'decide'
+    // The opponent can make a new gap beside you after your own end-of-move window closed.
+    || (g.phase === 'idle' && g.roadCollapse?.botCollapseDay === g.day - 1));
+}
+
 export function repairableGap(g) {
   const gap = g.roadCollapse?.last?.to;
-  if (!gap || g.active !== 0 || g.phase !== 'decide') return null;
+  if (!gap || !canWorkOnTrialRoad(g)) return null;
   const cell = cellAt(g, gap.col, gap.row);
   const here = g.cells[g.players[0].seat];
   if (cell?.kind !== 'void' || Math.abs(here.col - gap.col) + Math.abs(here.row - gap.row) !== 1) return null;

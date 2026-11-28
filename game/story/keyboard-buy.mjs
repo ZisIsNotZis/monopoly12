@@ -125,6 +125,19 @@ async function oneRun(W, H, keyName) {
     await b.send('Page.navigate', { url: 'file://' + HTML + '?seed=1' });
     await waitReady('第二次打开-带seed');
     await delay(200);   // 留一点渲染余量（Tab 序列依赖按钮已排好）
+    // The default entry is the launcher. Use the keyboard to choose the ordinary game;
+    // the probe must still dispatch zero mouse events.
+    let toOrdinary = -1;
+    for (let i = 1; i <= 12; i++) {
+      await b.press('Tab');
+      if (await b.ev(`document.activeElement && document.activeElement.id === 'launch-normal'`)) { toOrdinary = i; break; }
+    }
+    if (toOrdinary < 0) throw Error('Tab 走不到「开始普通局」');
+    await b.press('Enter');
+    for (let i = 0; i < 50; i++) {
+      if (await b.ev(`!![...document.querySelectorAll('#actions button')].find(x => (x.textContent || '').trim().startsWith('掷骰'))`)) break;
+      await delay(100);
+    }
     let toRoll = -1;
     for (let i = 1; i <= 25; i++) {
       await b.press('Tab');
@@ -140,7 +153,7 @@ async function oneRun(W, H, keyName) {
       if (await b.ev(`document.activeElement.classList.contains('cell')`)) { toCell = i; break; }
     }
     if (toCell < 0) throw Error('Tab 走不到盘面格');
-    Object.assign(rec, { toRoll, toCell,
+    Object.assign(rec, { toOrdinary, toRoll, toCell,
       cell: await b.ev(`(() => { const c = document.activeElement;
         return c.dataset.col + ',' + c.dataset.row + '|' + c.className; })()`),
       before: await b.ev(SNAP) });

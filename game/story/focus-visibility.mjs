@@ -140,6 +140,19 @@ async function measure(b) {
       s.textContent = ':root, body { --head-h: 0px !important; }';
       document.head.append(s); return true; })()`);
   }
+  // The real entry is the launch picker, not a bare board. Activate the ordinary game first
+  // with the keyboard (the probe's premise is "no mouse events"), then tab to the roll.
+  let toOrdinary = -1;
+  for (let i = 1; i <= 12; i++) {
+    await b.press('Tab');
+    if (await b.ev(`document.activeElement && document.activeElement.id === 'launch-normal'`)) { toOrdinary = i; break; }
+  }
+  if (toOrdinary < 0) throw Error('Tab 走不到「开始普通局」');
+  await b.press('Enter');
+  for (let i = 0; i < 50; i++) {
+    if (await b.ev(`!![...document.querySelectorAll('#actions button')].find(x => (x.textContent || '').trim().startsWith('掷骰'))`)) break;
+    await delay(100);
+  }
   let toRoll = -1;
   for (let i = 1; i <= 25; i++) {
     await b.press('Tab');
@@ -157,7 +170,7 @@ async function measure(b) {
   }
   if (toCell < 0) throw Error('Tab 走不到盘面格');
   const look = await b.ev(LOOK);
-  return { toRoll, toCell, decide, look };
+  return { toOrdinary, toRoll, toCell, decide, look };
 }
 
 const visible_ = (r) => r.look.topmost === r.look.total && r.look.focusVisible;

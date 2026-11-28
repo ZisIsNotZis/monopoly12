@@ -1,14 +1,15 @@
 {
   "mode": "keyboard-buy",
   "dist": {
-    "sha256": "0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403",
-    "bytes": 340492
+    "sha256": "bf61ed36aa518f7e6baad12b531a5914fbea1ed6fd4930062f76167b09c6b70b",
+    "bytes": 379508
   },
   "mouseDispatchCalls": 0,
   "runs": [
     {
       "viewport": "390x844",
       "key": "Enter",
+      "toOrdinary": 1,
       "toRoll": 3,
       "toCell": 8,
       "cell": "5,2|cell ground buyable",
@@ -46,14 +47,14 @@
           "—— 第 2 天 ——"
         ],
         "buyable": 0,
-        "phaseText": "抵押 (5,2) — 拿 2,000 现金掷骰重开一局打开合成（「货」+「木」→「箱」；两边进度各自留着）打开推挤（路面上的货会被你推走；两边进度各自留着）打开挖（花 500 把虚空挖回路面）",
+        "phaseText": "抵押 (5,2) — 拿 2,000 现金掷骰重开一局返回玩法选择打开合成（「货」+「木」→「箱」；两边进度各自留着）打开推挤（路面上的货会被你推走；两边进度各自留着）打开挖（花 500 把虚空挖回路面）",
         "active": "BODY."
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403",
+      "distShaAfter": "bf61ed36aa518f7e6baad12b531a5914fbea1ed6fd4930062f76167b09c6b70b",
       "distSame": true,
-      "keys": 13,
+      "keys": 15,
       "mouse": 0,
       "ext": 0,
       "cleanup": {
@@ -65,6 +66,7 @@
     {
       "viewport": "390x844",
       "key": "Space",
+      "toOrdinary": 1,
       "toRoll": 3,
       "toCell": 8,
       "cell": "5,2|cell ground buyable",
@@ -102,14 +104,14 @@
           "—— 第 2 天 ——"
         ],
         "buyable": 0,
-        "phaseText": "抵押 (5,2) — 拿 2,000 现金掷骰重开一局打开合成（「货」+「木」→「箱」；两边进度各自留着）打开推挤（路面上的货会被你推走；两边进度各自留着）打开挖（花 500 把虚空挖回路面）",
+        "phaseText": "抵押 (5,2) — 拿 2,000 现金掷骰重开一局返回玩法选择打开合成（「货」+「木」→「箱」；两边进度各自留着）打开推挤（路面上的货会被你推走；两边进度各自留着）打开挖（花 500 把虚空挖回路面）",
         "active": "BODY."
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403",
+      "distShaAfter": "bf61ed36aa518f7e6baad12b531a5914fbea1ed6fd4930062f76167b09c6b70b",
       "distSame": true,
-      "keys": 13,
+      "keys": 15,
       "mouse": 0,
       "ext": 0,
       "cleanup": {
@@ -121,6 +123,7 @@
     {
       "viewport": "1280x900",
       "key": "Enter",
+      "toOrdinary": 1,
       "toRoll": 3,
       "toCell": 7,
       "cell": "5,2|cell ground buyable",
@@ -158,14 +161,14 @@
           "—— 第 2 天 ——"
         ],
         "buyable": 0,
-        "phaseText": "抵押 (5,2) — 拿 2,000 现金掷骰重开一局打开合成（「货」+「木」→「箱」；两边进度各自留着）打开推挤（路面上的货会被你推走；两边进度各自留着）打开挖（花 500 把虚空挖回路面）",
+        "phaseText": "抵押 (5,2) — 拿 2,000 现金掷骰重开一局返回玩法选择打开合成（「货」+「木」→「箱」；两边进度各自留着）打开推挤（路面上的货会被你推走；两边进度各自留着）打开挖（花 500 把虚空挖回路面）",
         "active": "BODY."
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403",
+      "distShaAfter": "bf61ed36aa518f7e6baad12b531a5914fbea1ed6fd4930062f76167b09c6b70b",
       "distSame": true,
-      "keys": 12,
+      "keys": 14,
       "mouse": 0,
       "ext": 0,
       "cleanup": {
@@ -177,6 +180,7 @@
     {
       "viewport": "1280x900",
       "key": "Space",
+      "toOrdinary": 1,
       "toRoll": 3,
       "toCell": 7,
       "cell": "5,2|cell ground buyable",
@@ -214,14 +218,14 @@
           "—— 第 2 天 ——"
         ],
         "buyable": 0,
-        "phaseText": "抵押 (5,2) — 拿 2,000 现金掷骰重开一局打开合成（「货」+「木」→「箱」；两边进度各自留着）打开推挤（路面上的货会被你推走；两边进度各自留着）打开挖（花 500 把虚空挖回路面）",
+        "phaseText": "抵押 (5,2) — 拿 2,000 现金掷骰重开一局返回玩法选择打开合成（「货」+「木」→「箱」；两边进度各自留着）打开推挤（路面上的货会被你推走；两边进度各自留着）打开挖（花 500 把虚空挖回路面）",
         "active": "BODY."
       },
       "buyLogLine": "你 买下 (5,2)，付 4000，剩现金 8200",
       "bought": true,
-      "distShaAfter": "0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403",
+      "distShaAfter": "bf61ed36aa518f7e6baad12b531a5914fbea1ed6fd4930062f76167b09c6b70b",
       "distSame": true,
-      "keys": 12,
+      "keys": 14,
       "mouse": 0,
       "ext": 0,
       "cleanup": {

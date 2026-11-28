@@ -31,11 +31,20 @@ export function makeEl(tag = 'div') {
     // #1871：`parentElement` 也要接上 —— 页面上有代码要沿着祖先找「谁是那个滚动容器」，
     // 桩里若不记父子关系，那种查找会静默返回 null（看起来像「没东西要滚」，是假绿）。
     parentElement: null,
-    appendChild(c) { this.children.push(c); if (c && typeof c === 'object') c.parentElement = this; return c; },
+    appendChild(c) { this._nodes().push(c); this.children.push(c); if (c && typeof c === 'object') c.parentElement = this; return c; },
+    append(...nodes) { for (const c of nodes) this.appendChild(c); },
+    prepend(...nodes) { for (const c of nodes.reverse()) { this._nodes().unshift(c); this.children.unshift(c); if (c && typeof c === 'object') c.parentElement = this; } },
     click() { this.fire('click'); },
     value: '',
-    get textContent() { return this._text + this.children.map(c => c.textContent).join(''); },
-    set textContent(v) { this.children.length = 0; this._text = String(v ?? ''); },
+    // Document order: many existing tests only read textContent, so prepend()/append()
+    // must be visible there. `_text` is the content before any child/prepend call.
+    _parts: [{ text: '' }],
+    _nodes() { return this._parts; },
+    _txt(x) { return typeof x === 'string' ? x : x.text !== undefined ? x.text : x.textContent; },
+    get _text() { return this._nodes().filter(x => typeof x !== 'string' && x.text !== undefined).map(x => x.text).join(''); },
+    set _text(v) { this._parts = [{ text: String(v ?? '') }]; this.children.length = 0; },
+    get textContent() { return this._nodes().map(x => this._txt(x)).join(''); },
+    set textContent(v) { this._parts = [{ text: String(v ?? '') }]; this.children.length = 0; },
     get innerHTML() { return ''; },
     set innerHTML(_v) { this.textContent = ''; },
     get gridTemplateColumns() { return ''; }
