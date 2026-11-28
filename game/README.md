@@ -16,7 +16,7 @@ node game/tools/check_dist.mjs
 
 **双击产出的 HTML 即可玩**（`file://`，不需要伴生文件）。已有一份的玩家不必重建。主游戏产物是生成物，但**随源码一起提交**（`#3257` 改）：干净检出里 `game/dist/monopoly12.html` 直接双击可玩，同一份检出也能用上面两条命令复建出同一字节（`check_dist` 重建后逐字节对账，产物落后于源即退出 1）。`src/maps.js`、`src/mapfit.js` 与 `src/landfit.js` 是已生成、随源码保留的输入；恢复本版本不需要重跑上游实验。
 
-当前双击件：**344,378 B**，SHA-256 `6acaa505395930d8e248988e067cc02703708b0da055cd3c1c2dad159e46de40`（源 `game/src/main.js` `a0bc649ccb35dd87b716c85eab7dc30b2fbbb4223db44c03f2c0fe18f6361742`、`game/style.css` `e1448159e055cab05e597d56731a0fb8f2581c504cbd007525d855ed774e3077`）。
+当前双击件：**353,191 B**，SHA-256 `57d4ec2cde42627bb5baca2b378220049d4f22a798bc299f9115f0804a91c02d`（源 `game/src/main.js` `31b2f5e8f5e5a8d3d2898175b6f43ed62241e485980ffe09fcfee3770e2e9b47`、`game/style.css` `db025a1833a21d34770c5fb66aa9750fdd4915b087524effab9ec057cb31a739`）。
 
 默认盘玩法：合条件的撞墙屏可选「留在」；它只停在原地，仍须处理这一停。普通落点若已付得起租且不是最后一天，可以「结束并掷骰」：先结这停的租，等对手走完，再掷一次。想停下看账或处理地产，选「结束回合」。可买地的选购屏、预计破产和最后一天不提供合并键。刷新不会补掷。
 

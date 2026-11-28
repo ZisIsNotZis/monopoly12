@@ -39,7 +39,7 @@ export function pushLog(g, line) {
   return g.logSeq;
 }
 
-export function makeGame() {
+export function makeGame({ roadCollapse = false } = {}) {
   const cells = [];
   for (let r = 0; r < BOARD.rows; r++) {
     for (let c = 0; c < BOARD.cols; c++) {
@@ -129,7 +129,12 @@ export function makeGame() {
     { id: 'you', name: '你', cash: ECON.startCash, deposit: 0, seat: seatOf(BOARD.start.col, BOARD.start.row), facing: BOARD.start.facing, wallHits: 0, bankrupt: false },
     { id: 'bot', name: '对手', cash: ECON.startCash, deposit: 0, seat: seatOf(BOARD.startBot.col, BOARD.startBot.row), facing: BOARD.startBot.facing, wallHits: 0, bankrupt: false },
   ];
+  // J17 试玩固定在旧原 seed 5；不与撒货、推挤、合成、挖的试验盘叠加。
+  const collapseAt = cells[2 * BOARD.cols + 3];
+  const collapseTrial = roadCollapse && BOARD.mapId === 'old-flat' && BOARD.seed === 5
+    && !RULES.contentSeed && !RULES.pushable && !RULES.merge && !RULES.dig && passable(collapseAt);
   return {
+    ...(collapseTrial ? { roadCollapse: { at: { col: 3, row: 2 }, last: null } } : {}),
     cells,
     players,
     turn: 0,
@@ -298,25 +303,39 @@ let lastStopWhy = null;
  *  （`.scratch/1116/probe/sweep2.mjs`）。
  *  修法不是再补一条分支（那还会漏第三条），而是**在副本上跑真代码**：`chooseDir()` + `advance()`。
  *  预判与结算因此不可能分家 —— 与 #1071 的 `forecastMergeTurn()` 同一个形状。 */
-export function previewDir(g, dir) {
-  if (!g.pendingDir || !g.pendingDir.includes(dir)) return null;
+function simulateDir(g, dir) {
+  if (!g.pendingDir?.includes(dir)) return null;
   const sim = structuredClone(g);
-  const prevTally = stepTally;
+  const previous = [stepTally, lastStop, lastStopWhy, mergeRecord];
   const tally = { n: 0 };
   stepTally = tally;
-  let reached;
+  mergeRecord = null;
   try {
     chooseDir(sim, dir);
-    reached = advance(sim);
+    advance(sim);
   } finally {
-    stepTally = prevTally;
+    [stepTally, lastStop, lastStopWhy, mergeRecord] = previous;
   }
-  const p = sim.players[sim.active];
-  if (reached === 'moving' && sim.pendingDir) {
-    // 又要问人：这一条的落点取决于人后面的选择，不能替他说成确定值。
-    return { seat: null, unknown: true, steps: tally.n, askedAgain: sim.pendingDir.slice() };
+  return { sim, steps: tally.n };
+}
+
+export function previewDir(g, dir) {
+  const result = simulateDir(g, dir);
+  if (!result) return null;
+  const { sim, steps } = result;
+  // 试玩可能在变更后的路网再遇到路口；不能把这一步的停点报成结算落点。
+  // 普通盘保留既有方向读数口径，不借本切片改行为。
+  if (g.roadCollapse && sim.pendingDir) {
+    return { seat: null, unknown: true, steps, askedAgain: sim.pendingDir.slice() };
   }
-  return { seat: p.seat, unknown: false, steps: tally.n };
+  return { seat: sim.players[sim.active].seat, unknown: false, steps };
+}
+
+/** 按下方向后，在下一个需输入的路口/行动窗口前确定会发生的塌路。
+ *  自动单路转弯也算在内。未触发（包括离开格还站着对手）则返回 null。 */
+export function forecastRoadCollapse(g, dir) {
+  if (!g.roadCollapse?.at || g.phase !== 'moving') return null;
+  return simulateDir(g, dir)?.sim.roadCollapse.last ?? null;
 }
 
 /** 停在 seat 上，这一回合结束时要付给对手的租金合计（§3.2：付款者是停在四邻的人）。 */
@@ -599,12 +618,29 @@ function mergeAround(g, seat) {
   return `${g.players[g.active].name} 在 (${keep.col},${keep.row}) 把 ${hit.from} 和 (${drop.col},${drop.row}) 的 ${hit.other} 合成 ${hit.out}`;
 }
 
-/** 走一步（§4.2）：换位 → 动量−1 → 结算进入格。本原型只有路面，没有进入效果。
+// J17：进入格的特殊路块随换位退到来路，立即变虚空；角色已在目标格。
+function collapseEnteredRoad(g, p, fromSeat, target) {
+  const trial = g.roadCollapse;
+  const from = trial?.at;
+  if (from?.col !== target.col || from?.row !== target.row) return;
+  // 本原型可同站，未实现角色换位。不能把仍有对手的路变虚空；这一步照常走，特殊块留原处。
+  if (g.players.some((other) => other !== p && other.seat === fromSeat && !other.bankrupt)) return;
+  const here = g.cells[fromSeat];
+  const to = { col: here.col, row: here.row };
+  g.cells[p.seat] = { ...here, ...from };
+  g.cells[fromSeat] = { ...to, kind: 'void', owner: null, built: false, content: null };
+  trial.at = null;
+  trial.last = { from, to, player: p.id };
+  pushLog(g, `${p.name} 进入 (${from.col},${from.row})，特殊路块退到 (${to.col},${to.row}) 并变成虚空`);
+}
+
+/** 走一步（§4.2）：换位 → 动量−1 → 结算进入格。
  *  #1014：目标格上有可搬内容时把内容推到「身后那一格」（来路的下一格）；身后放不下就拒推。
  *  默认关（RULES.pushable=false）⇒ 下面这段不执行，返回值与改前完全相同。 */
 function step(g) {
   const p = g.players[g.active];
-  const here = g.cells[p.seat];
+  const fromSeat = p.seat;
+  const here = g.cells[fromSeat];
   const target = neighbor(g, here, p.facing);
   if (!passable(target)) {
     // #1189：记住挡住的是哪一格 —— 屏上要报棋盘上看得见的东西，不是计数器。
@@ -634,6 +670,7 @@ function step(g) {
   }
   p.seat = target.row * BOARD.cols + target.col;
   g.momentum -= 1;
+  if (g.roadCollapse?.at) collapseEnteredRoad(g, p, fromSeat, target);
   // #1116：只给 `previewDir()` 的推演用（真走时为 null，连一行都不执行）。
   if (stepTally) stepTally.n += 1;
   // #1041：站定之后看四邻有没有能合成的配方对。开关关闭时这一行整段不执行 ——
@@ -696,7 +733,10 @@ function runStraight(g) {
       // #1189：日志也必须说真话 —— 拒推那条路原来也印「撞墙」，而它根本不是墙。
       // 默认盘 `lastStopWhy.kind` 恒为 'wall'（`RULES.pushable` 关），文本与改前逐字相同。
       const pushy = lastStopWhy && lastStopWhy.kind === 'push';
-      const what = pushy ? `推不动 (${lastStopWhy.col},${lastStopWhy.row}) 的${lastStopWhy.content}` : '撞墙';
+      const gap = g.roadCollapse?.last?.to;
+      const broken = gap && lastStopWhy?.kind === 'wall' && lastStopWhy.col === gap.col && lastStopWhy.row === gap.row;
+      const what = pushy ? `推不动 (${lastStopWhy.col},${lastStopWhy.row}) 的${lastStopWhy.content}`
+        : broken ? `撞墙（断点 (${gap.col},${gap.row})）` : '撞墙';
       if (p.wallHits >= 2) {
         pushLog(g, `${p.name} 第 ${p.wallHits} 次${what}，动量清零`);
         g.momentum = 0;

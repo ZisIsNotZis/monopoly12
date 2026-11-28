@@ -1,0 +1,169 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+// tuning.js reads the map and seed when first imported.
+globalThis.location = { search: '?seed=5' };
+const E = await import('../src/engine.js');
+const { BOARD, ECON, RULES } = await import('../src/tuning.js');
+const at = (g, col, row) => E.cellAt(g, col, row);
+const seatOf = (col, row) => row * BOARD.cols + col;
+const position = (g, p = g.players[g.active]) => {
+  const { col, row } = g.cells[p.seat];
+  return [col, row];
+};
+const event = (player, col = 3, row = 3) => ({ from: { col: 3, row: 2 }, to: { col, row }, player });
+const book = (g) => g.players.map(({ cash, deposit }) => [cash, deposit]);
+
+function firstFork(trial = true) {
+  const g = E.makeGame({ roadCollapse: trial });
+  assert.equal(E.rollDice(g), 10);
+  const movement = E.autoAdvance(g);
+  assert.equal(movement.phase, 'dir');
+  assert.equal(movement.steps, 3);
+  assert.deepEqual(position(g), [3, 3]);
+  assert.equal(g.momentum, 7);
+  assert.deepEqual(g.pendingDir, ['北', '南']);
+  return g;
+}
+
+function move(g, dir) {
+  assert.equal(E.chooseDir(g, dir), true);
+  return E.autoAdvance(g);
+}
+
+function passBuy(g) {
+  assert.equal(g.phase, 'decide');
+  E.declineBuy(g);
+  E.endTurn(g);
+}
+
+test('only the opt-in game holds the singleton marker; ordinary game and global rules stay unchanged', () => {
+  const rules = structuredClone(RULES);
+  const ordinary = E.makeGame();
+  const trial = E.makeGame({ roadCollapse: true });
+  const { roadCollapse, ...unmarked } = trial;
+  assert.deepEqual(roadCollapse, { at: { col: 3, row: 2 }, last: null });
+  assert.deepEqual(unmarked, ordinary);
+  assert.deepEqual(RULES, rules);
+  assert.equal(Object.hasOwn(E.makeGame(), 'roadCollapse'), false);
+  const g = firstFork(false);
+  assert.equal(E.forecastRoadCollapse(g, '北'), null);
+  move(g, '北');
+  assert.equal(at(g, 3, 3).kind, 'road');
+});
+
+test('real first fork forecasts north only, without reading dice or changing board, logs, or later choices', () => {
+  const g = firstFork();
+  const snapshot = structuredClone(g);
+  assert.deepEqual(E.forecastRoadCollapse(g, '北'), event('you'));
+  assert.equal(E.forecastRoadCollapse(g, '南'), null);
+  assert.equal(E.forecastRoadCollapse(g, '西'), null);
+  assert.deepEqual(E.previewDir(g, '北'), { seat: seatOf(3, 1), steps: 2, unknown: false });
+  assert.deepEqual(E.previewDir(g, '南'), { seat: seatOf(3, 4), steps: 1, unknown: false });
+  assert.deepEqual(g, snapshot);
+  assert.equal(E.canStopAtFork(g), true);
+  assert.equal(E.stopAtFork(g), true);
+  assert.deepEqual(position(g), [3, 3]);
+  assert.equal(at(g, 3, 3).kind, 'road');
+  assert.deepEqual(g.roadCollapse, snapshot.roadCollapse);
+  assert.equal(E.forecastRoadCollapse(g, '北'), null);
+});
+
+test('J17: one step ends on the entered grid, old grid becomes ownerless void, no rent or toll during the step', () => {
+  const g = firstFork();
+  // J17's foreign owner/facility boundary; the trial starts with an unowned special road.
+  Object.assign(at(g, 3, 2), { owner: 'bot', built: true, content: '货', mortgaged: true });
+  Object.assign(at(g, 4, 2), { owner: 'bot' });
+  g.momentum = 1;
+  const balances = book(g);
+  const random = structuredClone(g.rng);
+  const { steps, phase } = move(g, '北');
+  assert.equal(steps, 1);
+  assert.equal(g.momentum, 0);
+  assert.equal(phase, 'decide');
+  assert.deepEqual(position(g), [3, 2]);
+  assert.deepEqual(at(g, 3, 2), { col: 3, row: 2, kind: 'road', owner: null, built: false, content: null });
+  assert.deepEqual(at(g, 3, 3), { col: 3, row: 3, kind: 'void', owner: null, built: false, content: null });
+  assert.deepEqual(g.roadCollapse, { at: null, last: event('you') });
+  assert.equal(E.passable(at(g, 3, 3)), false);
+  assert.equal(E.straightRun(g, at(g, 3, 2), '南'), 0);
+  assert.equal(E.vacantNear(g, g.players[0]).includes(at(g, 3, 3)), false);
+  assert.equal(E.buy(g, 3, 3), false);
+  assert.deepEqual(book(g), balances);
+  assert.deepEqual(g.rng, random);
+  assert.equal(g.log.filter((line) => line.includes('变成虚空')).length, 1);
+  assert.equal(E.landingRent(g, g.players[0].seat), ECON.rent);
+  E.collectRentNow(g);
+  assert.deepEqual(book(g), [[balances[0][0] - ECON.rent, 0], [balances[1][0], ECON.rent]]);
+});
+
+test('forecast includes a deterministic automatic turn but never chooses at the next fork', () => {
+  const g = E.makeGame({ roadCollapse: true });
+  g.players[0].seat = seatOf(2, 3);
+  g.pendingDir = ['北', '南'];
+  g.phase = 'moving';
+  g.momentum = 2;
+  assert.deepEqual(E.forecastRoadCollapse(g, '北'), event('you', 2, 2));
+  const next = structuredClone(g);
+  move(next, '北');
+  assert.ok(next.log.some((line) => line.includes('自动转东')));
+  assert.deepEqual(next.roadCollapse.last, event('you', 2, 2));
+  assert.deepEqual(position(next), [3, 2]);
+
+  // Open an extra branch at that wall; the next player input is now necessary.
+  at(g, 1, 2).kind = 'road';
+  assert.equal(E.forecastRoadCollapse(g, '北'), null);
+  assert.deepEqual(E.previewDir(g, '北'), { seat: null, unknown: true, steps: 1, askedAgain: ['西', '东'] });
+  assert.equal(move(g, '北').phase, 'dir');
+  assert.equal(g.roadCollapse.last, null);
+  assert.deepEqual(E.forecastRoadCollapse(g, '东'), event('you', 2, 2));
+});
+
+test('same first bot roll hits new void after north, old wall after south; bot can later consume the marker', () => {
+  const north = firstFork();
+  const south = structuredClone(north);
+  move(north, '北');
+  move(south, '南');
+  assert.equal(south.roadCollapse.last, null);
+  for (const g of [north, south]) {
+    passBuy(g);
+    assert.equal(g.players[g.active].id, 'bot');
+    assert.equal(E.rollDice(g), 6);
+  }
+  assert.deepEqual(north.lastRoll, south.lastRoll);
+  const n = E.autoAdvance(north);
+  const s = E.autoAdvance(south);
+  assert.deepEqual(n.why, { kind: 'wall', col: 3, row: 3 });
+  assert.deepEqual(s.why, { kind: 'wall', col: 4, row: 3 });
+  assert.deepEqual([n.steps, s.steps], [0, 1]);
+  assert.deepEqual(position(north), [2, 3]);
+  assert.deepEqual(position(south), [3, 3]);
+  assert.equal(E.forecastRoadCollapse(north, E.botPlan(north).dir), null);
+  assert.deepEqual(E.forecastRoadCollapse(south, E.botPlan(south).dir), event('bot'));
+  move(north, E.botPlan(north).dir);
+  move(south, E.botPlan(south).dir);
+  assert.deepEqual(north.roadCollapse.last, event('you'));
+  assert.deepEqual(south.roadCollapse.last, event('bot'));
+});
+
+test('if waiting at the fork leaves the next mover co-seated, entry proceeds and the marker survives until a later entry', () => {
+  const g = firstFork();
+  assert.equal(E.stopAtFork(g), true);
+  passBuy(g);
+  E.rollDice(g);
+  E.advance(g);
+  assert.deepEqual(position(g, g.players[0]), position(g, g.players[1]));
+  const pick = E.botPlan(g).dir;
+  assert.equal(pick, '北');
+  assert.equal(E.forecastRoadCollapse(g, pick), null);
+  move(g, pick);
+  assert.deepEqual(position(g, g.players[1]), [3, 1]);
+  assert.equal(at(g, 3, 3).kind, 'road');
+  assert.deepEqual(g.roadCollapse, { at: { col: 3, row: 2 }, last: null });
+  passBuy(g);
+  E.rollDice(g);
+  E.advance(g);
+  assert.deepEqual(E.forecastRoadCollapse(g, '北'), event('you'));
+  move(g, '北');
+  assert.deepEqual(g.roadCollapse.last, event('you'));
+});

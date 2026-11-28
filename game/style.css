@@ -377,3 +377,37 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .direction-costs small { display: block; font-weight: normal; font-size: 0.9em; }
 .cell.candidate-cost { flex-direction: column; color: #33230a; }
 .cell.candidate-cost small { font-size: 10px; line-height: 1; pointer-events: none; }
+
+/* 塌路试玩：块、预报断点、实际断点各有文字，不只靠颜色。 */
+.road-trial-link:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #754223;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+.road-trial-seed :is(#seed-in, #seed-go, .seed-note, .seed-help) { display: none; }
+.road-trial-note {
+  margin: 0 0 6px;
+  padding: 3px 0 3px 8px;
+  border-inline-start: 3px solid #a74724;
+  color: #763512;
+  font-weight: 700;
+}
+.cell.collapse-road { box-shadow: inset 0 0 0 3px #a74724; }
+.cell.candidate[data-trial-direction] { color: #33230a; font-size: 16px; font-weight: 700; }
+.cell.collapse-target { box-shadow: inset 0 0 0 3px #a74724; }
+.cell.collapse-void { box-shadow: inset 0 0 0 2px #ab5c39; }
+.cell[data-collapse-label] { position: relative; }
+.cell[data-collapse-label]::before {
+  content: attr(data-collapse-label);
+  position: absolute;
+  inset: 1px 1px auto auto;
+  padding: 1px 2px;
+  border-radius: 3px;
+  background: #7e351b;
+  color: #fff7e7;
+  font: 700 10px/1.2 system-ui, sans-serif;
+  pointer-events: none;
+}

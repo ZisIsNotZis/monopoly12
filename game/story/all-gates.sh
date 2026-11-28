@@ -37,6 +37,7 @@ run check_all            python3 tools/check_all.py
 run check_dist           "$NODE" game/tools/check_dist.mjs
 run teeth-mapfit         python3 tools/teeth-mapfit.py
 run engine.test          "$NODE" game/test/engine.test.mjs
+run road-collapse.test   "$NODE" --test game/test/road-collapse.test.mjs
 run ui.smoke             "$NODE" game/test/ui.smoke.mjs
 run save-probe           "$NODE" game/test/save-probe.mjs
 run negctl-660           "$NODE" game/test/negctl-660.mjs
@@ -80,6 +81,10 @@ NEXT_TMP=$(mktemp -d "${TMPDIR:-/tmp}/m12-next-gates.XXXXXX") || exit 1
 run next-fork-stay       "$NODE" game/story/next-fork-replay.mjs --seed 5 --day 1 --direction 北 --follow policy --max-buys 1 --record-days 1,2 --out "$NEXT_TMP/fork.json"
 run next-fork-pace       "$NODE" game/story/next-fork-replay.mjs --seed 144 --arm direction --direction-only --direction 南 --day 3 --follow policy --record-days 13 --compare-manual --out "$NEXT_TMP/pace.json"
 run next-fork-results    "$NODE" game/story/verify-next-fork.mjs "$NEXT_TMP/fork.json" "$NEXT_TMP/pace.json"
+road_collapse_replay() {
+  "$NODE" game/story/road-collapse-replay.mjs > "$NEXT_TMP/road-collapse.json" && echo 'PASS: 两条各 5 次触摸；键盘、断格和普通档隔离'
+}
+run road-collapse-replay road_collapse_replay
 echo "new replay receipts: $NEXT_TMP"
 run home-value            env M12_SEEDS=600 M12_OUT="$TMPDIR/m12home.json" M12_EXPECT=game/story/home-value-probe.json "$NODE" game/story/home-value-probe.mjs
 run buy-reason-probe    "$NODE" game/story/buy-reason-probe.mjs

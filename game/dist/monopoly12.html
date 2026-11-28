@@ -388,6 +388,40 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .cell.candidate-cost { flex-direction: column; color: #33230a; }
 .cell.candidate-cost small { font-size: 10px; line-height: 1; pointer-events: none; }
 
+/* 塌路试玩：块、预报断点、实际断点各有文字，不只靠颜色。 */
+.road-trial-link:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #754223;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+.road-trial-seed :is(#seed-in, #seed-go, .seed-note, .seed-help) { display: none; }
+.road-trial-note {
+  margin: 0 0 6px;
+  padding: 3px 0 3px 8px;
+  border-inline-start: 3px solid #a74724;
+  color: #763512;
+  font-weight: 700;
+}
+.cell.collapse-road { box-shadow: inset 0 0 0 3px #a74724; }
+.cell.candidate[data-trial-direction] { color: #33230a; font-size: 16px; font-weight: 700; }
+.cell.collapse-target { box-shadow: inset 0 0 0 3px #a74724; }
+.cell.collapse-void { box-shadow: inset 0 0 0 2px #ab5c39; }
+.cell[data-collapse-label] { position: relative; }
+.cell[data-collapse-label]::before {
+  content: attr(data-collapse-label);
+  position: absolute;
+  inset: 1px 1px auto auto;
+  padding: 1px 2px;
+  border-radius: 3px;
+  background: #7e351b;
+  color: #fff7e7;
+  font: 700 10px/1.2 system-ui, sans-serif;
+  pointer-events: none;
+}
+
 </style>
 </head>
 <body>
@@ -440,6 +474,7 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
       <input id="seed-in" type="text" inputmode="numeric" placeholder="输入整数种子" aria-label="种子" />
       <button id="seed-go" class="act">用这个种子开局</button>
       <p id="seed-note" class="seed-note"></p>
+      <a id="road-trial-link" class="road-trial-link" hidden></a>
     </div>
 
     <div id="actions"></div>
@@ -1475,7 +1510,7 @@ function hashSeed(mapId, seed) {
   __x.hashSeed = hashSeed;
 });
 
-/* ── tuning.js（导出 13：DEFAULT_MAP, DEFAULT_SEED, BOARD, ECON, buildRent, SEATS, RENT_FROM_SPEC_INFO, RENT_OVERRIDE, RULES, OMITTED, MODES, modeOf, modeSaves）── */
+/* ── tuning.js（导出 14：DEFAULT_MAP, DEFAULT_SEED, BOARD, ECON, buildRent, SEATS, RENT_FROM_SPEC_INFO, RENT_OVERRIDE, RULES, OMITTED, ROAD_COLLAPSE_TRIAL, MODES, modeOf, modeSaves）── */
 __def("tuning.js", function (__x) {
 const { buildBoard, MAP_IDS } = __req("board.js");
 // Monopoly 12 —— 可玩最小原型的调参块。
@@ -1703,7 +1738,14 @@ if (typeof location !== 'undefined') {
  * 判据（上级写死）：一个模式是否改 cells[].content / day / 账本 —— 改则算进度，
  * 算进度的必须有自己的槽；不算进度的必须完全不写盘、且不读默认槽。
  */
+// 试玩固定默认地图、种子 5，不与已有实验叠加。
+const ROAD_COLLAPSE_TRIAL = typeof location !== 'undefined'
+  && new URLSearchParams(location.search).get('trial') === 'road-collapse'
+  && BOARD.mapId === DEFAULT_MAP && BOARD.seed === 5
+  && !RULES.pushable && !RULES.contentSeed && !RULES.merge && !RULES.dig && RENT_OVERRIDE === null;
+
 const MODES = {
+  'road-collapse': { saves: false, why: '一次性塌路试玩；刷新从头开始，不读写任何槽' },
   // 算进度：有自己的内容块/天数/账本，靠自己在攒的局。
   default: { saves: true, why: '默认入口：规则关、盘上无货；天数与账本在攒' },
   push: { saves: true, why: '?push=1：规则开、盘上有货、推过的位置也会变；天数与账本在攒' },
@@ -1723,6 +1765,7 @@ const MODES = {
 
 /** 当前这一页属于哪个模式。默认盘（不带参数）恒为 'default'。 */
 const modeOf = () => {
+  if (ROAD_COLLAPSE_TRIAL) return 'road-collapse';
   if (RULES.merge) return 'merge';
   if (RULES.dig) return 'dig';
   if (RULES.pushable) return 'push';
@@ -1744,6 +1787,7 @@ const modeSaves = () => !!(MODES[modeOf()] && MODES[modeOf()].saves);
   __x.RENT_OVERRIDE = RENT_OVERRIDE;
   __x.RULES = RULES;
   __x.OMITTED = OMITTED;
+  __x.ROAD_COLLAPSE_TRIAL = ROAD_COLLAPSE_TRIAL;
   __x.MODES = MODES;
   __x.modeOf = modeOf;
   __x.modeSaves = modeSaves;
@@ -1809,7 +1853,7 @@ function peek(rng, n) {
   __x.peek = peek;
 });
 
-/* ── engine.js（导出 48：voidsAtStart, pushLog, makeGame, cellAt, neighbor, passable, straightRun, roadNeighbors, stopForecast, previewDir, landingRent, rentIfSeated, MORTGAGE_RATE, landValue, mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, rollDice, dirCandidates, whyBlocked, pushForecast, MERGE_RECIPES, recipeOf, mergeCandidate, forecastMergeTurn, autoAdvance, advance, chooseDir, canStopAtFork, stopAtFork, buyableNear, vacantNear, buy, dig, diggableNear, declineBuy, payForced, declareBankrupt, aliveCount, collectRentNow, explainLine, endTurn, winner, upkeepDue, assetsOf, botPlan）── */
+/* ── engine.js（导出 49：voidsAtStart, pushLog, makeGame, cellAt, neighbor, passable, straightRun, roadNeighbors, stopForecast, previewDir, forecastRoadCollapse, landingRent, rentIfSeated, MORTGAGE_RATE, landValue, mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, rollDice, dirCandidates, whyBlocked, pushForecast, MERGE_RECIPES, recipeOf, mergeCandidate, forecastMergeTurn, autoAdvance, advance, chooseDir, canStopAtFork, stopAtFork, buyableNear, vacantNear, buy, dig, diggableNear, declineBuy, payForced, declareBankrupt, aliveCount, collectRentNow, explainLine, endTurn, winner, upkeepDue, assetsOf, botPlan）── */
 __def("engine.js", function (__x) {
 const { BOARD, ECON, RULES } = __req("tuning.js");
 const { makeRng, nextDie } = __req("rng.js");
@@ -1854,7 +1898,7 @@ function pushLog(g, line) {
   return g.logSeq;
 }
 
-function makeGame() {
+function makeGame({ roadCollapse = false } = {}) {
   const cells = [];
   for (let r = 0; r < BOARD.rows; r++) {
     for (let c = 0; c < BOARD.cols; c++) {
@@ -1944,7 +1988,12 @@ function makeGame() {
     { id: 'you', name: '你', cash: ECON.startCash, deposit: 0, seat: seatOf(BOARD.start.col, BOARD.start.row), facing: BOARD.start.facing, wallHits: 0, bankrupt: false },
     { id: 'bot', name: '对手', cash: ECON.startCash, deposit: 0, seat: seatOf(BOARD.startBot.col, BOARD.startBot.row), facing: BOARD.startBot.facing, wallHits: 0, bankrupt: false },
   ];
+  // J17 试玩固定在旧原 seed 5；不与撒货、推挤、合成、挖的试验盘叠加。
+  const collapseAt = cells[2 * BOARD.cols + 3];
+  const collapseTrial = roadCollapse && BOARD.mapId === 'old-flat' && BOARD.seed === 5
+    && !RULES.contentSeed && !RULES.pushable && !RULES.merge && !RULES.dig && passable(collapseAt);
   return {
+    ...(collapseTrial ? { roadCollapse: { at: { col: 3, row: 2 }, last: null } } : {}),
     cells,
     players,
     turn: 0,
@@ -2113,25 +2162,39 @@ let lastStopWhy = null;
  *  （`.scratch/1116/probe/sweep2.mjs`）。
  *  修法不是再补一条分支（那还会漏第三条），而是**在副本上跑真代码**：`chooseDir()` + `advance()`。
  *  预判与结算因此不可能分家 —— 与 #1071 的 `forecastMergeTurn()` 同一个形状。 */
-function previewDir(g, dir) {
-  if (!g.pendingDir || !g.pendingDir.includes(dir)) return null;
+function simulateDir(g, dir) {
+  if (!g.pendingDir?.includes(dir)) return null;
   const sim = structuredClone(g);
-  const prevTally = stepTally;
+  const previous = [stepTally, lastStop, lastStopWhy, mergeRecord];
   const tally = { n: 0 };
   stepTally = tally;
-  let reached;
+  mergeRecord = null;
   try {
     chooseDir(sim, dir);
-    reached = advance(sim);
+    advance(sim);
   } finally {
-    stepTally = prevTally;
+    [stepTally, lastStop, lastStopWhy, mergeRecord] = previous;
   }
-  const p = sim.players[sim.active];
-  if (reached === 'moving' && sim.pendingDir) {
-    // 又要问人：这一条的落点取决于人后面的选择，不能替他说成确定值。
-    return { seat: null, unknown: true, steps: tally.n, askedAgain: sim.pendingDir.slice() };
+  return { sim, steps: tally.n };
+}
+
+function previewDir(g, dir) {
+  const result = simulateDir(g, dir);
+  if (!result) return null;
+  const { sim, steps } = result;
+  // 试玩可能在变更后的路网再遇到路口；不能把这一步的停点报成结算落点。
+  // 普通盘保留既有方向读数口径，不借本切片改行为。
+  if (g.roadCollapse && sim.pendingDir) {
+    return { seat: null, unknown: true, steps, askedAgain: sim.pendingDir.slice() };
   }
-  return { seat: p.seat, unknown: false, steps: tally.n };
+  return { seat: sim.players[sim.active].seat, unknown: false, steps };
+}
+
+/** 按下方向后，在下一个需输入的路口/行动窗口前确定会发生的塌路。
+ *  自动单路转弯也算在内。未触发（包括离开格还站着对手）则返回 null。 */
+function forecastRoadCollapse(g, dir) {
+  if (!g.roadCollapse?.at || g.phase !== 'moving') return null;
+  return simulateDir(g, dir)?.sim.roadCollapse.last ?? null;
 }
 
 /** 停在 seat 上，这一回合结束时要付给对手的租金合计（§3.2：付款者是停在四邻的人）。 */
@@ -2414,12 +2477,29 @@ function mergeAround(g, seat) {
   return `${g.players[g.active].name} 在 (${keep.col},${keep.row}) 把 ${hit.from} 和 (${drop.col},${drop.row}) 的 ${hit.other} 合成 ${hit.out}`;
 }
 
-/** 走一步（§4.2）：换位 → 动量−1 → 结算进入格。本原型只有路面，没有进入效果。
+// J17：进入格的特殊路块随换位退到来路，立即变虚空；角色已在目标格。
+function collapseEnteredRoad(g, p, fromSeat, target) {
+  const trial = g.roadCollapse;
+  const from = trial?.at;
+  if (from?.col !== target.col || from?.row !== target.row) return;
+  // 本原型可同站，未实现角色换位。不能把仍有对手的路变虚空；这一步照常走，特殊块留原处。
+  if (g.players.some((other) => other !== p && other.seat === fromSeat && !other.bankrupt)) return;
+  const here = g.cells[fromSeat];
+  const to = { col: here.col, row: here.row };
+  g.cells[p.seat] = { ...here, ...from };
+  g.cells[fromSeat] = { ...to, kind: 'void', owner: null, built: false, content: null };
+  trial.at = null;
+  trial.last = { from, to, player: p.id };
+  pushLog(g, `${p.name} 进入 (${from.col},${from.row})，特殊路块退到 (${to.col},${to.row}) 并变成虚空`);
+}
+
+/** 走一步（§4.2）：换位 → 动量−1 → 结算进入格。
  *  #1014：目标格上有可搬内容时把内容推到「身后那一格」（来路的下一格）；身后放不下就拒推。
  *  默认关（RULES.pushable=false）⇒ 下面这段不执行，返回值与改前完全相同。 */
 function step(g) {
   const p = g.players[g.active];
-  const here = g.cells[p.seat];
+  const fromSeat = p.seat;
+  const here = g.cells[fromSeat];
   const target = neighbor(g, here, p.facing);
   if (!passable(target)) {
     // #1189：记住挡住的是哪一格 —— 屏上要报棋盘上看得见的东西，不是计数器。
@@ -2449,6 +2529,7 @@ function step(g) {
   }
   p.seat = target.row * BOARD.cols + target.col;
   g.momentum -= 1;
+  if (g.roadCollapse?.at) collapseEnteredRoad(g, p, fromSeat, target);
   // #1116：只给 `previewDir()` 的推演用（真走时为 null，连一行都不执行）。
   if (stepTally) stepTally.n += 1;
   // #1041：站定之后看四邻有没有能合成的配方对。开关关闭时这一行整段不执行 ——
@@ -2511,7 +2592,10 @@ function runStraight(g) {
       // #1189：日志也必须说真话 —— 拒推那条路原来也印「撞墙」，而它根本不是墙。
       // 默认盘 `lastStopWhy.kind` 恒为 'wall'（`RULES.pushable` 关），文本与改前逐字相同。
       const pushy = lastStopWhy && lastStopWhy.kind === 'push';
-      const what = pushy ? `推不动 (${lastStopWhy.col},${lastStopWhy.row}) 的${lastStopWhy.content}` : '撞墙';
+      const gap = g.roadCollapse?.last?.to;
+      const broken = gap && lastStopWhy?.kind === 'wall' && lastStopWhy.col === gap.col && lastStopWhy.row === gap.row;
+      const what = pushy ? `推不动 (${lastStopWhy.col},${lastStopWhy.row}) 的${lastStopWhy.content}`
+        : broken ? `撞墙（断点 (${gap.col},${gap.row})）` : '撞墙';
       if (p.wallHits >= 2) {
         pushLog(g, `${p.name} 第 ${p.wallHits} 次${what}，动量清零`);
         g.momentum = 0;
@@ -3213,6 +3297,7 @@ function botPlan(g) {
   __x.roadNeighbors = roadNeighbors;
   __x.stopForecast = stopForecast;
   __x.previewDir = previewDir;
+  __x.forecastRoadCollapse = forecastRoadCollapse;
   __x.landingRent = landingRent;
   __x.rentIfSeated = rentIfSeated;
   __x.MORTGAGE_RATE = MORTGAGE_RATE;
@@ -3886,8 +3971,8 @@ function mountSeedBar({ get, go, seed, mapId }) {
 
 /* ── main.js（导出 0：）── */
 __def("main.js", function (__x) {
-const { makeGame, advance, rollDice, chooseDir, canStopAtFork, stopAtFork, buy, declineBuy, endTurn, dirCandidates, buyableNear, assetsOf, cellAt, neighbor, botPlan, winner, straightRun, roadNeighbors, previewDir, landingRent, rentIfSeated, pushForecast, autoAdvance, MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast, vacantNear, dig, diggableNear, mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue, MORTGAGE_RATE, explainLine, upkeepDue } = __req("engine.js");
-const { BOARD, ECON, DEFAULT_MAP, RULES } = __req("tuning.js");
+const { makeGame, advance, rollDice, chooseDir, canStopAtFork, stopAtFork, buy, declineBuy, endTurn, dirCandidates, buyableNear, assetsOf, cellAt, neighbor, botPlan, winner, straightRun, roadNeighbors, previewDir, landingRent, rentIfSeated, pushForecast, autoAdvance, MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast, vacantNear, dig, diggableNear, mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue, MORTGAGE_RATE, explainLine, upkeepDue, forecastRoadCollapse } = __req("engine.js");
+const { BOARD, ECON, DEFAULT_MAP, RULES, ROAD_COLLAPSE_TRIAL, modeOf } = __req("tuning.js");
 const { MAP_FIT } = __req("mapfit.js");
 const { LAND_FIT_SOURCE } = __req("landfit.js");
 const { restore, checkpoint, clear: clearSave } = __req("save.js");
@@ -3900,7 +3985,7 @@ const { mountSeedBar } = __req("seedbar.js");
 
 
 
-const g = makeGame();
+const g = makeGame({ roadCollapse: ROAD_COLLAPSE_TRIAL });
 const $ = (id) => document.getElementById(id);
 
 /* ── 读档（docs/IMPLEMENTATION.md §1 H2）───────────────────────────────
@@ -4483,7 +4568,8 @@ function rollPlayer() {
   render();
 }
 
-function takeDir(dir) {
+function takeDir(dir, keyboard = false) {
+  const beforeCollapse = g.roadCollapse?.last;
   const before = g.mergeCount || 0;
   const pushBefore = g.lastPush;
   chooseDir(g, dir);
@@ -4491,10 +4577,18 @@ function takeDir(dir) {
   capturePlayerPush(pushBefore);
   captureMerges(before);
   render();
+  if (keyboard && !beforeCollapse && g.roadCollapse?.last) {
+    if (ph === 'decide') window.scrollTo(0, 0);
+    focusTurnStatus();
+  }
   if (ph === 'decide') maybeBot();
 }
 
 /* ── 渲染 ─────────────────────────────────────────────────────────────── */
+
+const coord = ({ col, row }) => `(${col},${row})`;
+const atCoord = (spot, col, row) => spot?.col === col && spot.row === row;
+const collapseEffect = ({ from, to }) => `踩上 ${coord(from)} 后，刚离开的 ${coord(to)} 会断，不能再走`;
 
 // #1988: same forecast as #1979; one read shared by the table and the board.
 function readDirectionCosts() {
@@ -4502,11 +4596,14 @@ function readDirectionCosts() {
   return g.pendingDir.map(d => {
     const pv = previewDir(g, d);
     const land = pv && !pv.unknown && pv.seat !== null ? g.cells[pv.seat] : null;
-    if (!land) return { d, pv, land };
+    const collapse = g.roadCollapse?.at ? forecastRoadCollapse(g, d) : null;
+    if (!land) return { d, pv, land, collapse };
     const rent = landingRent(g, pv.seat);
     const options = buyableNear(g, { ...g.players[g.active], seat: pv.seat });
     const count = options.length;
-    if (!count) return { d, pv, land, rent, count, offer: '按当前归属和现金，到站无可负担地' };
+    if (!count) return { d, pv, land, rent, count, collapse, offer: '按当前归属和现金，到站无可负担地' };
+    // 估收模拟没有带入这条分支的新路网；试玩只比较已知的当回合落点、租金和购地机会。
+    if (g.roadCollapse) return { d, pv, land, rent, count, collapse, offer: `可买 ${count} 块，每块 ${ECON.landPrice + ECON.buildCost}` };
     const left = Math.max(0, LAND_FIT_SOURCE.days - g.day + 1);
     const need = Math.ceil((ECON.upkeepPerLand || 0) * Math.max(0, left - 1) / ECON.rent);
     const estimates = options.map(c => ({ c, hits: Math.round(stopForecast(g, c, { turns: left, reps: 40 }).hits) }));
@@ -4532,7 +4629,7 @@ function appendDirectionCosts(costs, summary) {
   const head = add(add(table, 'thead'), 'tr');
   for (const label of ['方向／落点', '付租', '购地机会']) add(head, 'th', label).scope = 'col';
   const body = add(table, 'tbody');
-  for (const { d, pv, land, rent, offer } of costs) {
+  for (const { d, pv, land, rent, offer, collapse } of costs) {
     const row = add(body, 'tr');
     row.dataset.dir = d;
     const place = add(row, 'th', land ? `${ARROW[d]}${d} (${land.col},${land.row})` : `${ARROW[d]}${d}`);
@@ -4540,18 +4637,22 @@ function appendDirectionCosts(costs, summary) {
     const motion = land ? turnPhrase(g.momentum, pv.steps)
       : `${pv ? `先走 ${pv.steps} 步，` : ''}路上还会再问你一次`;
     if (motion) add(place, 'small', motion);
+    if (collapse) add(place, 'small', '会断路');
+    else if (costs.some(c => c.collapse)) add(place, 'small', '这段不塌');
     add(row, 'td', land ? String(rent) : '—');
     add(row, 'td', land ? offer : '落点未定');
   }
   const targetCount = Array.from($('board').children)
     .filter(el => el.classList.contains('candidate') && !el.disabled).length;
   const trade = tradeSentence(costs);
-  add(hint, 'div', `${summary}${trade ? ' ' + trade : ''}${costs.some(c => c.count) ? ' 按当前局面模拟，不保证；也可不买。' : ''} 点棋盘上带箭头的 ${targetCount} 格。`);
+  add(hint, 'div', `${summary}${trade ? ' ' + trade : ''}${costs.some(c => c.count) ? (g.roadCollapse ? ' 也可不买。' : ' 按当前局面模拟，不保证；也可不买。') : ''} 点棋盘上带箭头的 ${targetCount} 格。`);
 }
 
 function renderBoard(directionCosts) {
   // #1391：刚挖开那一圈高亮只活一屏（否则它会一直跟着那一格，变成「这一格永久特殊」）。
   const justDug = g.lastDig;
+  const trial = g.roadCollapse;
+  const collapses = directionCosts?.flatMap(option => option.collapse ? [option] : []) || [];
   const justPushed = g.active === 0 && g.phase !== 'over' ? playerPush : null;
   const board = $('board');
   board.style.gridTemplateColumns = `repeat(${BOARD.cols}, 1fr)`;
@@ -4717,7 +4818,8 @@ function renderBoard(directionCosts) {
           const rent = land ? landingRent(g, pv.seat) : 0;
           el.dataset.land = land ? `${land.col},${land.row}` : 'unknown';
           el.dataset.rent = String(rent);
-          el.textContent = land ? `${ARROW[d]} →(${land.col},${land.row})` : `${ARROW[d]} …`;
+          if (trial) el.dataset.trialDirection = d;
+          el.textContent = trial ? ARROW[d] : land ? `${ARROW[d]} →(${land.col},${land.row})` : `${ARROW[d]} …`;
           // #1071：候选格 title 也说出「停在这里会合出什么」—— 棋盘这条路易读性最高，
           // 与方向按钮/hint 三处同源（都过 `mergeCandidate()` 与同一句构造）。
           const mline = RULES.merge ? mergeForecastLine(d, forecastMergeTurn(g, d)) : '';
@@ -4728,16 +4830,39 @@ function renderBoard(directionCosts) {
             : `往${d}：路上还会再问你一次，落点现在算不出来`;
           el.title = mline ? `${landTxt} · ${mline}` : landTxt;
           if (cost && land) {
-            el.classList.add('candidate-cost');
-            const brief = document.createElement('small');
-            brief.textContent = `租${cost.rent} · 可买${cost.count}`;
-            el.appendChild(brief);
+            // 试玩上方已经有落点和买地对照，窄屏格内只留箭头和状态角标。
+            if (!trial) {
+              el.classList.add('candidate-cost');
+              const brief = document.createElement('small');
+              brief.textContent = `租${cost.rent} · 可买${cost.count}`;
+              el.appendChild(brief);
+            }
             el.title += `；${cost.offer}`;
           }
           // #1071：棋盘候选格与动作区按钮走**同一条**路（早先这里是另一份
           // chooseDir+advance+render，于是合成提示只在按钮那条路上出现）。
-          el.addEventListener('click', () => { takeDir(d); });
+          el.addEventListener('click', (event) => { takeDir(d, event?.detail === 0); });
         }      }
+
+      if (trial) {
+        if (atCoord(trial.at, c, r)) {
+          el.classList.add('collapse-road');
+          el.dataset.collapseLabel = '活';
+          el.title += ' · 活路块：踩上它，来路可能塌下';
+        }
+        if (collapses.some(({ collapse }) => atCoord(collapse.to, c, r))) {
+          el.classList.add('collapse-target');
+          el.dataset.collapseLabel = '将断';
+          el.title += ' · 走带「会断路」标记的方向时这里会塌';
+        }
+        if (atCoord(trial.last?.to, c, r)) {
+          el.classList.add('collapse-void');
+          el.dataset.collapseLabel = '断';
+          el.title = `${coord(cell)} 断路：虚空，不能走、不能买`;
+        }
+        const pick = collapses.find(({ d }) => d === el.dataset.dir);
+        if (pick) el.title += ` · ${collapseEffect(pick.collapse)}`;
+      }
 
       // #1028：在停下来的方向屏或买地屏上，不用悬停也能认出刚移动的块。
       if (isPushResult) {
@@ -4921,7 +5046,8 @@ function renderLog() {
 /** #1342：终局那一句的出口。刷新**不能**重开 —— `save.js` 的 `PHASES` 只存 idle/decide，
  *  终局不入档，restore() 会把玩家送回第 60 天那个检查点（实测见 `.scratch/1342/probe/reload.mjs`）。
  *  真出口是下面那个按钮。一处定义、三支共用，避免以后只改一两支又分家。 */
-const OVER_RESTART = '要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。';
+const OVER_RESTART = ROAD_COLLAPSE_TRIAL ? '点「重开一局」可重走另一支。'
+  : '要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。';
 
 function renderActions(directionCosts) {
   const box = $('actions');
@@ -5054,6 +5180,13 @@ function renderActions(directionCosts) {
     // 有存档就必须有「不开这局」的出口（IMPLEMENTATION.md §2.3 局档可被覆盖），
     // 否则读回来的局无法结束，想重开只能去清 localStorage。
     if (g.day > 1 || g.cells.some((c) => c.owner)) addBtn('重开一局', '', restart);
+    if (g.roadCollapse) {
+      addBtn('退出试玩 · 返回普通局', 'mode', () => { location.href = roadTrialURL(true); });
+      return;
+    }
+    if ($('road-trial-link') && BOARD.mapId === DEFAULT_MAP && modeOf() === 'default') {
+      addBtn('试玩塌路 · 普通进度保留', 'mode', () => { location.href = roadTrialURL(false); });
+    }
     // #1028：玩家不查 README 也能开推挤。切换是**换一个槽**（#1029）而不是改当前局，
     // 所以两边各自的进度都留着；按钮文案写明这一点，不让玩家以为会丢档。
     // #1028：玩家不查 README 也能开/关推挤。切换是**换一个存档槽**（#1029）而不是改当前局，
@@ -5975,6 +6108,27 @@ function ensureCandidatesVisible(mode = 'strict') {
   return dy;
 }
 
+function renderRoadTrialNote(costs) {
+  const trial = g.roadCollapse;
+  if (!trial) return;
+  const note = document.createElement('p');
+  note.className = 'road-trial-note';
+  const shifts = costs?.filter(c => c.collapse) || [];
+  if (trial.last) {
+    const who = trial.last.player === 'you' ? '你' : '对手';
+    note.textContent = `断路 · ${who}踩过 ${coord(trial.last.from)}；${coord(trial.last.to)} 现在不能走，也不能买。`;
+  } else if (shifts.length) {
+    const hold = costs.filter(c => !c.collapse).map(({ d }) => `往${d}`);
+    if (canStopAtFork(g)) hold.push('留步');
+    note.textContent = shifts.map(({ d, collapse }) => `往${d}：${collapseEffect(collapse)}。`).join(' ')
+      + (hold.length ? ` ${hold.join('或')}，这段保留来路。` : '');
+
+  } else {
+    note.textContent = `塌路试玩 · 踩上「活」路块，刚离开的格子会变成虚空（不能走）。有人站着就不断。刷新从头开始。`;
+  }
+  $('hint').prepend(note);
+}
+
 function render() {
   // 首次进入方向屏时先取原点：后面的 DOM 更新可能让浏览器改变 scrollY。
   const inDirection = PLAYABLE && g.phase === 'moving' && g.pendingDir;
@@ -6005,8 +6159,8 @@ function render() {
     if (wantCap) hintEl.classList.add('buy-capped');
     else hintEl.classList.remove('buy-capped');
   }
-  // #3256d：条高是这屏的事实（键数/文案每屏都可能变），留白跟着它走。只动 body 的内联 padding。
-  syncTailSpace();
+  // #3256d：条高是这屏的事实，留白跟着它走。试玩提示加完后再量一次。 
+  if (!g.roadCollapse) syncTailSpace();
   // #1871 的那次滚动排在**所有 hint 追加之后**（见函数末尾）：追加文字会把 hint 撑高、
   // 棋盘跟着下移，先滚后加等于白滚。
   // 读档提示排在正常文案**前面**；它不进日志也不进存档（见文件头）。
@@ -6048,6 +6202,8 @@ function render() {
     $('hint').textContent = `${previousStopReceipt} ${$('hint').textContent}`;
   }
   if (directionCosts) appendDirectionCosts(directionCosts, directionSummary);
+  renderRoadTrialNote(directionCosts);
+  if (g.roadCollapse) syncTailSpace();
   // #1871：方向屏上把候选格滚进视口。只在「装不下」时动手 ⇒ 宽屏与所有非方向屏 0 像素。
   // 放在这里而不是 renderActions() 之后：上面几段 notice 会让 hint 长高，棋盘随之下移。
   // 方向选择是临时视图：打开时可以滚动，退出时回到进入前的页面位置。
@@ -6075,8 +6231,33 @@ function render() {
  * 现在：种子卡首屏写出当前种子与盘名，并能手输换局；校验与 URL 拼装在 seedbar.js。
  * 备选入口没有这张卡 ⇒ mountSeedBar 什么也不做，不抛。 */
 let seedBar = null;
+function roadTrialURL(exit) {
+  const u = new URL(location.href);
+  if (exit) {
+    const back = u.searchParams.get('returnSeed');
+    if (back !== null) u.searchParams.set('seed', back);
+    else u.searchParams.delete('seed');
+    u.searchParams.delete('trial');
+    u.searchParams.delete('returnSeed');
+  } else {
+    const seed = u.searchParams.get('seed');
+    if (seed !== null) u.searchParams.set('returnSeed', seed);
+    else u.searchParams.delete('returnSeed');
+    u.searchParams.set('trial', 'road-collapse');
+    u.searchParams.set('map', DEFAULT_MAP);
+    u.searchParams.set('seed', '5');
+  }
+  return u.href;
+}
 function renderSeedBar() {
   if (!seedBar) {
+    const trialLink = $('road-trial-link');
+    if (trialLink && ROAD_COLLAPSE_TRIAL) {
+      trialLink.textContent = '退出试玩 · 返回普通局';
+      trialLink.href = roadTrialURL(true);
+      trialLink.hidden = false;
+      $('seed-card').classList.add('road-trial-seed');
+    }
     seedBar = mountSeedBar({
       get: $,
       go: (url) => { location.href = url; },

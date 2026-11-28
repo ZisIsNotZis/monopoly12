@@ -223,7 +223,14 @@ if (typeof location !== 'undefined') {
  * 判据（上级写死）：一个模式是否改 cells[].content / day / 账本 —— 改则算进度，
  * 算进度的必须有自己的槽；不算进度的必须完全不写盘、且不读默认槽。
  */
+// 试玩固定默认地图、种子 5，不与已有实验叠加。
+export const ROAD_COLLAPSE_TRIAL = typeof location !== 'undefined'
+  && new URLSearchParams(location.search).get('trial') === 'road-collapse'
+  && BOARD.mapId === DEFAULT_MAP && BOARD.seed === 5
+  && !RULES.pushable && !RULES.contentSeed && !RULES.merge && !RULES.dig && RENT_OVERRIDE === null;
+
 export const MODES = {
+  'road-collapse': { saves: false, why: '一次性塌路试玩；刷新从头开始，不读写任何槽' },
   // 算进度：有自己的内容块/天数/账本，靠自己在攒的局。
   default: { saves: true, why: '默认入口：规则关、盘上无货；天数与账本在攒' },
   push: { saves: true, why: '?push=1：规则开、盘上有货、推过的位置也会变；天数与账本在攒' },
@@ -243,6 +250,7 @@ export const MODES = {
 
 /** 当前这一页属于哪个模式。默认盘（不带参数）恒为 'default'。 */
 export const modeOf = () => {
+  if (ROAD_COLLAPSE_TRIAL) return 'road-collapse';
   if (RULES.merge) return 'merge';
   if (RULES.dig) return 'dig';
   if (RULES.pushable) return 'push';

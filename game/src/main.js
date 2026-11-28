@@ -7,15 +7,15 @@ import {
   dig, diggableNear,
   mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
   MORTGAGE_RATE,
-  explainLine, upkeepDue,
+  explainLine, upkeepDue, forecastRoadCollapse,
 } from './engine.js';
-import { BOARD, ECON, DEFAULT_MAP, RULES } from './tuning.js';
+import { BOARD, ECON, DEFAULT_MAP, RULES, ROAD_COLLAPSE_TRIAL, modeOf } from './tuning.js';
 import { MAP_FIT } from './mapfit.js';
 import { LAND_FIT_SOURCE } from './landfit.js';
 import { restore, checkpoint, clear as clearSave } from './save.js';
 import { mountSeedBar } from './seedbar.js';
 
-const g = makeGame();
+const g = makeGame({ roadCollapse: ROAD_COLLAPSE_TRIAL });
 const $ = (id) => document.getElementById(id);
 
 /* ── 读档（docs/IMPLEMENTATION.md §1 H2）───────────────────────────────
@@ -598,7 +598,8 @@ function rollPlayer() {
   render();
 }
 
-function takeDir(dir) {
+function takeDir(dir, keyboard = false) {
+  const beforeCollapse = g.roadCollapse?.last;
   const before = g.mergeCount || 0;
   const pushBefore = g.lastPush;
   chooseDir(g, dir);
@@ -606,10 +607,18 @@ function takeDir(dir) {
   capturePlayerPush(pushBefore);
   captureMerges(before);
   render();
+  if (keyboard && !beforeCollapse && g.roadCollapse?.last) {
+    if (ph === 'decide') window.scrollTo(0, 0);
+    focusTurnStatus();
+  }
   if (ph === 'decide') maybeBot();
 }
 
 /* ── 渲染 ─────────────────────────────────────────────────────────────── */
+
+const coord = ({ col, row }) => `(${col},${row})`;
+const atCoord = (spot, col, row) => spot?.col === col && spot.row === row;
+const collapseEffect = ({ from, to }) => `踩上 ${coord(from)} 后，刚离开的 ${coord(to)} 会断，不能再走`;
 
 // #1988: same forecast as #1979; one read shared by the table and the board.
 function readDirectionCosts() {
@@ -617,11 +626,14 @@ function readDirectionCosts() {
   return g.pendingDir.map(d => {
     const pv = previewDir(g, d);
     const land = pv && !pv.unknown && pv.seat !== null ? g.cells[pv.seat] : null;
-    if (!land) return { d, pv, land };
+    const collapse = g.roadCollapse?.at ? forecastRoadCollapse(g, d) : null;
+    if (!land) return { d, pv, land, collapse };
     const rent = landingRent(g, pv.seat);
     const options = buyableNear(g, { ...g.players[g.active], seat: pv.seat });
     const count = options.length;
-    if (!count) return { d, pv, land, rent, count, offer: '按当前归属和现金，到站无可负担地' };
+    if (!count) return { d, pv, land, rent, count, collapse, offer: '按当前归属和现金，到站无可负担地' };
+    // 估收模拟没有带入这条分支的新路网；试玩只比较已知的当回合落点、租金和购地机会。
+    if (g.roadCollapse) return { d, pv, land, rent, count, collapse, offer: `可买 ${count} 块，每块 ${ECON.landPrice + ECON.buildCost}` };
     const left = Math.max(0, LAND_FIT_SOURCE.days - g.day + 1);
     const need = Math.ceil((ECON.upkeepPerLand || 0) * Math.max(0, left - 1) / ECON.rent);
     const estimates = options.map(c => ({ c, hits: Math.round(stopForecast(g, c, { turns: left, reps: 40 }).hits) }));
@@ -647,7 +659,7 @@ function appendDirectionCosts(costs, summary) {
   const head = add(add(table, 'thead'), 'tr');
   for (const label of ['方向／落点', '付租', '购地机会']) add(head, 'th', label).scope = 'col';
   const body = add(table, 'tbody');
-  for (const { d, pv, land, rent, offer } of costs) {
+  for (const { d, pv, land, rent, offer, collapse } of costs) {
     const row = add(body, 'tr');
     row.dataset.dir = d;
     const place = add(row, 'th', land ? `${ARROW[d]}${d} (${land.col},${land.row})` : `${ARROW[d]}${d}`);
@@ -655,18 +667,22 @@ function appendDirectionCosts(costs, summary) {
     const motion = land ? turnPhrase(g.momentum, pv.steps)
       : `${pv ? `先走 ${pv.steps} 步，` : ''}路上还会再问你一次`;
     if (motion) add(place, 'small', motion);
+    if (collapse) add(place, 'small', '会断路');
+    else if (costs.some(c => c.collapse)) add(place, 'small', '这段不塌');
     add(row, 'td', land ? String(rent) : '—');
     add(row, 'td', land ? offer : '落点未定');
   }
   const targetCount = Array.from($('board').children)
     .filter(el => el.classList.contains('candidate') && !el.disabled).length;
   const trade = tradeSentence(costs);
-  add(hint, 'div', `${summary}${trade ? ' ' + trade : ''}${costs.some(c => c.count) ? ' 按当前局面模拟，不保证；也可不买。' : ''} 点棋盘上带箭头的 ${targetCount} 格。`);
+  add(hint, 'div', `${summary}${trade ? ' ' + trade : ''}${costs.some(c => c.count) ? (g.roadCollapse ? ' 也可不买。' : ' 按当前局面模拟，不保证；也可不买。') : ''} 点棋盘上带箭头的 ${targetCount} 格。`);
 }
 
 function renderBoard(directionCosts) {
   // #1391：刚挖开那一圈高亮只活一屏（否则它会一直跟着那一格，变成「这一格永久特殊」）。
   const justDug = g.lastDig;
+  const trial = g.roadCollapse;
+  const collapses = directionCosts?.flatMap(option => option.collapse ? [option] : []) || [];
   const justPushed = g.active === 0 && g.phase !== 'over' ? playerPush : null;
   const board = $('board');
   board.style.gridTemplateColumns = `repeat(${BOARD.cols}, 1fr)`;
@@ -832,7 +848,8 @@ function renderBoard(directionCosts) {
           const rent = land ? landingRent(g, pv.seat) : 0;
           el.dataset.land = land ? `${land.col},${land.row}` : 'unknown';
           el.dataset.rent = String(rent);
-          el.textContent = land ? `${ARROW[d]} →(${land.col},${land.row})` : `${ARROW[d]} …`;
+          if (trial) el.dataset.trialDirection = d;
+          el.textContent = trial ? ARROW[d] : land ? `${ARROW[d]} →(${land.col},${land.row})` : `${ARROW[d]} …`;
           // #1071：候选格 title 也说出「停在这里会合出什么」—— 棋盘这条路易读性最高，
           // 与方向按钮/hint 三处同源（都过 `mergeCandidate()` 与同一句构造）。
           const mline = RULES.merge ? mergeForecastLine(d, forecastMergeTurn(g, d)) : '';
@@ -843,16 +860,39 @@ function renderBoard(directionCosts) {
             : `往${d}：路上还会再问你一次，落点现在算不出来`;
           el.title = mline ? `${landTxt} · ${mline}` : landTxt;
           if (cost && land) {
-            el.classList.add('candidate-cost');
-            const brief = document.createElement('small');
-            brief.textContent = `租${cost.rent} · 可买${cost.count}`;
-            el.appendChild(brief);
+            // 试玩上方已经有落点和买地对照，窄屏格内只留箭头和状态角标。
+            if (!trial) {
+              el.classList.add('candidate-cost');
+              const brief = document.createElement('small');
+              brief.textContent = `租${cost.rent} · 可买${cost.count}`;
+              el.appendChild(brief);
+            }
             el.title += `；${cost.offer}`;
           }
           // #1071：棋盘候选格与动作区按钮走**同一条**路（早先这里是另一份
           // chooseDir+advance+render，于是合成提示只在按钮那条路上出现）。
-          el.addEventListener('click', () => { takeDir(d); });
+          el.addEventListener('click', (event) => { takeDir(d, event?.detail === 0); });
         }      }
+
+      if (trial) {
+        if (atCoord(trial.at, c, r)) {
+          el.classList.add('collapse-road');
+          el.dataset.collapseLabel = '活';
+          el.title += ' · 活路块：踩上它，来路可能塌下';
+        }
+        if (collapses.some(({ collapse }) => atCoord(collapse.to, c, r))) {
+          el.classList.add('collapse-target');
+          el.dataset.collapseLabel = '将断';
+          el.title += ' · 走带「会断路」标记的方向时这里会塌';
+        }
+        if (atCoord(trial.last?.to, c, r)) {
+          el.classList.add('collapse-void');
+          el.dataset.collapseLabel = '断';
+          el.title = `${coord(cell)} 断路：虚空，不能走、不能买`;
+        }
+        const pick = collapses.find(({ d }) => d === el.dataset.dir);
+        if (pick) el.title += ` · ${collapseEffect(pick.collapse)}`;
+      }
 
       // #1028：在停下来的方向屏或买地屏上，不用悬停也能认出刚移动的块。
       if (isPushResult) {
@@ -1036,7 +1076,8 @@ function renderLog() {
 /** #1342：终局那一句的出口。刷新**不能**重开 —— `save.js` 的 `PHASES` 只存 idle/decide，
  *  终局不入档，restore() 会把玩家送回第 60 天那个检查点（实测见 `.scratch/1342/probe/reload.mjs`）。
  *  真出口是下面那个按钮。一处定义、三支共用，避免以后只改一两支又分家。 */
-const OVER_RESTART = '要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。';
+const OVER_RESTART = ROAD_COLLAPSE_TRIAL ? '点「重开一局」可重走另一支。'
+  : '要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。';
 
 function renderActions(directionCosts) {
   const box = $('actions');
@@ -1169,6 +1210,13 @@ function renderActions(directionCosts) {
     // 有存档就必须有「不开这局」的出口（IMPLEMENTATION.md §2.3 局档可被覆盖），
     // 否则读回来的局无法结束，想重开只能去清 localStorage。
     if (g.day > 1 || g.cells.some((c) => c.owner)) addBtn('重开一局', '', restart);
+    if (g.roadCollapse) {
+      addBtn('退出试玩 · 返回普通局', 'mode', () => { location.href = roadTrialURL(true); });
+      return;
+    }
+    if ($('road-trial-link') && BOARD.mapId === DEFAULT_MAP && modeOf() === 'default') {
+      addBtn('试玩塌路 · 普通进度保留', 'mode', () => { location.href = roadTrialURL(false); });
+    }
     // #1028：玩家不查 README 也能开推挤。切换是**换一个槽**（#1029）而不是改当前局，
     // 所以两边各自的进度都留着；按钮文案写明这一点，不让玩家以为会丢档。
     // #1028：玩家不查 README 也能开/关推挤。切换是**换一个存档槽**（#1029）而不是改当前局，
@@ -2090,6 +2138,27 @@ function ensureCandidatesVisible(mode = 'strict') {
   return dy;
 }
 
+function renderRoadTrialNote(costs) {
+  const trial = g.roadCollapse;
+  if (!trial) return;
+  const note = document.createElement('p');
+  note.className = 'road-trial-note';
+  const shifts = costs?.filter(c => c.collapse) || [];
+  if (trial.last) {
+    const who = trial.last.player === 'you' ? '你' : '对手';
+    note.textContent = `断路 · ${who}踩过 ${coord(trial.last.from)}；${coord(trial.last.to)} 现在不能走，也不能买。`;
+  } else if (shifts.length) {
+    const hold = costs.filter(c => !c.collapse).map(({ d }) => `往${d}`);
+    if (canStopAtFork(g)) hold.push('留步');
+    note.textContent = shifts.map(({ d, collapse }) => `往${d}：${collapseEffect(collapse)}。`).join(' ')
+      + (hold.length ? ` ${hold.join('或')}，这段保留来路。` : '');
+
+  } else {
+    note.textContent = `塌路试玩 · 踩上「活」路块，刚离开的格子会变成虚空（不能走）。有人站着就不断。刷新从头开始。`;
+  }
+  $('hint').prepend(note);
+}
+
 function render() {
   // 首次进入方向屏时先取原点：后面的 DOM 更新可能让浏览器改变 scrollY。
   const inDirection = PLAYABLE && g.phase === 'moving' && g.pendingDir;
@@ -2120,8 +2189,8 @@ function render() {
     if (wantCap) hintEl.classList.add('buy-capped');
     else hintEl.classList.remove('buy-capped');
   }
-  // #3256d：条高是这屏的事实（键数/文案每屏都可能变），留白跟着它走。只动 body 的内联 padding。
-  syncTailSpace();
+  // #3256d：条高是这屏的事实，留白跟着它走。试玩提示加完后再量一次。 
+  if (!g.roadCollapse) syncTailSpace();
   // #1871 的那次滚动排在**所有 hint 追加之后**（见函数末尾）：追加文字会把 hint 撑高、
   // 棋盘跟着下移，先滚后加等于白滚。
   // 读档提示排在正常文案**前面**；它不进日志也不进存档（见文件头）。
@@ -2163,6 +2232,8 @@ function render() {
     $('hint').textContent = `${previousStopReceipt} ${$('hint').textContent}`;
   }
   if (directionCosts) appendDirectionCosts(directionCosts, directionSummary);
+  renderRoadTrialNote(directionCosts);
+  if (g.roadCollapse) syncTailSpace();
   // #1871：方向屏上把候选格滚进视口。只在「装不下」时动手 ⇒ 宽屏与所有非方向屏 0 像素。
   // 放在这里而不是 renderActions() 之后：上面几段 notice 会让 hint 长高，棋盘随之下移。
   // 方向选择是临时视图：打开时可以滚动，退出时回到进入前的页面位置。
@@ -2190,8 +2261,33 @@ function render() {
  * 现在：种子卡首屏写出当前种子与盘名，并能手输换局；校验与 URL 拼装在 seedbar.js。
  * 备选入口没有这张卡 ⇒ mountSeedBar 什么也不做，不抛。 */
 let seedBar = null;
+function roadTrialURL(exit) {
+  const u = new URL(location.href);
+  if (exit) {
+    const back = u.searchParams.get('returnSeed');
+    if (back !== null) u.searchParams.set('seed', back);
+    else u.searchParams.delete('seed');
+    u.searchParams.delete('trial');
+    u.searchParams.delete('returnSeed');
+  } else {
+    const seed = u.searchParams.get('seed');
+    if (seed !== null) u.searchParams.set('returnSeed', seed);
+    else u.searchParams.delete('returnSeed');
+    u.searchParams.set('trial', 'road-collapse');
+    u.searchParams.set('map', DEFAULT_MAP);
+    u.searchParams.set('seed', '5');
+  }
+  return u.href;
+}
 function renderSeedBar() {
   if (!seedBar) {
+    const trialLink = $('road-trial-link');
+    if (trialLink && ROAD_COLLAPSE_TRIAL) {
+      trialLink.textContent = '退出试玩 · 返回普通局';
+      trialLink.href = roadTrialURL(true);
+      trialLink.hidden = false;
+      $('seed-card').classList.add('road-trial-seed');
+    }
     seedBar = mountSeedBar({
       get: $,
       go: (url) => { location.href = url; },
