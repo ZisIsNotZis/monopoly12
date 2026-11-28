@@ -1272,17 +1272,34 @@ need('付租这一列在最前面几天天然是空的' in text,
 # 26 of 39 (11 losses). Both are pinned so the page cannot quote the flattering one alone.
 PL = json.load(open(os.path.join(STORY, 'fork-playable-list.json'), encoding='utf-8'))
 check('playable forks', PL['usableForks'], 39)
+check('playable list length', len(PL['list']), 39)   # the FULL list, not just the counterexamples
 check('playable cheap liquid more', PL['cheapSideLiquid']['more'], 34)
 check('playable cheap liquid less', PL['cheapSideLiquid']['less'], 3)
+check('playable cheap liquid tie', PL['cheapSideLiquid']['same'], 2)
 check('playable cheap assets more', PL['cheapSideAssets']['more'], 26)
 check('playable cheap assets less', PL['cheapSideAssets']['less'], 11)
-for _v in ('34/39', '26 次', '11 次'):
-    cited(_v, f'playable list {_v}')
-need('「少付租」不等于「资产更高」' in text,
-     'README must say paying less rent is not the same as scoring higher assets')
+# 只钉 `**11** 个` 是不够的：这个串在页面上出现不止一次，把承载结论的那半句改掉照样绿
+# （R21 就是这样空转过一次）。所以要钉住**整句断言**。
+need('11 个是相反的' in text,
+     'README must state that in 11 of the 39 forks the cheap side ends with FEWER assets')
+# 表格的列名必须写出**读数时点**：主人离线实点发现南侧结算前 1,562、结束回合后 1,360。
+need('第十回合掷完后' in text,
+     'the playable table must label WHEN the cash is read (after the 10th own turn rolled)')
+need('1,360' in text,
+     "README must carry the owner's settle-before/after reading for seed 144 (1,562 -> 1,360)")
+
+for _v in ('**34**', '**3**', '完全打平 2 个', '26 个', '**11** 个'):
+    need(_v in text, f'README must cite the pinned playable figure {_v}')
+# Window semantics: the measurement stops after the 10th own turn ROLLED, before that turn's
+# buy/end-turn decision. Calling it "ten turns played" overstates what was measured.
+need('刚掷完骰、还没做' in text,
+     'README must state the window stops after the 10th own turn rolled, before that decision')
+need('不是**「十回合全部结算完」' in text.replace('**', '**'),
+     'README must say the window is NOT "ten turns fully settled"')
+need('都走满十回合' not in text,
+     'README must not say "played ten full turns": the window stops before the 10th turn decision')
 for _s in (12, 143, 144):
     need(f'| {_s} |' in text, f'README no longer lists the counterexample seed {_s}')
-
 need('两处落点的四邻里，对手的地各为 0 块' in text,
      'README must give the mechanism of the tie (zero opponent lots adjacent to either landing)')
 

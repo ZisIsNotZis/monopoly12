@@ -199,11 +199,11 @@ def _(tmp):
     edit_readme(tmp, '付租这一列在最前面几天天然是空的', '付租这一列是屏幕漏印的')
 
 
-@case('R21 the assets counterevidence is dropped from the playable list', 'not the same as')
+@case('R21 the assets counterevidence is dropped from the playable list', 'FEWER assets')
 def _(tmp):
     # cheap-side wins liquid 34/39 but assets only 26/39 (11 losses). Quoting only the
     # flattering number would turn a 87% tendency into a rule.
-    edit_readme(tmp, '「少付租」不等于「资产更高」', '「少付租」就等于「资产更高」')
+    edit_readme(tmp, '11 个是相反的', '11 个也是同向的')
 
 
 def main():

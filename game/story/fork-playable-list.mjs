@@ -22,29 +22,50 @@ if (!AS_CHILD) {
     if (r.status !== 0) { console.error(`seed ${s}: ${(r.stderr || '').slice(-250)}`); process.exit(1); }
     rows.push(JSON.parse(r.stdout));
   }
-  const usable = rows.filter((r) => r.rentA !== r.rentB && r.ownA >= 10 && r.ownB >= 10);
+  // 只保留两臂都读满 10 个自己回合的（否则差值可能是长度差）。
+  const usable = rows.filter((r) => r.rentA !== r.rentB && r.ownA >= 10 && r.ownB >= 10)
+    .map((r) => ({
+      seed: r.seed, day: r.day,
+      cheapDir: r.rentA < r.rentB ? r.dirA : r.dirB,
+      cheapRent: Math.min(r.rentA, r.rentB), otherRent: Math.max(r.rentA, r.rentB),
+      cheapLiquid: r.rentA < r.rentB ? r.liquidA : r.liquidB,
+      otherLiquid: r.rentA < r.rentB ? r.liquidB : r.liquidA,
+      cheapAssets: r.rentA < r.rentB ? r.assetsA : r.assetsB,
+      otherAssets: r.rentA < r.rentB ? r.assetsB : r.assetsA,
+      verdict: r.rentA === r.rentB ? 'tie' :
+        ((r.rentA < r.rentB ? r.liquidA : r.liquidB)
+          > (r.rentA < r.rentB ? r.liquidB : r.liquidA) ? 'cheap-more'
+          : (r.rentA < r.rentB ? r.liquidA : r.liquidB)
+            < (r.rentA < r.rentB ? r.liquidB : r.liquidA) ? 'cheap-less' : 'liquid-tie'),
+    }));
   const liq = { more: 0, less: 0, same: 0 };
   const ast = { more: 0, less: 0, same: 0 };
   const counter = [];
+  // `usable` 现在装的是**归一化后**的条目（cheapX / otherX），所以统计直接从这些字段读，
+  // 不要再引用 r.rentA 那套原始字段（第一版改完归一化后这里静默变成 0/0/39）。
   for (const r of usable) {
-    const cheapFirst = r.rentA < r.rentB;
-    const cheapLiquid = cheapFirst ? r.liquidA : r.liquidB;
-    const otherLiquid = cheapFirst ? r.liquidB : r.liquidA;
-    const cheapAssets = cheapFirst ? r.assetsA : r.assetsB;
-    const otherAssets = cheapFirst ? r.assetsB : r.assetsA;
-    if (cheapLiquid > otherLiquid) liq.more += 1;
-    else if (cheapLiquid < otherLiquid) liq.less += 1;
+    if (r.cheapLiquid > r.otherLiquid) liq.more += 1;
+    else if (r.cheapLiquid < r.otherLiquid) liq.less += 1;
     else liq.same += 1;
-    if (cheapAssets > otherAssets) ast.more += 1;
-    else if (cheapAssets < otherAssets) ast.less += 1;
+    if (r.cheapAssets > r.otherAssets) ast.more += 1;
+    else if (r.cheapAssets < r.otherAssets) ast.less += 1;
     else ast.same += 1;
-    if (cheapLiquid < otherLiquid) {
-      counter.push({ seed: r.seed, day: r.day, rentA: r.rentA, rentB: r.rentB,
-        liquidA: r.liquidA, liquidB: r.liquidB });
+    if (r.cheapLiquid < r.otherLiquid) {
+      counter.push({ seed: r.seed, day: r.day, cheapDir: r.cheapDir,
+        cheapRent: r.cheapRent, otherRent: r.otherRent,
+        cheapLiquid: r.cheapLiquid, otherLiquid: r.otherLiquid });
     }
   }
   const RESULT = { usableForks: usable.length,
-    cheapSideLiquid: liq, cheapSideAssets: ast, liquidCounterexamples: counter };
+    windowNote: 'each arm measured after its 10th own turn ROLLED, before that turn buy/end-turn decision',
+    cheapSideLiquid: liq, cheapSideAssets: ast,
+    liquidCounterexamples: counter,
+    // 全部 39 条：读者要能找到正文说的「其余」那些种子
+    list: usable.sort((a, b) => b.cheapLiquid - a.cheapLiquid)
+      .map((r) => ({ seed: r.seed, day: r.day, cheapDir: r.cheapDir,
+        cheapRent: r.cheapRent, otherRent: r.otherRent,
+        cheapLiquid: r.cheapLiquid, otherLiquid: r.otherLiquid,
+        cheapAssets: r.cheapAssets, otherAssets: r.otherAssets, verdict: r.verdict })) };
   if (process.env.M12_EXPECT) {
     const want = JSON.parse(fs.readFileSync(process.env.M12_EXPECT, 'utf8'));
     const bad = [];
@@ -95,9 +116,19 @@ function clone(g) {
 }
 function windowOf(g0) {
   const g = g0;
-  let own = 0, guard = 0;
+  // 窗口的**确切**语义：数「自己的回合开始」的次数，满 10 次后**立刻停**——
+  // 此时第 10 次回合刚掷完骰、还没做那一次的买地/结束回合决定。所以读数是
+  // 「十个回合各自掷完骰之后的局面」，不是「十回合全部结算完」。写文档时必须这么写。
+  let own = 0, guard = 0, stoppedAfter = null;
   while (g.phase !== 'over' && g.day <= 60 && own < 10 && guard++ < 20000) {
-    if (g.phase === 'idle') { if (g.active === 0) own += 1; rollDice(g); advance(g); continue; }
+    if (g.phase === 'idle') {
+      if (g.active === 0) {
+        if (own === 10) { stoppedAfter = 'own-turns-complete'; break; }
+        own += 1;
+      }
+      rollDice(g); advance(g); continue;
+    }
+    if (own >= 10) { stoppedAfter = g.phase; break; }
     if (g.phase === 'moving' && g.pendingDir) { chooseDir(g, botPlan(g).dir); advance(g); continue; }
     if (g.phase === 'decide') {
       const p = botPlan(g);
@@ -108,7 +139,7 @@ function windowOf(g0) {
     break;
   }
   const p = g.players[0];
-  return { liquid: p.cash + p.deposit, own, assets: assetsOf(g, p) };
+  return { liquid: p.cash + p.deposit, own, assets: assetsOf(g, p), stoppedAfter };
 }
 
 const g = makeGame();
@@ -126,7 +157,9 @@ while (g.phase !== 'over' && g.day <= 60 && guard++ < 20000) {
         chooseDir(c, d); advance(c);
         return windowOf(c);
       });
-      out = { seed: SEED, day: g.day, rentA: rents[0], rentB: rents[1],
+      out = { seed: SEED, day: g.day,
+        dirA: g.pendingDir[0], dirB: g.pendingDir[1],
+        rentA: rents[0], rentB: rents[1],
         liquidA: arms[0].liquid, liquidB: arms[1].liquid,
         assetsA: arms[0].assets, assetsB: arms[1].assets,
         ownA: arms[0].own, ownB: arms[1].own };
