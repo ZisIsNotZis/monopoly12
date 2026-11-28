@@ -179,6 +179,19 @@ def _(tmp):
     edit_json(tmp, 'first-fork-census.json', f)
 
 
+@case('R18 the screen is called empty again', 'uninformative for rent-tie forks')
+def _(tmp):
+    # 76 of the 82 rent-tie forks still differ on expected collections. Saying the whole
+    # screen is uninformative erases those and is what the owner caught.
+    edit_readme(tmp, '分不开的**只是「付租」这一列**', '屏上没有任何东西能把两者分开')
+
+
+@case('R19 the early-ending branch is called worse', 'worse')
+def _(tmp):
+    # The arm that ends first is the one whose opponent went bankrupt — a win by the rules.
+    edit_readme(tmp, '这既不是「更好」也不是「更差」', '那一条路更差')
+
+
 def main():
     tmp = fresh()
     rc, out = run(tmp)

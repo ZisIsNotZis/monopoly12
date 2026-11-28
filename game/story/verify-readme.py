@@ -1253,6 +1253,32 @@ for _v in ('91.5%', '76.6%', '75.6%'):
 need('| **91.5%** | 47/135' in text,
      'README quotes the 91.5% without its coverage in the same table row (47 of 135 forks)')
 need('82 个两臂的租完全相同' in text, 'README no longer explains why rent cannot separate 82 forks')
+# The 82 rent-tie forks are NOT screen-empty: 76 of them differ on expected collections and 25 on
+# lot count. Saying "nothing on the screen separates them" would erase those. Both the scoping and
+# the counts are pinned, and the strong claim is forbidden.
+_ties2 = [r for r in FF['separable'] if r['screen'][0]['rent'] == r['screen'][1]['rent']]
+check('rent-tie forks count', len(_ties2), 82)
+_hd = sum(1 for r in _ties2 if None not in [x['hits'] for x in r['screen']]
+          and r['screen'][0]['hits'] != r['screen'][1]['hits'])
+_cd = sum(1 for r in _ties2 if r['screen'][0]['count'] != r['screen'][1]['count'])
+check('rent-tie differing on hits', _hd, 76)
+check('rent-tie differing on count', _cd, 25)
+for _v in ('76 个', '25 个'):
+    cited(_v, f'rent-tie composition {_v}')
+need('分不开的**只是「付租」这一列**' in text,
+     'README must scope the rent-tie claim to the rent column (76 of 82 still differ on hits)')
+# 那句话只在**引述它错误**时允许出现，紧跟着必须是这句纠正；否则就是在断言。
+need(text.count('屏上没有任何东西能把两者分开') <= 1 and
+     ('屏上没有任何东西能把两者分开' not in text
+      or '会把这 76 条现成的线索一起抹掉' in text),
+     'README asserts the whole screen is uninformative for rent-tie forks')
+
+# Early endings are neither better nor worse: the arm that ends first is the one whose OPPONENT
+# went bankrupt, which the engine scores as a win. Pin the neutral wording and forbid "worse".
+need('这既不是「更好」也不是「更差」' in text,
+     'README must not call the early-ending branch worse: that arm wins by the engine rule')
+need('另一条路更差' not in text, 'README calls the early-ending branch "worse"')
+
 
 # Position vs rent: is "the cheap branch wins" just "the second candidate wins"?
 # Measured: the two groups skew OPPOSITE ways (75.6% vs 6.4%), which rules out a pure slot bias;
