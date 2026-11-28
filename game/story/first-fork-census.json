@@ -23,18 +23,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1078
+     "liquid": 1078,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1642
+     "liquid": 1642,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -59,18 +65,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2400,
      "lands": 3,
-     "liquid": 1680
+     "liquid": 1680,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2160,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -95,18 +107,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1764
+     "liquid": 1764,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 2046
+     "liquid": 2046,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -131,18 +149,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 3,
-     "liquid": 1684
+     "liquid": 1684,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 640,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -167,18 +191,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1320
+     "liquid": 1320,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1844
+     "liquid": 1844,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -203,18 +233,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 1308,
      "lands": 2,
-     "liquid": 2163
+     "liquid": 2163,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1635,
      "lands": 2,
-     "liquid": 2777
+     "liquid": 2777,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -239,18 +275,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 2256,
      "lands": 3,
-     "liquid": 1966
+     "liquid": 1966,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 480,
      "lands": 3,
-     "liquid": 960
+     "liquid": 960,
+     "ownTurns": 2,
+     "over": true
     }
    ]
   },
@@ -275,18 +317,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3270,
      "lands": 2,
-     "liquid": 6294
+     "liquid": 6294,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2943,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -311,18 +359,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 2530
+     "liquid": 2530,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 2,
+     "over": true
     }
    ]
   },
@@ -347,18 +401,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1500,
      "lands": 2,
-     "liquid": 4140
+     "liquid": 4140,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 2625,
      "lands": 3,
-     "liquid": 1695
+     "liquid": 1695,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -383,18 +443,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 1010,
      "lands": 3,
-     "liquid": 996
+     "liquid": 996,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 3,
-     "liquid": 794
+     "liquid": 794,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -419,18 +485,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 4270,
      "lands": 3,
-     "liquid": 1787
+     "liquid": 1787,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -455,18 +527,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 2530
+     "liquid": 2530,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 2,
+     "over": true
     }
    ]
   },
@@ -491,18 +569,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 3,
-     "liquid": 1684
+     "liquid": 1684,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 640,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -527,18 +611,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1078
+     "liquid": 1078,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1642
+     "liquid": 1642,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -563,18 +653,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 6204
+     "liquid": 6204,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -599,18 +695,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 196,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 0,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 3,
-     "liquid": 1804
+     "liquid": 1804,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -635,18 +737,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6390
+     "liquid": 6390,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3375,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -671,18 +779,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": true,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 3,
-     "liquid": 271
+     "liquid": 271,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 0,
      "lands": 3,
-     "liquid": 271
+     "liquid": 271,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -707,18 +821,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 3,
-     "liquid": 1684
+     "liquid": 1684,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 640,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -743,18 +863,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 4905,
      "lands": 3,
-     "liquid": 4797
+     "liquid": 4797,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3270,
      "lands": 2,
-     "liquid": 5887
+     "liquid": 5887,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -779,18 +905,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 480,
      "lands": 2,
-     "liquid": 5040
+     "liquid": 5040,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -815,18 +947,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 6204
+     "liquid": 6204,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -851,18 +989,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 3750,
      "lands": 3,
-     "liquid": 1735
+     "liquid": 1735,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -887,18 +1031,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 2256,
      "lands": 3,
-     "liquid": 1966
+     "liquid": 1966,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 480,
      "lands": 3,
-     "liquid": 960
+     "liquid": 960,
+     "ownTurns": 2,
+     "over": true
     }
    ]
   },
@@ -923,18 +1073,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 196,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 0,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 3,
-     "liquid": 1804
+     "liquid": 1804,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -959,18 +1115,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1764
+     "liquid": 1764,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -995,18 +1157,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 480,
      "lands": 3,
-     "liquid": 960
+     "liquid": 960,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1031,18 +1199,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1764
+     "liquid": 1764,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1067,18 +1241,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1764
+     "liquid": 1764,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1103,18 +1283,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 1128,
      "lands": 2,
-     "liquid": 2658
+     "liquid": 2658,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3182
+     "liquid": 3182,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1139,18 +1325,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3270,
      "lands": 3,
-     "liquid": 1854
+     "liquid": 1854,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2943,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1175,18 +1367,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1901
+     "liquid": 1901,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1734
+     "liquid": 1734,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1211,18 +1409,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5276
+     "liquid": 5276,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 5840
+     "liquid": 5840,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1247,18 +1451,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1078
+     "liquid": 1078,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1642
+     "liquid": 1642,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1283,18 +1493,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1200,
      "lands": 3,
-     "liquid": 1360
+     "liquid": 1360,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 640,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -1319,18 +1535,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6390
+     "liquid": 6390,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3375,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1355,18 +1577,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 480,
      "lands": 3,
-     "liquid": 960
+     "liquid": 960,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1391,18 +1619,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1078
+     "liquid": 1078,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1642
+     "liquid": 1642,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1427,18 +1661,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1901
+     "liquid": 1901,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1734
+     "liquid": 1734,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1463,18 +1703,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "南",
      "rentIn": 1974,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 8,
+     "over": true
     }
    ]
   },
@@ -1499,18 +1745,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 4905,
      "lands": 3,
-     "liquid": 4797
+     "liquid": 4797,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3270,
      "lands": 2,
-     "liquid": 5887
+     "liquid": 5887,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1535,18 +1787,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2160,
      "lands": 2,
-     "liquid": 5800
+     "liquid": 5800,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2400,
      "lands": 2,
-     "liquid": 6240
+     "liquid": 6240,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1571,18 +1829,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1701,
      "lands": 3,
-     "liquid": 1560
+     "liquid": 1560,
+     "ownTurns": 4,
+     "over": true
     },
     {
      "dir": "南",
      "rentIn": 1781,
      "lands": 3,
-     "liquid": 1720
+     "liquid": 1720,
+     "ownTurns": 5,
+     "over": true
     }
    ]
   },
@@ -1607,18 +1871,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 196,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 0,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 3,
-     "liquid": 1804
+     "liquid": 1804,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1643,18 +1913,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1680,
      "lands": 3,
-     "liquid": 1840
+     "liquid": 1840,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -1679,18 +1955,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1764
+     "liquid": 1764,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1715,18 +1997,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6390
+     "liquid": 6390,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3375,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1751,18 +2039,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "南",
      "rentIn": 1974,
      "lands": 3,
-     "liquid": 918
+     "liquid": 918,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1787,18 +2081,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2020,
      "lands": 2,
-     "liquid": 6044
+     "liquid": 6044,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1818,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1823,18 +2123,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3868
+     "liquid": 3868,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 842,
      "lands": 3,
-     "liquid": 1160
+     "liquid": 1160,
+     "ownTurns": 2,
+     "over": true
     }
    ]
   },
@@ -1859,18 +2165,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3022
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1895,18 +2207,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1901
+     "liquid": 1901,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1734
+     "liquid": 1734,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1931,18 +2249,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 196,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 0,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 3,
-     "liquid": 1804
+     "liquid": 1804,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -1967,18 +2291,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1200,
      "lands": 3,
-     "liquid": 1360
+     "liquid": 1360,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 640,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -2003,18 +2333,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3022
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2039,18 +2375,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 2256,
      "lands": 3,
-     "liquid": 1966
+     "liquid": 1966,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 480,
      "lands": 3,
-     "liquid": 960
+     "liquid": 960,
+     "ownTurns": 2,
+     "over": true
     }
    ]
   },
@@ -2075,18 +2417,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 196,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 0,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 3,
-     "liquid": 1804
+     "liquid": 1804,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2111,18 +2459,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1901
+     "liquid": 1901,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1734
+     "liquid": 1734,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2147,18 +2501,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 3,
-     "liquid": 1575
+     "liquid": 1575,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1875,
      "lands": 2,
-     "liquid": 2185
+     "liquid": 2185,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2183,18 +2543,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3270,
      "lands": 3,
-     "liquid": 1854
+     "liquid": 1854,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2943,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2219,18 +2585,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1503,
      "lands": 3,
-     "liquid": 365
+     "liquid": 365,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 1670,
      "lands": 3,
-     "liquid": 699
+     "liquid": 699,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2255,18 +2627,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 6204
+     "liquid": 6204,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2291,18 +2669,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 3,
-     "liquid": 1950
+     "liquid": 1950,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3375,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2327,18 +2711,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "南",
      "rentIn": 1635,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 6,
+     "over": true
     }
    ]
   },
@@ -2363,18 +2753,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 4270,
      "lands": 2,
-     "liquid": 6494
+     "liquid": 6494,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3843,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2399,18 +2795,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 3270,
      "lands": 3,
-     "liquid": 1687
+     "liquid": 1687,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2435,18 +2837,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1078
+     "liquid": 1078,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1642
+     "liquid": 1642,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2471,18 +2879,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 1500,
      "lands": 1,
-     "liquid": 6115
+     "liquid": 6115,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1875,
      "lands": 1,
-     "liquid": 6825
+     "liquid": 6825,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2507,18 +2921,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2160,
      "lands": 3,
-     "liquid": 1120
+     "liquid": 1120,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2400,
      "lands": 3,
-     "liquid": 1600
+     "liquid": 1600,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2543,18 +2963,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6390
+     "liquid": 6390,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3375,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2579,18 +3005,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 196,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 0,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 3,
-     "liquid": 1804
+     "liquid": 1804,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2615,18 +3047,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 3,
-     "liquid": 1575
+     "liquid": 1575,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1875,
      "lands": 2,
-     "liquid": 2185
+     "liquid": 2185,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2651,18 +3089,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 240,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 2,
+     "over": true
     },
     {
      "dir": "南",
      "rentIn": 2400,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2687,18 +3131,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 2530
+     "liquid": 2530,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 2,
+     "over": true
     }
    ]
   },
@@ -2723,18 +3173,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3030,
      "lands": 3,
-     "liquid": 3422
+     "liquid": 3422,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2020,
      "lands": 2,
-     "liquid": 5762
+     "liquid": 5762,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2759,18 +3215,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3270,
      "lands": 2,
-     "liquid": 6294
+     "liquid": 6294,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2943,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2795,18 +3257,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1901
+     "liquid": 1901,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1734
+     "liquid": 1734,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2831,18 +3299,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6390
+     "liquid": 6390,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3375,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2866,19 +3340,25 @@
    ],
    "separable": true,
    "bothCashedOut": true,
-   "contested": true,
+   "contested": false,
+   "identical": true,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 1410,
      "lands": 1,
-     "liquid": 7540
+     "liquid": 7540,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 1,
-     "liquid": 7540
+     "liquid": 7540,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2903,18 +3383,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 2046
+     "liquid": 2046,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2939,18 +3425,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 196,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 0,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 3,
-     "liquid": 1804
+     "liquid": 1804,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -2975,18 +3467,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6015
+     "liquid": 6015,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1875,
      "lands": 1,
-     "liquid": 6625
+     "liquid": 6625,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3011,18 +3509,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 3,
-     "liquid": 1684
+     "liquid": 1684,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 640,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -3047,18 +3551,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1901
+     "liquid": 1901,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1734
+     "liquid": 1734,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3083,18 +3593,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 564,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 4,
+     "over": true
     }
    ]
   },
@@ -3119,18 +3635,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1078
+     "liquid": 1078,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1642
+     "liquid": 1642,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3155,18 +3677,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 6204
+     "liquid": 6204,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3191,18 +3719,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1764
+     "liquid": 1764,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3227,18 +3761,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 6204
+     "liquid": 6204,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3263,18 +3803,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 1500,
      "lands": 2,
-     "liquid": 1635
+     "liquid": 1635,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1875,
      "lands": 2,
-     "liquid": 2345
+     "liquid": 2345,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3299,18 +3845,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6390
+     "liquid": 6390,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3375,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3335,18 +3887,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6390
+     "liquid": 6390,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3375,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3371,18 +3929,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3030,
      "lands": 3,
-     "liquid": 3422
+     "liquid": 3422,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2020,
      "lands": 2,
-     "liquid": 5762
+     "liquid": 5762,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3407,18 +3971,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2020,
      "lands": 3,
-     "liquid": 1562
+     "liquid": 1562,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1818,
      "lands": 3,
-     "liquid": 1198
+     "liquid": 1198,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3443,18 +4013,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1974,
      "lands": 3,
-     "liquid": 1966
+     "liquid": 1966,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -3479,18 +4055,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 1308,
      "lands": 1,
-     "liquid": 6643
+     "liquid": 6643,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1635,
      "lands": 1,
-     "liquid": 7257
+     "liquid": 7257,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3515,18 +4097,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2020,
      "lands": 2,
-     "liquid": 6044
+     "liquid": 6044,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1818,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3551,18 +4139,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 196,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 0,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 3,
-     "liquid": 1804
+     "liquid": 1804,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3587,18 +4181,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2943,
      "lands": 3,
-     "liquid": 1360
+     "liquid": 1360,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3270,
      "lands": 3,
-     "liquid": 2014
+     "liquid": 2014,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3623,18 +4223,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 1202,
      "lands": 3,
-     "liquid": 2160
+     "liquid": 2160,
+     "ownTurns": 5,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 1818,
      "lands": 3,
-     "liquid": 2570
+     "liquid": 2570,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3659,18 +4265,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1078
+     "liquid": 1078,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1642
+     "liquid": 1642,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3695,18 +4307,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 4230,
      "lands": 3,
-     "liquid": 4302
+     "liquid": 4302,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 5842
+     "liquid": 5842,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3731,18 +4349,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3767,18 +4391,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3375,
      "lands": 2,
-     "liquid": 5465
+     "liquid": 5465,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6215
+     "liquid": 6215,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3803,18 +4433,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6390
+     "liquid": 6390,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3375,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3839,18 +4475,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 1818,
      "lands": 2,
-     "liquid": 5638
+     "liquid": 5638,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2020,
      "lands": 2,
-     "liquid": 6042
+     "liquid": 6042,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3875,18 +4517,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1200,
      "lands": 3,
-     "liquid": 1360
+     "liquid": 1360,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 640,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -3911,18 +4559,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2020,
      "lands": 3,
-     "liquid": 1402
+     "liquid": 1402,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 2,
-     "liquid": 3742
+     "liquid": 3742,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3947,18 +4601,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 3,
-     "liquid": 2325
+     "liquid": 2325,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3375,
      "lands": 3,
-     "liquid": 1575
+     "liquid": 1575,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -3983,18 +4643,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 240,
      "lands": 3,
-     "liquid": 960
+     "liquid": 960,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 2160,
      "lands": 3,
-     "liquid": 1440
+     "liquid": 1440,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4019,18 +4685,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 3,
-     "liquid": 1360
+     "liquid": 1360,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1924
+     "liquid": 1924,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4055,18 +4727,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1680,
      "lands": 3,
-     "liquid": 1840
+     "liquid": 1840,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -4091,18 +4769,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1128,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 6,
+     "over": true
     },
     {
      "dir": "南",
      "rentIn": 1974,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 9,
+     "over": true
     }
    ]
   },
@@ -4127,18 +4811,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3022
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4163,18 +4853,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "西",
      "rentIn": 1080,
      "lands": 3,
-     "liquid": 1470
+     "liquid": 1470,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "东",
      "rentIn": 810,
      "lands": 3,
-     "liquid": 930
+     "liquid": 930,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4199,18 +4895,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1901
+     "liquid": 1901,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 835,
      "lands": 3,
-     "liquid": 1734
+     "liquid": 1734,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4235,18 +4937,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1974,
      "lands": 3,
-     "liquid": 1966
+     "liquid": 1966,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -4271,18 +4979,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 4905,
      "lands": 3,
-     "liquid": 4797
+     "liquid": 4797,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3270,
      "lands": 2,
-     "liquid": 5887
+     "liquid": 5887,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4307,18 +5021,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 6204
+     "liquid": 6204,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4343,18 +5063,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2160,
      "lands": 3,
-     "liquid": 1120
+     "liquid": 1120,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2400,
      "lands": 3,
-     "liquid": 1600
+     "liquid": 1600,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4379,18 +5105,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 1,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 3270,
      "lands": 3,
-     "liquid": 1687
+     "liquid": 1687,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4415,18 +5147,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3022
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4451,18 +5189,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 6204
+     "liquid": 6204,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4487,18 +5231,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3022
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4523,18 +5273,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6390
+     "liquid": 6390,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3375,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4559,18 +5315,24 @@
    "separable": true,
    "bothCashedOut": false,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1974,
      "lands": 3,
-     "liquid": 1966
+     "liquid": 1966,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 0,
      "lands": 0,
-     "liquid": 0
+     "liquid": 0,
+     "ownTurns": 3,
+     "over": true
     }
    ]
   },
@@ -4595,18 +5357,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "北",
      "rentIn": 1974,
      "lands": 3,
-     "liquid": 1804
+     "liquid": 1804,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 1684,
      "lands": 3,
-     "liquid": 2080
+     "liquid": 2080,
+     "ownTurns": 7,
+     "over": true
     }
    ]
   },
@@ -4631,18 +5399,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": true,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 5922
+     "liquid": 5922,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 1,
-     "liquid": 7462
+     "liquid": 7462,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4667,18 +5441,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 6204
+     "liquid": 6204,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4703,18 +5483,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5558
+     "liquid": 5558,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 6122
+     "liquid": 6122,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4739,18 +5525,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": false,
    "arms": [
     {
      "dir": "南",
      "rentIn": 196,
      "lands": 3,
-     "liquid": 1200
+     "liquid": 1200,
+     "ownTurns": 0,
+     "over": true
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 3,
-     "liquid": 1804
+     "liquid": 1804,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4775,18 +5567,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 6204
+     "liquid": 6204,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5640
+     "liquid": 5640,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4811,18 +5609,24 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "南",
      "rentIn": 2538,
      "lands": 2,
-     "liquid": 5558
+     "liquid": 5558,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 6122
+     "liquid": 6122,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4847,24 +5651,431 @@
    "separable": true,
    "bothCashedOut": true,
    "contested": false,
+   "identical": false,
+   "equalWindow": true,
    "arms": [
     {
      "dir": "西",
      "rentIn": 1080,
      "lands": 3,
-     "liquid": 1470
+     "liquid": 1470,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "东",
      "rentIn": 810,
      "lands": 3,
-     "liquid": 930
+     "liquid": 930,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   }
  ],
  "separableAndBothCashedOut": 117,
- "separableAndContested": 20,
+ "separableAndContested": 19,
+ "excludedExactTies": [
+  {
+   "seed": 118,
+   "day": 4
+  }
+ ],
+ "contestedEqualWindow": 17,
+ "endsEarly": [
+  {
+   "seed": 75,
+   "day": 2,
+   "ownTurns": [
+    10,
+    2
+   ]
+  },
+  {
+   "seed": 189,
+   "day": 2,
+   "ownTurns": [
+    10,
+    7
+   ]
+  }
+ ],
+ "playableEqualWindow": [
+  {
+   "seed": 12,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "北",
+     "rentIn": 1500,
+     "lands": 2,
+     "liquid": 4140,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "南",
+     "rentIn": 2625,
+     "lands": 3,
+     "liquid": 1695,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 26,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "liquid": 4797,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "liquid": 5887,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 64,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "liquid": 4797,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "liquid": 5887,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 76,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 81,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 85,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 3,
+     "liquid": 1575,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 2,
+     "liquid": 2185,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 103,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 3,
+     "liquid": 1575,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 2,
+     "liquid": 2185,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 112,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3030,
+     "lands": 3,
+     "liquid": 3422,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 2020,
+     "lands": 2,
+     "liquid": 5762,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 124,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3750,
+     "lands": 2,
+     "liquid": 6015,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 1875,
+     "lands": 1,
+     "liquid": 6625,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 143,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 3030,
+     "lands": 3,
+     "liquid": 3422,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 2020,
+     "lands": 2,
+     "liquid": 5762,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 156,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4230,
+     "lands": 3,
+     "liquid": 4302,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 2820,
+     "lands": 2,
+     "liquid": 5842,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 163,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2020,
+     "lands": 3,
+     "liquid": 1402,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 1010,
+     "lands": 2,
+     "liquid": 3742,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 173,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 178,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 4905,
+     "lands": 3,
+     "liquid": 4797,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 3270,
+     "lands": 2,
+     "liquid": 5887,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 184,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 186,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 3,
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 2,
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  },
+  {
+   "seed": 190,
+   "day": 2,
+   "arms": [
+    {
+     "dir": "南",
+     "rentIn": 2820,
+     "lands": 2,
+     "liquid": 5922,
+     "ownTurns": 10,
+     "over": false
+    },
+    {
+     "dir": "北",
+     "rentIn": 1410,
+     "lands": 1,
+     "liquid": 7462,
+     "ownTurns": 10,
+     "over": false
+    }
+   ]
+  }
+ ],
  "byDay": {
   "1": 51,
   "2": 72,
@@ -4881,13 +6092,17 @@
      "dir": "北",
      "rentIn": 1500,
      "lands": 2,
-     "liquid": 4140
+     "liquid": 4140,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 2625,
      "lands": 3,
-     "liquid": 1695
+     "liquid": 1695,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4899,13 +6114,17 @@
      "dir": "南",
      "rentIn": 4905,
      "lands": 3,
-     "liquid": 4797
+     "liquid": 4797,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3270,
      "lands": 2,
-     "liquid": 5887
+     "liquid": 5887,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4917,13 +6136,17 @@
      "dir": "南",
      "rentIn": 4905,
      "lands": 3,
-     "liquid": 4797
+     "liquid": 4797,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3270,
      "lands": 2,
-     "liquid": 5887
+     "liquid": 5887,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4935,13 +6158,17 @@
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3868
+     "liquid": 3868,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 842,
      "lands": 3,
-     "liquid": 1160
+     "liquid": 1160,
+     "ownTurns": 2,
+     "over": true
     }
    ]
   },
@@ -4953,13 +6180,17 @@
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3022
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4971,13 +6202,17 @@
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3022
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -4989,13 +6224,17 @@
      "dir": "南",
      "rentIn": 3750,
      "lands": 3,
-     "liquid": 1575
+     "liquid": 1575,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1875,
      "lands": 2,
-     "liquid": 2185
+     "liquid": 2185,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -5007,13 +6246,17 @@
      "dir": "南",
      "rentIn": 3750,
      "lands": 3,
-     "liquid": 1575
+     "liquid": 1575,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1875,
      "lands": 2,
-     "liquid": 2185
+     "liquid": 2185,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -5025,31 +6268,17 @@
      "dir": "南",
      "rentIn": 3030,
      "lands": 3,
-     "liquid": 3422
+     "liquid": 3422,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2020,
      "lands": 2,
-     "liquid": 5762
-    }
-   ]
-  },
-  {
-   "seed": 118,
-   "day": 4,
-   "arms": [
-    {
-     "dir": "南",
-     "rentIn": 1410,
-     "lands": 1,
-     "liquid": 7540
-    },
-    {
-     "dir": "北",
-     "rentIn": 1410,
-     "lands": 1,
-     "liquid": 7540
+     "liquid": 5762,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -5061,13 +6290,17 @@
      "dir": "南",
      "rentIn": 3750,
      "lands": 2,
-     "liquid": 6015
+     "liquid": 6015,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1875,
      "lands": 1,
-     "liquid": 6625
+     "liquid": 6625,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -5079,13 +6312,17 @@
      "dir": "南",
      "rentIn": 3030,
      "lands": 3,
-     "liquid": 3422
+     "liquid": 3422,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2020,
      "lands": 2,
-     "liquid": 5762
+     "liquid": 5762,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -5097,13 +6334,17 @@
      "dir": "南",
      "rentIn": 4230,
      "lands": 3,
-     "liquid": 4302
+     "liquid": 4302,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 5842
+     "liquid": 5842,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -5115,13 +6356,17 @@
      "dir": "南",
      "rentIn": 2020,
      "lands": 3,
-     "liquid": 1402
+     "liquid": 1402,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1010,
      "lands": 2,
-     "liquid": 3742
+     "liquid": 3742,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -5133,13 +6378,17 @@
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3022
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -5151,13 +6400,17 @@
      "dir": "南",
      "rentIn": 4905,
      "lands": 3,
-     "liquid": 4797
+     "liquid": 4797,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 3270,
      "lands": 2,
-     "liquid": 5887
+     "liquid": 5887,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -5169,13 +6422,17 @@
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3022
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -5187,13 +6444,17 @@
      "dir": "南",
      "rentIn": 2820,
      "lands": 3,
-     "liquid": 1482
+     "liquid": 1482,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 2,
-     "liquid": 3022
+     "liquid": 3022,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   },
@@ -5205,13 +6466,17 @@
      "dir": "北",
      "rentIn": 1974,
      "lands": 3,
-     "liquid": 1804
+     "liquid": 1804,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "南",
      "rentIn": 1684,
      "lands": 3,
-     "liquid": 2080
+     "liquid": 2080,
+     "ownTurns": 7,
+     "over": true
     }
    ]
   },
@@ -5223,13 +6488,17 @@
      "dir": "南",
      "rentIn": 2820,
      "lands": 2,
-     "liquid": 5922
+     "liquid": 5922,
+     "ownTurns": 10,
+     "over": false
     },
     {
      "dir": "北",
      "rentIn": 1410,
      "lands": 1,
-     "liquid": 7462
+     "liquid": 7462,
+     "ownTurns": 10,
+     "over": false
     }
    ]
   }
@@ -5961,7 +7230,7 @@
    "day": 4,
    "separable": true,
    "bothCashedOut": true,
-   "contested": true
+   "contested": false
   },
   {
    "seed": 120,

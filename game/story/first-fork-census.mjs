@@ -40,9 +40,18 @@ if (!AS_CHILD) {
     separable,
     separableAndBothCashedOut: both.length,
     separableAndContested: contested.length,
+    excludedExactTies: both.filter((r) => r.identical).map((r) => ({ seed: r.seed, day: r.day })),
+    // 真正「两臂同窗」的那一档：只有这一档才能拿「十回合后的钱/地」比较。
+    contestedEqualWindow: contested.filter((r) => r.equalWindow).length,
+    endsEarly: contested.filter((r) => !r.equalWindow).map((r) => ({
+      seed: r.seed, day: r.day, ownTurns: r.arms.map((a) => a.ownTurns) })),
+    playableEqualWindow: contested.filter((r) => r.equalWindow)
+      .map((r) => ({ seed: r.seed, day: r.day, arms: r.arms })),
     byDay: Object.fromEntries([...new Set(have.map((r) => r.day))].sort()
       .map((d) => [d, have.filter((r) => r.day === d).length])),
     // 可以直接去玩的种子（屏上分得开 且 十回合内两头都兑现 且 谁都不支配谁）
+    // 注意：`playable` 保留全部 19 个（含提前结束的），`playableEqualWindow` 是能用于
+    // 「十回合取舍」论证的那 17 个。两者不要混用。
     playable: contested.map((r) => ({ seed: r.seed, day: r.day, arms: r.arms })),
     perSeed: have.map((r) => ({ seed: r.seed, day: r.day, separable: r.separable,
       bothCashedOut: r.bothCashedOut, contested: r.contested })),
@@ -153,9 +162,23 @@ while (g.phase !== 'over' && g.day <= 60 && guard++ < 20000) {
         const separable = screen.some((s, i) => i > 0
           && (s.rent !== screen[0].rent || s.count !== screen[0].count || s.hits !== screen[0].hits));
         const bothCashedOut = arms.every((a) => a.rentIn > 0);
-        const contested = bothCashedOut && !dom(arms[0], arms[1]) && !dom(arms[1], arms[0]);
+        // 「谁都不支配谁」**不等于**「各有赢的一项」：两臂在三个量上完全相等时，两个 dom() 都为假，
+        // 旧写法于是把「打平」也算成 contested（主人复验 seed 118 时抓到：两臂 rent/lands/liquid
+        // 全相同，却被报成「各赢一项」）。这里显式排除「三项全等」的情形。
+        const identical = arms[0].rentIn === arms[1].rentIn
+          && arms[0].lands === arms[1].lands
+          && arms[0].liquid === arms[1].liquid;
+        const contested = bothCashedOut && !identical
+          && !dom(arms[0], arms[1]) && !dom(arms[1], arms[0]);
+        // 「某一臂第 N 个自己回合就终局」与「两臂走满同一窗口后谁的钱地更好」是**两种不同的结果**。
+        // 之前只记了 rentIn/lands/liquid，把 ownTurns 丢掉了，于是无法区分「取舍」与「提前结束」。
+        const equalWindow = arms.every((a) => a.ownTurns >= H && !a.over);
         result = { found: true, seed: SEED, day: g.day, screen, separable, bothCashedOut, contested,
-          arms: arms.map((a) => ({ dir: a.dir, rentIn: a.rentIn, lands: a.lands, liquid: a.liquid })) };
+          identical, equalWindow,
+          // ownTurns/over 必须跟着走：否则「某臂提前结束」这件事在证据里就看不见了
+          // （主人核两臂各走了几个回合时发现读不到）。
+          arms: arms.map((a) => ({ dir: a.dir, rentIn: a.rentIn, lands: a.lands, liquid: a.liquid,
+            ownTurns: a.ownTurns, over: a.over })) };
       }
       break;
     }

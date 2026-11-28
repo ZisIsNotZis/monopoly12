@@ -24,7 +24,7 @@ NEEDED = ['walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json'
           'printed-clues-probe.json', 'dir-kind-probe.json', 'home-value-probe.json',
           'blind-sensitivity-probe.json', 'mobile-viewport-probe.json', 'mobile-decide-probe.json',
           'contrast-probe.json', 'contrast-replay.json', 'fork-evidence-probe.json',
-          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json']
+          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json', 'fork-position-probe.json']
 
 
 def fresh():
@@ -139,7 +139,7 @@ def _(tmp):
 
 @case('R13 the day split drifts (19 day-2, 1 day-4)', 'census day split')
 def _(tmp):
-    edit_readme(tmp, '19 个在第 2 天', '20 个在第 2 天')
+    edit_readme(tmp, '全部落在第 2 天', '分散在好几天')
 
 
 @case('R11 the census count drifts off the shipped JSON', 'census count')
@@ -161,6 +161,22 @@ def _(tmp):
     # 91.5% holds on only 47 of 135 forks (82 have identical rent). Quoting it alone is the
     # overstatement; the page must keep the denominator beside it.
     edit_readme(tmp, '| **91.5%** | 47/135', '| **91.5%** | 全部')
+
+
+@case('R16 the slot-bias ceiling is dropped', 'do NOT')
+def _(tmp):
+    # The 6.4% flip rules out a PURE slot bias, but cheap-first occurs only once, so rent and
+    # slot remain inseparable. Dropping that caveat turns a caveat into a claim.
+    edit_readme(tmp, '不能证明「玩家看租金就知道往哪走」', '已经证明玩家看租金就知道往哪走')
+
+
+@case('R17 the early-ending forks are folded into the ten-turn comparison', 'equal-window trade-offs')
+def _(tmp):
+    # seed 75 (10 vs 2 own turns) and 189 (10 vs 7) end early; comparing "ten turns later" only
+    # holds for the other 17. Merging them makes two different outcomes look like one.
+    def f(d):
+        d['contestedEqualWindow'] = d['separableAndContested']   # claim all 19 are equal-window
+    edit_json(tmp, 'first-fork-census.json', f)
 
 
 def main():

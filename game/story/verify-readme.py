@@ -581,19 +581,28 @@ need(BR.get('fails') == [], f'buy-reason-probe 自己报了失败：{BR.get("fai
 _d1 = [d for d in BR['days'] if d['day'] == 1]
 _d3 = [d for d in BR['days'] if d['day'] == 3]
 need(_d1 and _d3, 'buy-reason-probe 应当同时量第 1 天与第 3 天')
-_i1 = {x['phrase']: x for x in _d1[0]['measured']['items']}
-need(_i1['收不回']['inside'] is True, '第 1 天：跳过侧的判决句不在首屏')
-need(_i1['跳过能保住这']['inside'] is False,
-     '第 1 天：长尾句进了首屏 —— README 不能再把它说成滚动内容')
-_bm = _d3[0]['measured']
+# 探针跑失败时也会写 JSON（`measured: null` + `fails`）。必须**点名**哪一天没量到，
+# 不能让下面那行解引用 None 抛一个什么都不说的 TypeError。
+# 实测：一次没走到买地屏的运行把证据覆盖成 null，检查器当场崩（master 上修过，这里漏了）。
+_missing_days = [d['day'] for d in (_d1[0], _d3[0]) if d.get('measured') is None]
+need(not _missing_days,
+     f"buy-reason-probe 第 {_missing_days} 天 did not measure anything"
+     f"（探针自己报：{BR.get('fails')}）")
+_i1 = {x['phrase']: x for x in ((_d1[0].get('measured') or {}).get('items') or [])}
+if _i1:
+    need(_i1['收不回']['inside'] is True, '第 1 天：跳过侧的判决句不在首屏')
+    need(_i1['跳过能保住这']['inside'] is False,
+         '第 1 天：长尾句进了首屏 —— README 不能再把它说成滚动内容')
+_bm = _d3[0].get('measured') or {'items': [], 'visibleBottom': 0}
 _bi = {x['phrase']: x for x in _bm['items']}
-need(_bi['买完现金剩']['inside'] is True, '买地屏首屏看不到「买完现金剩」')
-need(_bi['能收回']['inside'] is True,
-     '买这一侧的理由不在首屏（它又被排到框下了）')
-# 顺序也是判据：先现金、后理由、再「这一次买地的账」—— 理由必须与它的参照物相邻。
-need(_bi['买完现金剩']['top'] <= _bi['能收回']['top']
-     <= _bi['这一次买地的账']['top'],
-     '买地屏第一段的顺序变了：理由不再紧跟「买完现金剩」')
+if _bi:
+    need(_bi['买完现金剩']['inside'] is True, '买地屏首屏看不到「买完现金剩」')
+    need(_bi['能收回']['inside'] is True,
+         '买这一侧的理由不在首屏（它又被排到框下了）')
+    # 顺序也是判据：先现金、后理由、再「这一次买地的账」—— 理由必须与它的参照物相邻。
+    need(_bi['买完现金剩']['top'] <= _bi['能收回']['top']
+         <= _bi['这一次买地的账']['top'],
+         '买地屏第一段的顺序变了：理由不再紧跟「买完现金剩」')
 # 这两个字面量是 README 里印的 y 值。差超过 1 px 就说明文案或版式变了，页面必须重写。
 for _v, _what in ((124.5, '「买完现金剩」/理由的首屏 y'), (336.4, '提示条限高框的底')):
     need(abs(float(_bm['visibleBottom']) - _v) < 1 if _what.startswith('提示条') else
@@ -1135,7 +1144,37 @@ check('census seeds', FF['seeds'], 200)   # this JSON records the COUNT here, no
 check('census games with a direction screen', FF['gamesWithADirectionScreen'], 173)
 check('census screen-separable', len(FF['separable']), 135)
 check('census separable and both cashed out', FF['separableAndBothCashedOut'], 117)
-check('census separable and contested', FF['separableAndContested'], 20)
+check('census separable and contested', FF['separableAndContested'], 19)   # was 20; seed 118
+      # was an exact three-way tie mis-labelled "each wins one" until the dominance test
+      # was taught to exclude identical arms
+check('census excluded exact ties', len(FF['excludedExactTies']), 1)
+check('census excluded tie is seed 118', FF['excludedExactTies'][0]['seed'], 118)
+# Two different outcomes, must stay separated: 17 forks are two arms over the SAME ten-turn
+# window; 2 end early (one arm stops at its 2nd / 7th own turn). Comparing 'ten turns later'
+# only makes sense for the first group.
+check('census equal-window trade-offs', FF['contestedEqualWindow'], 17)
+# Inside the rent-tie group, rent is the ONLY quantity that cannot separate: pin what does.
+_ties = [r for r in FF['separable'] if r['screen'][0]['rent'] == r['screen'][1]['rent']]
+check('rent-tie forks', len(_ties), 82)
+check('rent-tie with hits differing', sum(
+    1 for r in _ties if None not in [x['hits'] for x in r['screen']]
+    and r['screen'][0]['hits'] != r['screen'][1]['hits']), 76)
+check('rent-tie with count differing', sum(
+    1 for r in _ties if r['screen'][0]['count'] != r['screen'][1]['count']), 25)
+check('rent-tie with neither differing', sum(
+    1 for r in _ties if r['screen'][0]['count'] == r['screen'][1]['count']
+    and (None in [x['hits'] for x in r['screen']]
+         or r['screen'][0]['hits'] == r['screen'][1]['hits'])), 0)
+
+check('census early-ending forks', len(FF['endsEarly']), 2)
+need(sorted(f['seed'] for f in FF['endsEarly']) == [75, 189],
+     'the early-ending set changed; README names seed 75 and 189')
+for _f in FF['endsEarly']:
+    # ownTurns is a flat [a, b], not a list of arm objects
+    need(isinstance(_f['ownTurns'], list) and len(_f['ownTurns']) == 2
+         and all(isinstance(x, int) for x in _f['ownTurns']),
+         f"seed {_f['seed']}: ownTurns is not recorded as two ints, so 'ends early' is invisible")
+
 for _v in ('173', '135', '117', '20'):
     cited(_v, f'census count {_v}')
 # Day distribution of those 20: 19 on day 2, 1 on day 4. The page must NOT present them as a rate
@@ -1144,11 +1183,11 @@ for _v in ('173', '135', '117', '20'):
 _cd = {}
 for _p in FF['playable']:
     _cd[_p['day']] = _cd.get(_p['day'], 0) + 1
-check('census day-2 trade-offs', _cd.get(2), 19)
-check('census day-4 trade-offs', _cd.get(4), 1)
+check('census day-2 trade-offs', _cd.get(2), 19)   # ALL of them: the day-4 row was the tie
+check('census day-4 trade-offs', _cd.get(4), None)   # seed 118 was the exact tie, now excluded
 need(sum(_cd.values()) == FF['separableAndContested'],
      'the per-day split no longer sums to the contested total')
-for _v in ('19 个在第 2 天', '1 个在第 4 天'):
+for _v in ('全部落在第 2 天',):
     cited(_v, f'census day split {_v}')
 need('没法据此刻画' in text,
      'README dropped the caveat that the census counts game days, not player minutes')
@@ -1163,7 +1202,7 @@ need('每十局一次' not in text,
 # number. Wrong. Measured on 135 (11 excluded because both arms collect the same rent — there is no
 # better branch, so counting them as "right" is a false green).
 FR = json.load(open(os.path.join(STORY, 'fork-readability.json'), encoding='utf-8'))
-check('readability forks', FR['forks'], 135)
+check('readability forks', FR['forks'], 135)   # separable forks, unchanged by the tie fix
 check('readability usable forks', FR['usableForks'], 124)
 check('readability readable any', FR['readable'], 100)
 check('readability via rent right', FR['perQuantity']['rent']['right'], 38)
@@ -1214,6 +1253,23 @@ for _v in ('91.5%', '76.6%', '75.6%'):
 need('| **91.5%** | 47/135' in text,
      'README quotes the 91.5% without its coverage in the same table row (47 of 135 forks)')
 need('82 个两臂的租完全相同' in text, 'README no longer explains why rent cannot separate 82 forks')
+
+# Position vs rent: is "the cheap branch wins" just "the second candidate wins"?
+# Measured: the two groups skew OPPOSITE ways (75.6% vs 6.4%), which rules out a pure slot bias;
+# but the cheap branch is first only ONCE, so the two cannot be separated by observation here.
+# Both halves are pinned — quoting the flip without that ceiling would overstate it.
+FP = json.load(open(os.path.join(STORY, 'fork-position-probe.json'), encoding='utf-8'))
+check('position rent-differs', FP['rentDiffers'], 53)
+check('position rent-ties', FP['rentTies'], 82)
+check('position low-rent wins', FP['lowRentWins'], 43)
+check('position low-rent loses', FP['lowRentLoses'], 4)
+check('position cheap-first count', FP['crossLowRentIndexWinnerIndex'].get('low=0 win=1'), 1)
+need('91.5%' in text, 'README does not cite the 91.5% low-rent win rate')
+need('6.4%' in text, 'README does not cite the 6.4% figure that rules out a slot bias')
+need('不能证明「玩家看租金就知道往哪走」' in text,
+     'README must say in plain words that these data rule out a pure slot bias but do NOT '
+     'prove that the player can read rent to choose (cheap-first occurs once)')
+
 need('不能当成' in text,
      'README must not present rent→cash as evidence that the player can pick a better route')
 

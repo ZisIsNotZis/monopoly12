@@ -1,0 +1,16 @@
+{
+  "rentDiffers": 53,
+  "rentTies": 82,
+  "bothArmsSameLiquid": 6,
+  "lowRentWins": 43,
+  "lowRentLoses": 4,
+  "lowRentWinPct": 91.5,
+  "firstWins": 3,
+  "secondWins": 44,
+  "crossLowRentIndexWinnerIndex": {
+    "low=1 win=1": 43,
+    "low=1 win=0": 3,
+    "low=0 win=1": 1
+  },
+  "decisiveCases": 47
+}
