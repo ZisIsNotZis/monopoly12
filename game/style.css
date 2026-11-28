@@ -399,6 +399,12 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .cell.candidate[data-trial-direction] { color: #33230a; font-size: 16px; font-weight: 700; }
 .cell.collapse-target { box-shadow: inset 0 0 0 3px #a74724; }
 .cell.collapse-void { box-shadow: inset 0 0 0 2px #ab5c39; }
+.cell.collapse-repaired { box-shadow: inset 0 0 0 2px #276749; }
+.cell.collapse-repaired[data-collapse-label]::before { background: #276749; }
+.road-response-note { padding: 8px 10px; border: 1px solid #b68a64; border-radius: 4px; background: #fff7ea; font-weight: 400; }
+.road-response-note strong { display: block; margin-bottom: 3px; color: #5c2c10; font-size: 1.05em; }
+.act.repair { border: 2px solid #276749; background: #edf7f0; color: #174d31; font-weight: 700; }
+.act.repair:disabled { border-color: #9a9a9a; background: #f2f2f2; color: #666; font-weight: 400; }
 .cell[data-collapse-label] { position: relative; }
 .cell[data-collapse-label]::before {
   content: attr(data-collapse-label);

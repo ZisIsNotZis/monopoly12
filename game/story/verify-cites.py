@@ -117,19 +117,19 @@ TABLE = {
     ('game/src/engine.js', 473, 477):
         (473, 'pushLog(g, `${p.name} 付维持费 ${due}（${owned} 块地）`);',
          'upkeep is charged inside rollDice(), i.e. before the buy/end-turn decision'),
-    ('game/src/engine.js', 1336, 1337):
-        (1336, 'collectRentNow(g);',
+    ('game/src/engine.js', 1351, 1352):
+        (1351, 'collectRentNow(g);',
          "endTurn() settles THIS STOP's rent — the 202 at seed 144 is rent, not upkeep"),
     ('game/src/main.js', 747, 748):
         (747, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
          'the owned-cell title that carries only coordinates'),
     ('game/README.md', 83, 86):
         (83, '负责人坐在浏览器前，从按下「掷骰」到这一回合结束，要经历三件事：', 'the three-beat turn text the run contradicts'),
-    ('game/src/main.js', 951, 956):
-        (951, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
+    ('game/src/main.js', 953, 958):
+        (953, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
     # -- 可读（整屏）: 日志窗每次重绘都钉到底（T11 修好后；修前是「只在推挤/合并时」）
-    ('game/src/main.js', 1070, 1073):
-        (1070, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
+    ('game/src/main.js', 1072, 1075):
+        (1072, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
          'the whole rule in one line: follow when the reader was at the bottom, otherwise put his '
          'position back — and capture must happen before innerHTML is cleared'),
 }

@@ -167,3 +167,91 @@ test('if waiting at the fork leaves the next mover co-seated, entry proceeds and
   move(g, '北');
   assert.deepEqual(g.roadCollapse.last, event('you'));
 });
+
+function finishBot(g) {
+  assert.equal(g.active, 1);
+  E.rollDice(g);
+  while (E.advance(g) === 'dir') assert.equal(E.chooseDir(g, E.botPlan(g).dir), true);
+  const plan = E.botPlan(g);
+  if (plan.type === 'buy') assert.equal(E.buy(g, plan.cell.col, plan.cell.row), true);
+  else E.declineBuy(g);
+  E.endTurn(g);
+}
+
+function responseOffer() {
+  const g = firstFork();
+  move(g, '北');
+  passBuy(g);
+  finishBot(g);
+  assert.equal(g.day, 2);
+  assert.equal(E.repairableGap(g), null);
+  assert.equal(E.dig(g, 3, 3).ok, false);
+  E.rollDice(g);
+  assert.deepEqual(g.lastRoll, [1, 4]);
+  const stopped = E.autoAdvance(g);
+  assert.deepEqual(stopped.why, { kind: 'wall', col: 3, row: 3 });
+  assert.deepEqual(position(g), [3, 2]);
+  assert.equal(g.phase, 'decide');
+  assert.deepEqual(E.vacantNear(g, g.players[0]), []);
+  return g;
+}
+
+test('the opt-in repair is one adjacent void on the human action screen, with atomic failures', () => {
+  const g = responseOffer();
+  assert.equal(E.repairableGap(g), at(g, 3, 3));
+  for (const change of [
+    t => { t.active = 1; t.players[1].seat = seatOf(3, 2); },
+    t => { t.phase = 'moving'; },
+    t => { t.players[0].seat = seatOf(3, 1); },
+    t => { t.players[0].cash = ECON.digCost - 1; },
+  ]) {
+    const copy = structuredClone(g);
+    change(copy);
+    const before = structuredClone(copy);
+    assert.equal(E.dig(copy, 3, 3).ok, false);
+    assert.deepEqual(copy, before);
+  }
+  const before = structuredClone(g);
+  assert.equal(E.dig(g, 0, 0).ok, false);
+  assert.deepEqual(g, before);
+  assert.equal(E.dig(E.makeGame(), 3, 3).ok, false);
+  assert.equal(RULES.dig, false);
+  assert.equal(E.dig(g, 3, 3).ok, true);
+  assert.equal(E.repairableGap(g), null);
+  before.cells[seatOf(3, 3)].kind = 'road';
+  assert.deepEqual(g.cells, before.cells);
+  assert.deepEqual(g.roadCollapse, before.roadCollapse);
+  assert.deepEqual(g.rng, before.rng);
+  assert.deepEqual(g.lastRoll, before.lastRoll);
+  assert.deepEqual([g.day, g.phase, g.momentum, position(g)], [2, 'decide', 0, [3, 2]]);
+  assert.equal(g.players[0].cash, 11900);
+  assert.equal(E.assetsOf(before, before.players[0]) - E.assetsOf(g, g.players[0]), ECON.digCost);
+  const repaired = structuredClone(g);
+  assert.equal(E.dig(g, 3, 3).ok, false);
+  assert.deepEqual(g, repaired);
+});
+
+test('same next roll and turn: repairing buys a different landing, not a cash saving', () => {
+  const keep = responseOffer();
+  const repair = structuredClone(keep);
+  assert.equal(E.dig(repair, 3, 3).ok, true);
+  for (const [g, dig] of [[repair, true], [keep, false]]) {
+    passBuy(g);
+    finishBot(g);
+    assert.equal(g.day, 3);
+    assert.deepEqual(position(g, g.players[1]), [4, 2]);
+    assert.equal(at(g, 5, 2).owner, 'bot');
+    E.rollDice(g);
+    assert.deepEqual(g.lastRoll, [6, 2]);
+    const forecast = E.autoAdvance(g);
+    assert.equal(forecast.phase, 'dir');
+    assert.equal(forecast.steps, dig ? 2 : 0);
+    assert.deepEqual(position(g), dig ? [3, 4] : [3, 2]);
+    assert.ok(g.pendingDir.includes('东'));
+    move(g, '东');
+    assert.deepEqual(position(g), dig ? [4, 4] : [4, 2]);
+    assert.equal(E.landingRent(g, g.players[0].seat), dig ? 0 : 282);
+    passBuy(g);
+    assert.equal(g.players[0].cash, dig ? 12100 : 12318);
+  }
+});

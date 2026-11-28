@@ -734,7 +734,7 @@ function runStraight(g) {
       // 默认盘 `lastStopWhy.kind` 恒为 'wall'（`RULES.pushable` 关），文本与改前逐字相同。
       const pushy = lastStopWhy && lastStopWhy.kind === 'push';
       const gap = g.roadCollapse?.last?.to;
-      const broken = gap && lastStopWhy?.kind === 'wall' && lastStopWhy.col === gap.col && lastStopWhy.row === gap.row;
+      const broken = gap && !passable(cellAt(g, gap.col, gap.row)) && lastStopWhy?.kind === 'wall' && lastStopWhy.col === gap.col && lastStopWhy.row === gap.row;
       const what = pushy ? `推不动 (${lastStopWhy.col},${lastStopWhy.row}) 的${lastStopWhy.content}`
         : broken ? `撞墙（断点 (${gap.col},${gap.row})）` : '撞墙';
       if (p.wallHits >= 2) {
@@ -870,7 +870,12 @@ export function buy(g, col, row) {
  *  挖一格不改已签收的每份租金 —— 这是规格值冻结的后果，本单只量不改（改 K 的形状挂上级）。
  *  失败一律**不改任何状态**（规格「失败条件（全部状态不变）」）。 */
 export function dig(g, col, row) {
-  if (!RULES.dig) return { ok: false, why: '这一局没开挖（试验盘才有的动词）' };
+  const gap = g.roadCollapse?.last?.to;
+  const repair = gap && gap.col === col && gap.row === row;
+  if (!RULES.dig && !repair) return { ok: false, why: '这一局没开挖（试验盘才有的动词）' };
+  if (repair && (g.active !== 0 || g.phase !== 'decide')) {
+    return { ok: false, why: '只能在你走完之后、结束回合之前挖通断点' };
+  }
   // #1391：本原型有两个行动窗口 —— 掷骰前的 idle 屏，以及走完之后的买地屏（买地也是 T3 动词）。
   // 只允许 idle 会让这个动词**实际上碰不到**：玩家是在「停下之后」才可能正好站在虚空旁边的，
   // 而那时屏已经是买地屏。实测（`.scratch/1391/probe/digui.mjs`）只开 idle 窗口时
@@ -893,6 +898,16 @@ export function dig(g, col, row) {
   g.lastDig = { col, row, cost: ECON.digCost };
   pushLog(g, `${p.name} 挖开 (${col},${row}) 的虚空，付 ${ECON.digCost}，那一格变成路面（可走、不能买），剩现金 ${p.cash}`);
   return { ok: true, col, row };
+}
+
+/** 塌路试玩只开放这一个挖掘目标，不打开普通挖掘模式。现金不足仍显示选项。 */
+export function repairableGap(g) {
+  const gap = g.roadCollapse?.last?.to;
+  if (!gap || g.active !== 0 || g.phase !== 'decide') return null;
+  const cell = cellAt(g, gap.col, gap.row);
+  const here = g.cells[g.players[0].seat];
+  if (cell?.kind !== 'void' || Math.abs(here.col - gap.col) + Math.abs(here.row - gap.row) !== 1) return null;
+  return cell;
 }
 
 /** 脚下四邻里现在能挖的虚空格（给界面用；只读）。返回 [{col,row}]，按方向序。 */

@@ -4,7 +4,7 @@ import {
   dirCandidates, buyableNear, assetsOf, cellAt, neighbor, botPlan, winner,
   straightRun, roadNeighbors, previewDir, landingRent, rentIfSeated, pushForecast, autoAdvance,
   MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast, vacantNear,
-  dig, diggableNear,
+  dig, diggableNear, repairableGap,
   mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
   MORTGAGE_RATE,
   explainLine, upkeepDue, forecastRoadCollapse,
@@ -886,9 +886,11 @@ function renderBoard(directionCosts) {
           el.title += ' · 走带「会断路」标记的方向时这里会塌';
         }
         if (atCoord(trial.last?.to, c, r)) {
-          el.classList.add('collapse-void');
-          el.dataset.collapseLabel = '断';
-          el.title = `${coord(cell)} 断路：虚空，不能走、不能买`;
+          const broken = cell.kind === 'void';
+          el.classList.add(broken ? 'collapse-void' : 'collapse-repaired');
+          el.dataset.collapseLabel = broken ? '断' : '通';
+          el.title = broken ? `${coord(cell)} 断路：虚空，不能走、不能买`
+            : `${coord(cell)} 已挖通：公共路面，能走、不能买`;
         }
         const pick = collapses.find(({ d }) => d === el.dataset.dir);
         if (pick) el.title += ` · ${collapseEffect(pick.collapse)}`;
@@ -1384,6 +1386,18 @@ function renderActions(directionCosts) {
     return;
   }
   if (g.phase === 'decide') {
+    const repair = repairableGap(g);
+    if (repair) {
+      const fee = ECON.digCost;
+      const button = addBtn(`挖通 ${coord(repair)} · 付 ${fee}`, 'repair', (event) => {
+        const result = dig(g, repair.col, repair.row);
+        if (!result.ok) digNotice = `没挖成：${result.why}。`;
+        render();
+        if (event?.detail === 0) focusTurnStatus();
+      });
+      button.disabled = you.cash < fee;
+      if (button.disabled) button.textContent += '（现金不够）';
+    }
     const cost0 = ECON.landPrice + ECON.buildCost;
     // 2026-11-27（实玩发现的死路）：买地窗口原来只在移动结束那一刻按**当时的现金**算一次，
     // 而抵押/赎回会改现金却不会重算窗口。seed 13 第 5 天实测：现金 680、脚下就有一块
@@ -1853,7 +1867,7 @@ function renderActions(directionCosts) {
           // 所以补一句**只报世界事实**的话：还剩几块、其中几块贴着路、买它要走到旁边。
           // 不报「你走得到/走不到」：可达集合每屏都是全盘路格（实测 1.000），这一层不必说。
           // 也不给建议、不改规则 —— 那句话属产品决定（本单不裁）。
-          + (() => {
+          + (repair ? '' : (() => {
             const rest = g.cells.filter((c) => c.kind === 'ground' && c.owner === null);
             if (!rest.length) return ' 盘上没有无主地了，这一局不会再有买地的机会。';
             const onRoad = rest.filter((c) => ['东', '南', '西', '北']
@@ -1896,7 +1910,7 @@ function renderActions(directionCosts) {
             return short
               ? head + ` （你现在现金 ${you.cash.toLocaleString()}，一块要 ${costAll2.toLocaleString()}。）`
               : head;
-          })()) + (digBlock(you, addBtn) || '');
+          })())) + (digBlock(you, addBtn) || '');
       // #1784：买地屏也是行动阶段（T3），抵押/赎回也在这里挂。
       // 实测必要：seed 1 从第 5 天到第 60 天每天唯一停下来的屏就是这一支
       //   （`结束回合` 一张），现金归 0 之后玩家没有任何其它可做的动作。
@@ -1914,7 +1928,7 @@ function renderActions(directionCosts) {
       }
       $('hint').textContent += mortgageBlock(you, addBtn, gap);
       addBtn(endLabel, 'primary', () => finishPlayerTurn());
-      if (gap <= 0 && g.day < 60 && !(RULES.pushable || RULES.merge || RULES.dig)) {
+      if (!repair && gap <= 0 && g.day < 60 && !(RULES.pushable || RULES.merge || RULES.dig)) {
         const due = stopRent ? `（先付租 ${stopRent.toLocaleString()}）` : '';
         addBtn(`结束并掷骰${due}`, 'continue-roll', (event) => {
           finishPlayerTurn(true);
@@ -2144,9 +2158,30 @@ function renderRoadTrialNote(costs) {
   const note = document.createElement('p');
   note.className = 'road-trial-note';
   const shifts = costs?.filter(c => c.collapse) || [];
-  if (trial.last) {
-    const who = trial.last.player === 'you' ? '你' : '对手';
-    note.textContent = `断路 · ${who}踩过 ${coord(trial.last.from)}；${coord(trial.last.to)} 现在不能走，也不能买。`;
+  const repair = repairableGap(g);
+  if (repair) {
+    const you = g.players[0];
+    const here = g.cells[you.seat];
+    const dir = ['北', '南', '西', '东'].find(d => neighbor(g, here, d) === repair);
+    const beyond = neighbor(g, repair, dir);
+    const run = beyond?.kind === 'road' ? 2 + straightRun(g, beyond, dir) : 1;
+    const canBuy = g.pendingBuy?.length && you.cash >= ECON.landPrice + ECON.buildCost;
+    const end = canBuy ? '不挖，照常买地或跳过' : '直接结束回合';
+    const fee = ECON.digCost;
+    note.classList.add('road-response-note');
+    const lead = document.createElement('strong');
+    lead.textContent = `修不修 ${coord(repair)}？`;
+    const cash = you.cash >= fee ? `现金 ${you.cash.toLocaleString()} → ${(you.cash - fee).toLocaleString()}。` : '现金不够，暂时不能挖。';
+    const next = g.day === 60 ? '今天是最后一天。' : dir === you.facing
+      ? `下轮仍朝${dir}掷骰：挖通可先直走最多 ${run} 格；留断会在原地被挡，再找方向。`
+      : `之后可从这里朝${dir}直走最多 ${run} 格（要看掷骰与走法）。`;
+    note.append(lead, `花 ${fee} 把一格挖成公共路，本轮不补步。${cash} ${next} ${end}，省下 ${fee}、保留断点。`);
+  } else if (trial.last) {
+    const { from, to, player } = trial.last;
+    const who = player === 'you' ? '你' : '对手';
+    const broken = cellAt(g, to.col, to.row).kind === 'void';
+    note.textContent = broken ? `断路 · ${who}踩过 ${coord(from)}；${coord(to)} 现在不能走，也不能买。`
+      : `已挖通 ${coord(to)} · 付了 ${ECON.digCost}，这一格现在是公共路，你和对手都能走，不能买。`;
   } else if (shifts.length) {
     const hold = costs.filter(c => !c.collapse).map(({ d }) => `往${d}`);
     if (canStopAtFork(g)) hold.push('留步');
@@ -2154,7 +2189,7 @@ function renderRoadTrialNote(costs) {
       + (hold.length ? ` ${hold.join('或')}，这段保留来路。` : '');
 
   } else {
-    note.textContent = `塌路试玩 · 踩上「活」路块，刚离开的格子会变成虚空（不能走）。有人站着就不断。刷新从头开始。`;
+    note.textContent = `塌路试玩 · 踩上「活」路块，刚离开的格子会变成虚空（不能走）。有人站着就不断。停在断点旁可花 ${ECON.digCost} 挖通。刷新从头开始。`;
   }
   $('hint').prepend(note);
 }

@@ -85,6 +85,10 @@ road_collapse_replay() {
   "$NODE" game/story/road-collapse-replay.mjs > "$NEXT_TMP/road-collapse.json" && echo 'PASS: 两条各 5 次触摸；键盘、断格和普通档隔离'
 }
 run road-collapse-replay road_collapse_replay
+road_response_replay() {
+  "$NODE" game/story/road-response-replay.mjs > "$NEXT_TMP/road-response.json" && echo 'PASS: 挖通/留断两臂，桌面+手机，实付租与普通档隔离'
+}
+run road-response-replay road_response_replay
 echo "new replay receipts: $NEXT_TMP"
 run home-value            env M12_SEEDS=600 M12_OUT="$TMPDIR/m12home.json" M12_EXPECT=game/story/home-value-probe.json "$NODE" game/story/home-value-probe.mjs
 run buy-reason-probe    "$NODE" game/story/buy-reason-probe.mjs
