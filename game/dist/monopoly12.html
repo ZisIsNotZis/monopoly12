@@ -4309,13 +4309,13 @@ function tradeSentence(costs) {
     if (dLots === 0) {
       return `这一拐：${lo.d} 比 ${hi.d} 少付 ${money(dRent)}，到站能买的块数一样。`;
     }
-    return `这一拐：${lo.d} 比 ${hi.d} 少付 ${money(dRent)}，还多 ${dLots} 块可买。`;
+    return `这一拐：${lo.d} 比 ${hi.d} 少付 ${money(dRent)}，还多 ${dLots} 块地可选。`;
   }
   if (dRent === 0 && dLots !== 0) {
-    return `这一拐：两条付租一样，${lo.d} 比 ${hi.d} 多 ${dLots} 块可买。`;
+    return `这一拐：两条付租一样，${lo.d} 比 ${hi.d} 多 ${dLots} 块地可选。`;
   }
   const save = -dLots;
-  return `这一拐要取舍：${lo.d} 少付 ${money(dRent)}，但少 ${save} 块可买。`;
+  return `这一拐要取舍：${lo.d} 少付 ${money(dRent)}，但少 ${save} 块地可选。`;
 }
 
 /** #1160：这一走会走几步、有没有步数被浪费。
@@ -4813,6 +4813,8 @@ function takeDir(dir, keyboard = false) {
 /* ── 渲染 ─────────────────────────────────────────────────────────────── */
 
 const coord = ({ col, row }) => `(${col},${row})`;
+// The count describes the choice at that stop, not how many lots can be bought.
+const directionBuyChoices = count => count === 1 ? '可买 1 块' : `${count} 块中可买 1 块`;
 const atCoord = (spot, col, row) => spot?.col === col && spot.row === row;
 const collapseEffect = ({ from, to }) => `踩上 ${coord(from)} 后，刚离开的 ${coord(to)} 会断，不能再走`;
 
@@ -4831,7 +4833,7 @@ function readDirectionCosts() {
     // 估收模拟没有带入这条分支的新路网；试玩只比较已知的当回合落点、租金和购地机会。
     if (g.roadCollapse) {
       const roadLots = options.filter(trialRoadLot).map(coord);
-      return { d, pv, land, rent, count, collapse, offer: `可买 ${count} 块，每块 ${ECON.landPrice + ECON.buildCost}`
+      return { d, pv, land, rent, count, collapse, offer: `${directionBuyChoices(count)}，每块 ${ECON.landPrice + ECON.buildCost}`
         + (roadLots.length ? `；${roadLots.join('、')} 邻新路` : '') };
     }
     const left = Math.max(0, LAND_FIT_SOURCE.days - g.day + 1);
@@ -4839,7 +4841,7 @@ function readDirectionCosts() {
     const estimates = options.map(c => ({ c, hits: Math.round(stopForecast(g, c, { turns: left, reps: 40 }).hits) }));
     const viable = estimates.filter(x => x.hits >= need).length;
     const best = estimates.sort((a, b) => b.hits - a.hits)[0];
-    const offer = `可买 ${count} 块，每块 ${ECON.landPrice + ECON.buildCost}；`
+    const offer = `${directionBuyChoices(count)}，每块 ${ECON.landPrice + ECON.buildCost}；`
       + (viable ? `${viable} 块预计覆盖持有费` : '仅有预计收不回的地')
       + `；最高 (${best.c.col},${best.c.row}) 估收 ${best.hits} 次／需 ${need} 次`;
     return { d, pv, land, rent, count, offer };
@@ -5066,7 +5068,7 @@ function renderBoard(directionCosts) {
             if (!trial) {
               el.classList.add('candidate-cost');
               const brief = document.createElement('small');
-              brief.textContent = `租${cost.rent} · 可买${cost.count}`;
+              brief.textContent = `租${cost.rent} · 候选${cost.count}`;
               el.appendChild(brief);
             }
             el.title += `；${cost.offer}`;
@@ -5540,7 +5542,7 @@ function renderActions(directionCosts) {
         const rent = landingRent(g, you.seat);
         const offers = buyableNear(g, you);
         const lands = offers.length === 1 ? `可买 (${offers[0].col},${offers[0].row})`
-          : offers.length ? `可买 ${offers.length} 块` : '无买得起的地';
+          : offers.length ? directionBuyChoices(offers.length) : '无买得起的地';
         addBtn(`留在 (${col},${row}) · 放弃 ${g.momentum} 步 · 应付租 ${rent} · ${lands}`, 'stop-at-fork', (event) => {
           if (!stopAtFork(g)) return;
           rollJustNotice = `已留在 (${col},${row})，朝${you.facing}不变。现在办这一停的事，还没结租。`;

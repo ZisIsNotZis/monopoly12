@@ -8,7 +8,7 @@
 //   node game/story/compare.mjs
 //
 // Offline: http/https/ws/wss are blocked at the CDP layer and counted (`ext`).
-// Every button press is a real mouse event (Input.dispatchMouseEvent), hit-tested by the page,
+// Every input is a mouse click or a simulated Chromium touch, hit-tested by the page,
 // so this measures what a player can click, not what a script can call.
 // CHROME_BIN overrides the browser path; anything else is read from the repo, nothing is written
 // outside game/story/.
@@ -72,7 +72,9 @@ try {
   };
   await send('Page.enable'); await send('Network.enable'); await send('Runtime.enable');
   await send('Network.setBlockedURLs', { urls: ['http://*', 'https://*', 'ws://*', 'wss://*'] });
-  await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+  const touch = W === 390;
+  await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: touch });
+  if (touch) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
 
   // Double-click semantics for a brand-new player: wipe localStorage first, then open at the seed.
   await send('Page.navigate', { url: pathToFileURL(HTML).href });
@@ -243,6 +245,11 @@ try {
   };
   const mouse = async (pt, what) => {
     if (!pt || pt.err) throw Error(`click ${what}: ${pt ? pt.err : 'not found'}`);
+    if (touch) {
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: Math.round(pt.x), y: Math.round(pt.y) }] });
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      return;
+    }
     for (const type of ['mousePressed', 'mouseReleased']) {
       await send('Input.dispatchMouseEvent', { type, x: Math.round(pt.x), y: Math.round(pt.y), button: 'left', clickCount: 1 });
     }
@@ -274,13 +281,28 @@ try {
   };
 
   const actions = [];
+  // #3884: the release opens on the mode choice. A first player must pick the
+  // ordinary game there, so the driver does the same instead of hunting for a
+  // roll button that is behind the hidden app.
+  const launchPoint = await ev(`(() => {
+    const button = document.getElementById('launch-normal');
+    if (!button || document.getElementById('launch').hidden) return {err: 'mode choice is not visible'};
+    const r = button.getBoundingClientRect();
+    const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+    if (document.elementFromPoint(x, y) !== button) return {err: 'ordinary mode button centre is not reachable'};
+    return {x, y, label: button.textContent.trim()};
+  })()`);
+  if (launchPoint.label !== '开始普通局') throw Error(`expected fresh ordinary entry: ${JSON.stringify(launchPoint)}`);
+  await mouse(launchPoint, launchPoint.label);
+  actions.push('click ' + launchPoint.label);
+  await delay(150);
   let needDir = true;
   let needDecide = true;
   let needDay2 = true;
   let pendingRent = false;
   const done = new Set();
 
-  const boot = await take('boot', 'first screen, new player, file:// entry');
+  const boot = await take('boot', 'ordinary day 1 after choosing the mode');
   console.log('boot status:', boot.status, '| seed-now:', boot.seedNow, '| map-now:', boot.mapNow);
 
   await waitIdleMyTurn();
@@ -337,7 +359,9 @@ try {
     }
     await delay(150);
   }
-  await take('last', 'last screen reached');
+  const last = await take('last', 'last screen reached');
+  if (last.phase !== 'over' || last.day !== 61) throw Error(`expected end of 60 days, got ${last.phase} on day ${last.day}`);
+  if (ext.length) throw Error(`unexpected external requests: ${JSON.stringify(ext)}`);
   // 跑完再核一次产物：驱动只读 dist，但「只读」要靠这条读数证明，不能靠注释。
   const buf2 = await readFile(HTML);
   const shaAfter = createHash('sha256').update(buf2).digest('hex');

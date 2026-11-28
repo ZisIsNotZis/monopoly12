@@ -291,12 +291,21 @@ async function run(view, choice) {
     if (choice==='rent-buffer') await checkRentBuffer();
     else {
     await tap(btn('掷骰'),'first-roll');
-    const fork=await frame('forecast',s=>s.dirs.includes('北')&&s.dirs.includes('南'));
+    const fork=await frame('forecast',s=>s.dirs.includes('北')&&s.dirs.includes('南'),true);
+    const readOffer = dir => ev(`(() => { const e = document.querySelector('.direction-costs tr[data-dir="' + ${JSON.stringify(dir)} + '"] td:last-child'); return e ? { text:e.innerText, bottom:e.getBoundingClientRect().bottom } : null })()`);
+    const north = await readOffer('北'), south = await readOffer('南');
+    assert.match(north?.text ?? '', /3 块中可买 1 块，每块 4000/);
+    assert.match(south?.text ?? '', /可买 1 块，每块 4000/);
+    assert.match(fork.hint,/北 比 南 多 2 块地可选/);
+    assert.match(fork.hint,/也可不买/);
+    assert.ok(north.bottom < fork.live.box.top && south.bottom < fork.live.box.top, 'offers must be readable above reachable arrows');
     assert.deepEqual([fork.players[0].xy,fork.momentum,fork.lastRoll],[[3,3],7,[5,5]]);
     assert.match(fork.note,/往北.*\(3,2\).*\(3,3\).*断.*往南.*留步/);
     assert.deepEqual([fork.live.box.hit,fork.gap.box.hit,fork.gap.label],[true,true,'将断']);
     await tap(qs('.cell.candidate[data-dir="北"]'),'go-north');
-    const landed=await frame('landed',s=>s.phase==='decide'&&s.active===0);
+    const landed=await frame('landed',s=>s.phase==='decide'&&s.active===0,true);
+    assert.equal(landed.actions.filter(a=>a.text.startsWith('买 (')).length,3);
+    assert.match(landed.hint,/这次只能买一块/);
     assert.deepEqual([landed.gap.label,landed.gap.kind,landed.players[0].xy],['断','void',[3,1]]);
     await tap(btn(marketStory?'买 (2,1)':'不买'),'first-purchase-or-pass');
     const next=await frame('day2-ready',s=>s.day===2&&s.phase==='idle'&&s.active===0);
