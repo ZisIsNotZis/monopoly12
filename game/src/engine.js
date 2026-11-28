@@ -819,13 +819,13 @@ function openBuy(g) {
   g.pendingBuy = options.length ? options : null;
   // `sellableNow` 只是给 UI 的一个便利读法：哪些现在真买得起（买不起的也要显示，标「现金不够」）。
   // 不写进存档（save.js 只认已知字段），也不参与任何判定。
-  g.sellableNow = options.filter((c) => p.cash >= ECON.landPrice + ECON.buildCost);
+  g.sellableNow = options.filter(() => purchaseFunds(g, p) >= landValue());
 }
 
 /** 座位四邻里**买得起**的待卖地（买地窗口用）。
  *  口径仍是「无主地 + 现金够」—— 与 `buy()` 的两个门槛一致。 */
 export function buyableNear(g, player) {
-  return vacantNear(g, player).filter((c) => player.cash >= ECON.landPrice + ECON.buildCost);
+  return vacantNear(g, player).filter(() => purchaseFunds(g, player) >= landValue());
 }
 
 /** 只按「无主地」筛，不看现金。
@@ -845,17 +845,26 @@ export function vacantNear(g, player) {
     .filter((c) => c && c.kind === 'ground' && c.owner === null);
 }
 
+// 塌路试玩允许把实际收到的租金再投到地里；普通盘的买地仍只认现金。
+export function purchaseFunds(g, p) {
+  return p.cash + (g.roadCollapse ? p.deposit : 0);
+}
+
 /** 买下四邻中的一块地：付地价 + 建造费（本原型把买与建合成一步）。 */
 export function buy(g, col, row) {
   const cell = cellAt(g, col, row);
   if (!g.pendingBuy || !g.pendingBuy.some((c) => c === cell)) return false;
   const p = g.players[g.active];
   const cost = ECON.landPrice + ECON.buildCost;
-  if (p.cash < cost) return false;
-  p.cash -= cost;
+  if (purchaseFunds(g, p) < cost) return false;
+  const fromCash = Math.min(p.cash, cost);
+  const fromDeposit = cost - fromCash;
+  p.cash -= fromCash;
+  p.deposit -= fromDeposit;
   cell.owner = p.id;
   cell.built = true;
-  pushLog(g, `${p.name} 买下 (${col},${row})，付 ${cost}，剩现金 ${p.cash}`);
+  pushLog(g, `${p.name} 买下 (${col},${row})，付 ${cost}，剩现金 ${p.cash}`
+    + (fromDeposit ? `（用存款 ${fromDeposit}，剩存款 ${p.deposit}）` : ''));
   g.pendingBuy = null;
   return true;
 }
@@ -1147,7 +1156,7 @@ function explainUpkeep(g, line) {
 
 /** 买地：地价 + 建造费（本原型把买与建合成一步）。 */
 function explainBuy(g, line) {
-  const m = line.match(/^(.+?) 买下 \((\d+),(\d+)\)，付 (\d+)，剩现金 (\d+)$/);
+  const m = line.match(/^(.+?) 买下 \((\d+),(\d+)\)，付 (\d+)，剩现金 (\d+)(?:（用存款 (\d+)，剩存款 (\d+)）)?$/);
   if (!m) return null;
   const shown = +m[4];
   return moneyLine('buy', `为什么付 ${shown}？`,
@@ -1156,6 +1165,7 @@ function explainBuy(g, line) {
       { what: 'ECON.landPrice（地价）', value: ECON.landPrice },
       { what: 'ECON.buildCost（建造费）', value: ECON.buildCost },
       { what: '买下之后的现金', value: +m[5] },
+      ...(m[6] ? [{ what: '这笔用的存款', value: +m[6] }, { what: '买下之后的存款', value: +m[7] }] : []),
     ], shown, ECON.landPrice + ECON.buildCost);
 }
 
@@ -1438,6 +1448,12 @@ export function botPlan(g) {
     return { type: 'dir', dir: pick };
   }
   if (g.pendingBuy) {
+    // 试玩的对手不要为了成交，把已经应付的停点租也花掉。付租仍由 endTurn 结算。
+    if (g.roadCollapse && p.id === 'bot') {
+      const funds = purchaseFunds(g, p);
+      const rent = landingRent(g, p.seat);
+      if (funds >= landValue() && funds - landValue() < rent) return { type: 'reserve-rent', rent };
+    }
     const cheapest = g.pendingBuy[0];
     return { type: 'buy', cell: cheapest };
   }

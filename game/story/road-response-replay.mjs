@@ -1,5 +1,6 @@
 // Replay both responses from the normal offline entry, in Chrome with mouse and touch.
 // node game/story/road-response-replay.mjs [path/to/offline.html] [existing-shot-dir]
+// ROAD_STORY=market extends the replay to a first purchase, rent, and a reinvestment decision.
 // No app calls or storage writes; the exposed game state is read only for assertions.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -13,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const url = process.argv[2] ? pathToFileURL(resolve(process.argv[2])) : new URL('../dist/monopoly12.html', import.meta.url);
 const { findChrome } = await import(pathToFileURL(join(dirname(fileURLToPath(url)), '../story/chrome-path.mjs')));
 const shots = process.argv[3];
+const marketStory = process.env.ROAD_STORY === 'market';
 const artifact = await readFile(url);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -35,9 +37,11 @@ const snap = `(() => {
     const c=g.cells.find(c=>c.col===x&&c.row===y);
     return { label:e.dataset.collapseLabel ?? null, kind:c.kind, title:e.title, box:box(e) };
   };
-  const players=g.players.map(p=>({xy:[g.cells[p.seat].col,g.cells[p.seat].row],facing:p.facing,cash:p.cash,deposit:p.deposit}));
+  const players=g.players.map(p=>({xy:[g.cells[p.seat].col,g.cells[p.seat].row],facing:p.facing,cash:p.cash,deposit:p.deposit,bankrupt:p.bankrupt}));
   return { day:g.day, active:g.active, phase:g.phase, momentum:g.momentum, lastRoll:g.lastRoll, players,
     own:g.cells.filter(c=>c.owner).map(c=>[c.col,c.row,c.owner]),
+    mortgaged:g.cells.filter(c=>c.mortgaged).map(c=>[c.col,c.row]),
+    logs:g.log.slice(-35),
     hint:text('#hint'), note:text('.road-trial-note'), noteBox:box(el('.road-trial-note')), log:[...document.querySelectorAll('#log li')].map(e=>e.innerText),
     actions:[...document.querySelectorAll('#actions button')].map(e=>({text:e.innerText,disabled:e.disabled,box:box(e)})),
     dirs:[...document.querySelectorAll('.cell.candidate')].map(e=>e.dataset.dir),
@@ -99,6 +103,125 @@ async function run(view, choice) {
     }
     throw Error(`${label} timed out (${JSON.stringify(s)})`);
   }
+  async function market() {
+    const at = (day,phase) => s => s.day===day && s.active===0 && s.phase===phase;
+    const owned = (s,x,y,who) => s.own.some(([c,r,p])=>c===x&&r===y&&p===who);
+    const roll = async day => {
+      await tap(btn('掷骰'),`day${day}-roll`);
+      return frame(`day${day}-decision`,at(day,'decide'),[4,8,10].includes(day));
+    };
+    const pass = async (day,s) => {
+      await tap(btn(has(s,'不买')?'不买':'结束回合'),`day${day}-pass`);
+      return frame(`day${day+1}-ready`,at(day+1,'idle'));
+    };
+    const offer = await roll(4);
+    assert.deepEqual(offer.players[0].xy,[2,4]);
+    assert.match(offer.hint,/现金 4,140 \+ 收租存款 564/);
+    if (choice==='race') {
+      const rivalWins = await pass(4,offer);
+      assert.ok(owned(rivalWins,2,5,'bot'));
+      assert.equal(rivalWins.players[0].deposit,564);
+      return;
+    }
+    await tap(btn('买 (2,5)'),'win-the-parcel');
+    const acquired = await frame('day5-ready',at(5,'idle'),true);
+    assert.ok(owned(acquired,2,5,'you'));
+    assert.ok(!acquired.players[1].bankrupt && !owned(acquired,1,4,'bot'));
+    assert.equal(acquired.players[0].deposit,846);
+    assert.ok(acquired.logs.includes('对手留出这次的 282 租金，先不买地'));
+    assert.match(acquired.hint,/\(2,5\) 刚收到 282 租金，已进存款/);
+    for(let day=5;day<10;day++) {
+      const s=await roll(day);
+      if(day===8) {
+        assert.match(s.hint,/可用 1,306.*收租存款 1,226.*应付共 564.*还差 2,694.*押 2 块/);
+        if(choice==='buy-early') {
+          await tap(btn('抵押 (4,3)'),'finance-first-early');
+          const half = await frame('day8-half-financed',s=>at(8,'decide')(s) && s.mortgaged.length===1);
+          assert.match(half.hint,/还差 694.*押 1 块/);
+          await tap(btn('抵押 (2,1)'),'finance-second-early');
+          await frame('day8-funded',s=>at(8,'decide')(s)&&has(s,'买 (1,4)'));
+          await tap(btn('买 (1,4)'),'buy-early');
+          const after = await frame('day9-ready',at(9,'idle'));
+          assert.ok(owned(after,1,4,'you') && owned(after,4,1,'bot'));
+          assert.equal(after.players[0].deposit,1226); // (4,3) is pledged, so it collected nothing.
+          const day9 = await roll(9);
+          await pass(9,day9);
+          const day10 = await roll(10);
+          assert.deepEqual(day10.players[0].xy,[2,4]);
+          await tap(btn('结束回合'),'finish-early-investment');
+          const end = await frame('early-investment-end',s=>s.phase==='over');
+          assert.ok(end.players[1].bankrupt);
+          assert.equal(end.players[0].deposit,1620); // 282 + 112 actually collected; not 564.
+          return;
+        }
+      }
+      // Actual player consent for one settlement and the following roll, not an autonomous chain.
+      if(day===6 || day===8) {
+        await tap(btn('结束并掷骰'),`day${day}-settle-and-roll`);
+        const next=await frame(`day${day+1}-decision`,at(day+1,'decide'));
+        if(day===6) assert.match(next.hint,/第 6 天停在 \(4,2\)：实付租 282/);
+        await pass(++day,next);
+      } else await pass(day,s);
+    }
+    const again=await roll(10);
+    assert.deepEqual(again.players[0].xy,[2,4]);
+    assert.match(again.hint,/可用 2,030.*现金 240 \+ 收租存款 1,790.*应付共 564.*还差 1,970.*押 1 块/);
+    if(choice==='keep-capital') {
+      const after=await pass(10,again);
+      assert.ok(!owned(after,1,4,'you'));
+      assert.equal(after.players[0].deposit,2072);
+      return;
+    }
+    await tap(btn('抵押 (2,1)'),'finance-one-parcel');
+    const funded=await frame('funded',s=>at(10,'decide')(s)&&has(s,'买 (1,4)'),true);
+    assert.match(funded.hint,/可用 4,030.*用存款 1,760.*买完剩 30/);
+    assert.deepEqual(funded.mortgaged,[[2,1]]);
+    await tap(btn('赎回 (2,1)'),'undo-financing');
+    const unwound=await frame('unwound',s=>at(10,'decide')(s)&&!s.mortgaged.length&&!has(s,'买 (1,4)'));
+    assert.deepEqual(unwound.players,again.players);
+    await tap(btn('抵押 (2,1)'),'finance-again');
+    await frame('ready-to-buy',s=>at(10,'decide')(s)&&has(s,'买 (1,4)'));
+    await tap(qs('.cell[data-col="1"][data-row="4"][data-buy]'),'buy-via-board');
+    const paid=await frame('day11-ready',at(11,'idle'),true);
+    assert.ok(owned(paid,1,4,'you') && owned(paid,2,5,'you'));
+    assert.ok(paid.logs.includes('你 买下 (1,4)，付 4000，剩现金 0（用存款 1760，剩存款 30）'));
+    assert.equal(paid.players[0].deposit,594);
+    assert.match(paid.hint,/刚收到 564 租金/);
+    assert.ok(paid.logs.some(x=>/四邻 \(1,4\) 是 你 的地，付 .* = 282 租金/.test(x)));
+    assert.ok(paid.logs.some(x=>/四邻 \(2,5\) 是 你 的地，付 .* = 282 租金/.test(x)));
+    assert.ok(!paid.players[1].bankrupt);
+  }
+  async function checkRentBuffer() {
+    const deciding = day => s => s.day===day && s.phase==='decide' && s.active===0;
+    const nextDay = day => frame(`day${day}-ready`,s=>s.day===day&&s.phase==='idle'&&s.active===0);
+    for (const [day,dir,parcel] of [[1,'南','(3,5)'],[2,'西','(2,5)'],[3,null,'(1,2)']]) {
+      await tap(btn('掷骰'),`day${day}-roll`);
+      if (dir) {
+        await frame(`day${day}-fork`,s=>s.dirs.includes(dir));
+        await tap(qs(`.cell.candidate[data-dir="${dir}"]`),`day${day}-${dir}`);
+      }
+      await frame(`day${day}-offer`,s=>deciding(day)(s)&&has(s,`买 ${parcel}`));
+      await tap(btn(`买 ${parcel}`),`day${day}-buy`);
+      await nextDay(day+1);
+    }
+    await tap(btn('掷骰'),'day4-roll');
+    const quote = await frame('rent-buffer-quote',deciding(4),true);
+    assert.match(quote.hint,/押 2 块可凑到地价.*共押 3 块才够地价和租金/);
+    for (const parcel of ['(3,5)','(2,5)']) {
+      await tap(btn(`抵押 ${parcel}`),`pledge-${parcel}`);
+      await frame(`pledged-${parcel}`,s=>deciding(4)(s)&&has(s,`赎回 ${parcel}`));
+    }
+    const exposed = await frame('still-short-on-rent',s=>deciding(4)(s)&&has(s,'买 (4,3)'),true);
+    assert.match(exposed.hint,/买完差 4 付这一停的租/);
+    await tap(btn('抵押 (1,2)'),'cover-rent-with-last-parcel');
+    const covered = await frame('rent-buffer-funded',s=>deciding(4)(s)&&s.mortgaged.length===3,true);
+    assert.doesNotMatch(covered.hint,/会破产/);
+    await tap(btn('买 (4,3)'),'purchase-and-pay-rent');
+    const after = await nextDay(5);
+    assert.ok(after.own.some(([x,y,p])=>x===4&&y===3&&p==='you'));
+    assert.ok(!after.players[0].bankrupt);
+    assert.ok(after.logs.some(l=>/^你 停在 \(4,2\) 这一停共付 564 租金/.test(l)));
+  }
   const fullyVisible = box => !!(box && box.hit && box.top >= 0 && box.bottom <= view.height);
   try {
     let port;
@@ -140,6 +263,8 @@ async function run(view, choice) {
     assert.deepEqual([ready.day,ready.live.label,ready.gap.kind],[1,'活','road']);
     assert.equal(await ev(saves),original);
 
+    if (choice==='rent-buffer') await checkRentBuffer();
+    else {
     await tap(btn('掷骰'),'first-roll');
     const fork=await frame('forecast',s=>s.dirs.includes('北')&&s.dirs.includes('南'));
     assert.deepEqual([fork.players[0].xy,fork.momentum,fork.lastRoll],[[3,3],7,[5,5]]);
@@ -148,7 +273,7 @@ async function run(view, choice) {
     await tap(qs('.cell.candidate[data-dir="北"]'),'go-north');
     const landed=await frame('landed',s=>s.phase==='decide'&&s.active===0);
     assert.deepEqual([landed.gap.label,landed.gap.kind,landed.players[0].xy],['断','void',[3,1]]);
-    await tap(btn('不买'),'decline');
+    await tap(btn(marketStory?'买 (2,1)':'不买'),'first-purchase-or-pass');
     const next=await frame('day2-ready',s=>s.day===2&&s.phase==='idle'&&s.active===0);
     assert.ok(next.log.some(x=>x.includes('对手')&&x.includes('(3,3)')&&x.includes('撞墙')),JSON.stringify(next.log));
     await tap(btn('掷骰'),'second-roll');
@@ -162,10 +287,11 @@ async function run(view, choice) {
     }
     assert.ok(fullyVisible(offer.gap.box) && fullyVisible(offer.live.box), `local board clipped: ${JSON.stringify([offer.live, offer.gap])}`);
     assert.ok(fullyVisible(offer.noteBox), `trade-off clipped: ${JSON.stringify(offer.noteBox)}`);
-    assert.match(offer.note,/修不修 \(3,3\).*花 500.*公共路.*本轮不补步.*12,400.*11,900.*朝南.*直走最多 2 格.*原地被挡.*结束回合.*省下 500.*保留断点/s);
+    const balances = marketStory ? '8,360.*7,860' : '12,400.*11,900';
+    assert.match(offer.note,new RegExp(`修不修.*花 500.*公共路.*本轮不补步.*${balances}.*朝南.*直走最多 2 格.*原地被挡.*结束回合.*省下 500.*保留断点`,'s'));
     assert.equal(await ev(saves),original);
 
-    const dig=choice==='dig';
+    const dig=marketStory||choice==='dig';
     await tap(btn(dig?'挖通 (3,3)':'结束回合'),dig?'dig-gap':'keep-gap');
     const response=await frame('response',s=>dig?s.gap.kind==='road':s.day===3&&s.phase==='idle'&&s.active===0,dig);
     assert.equal(response.gap.kind,dig?'road':'void');
@@ -195,15 +321,17 @@ async function run(view, choice) {
     const east=await frame('day3-east',s=>s.day===3&&s.phase==='decide'&&s.active===0&&has(s,'不买'));
     assert.deepEqual(east.players[0].xy,destination);
     assert.equal(east.players[0].cash,followed.players[0].cash);
-    await tap(btn('不买'),'decline-after-east');
+    await tap(btn(marketStory?'买 (4,3)':'不买'),'east-purchase-or-pass');
     const day4=await frame('day4-ready',s=>s.day===4&&s.phase==='idle'&&s.active===0);
     // Base income is awarded on roll, not when this idle frame appears.
-    assert.equal(day4.players[0].cash,east.players[0].cash-expectedRent);
-    assert.equal(day4.players[0].cash,dig?12100:12318);
+    assert.equal(day4.players[0].cash,east.players[0].cash-expectedRent-(marketStory?4000:0));
+    assert.equal(day4.players[0].cash,marketStory?4020:dig?12100:12318);
     assert.equal(day4.players[1].deposit-east.players[1].deposit,expectedRent);
     if (!dig) assert.ok(day4.log.some(l=>/^你 停在 \(4,2\).*付.*282 租金/.test(l)),JSON.stringify(day4.log));
     assert.equal(await ev(saves),original);
 
+    if (marketStory) await market();
+    }
     await send('Page.reload');
     await frame('trial-reset',s=>s.day===1&&s.phase==='idle'&&s.live.label==='活'&&s.gap.kind==='road');
     assert.equal(await ev(saves),original);
@@ -229,7 +357,18 @@ async function run(view, choice) {
 }
 
 const report={artifact:{bytes:artifact.length,sha256:hash(artifact)}};
-for(const view of [{name:'desktop',width:1280,height:900,touch:false},{name:'mobile',width:390,height:844,touch:true}]) {
+if (marketStory) {
+  const views=[{name:'desktop',width:1280,height:900,touch:false},{name:'mobile',width:390,height:844,touch:true}];
+  for (const view of views.filter(v=>!process.env.ROAD_VIEW || v.name===process.env.ROAD_VIEW)) {
+    report[view.name]={};
+    for (const choice of ['race','buy-early','keep-capital','reinvest','rent-buffer']) report[view.name][choice]=await run(view,choice);
+    const {race, 'buy-early':early, 'keep-capital':keep, reinvest}=report[view.name];
+    assert.deepEqual(early.frames['day8-decision'].players,reinvest.frames['day8-decision'].players);
+    assert.deepEqual(race.frames['day4-decision'].players,reinvest.frames['day4-decision'].players);
+    assert.deepEqual(keep.frames['day10-decision'].players,reinvest.frames['day10-decision'].players);
+    assert.deepEqual(keep.frames['day10-decision'].lastRoll,reinvest.frames['day10-decision'].lastRoll);
+  }
+} else for(const view of [{name:'desktop',width:1280,height:900,touch:false},{name:'mobile',width:390,height:844,touch:true}]) {
   const dig=await run(view,'dig');
   const keep=await run(view,'keep');
   assert.deepEqual(dig.frames.offer.players,keep.frames.offer.players,'branches must start with the same position and cash');

@@ -1,8 +1,8 @@
 {
   "mode": "baseline",
   "dist": {
-    "sha256": "0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403",
-    "bytes": 340492
+    "sha256": "bd2afbb405a9471351f81971db2ec030aad79af54c38f32a803ed3af3a63ff24",
+    "bytes": 362849
   },
   "baseline": {
     "390x844": null,

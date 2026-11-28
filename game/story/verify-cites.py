@@ -68,8 +68,8 @@ TABLE = {
         (71, '| **`D` 默认天数** | 60 |', 'the D = 60 constant row'),
     ('docs/REQUIREMENT/balance.md', 362, 362):
         (362, '| 天数 `D` / 上限 `D_max` | 60 / 120 |', 'the default-value table row for D'),
-    ('game/README.md', 90, 90):
-        (90, '3. **停下来时决定买不买**', 'the third beat names the 4,000 land+build price'),
+    ('game/README.md', 92, 92):
+        (92, '3. **停下来时决定买不买**', 'the third beat names the 4,000 land+build price'),
     ('docs/REQUIREMENT/engine.md', 256, 257):
         (256, '| **买地** | T3；T6.② |', 'the buy verb row'),
     ('game/src/tuning.js', 97, 124):
@@ -99,10 +99,10 @@ TABLE = {
     ('game/src/engine.js', 419, 419):
         (419, 'const due = Math.round(landValue() * MORTGAGE_RATE * (1 + MORTGAGE_DAY_RATE * days));',
          'where the redeem price is computed'),
-    ('game/README.md', 88, 89):
-        (88, '为什么不写「还能直行几格」', 'why the cell reports landing spot, not straight-ahead cells'),
-    ('game/src/main.js', 639, 645):
-        (639, 'const estimates = options.map(c => ({ c, hits:', 'where the 估收 N 次 forecast is computed'),
+    ('game/README.md', 90, 91):
+        (90, '为什么不写「还能直行几格」', 'why the cell reports landing spot, not straight-ahead cells'),
+    ('game/src/main.js', 651, 657):
+        (651, 'const estimates = options.map(c => ({ c, hits:', 'where the 估收 N 次 forecast is computed'),
     # -- 与文档不一致的四处
     ('docs/PRODUCT.md', 1138, 1138):
         (1138, '4. **每个数值变化都能点到底。**', 'the click-through requirement the prototype does not meet'),
@@ -117,19 +117,19 @@ TABLE = {
     ('game/src/engine.js', 473, 477):
         (473, 'pushLog(g, `${p.name} 付维持费 ${due}（${owned} 块地）`);',
          'upkeep is charged inside rollDice(), i.e. before the buy/end-turn decision'),
-    ('game/src/engine.js', 1351, 1352):
-        (1351, 'collectRentNow(g);',
+    ('game/src/engine.js', 1361, 1362):
+        (1361, 'collectRentNow(g);',
          "endTurn() settles THIS STOP's rent — the 202 at seed 144 is rent, not upkeep"),
-    ('game/src/main.js', 747, 748):
-        (747, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
+    ('game/src/main.js', 759, 760):
+        (759, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
          'the owned-cell title that carries only coordinates'),
-    ('game/README.md', 83, 86):
-        (83, '负责人坐在浏览器前，从按下「掷骰」到这一回合结束，要经历三件事：', 'the three-beat turn text the run contradicts'),
-    ('game/src/main.js', 953, 958):
-        (953, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
+    ('game/README.md', 85, 88):
+        (85, '负责人坐在浏览器前，从按下「掷骰」到这一回合结束，要经历三件事：', 'the three-beat turn text the run contradicts'),
+    ('game/src/main.js', 967, 972):
+        (967, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
     # -- 可读（整屏）: 日志窗每次重绘都钉到底（T11 修好后；修前是「只在推挤/合并时」）
-    ('game/src/main.js', 1072, 1075):
-        (1072, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
+    ('game/src/main.js', 1086, 1089):
+        (1086, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
          'the whole rule in one line: follow when the reader was at the bottom, otherwise put his '
          'position back — and capture must happen before innerHTML is cleared'),
 }

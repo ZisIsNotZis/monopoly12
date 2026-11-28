@@ -255,3 +255,58 @@ test('same next roll and turn: repairing buys a different landing, not a cash sa
     assert.equal(g.players[0].cash, dig ? 12100 : 12318);
   }
 });
+
+
+test('only the trial can reinvest deposits; a failed purchase leaves both books and the offer intact', () => {
+  const cost = E.landValue();
+  for (const trial of [false, true]) {
+    const g = firstFork(trial);
+    move(g, '北');
+    const p = g.players[0];
+    const { col, row } = g.pendingBuy[0];
+    p.cash = cost - 120;
+    p.deposit = 119;
+    const short = structuredClone(g);
+    assert.equal(E.buy(g, col, row), false);
+    assert.deepEqual(g, short);
+    p.deposit += 1;
+    const assets = E.assetsOf(g, p);
+    assert.equal(E.buyableNear(g, p).length > 0, trial);
+    assert.equal(E.buy(g, col, row), trial);
+    assert.deepEqual(book(g)[0], trial ? [0, 0] : [cost - 120, 120]);
+    assert.equal(E.assetsOf(g, p), assets);
+    if (trial) {
+      assert.equal(at(g, col, row).owner, 'you');
+      assert.equal(g.pendingBuy, null);
+      assert.equal(E.buy(g, col, row), false, 'cannot charge twice');
+      const receipt = E.explainLine(g, g.log.at(-1), g.logIds.at(-1));
+      assert.equal(receipt.terms.find(t => t.what === '这笔用的存款').value, 120);
+    }
+  }
+});
+
+test('trial rival reserves actual rent before a discretionary purchase, including the exact-cover boundary', () => {
+  const cost = E.landValue();
+  for (const trial of [false, true]) {
+    const g = E.makeGame({ roadCollapse: trial });
+    const [you, bot] = g.players;
+    at(g, 2, 5).owner = you.id;
+    bot.seat = seatOf(2, 4);
+    const parcel = at(g, 1, 4);
+    g.active = 1;
+    g.phase = 'decide';
+    g.pendingBuy = [parcel];
+    bot.cash = cost;
+    bot.deposit = ECON.rent - 1;
+    assert.deepEqual(E.botPlan(g), trial ? { type: 'reserve-rent', rent: ECON.rent } : { type: 'buy', cell: parcel });
+    if (trial) {
+      bot.deposit += 1;
+      assert.deepEqual(E.botPlan(g), { type: 'buy', cell: parcel });
+      assert.equal(E.buy(g, parcel.col, parcel.row), true);
+      E.endTurn(g);
+      assert.deepEqual(book(g)[1], [0, 0]);
+      assert.equal(you.deposit, ECON.rent);
+      assert.equal(bot.bankrupt, false);
+    }
+  }
+});

@@ -1105,7 +1105,8 @@ need('不需要按「结束回合」' in text,
 ENGINE_JS = os.environ.get('M12_ENGINE') or os.path.join(ROOT, 'game', 'src', 'engine.js')
 _eng = open(ENGINE_JS, encoding='utf-8').read()
 for _why, _pat in (
-        ('buy only spends cash', r'if \(p\.cash < cost\) return false;'),
+        ('ordinary buy only spends cash', r'return p\.cash \+ \(g\.roadCollapse \? p\.deposit : 0\);'),
+        ('buy rejects short funds', r'if \(purchaseFunds\(g, p\) < cost\) return false;'),
         ('dig only spends cash', r'if \(p\.cash < ECON\.digCost\)'),
         ('redeem only spends cash', r'if \(p\.cash < due\) return \{ ok: false'),
         ('rent accepts cash+deposit', r'const have = payer\.cash \+ payer\.deposit;'),

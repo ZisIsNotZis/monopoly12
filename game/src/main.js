@@ -7,7 +7,7 @@ import {
   dig, diggableNear, repairableGap,
   mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
   MORTGAGE_RATE,
-  explainLine, upkeepDue, forecastRoadCollapse,
+  explainLine, upkeepDue, forecastRoadCollapse, purchaseFunds, pushLog,
 } from './engine.js';
 import { BOARD, ECON, DEFAULT_MAP, RULES, ROAD_COLLAPSE_TRIAL, modeOf } from './tuning.js';
 import { MAP_FIT } from './mapfit.js';
@@ -336,6 +336,18 @@ function digRentNote(diggable) {
  * 抵押是**规格里已有**的那个出口（engine.md:263），抵押额 2,000、一天利息 20，
  *   代价是这块地停发租 ⇒ 有取舍，不是白送钱。
  * 按钮在两个行动窗口都挂（与 dig 同一条纪律：idle 与 decide 都是 T3）。 */
+function addRedemption(you, c, addBtn) {
+  const due = unmortgageCost(g, c);
+  const afford = you.cash >= due;
+  addBtn(`赎回 (${c.col},${c.row}) — 付 ${due.toLocaleString()}` + (afford ? '' : ' · 现金不够'), 'mortgage', () => {
+    const r = unmortgage(g, c.col, c.row);
+    mortgageNotice = r.ok
+      ? `刚才赎回了 (${c.col},${c.row})，付了 ${r.due.toLocaleString()}（抵押了 ${r.days} 天）；这块地又能收租了。`
+      : `没赎回成：${r.why}。`;
+    render();
+  });
+}
+
 function mortgageBlock(you, addBtn, rentGap = 0) {
   const free = mortgageableOwned(g, you);
   const held = mortgagedOwned(g, you);
@@ -374,17 +386,7 @@ function mortgageBlock(you, addBtn, rentGap = 0) {
       render();
     });
   }
-  for (const c of held) {
-    const due = unmortgageCost(g, c);
-    const afford = you.cash >= due;
-    addBtn(`赎回 (${c.col},${c.row}) — 付 ${due.toLocaleString()}` + (afford ? '' : ' · 现金不够'), 'mortgage', () => {
-      const r = unmortgage(g, c.col, c.row);
-      mortgageNotice = r.ok
-        ? `刚才赎回 (${c.col},${c.row})，付了 ${r.due.toLocaleString()}（抵押了 ${r.days} 天）；这块地又能收租了。`
-        : `没赎回成：${r.why}。`;
-      render();
-    });
-  }
+  for (const c of held) addRedemption(you, c, addBtn);
   // 提示句只报世界事实：抵押额、今天赎回要多少、以及**交换的两面**。不给建议。
   //
   // 这一屏的措辞跟过两次实测：
@@ -556,6 +558,16 @@ function capturePlayerPush(before) {
 // A queued roll is one click's intent, never part of a checkpoint.
 let rollAfterBot = false;
 let previousStopReceipt = '';
+let trialCollection = null;
+
+function addContinueRoll(addBtn, stopRent) {
+  const due = stopRent ? `（先付租 ${stopRent.toLocaleString()}）` : '';
+  addBtn(`结束并掷骰${due}`, 'continue-roll', (event) => {
+    finishPlayerTurn(true);
+    // Keyboard activation removes the button; don't let key repeat activate the next action.
+    if (event?.detail === 0) focusTurnStatus();
+  }).title = '先结算这一停，等对手走完，再掷一次；要先看账或操作地产，请选「结束回合」。';
+}
 
 function finishPlayerTurn(queueRoll = false) {
   if (g.active !== 0 || g.phase !== 'decide') return;
@@ -800,15 +812,17 @@ function renderBoard(directionCosts) {
         // 连抵押的机会也没了。盘面与按钮必须说同一句话、走同一条规则：
         //   ① 钱不够：标成买不起（与按钮同一句「现金不够（差 N）」），点它**不结束回合**；
         //   ② 钱够：与按钮完全一致地成交。
-        const shortHere = mark.cost - you.cash;
+        const funds = purchaseFunds(g, you);
+        const currency = g.roadCollapse ? '现金和存款' : '现金';
+        const shortHere = mark.cost - funds;
         el.classList.add(shortHere > 0 ? 'buyable-broke' : 'buyable');
         el.disabled = false;
         el.tabIndex = 0;
         el.dataset.buy = String(mark.idx);
         el.textContent = mark.badge;
         el.title = shortHere > 0
-          ? `(${c},${r}) 无主地，但现金不够：要 ${mark.price}，你现在 ${you.cash.toLocaleString()}`
-            + `（现金不够（差 ${shortHere.toLocaleString()}））。点这一格不会买下、也不会结束这一回合。`
+          ? `(${c},${r}) 无主地，但${currency}不够：要 ${mark.price}，你现在 ${funds.toLocaleString()}`
+            + `（${currency}不够（差 ${shortHere.toLocaleString()}））。点这一格不会买下、也不会结束这一回合。`
           : `(${c},${r}) 无主地，这一回合可以买下（${mark.price}：地 ${ECON.landPrice.toLocaleString()}`
             + ` + 建 ${ECON.buildCost.toLocaleString()}）。点这一格等于按「买 (${c},${r})」。`
             + (mark.n > 1 ? ` 这一回合只能买一块：按任意一块或按「不买」，另 ${mark.n - 1} 块这一回合就买不到了。` : '');
@@ -816,8 +830,8 @@ function renderBoard(directionCosts) {
           const bought = buy(g, c, r);
           if (!bought) {
             // 没成交就不能动回合：说明一句，留在这一屏（玩家还可以去抵押或按「不买」）。
-            mortgageNotice = `买不了 (${c},${r})：现金 ${you.cash.toLocaleString()} 不够`
-              + ` ${mark.cost.toLocaleString()}（差 ${Math.max(0, mark.cost - you.cash).toLocaleString()}）。`;
+            mortgageNotice = `买不了 (${c},${r})：${currency} ${purchaseFunds(g, you).toLocaleString()} 不够`
+              + ` ${mark.cost.toLocaleString()}（差 ${Math.max(0, mark.cost - purchaseFunds(g, you)).toLocaleString()}）。`;
             render();
             return;
           }
@@ -1207,7 +1221,9 @@ function renderActions(directionCosts) {
     // 关闭时这一段一个字都不加，默认盘 hint 与改前逐字相同。
     const digNote = digBlock(you, addBtn) || '';
     const mortNote = mortgageBlock(you, addBtn);
-    $('hint').textContent = `掷骰，看看这一回合还剩几步。${skeleton}${mergeNote}${digNote}${mortNote}`;
+    $('hint').textContent = g.roadCollapse
+      ? `掷骰继续。${mine ? `${rentable} 块地在收租；每回合净收入 ${net}（收入减维持费）。抵押后停收租，赎回有利息。` : ''}`
+      : `掷骰，看看这一回合还剩几步。${skeleton}${mergeNote}${digNote}${mortNote}`;
     addBtn('掷骰', 'primary', rollPlayer);
     // 有存档就必须有「不开这局」的出口（IMPLEMENTATION.md §2.3 局档可被覆盖），
     // 否则读回来的局无法结束，想重开只能去清 localStorage。
@@ -1421,6 +1437,10 @@ function renderActions(directionCosts) {
       }
       return [];
     })();
+    if (g.roadCollapse && opts.length) {
+      renderTrialMarket(you, opts, repair, addBtn);
+      return;
+    }
     if (opts.length && opts.some((c) => you.cash >= cost0)) {
       const cost = ECON.landPrice + ECON.buildCost;
       // #948（上级裁定一）：回本这把尺子必须与**计分**那把是同一把，否则同一屏会自相矛盾。
@@ -1884,7 +1904,7 @@ function renderActions(directionCosts) {
             // 两件事引出相反的下一动作（攒钱 vs 换路线），必须分开说，且只报引擎真认的那条。
             // 口径纪律：`buy()` 只看 `p.cash`（engine.js buy()），存款不参与 ⇒ 只写「现金」。
             const costAll2 = ECON.landPrice + ECON.buildCost;
-            const short = you.cash < costAll2;
+            const short = purchaseFunds(g, you) < costAll2;
             // #1813（「读不出要干什么」那一屏）：原句只写了「要买它们，得先走到它们旁边」，
             // 没有一个字说**怎么走**。玩家读完之后能做的只有「结束回合」，于是「怎么才能走到
             // 那儿」成了一个没有答案的问题 —— 屏上没写、按钮也不在。
@@ -1907,6 +1927,7 @@ function renderActions(directionCosts) {
             // 为什么不报差额：#1432 b) 定过这一屏「真没地时不许报差额」——报差额等于把这一屏的
             //   原因归到钱上，可这一屏的按钮不在，是四邻没地，与现金无关。两个事实并列就够玩家
             //   自己得出结论，也不给建议、不预测哪天会有机会。
+            if (g.roadCollapse) return short ? ` 买地可用现金和收租存款（共 ${purchaseFunds(g, you).toLocaleString()}）；一块要 ${costAll2.toLocaleString()}。` : '';
             return short
               ? head + ` （你现在现金 ${you.cash.toLocaleString()}，一块要 ${costAll2.toLocaleString()}。）`
               : head;
@@ -1929,14 +1950,7 @@ function renderActions(directionCosts) {
       $('hint').textContent += mortgageBlock(you, addBtn, gap);
       addBtn(endLabel, 'primary', () => finishPlayerTurn());
       if (!repair && gap <= 0 && g.day < 60 && !(RULES.pushable || RULES.merge || RULES.dig)) {
-        const due = stopRent ? `（先付租 ${stopRent.toLocaleString()}）` : '';
-        addBtn(`结束并掷骰${due}`, 'continue-roll', (event) => {
-          finishPlayerTurn(true);
-          // Keyboard activation removes the button. Keep focus on a non-activating
-          // status element so key repeat cannot activate a different action.
-          if (event?.detail === 0) focusTurnStatus();
-        }).title =
-          '先结算这一停，等对手走完，再掷一次；要先看账或操作地产，请选「结束回合」。';
+        addContinueRoll(addBtn, stopRent);
       }
     }
   }
@@ -2152,6 +2166,66 @@ function ensureCandidatesVisible(mode = 'strict') {
   return dy;
 }
 
+// A purchase screen for this trial's reinvestment rule. No extra spending action:
+// the board and the buttons both settle through buy(), only after consent.
+function renderTrialMarket(you, opts, repair, addBtn) {
+  const hint = $('hint');
+  const fmt = n => n.toLocaleString();
+  const cost = landValue();
+  const funds = purchaseFunds(g, you);
+  const short = cost - funds;
+  const rent = landingRent(g, you.seat);
+  const theirRent = rentIfSeated(g, g.players[1], you.seat);
+  const target = opts.length === 1 ? `买 ${coord(opts[0])}` : '买地';
+  hint.textContent = `${target} ${fmt(cost)} · 可用 ${fmt(funds)}（现金 ${fmt(you.cash)} + 收租存款 ${fmt(you.deposit)}）。`;
+  if (rent) hint.textContent += ` 这一停先记着应付租 ${fmt(rent)}，结束回合才结算。`;
+  if (theirRent) {
+    hint.textContent += ` 对手若也停在这里，现应付你 ${fmt(theirRent)}；再买一块应付共 ${fmt(theirRent + ECON.rent)}。`;
+  } else {
+    hint.textContent += ` 对手若停在这里，新地应收 ${fmt(ECON.rent)}。`;
+  }
+  if (short > 0) {
+    const loan = Math.round(cost * MORTGAGE_RATE);
+    const count = Math.ceil(short / loan);
+    const available = mortgageableOwned(g, you).length;
+    hint.textContent += ` 还差 ${fmt(short)}。${available >= count ? `押 ${count} 块可凑到地价；抵押会停收租，赎回要付利息。` : '现有地产押满也不够，可以先留着这笔钱。'}`;
+    const safeCount = Math.ceil((short + rent) / loan);
+    if (available >= count && safeCount > count) {
+      hint.textContent += ` 还要付这一停的租：${available >= safeCount ? `共押 ${safeCount} 块才够地价和租金。` : '即使押满，买完也付不起这一停的租。'}`;
+    }
+    mortgageBlock(you, addBtn, rent - funds);
+    const gap = rent - funds;
+    addBtn(gap > 0 ? `结束回合（差 ${fmt(gap)}，将破产）` : '结束回合', 'primary', () => finishPlayerTurn());
+    if (!repair && gap <= 0 && g.day < 60) addContinueRoll(addBtn, rent);
+    return;
+  }
+  const fromDeposit = Math.max(0, cost - you.cash);
+  if (fromDeposit) hint.textContent += ` 这次会用存款 ${fmt(fromDeposit)}。`;
+  const rest = funds - cost;
+  hint.textContent += ` 买完剩 ${fmt(rest)}${opts.length > 1 ? '，这次只能买一块' : ''}；新地维持费 ${fmt(upkeepDue(g, you, 1) - upkeepDue(g, you))}/回合。`;
+  if (rest < rent) hint.textContent += ` ⚠ 买完差 ${fmt(rent - rest)} 付这一停的租，会破产。`;
+  else if (rest < ECON.rent) hint.textContent += ` 手头不足下一次租金 ${fmt(ECON.rent)}，要留意后面的现金。`;
+  for (const c of opts) {
+    const estimated = stopForecast(g, c, { turns: 61 - g.day, reps: 8 });
+    const income = estimated ? ` · 余下约 ${Math.round(estimated.hits)} 次收租机会` : '';
+    addBtn(`买 ${coord(c)} · ${fmt(cost)}${income}`, 'buy', () => {
+      if (buy(g, c.col, c.row)) finishPlayerTurn();
+    });
+  }
+  addBtn('不买', '', () => {
+    declineBuy(g);
+    finishPlayerTurn();
+  });
+  if (rest < rent) {
+    // Being able to pay the seller must not hide the controls that cover today's rent.
+    mortgageBlock(you, addBtn, rent - rest);
+  } else {
+    for (const c of mortgagedOwned(g, you)) {
+      if (c.mortgagedOn === g.day && you.cash >= unmortgageCost(g, c)) addRedemption(you, c, addBtn);
+    }
+  }
+}
+
 function renderRoadTrialNote(costs) {
   const trial = g.roadCollapse;
   if (!trial) return;
@@ -2165,7 +2239,7 @@ function renderRoadTrialNote(costs) {
     const dir = ['北', '南', '西', '东'].find(d => neighbor(g, here, d) === repair);
     const beyond = neighbor(g, repair, dir);
     const run = beyond?.kind === 'road' ? 2 + straightRun(g, beyond, dir) : 1;
-    const canBuy = g.pendingBuy?.length && you.cash >= ECON.landPrice + ECON.buildCost;
+    const canBuy = g.pendingBuy?.length && purchaseFunds(g, you) >= landValue();
     const end = canBuy ? '不挖，照常买地或跳过' : '直接结束回合';
     const fee = ECON.digCost;
     note.classList.add('road-response-note');
@@ -2191,7 +2265,15 @@ function renderRoadTrialNote(costs) {
   } else {
     note.textContent = `塌路试玩 · 踩上「活」路块，刚离开的格子会变成虚空（不能走）。有人站着就不断。停在断点旁可花 ${ECON.digCost} 挖通。刷新从头开始。`;
   }
-  $('hint').prepend(note);
+  const hint = $('hint');
+  hint.prepend(note);
+  if (trialCollection && g.active === 0 && g.phase === 'idle') {
+    const receipt = document.createElement('p');
+    receipt.className = 'road-trial-note';
+    const { cells, sum } = trialCollection;
+    receipt.textContent = `${cells.join('、')} 刚收到 ${sum.toLocaleString()} 租金，已进存款，可以用来买地。`;
+    note.after(receipt);
+  }
 }
 
 function render() {
@@ -2370,8 +2452,22 @@ function botTurn() {
   }
   if (g.phase === 'decide') {
     if (plan.type === 'buy') buy(g, plan.cell.col, plan.cell.row);
-    else declineBuy(g);
+    else {
+      if (plan.type === 'reserve-rent') pushLog(g, `对手留出这次的 ${plan.rent} 租金，先不买地`);
+      declineBuy(g);
+    }
+    const beforeRent = g.log.length;
     endTurn(g);
+    if (g.roadCollapse) {
+      const me = g.players[0];
+      const receipts = g.log.slice(beforeRent)
+        .map((line, i) => explainLine(g, line, g.logIds[beforeRent + i]))
+        .filter(entry => entry?.kind === 'rent' && entry.owner === me.name);
+      trialCollection = receipts.length ? {
+        cells: receipts.map(r => r.land),
+        sum: receipts.reduce((n, r) => n + r.paidActual, 0),
+      } : null;
+    }
     const queued = rollAfterBot;
     rollAfterBot = false;
     if (queued && g.active === 0 && g.phase === 'idle') {
