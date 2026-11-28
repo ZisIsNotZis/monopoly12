@@ -423,6 +423,10 @@ export function mortgagedOwned(g, player) {
   return g.cells.filter((c) => c.owner === player.id && c.kind === 'ground' && c.mortgaged);
 }
 
+function walkMomentum(dice) {
+  return RULES.momentumIsSum ? dice.reduce((sum, die) => sum + die, 0) : Math.max(...dice);
+}
+
 export function rollDice(g) {
   const p = g.players[g.active];
   // T1.② 回合基本收入：每人自己的回合开始时拿一次（balance.md §3.4 的 b = 200）。
@@ -467,8 +471,7 @@ export function rollDice(g) {
   // 改前这里写的是 `1 + Math.floor(Math.random() * 6)`：种子只影响盘面几何，
   // 同一种子的棋局 0% 可复现（`.scratch/g13-seed/BASELINE.md`，第 0 回合就分歧）。
   for (let i = 0; i < RULES.walkDice; i++) dice.push(nextDie(g.rng));
-  const sum = dice.reduce((a, b) => a + b, 0);
-  g.momentum = RULES.momentumIsSum ? sum : Math.max(...dice);
+  g.momentum = walkMomentum(dice);
   g.lastRoll = dice;
   g.phase = 'moving';
   p.wallHits = 0;
@@ -717,19 +720,13 @@ export function advance(g) {
     runStraight(g);
     if (g.momentum <= 0) {
       lastStop = lastStop || 'exhausted';
-      g.phase = 'decide';
-      g.pendingDir = null;
-      openBuy(g);
-      return g.phase;
+      return finishMovement(g);
     }
     const cands = dirCandidates(g);
     if (cands.length === 0) {
       pushLog(g, `${p.name} 无路可走，移动结束`);
-      g.momentum = 0;
       lastStop = 'nopath';
-      g.phase = 'decide';
-      openBuy(g);
-      return g.phase;
+      return finishMovement(g);
     }
     if (cands.length === 1) {
       p.facing = cands[0];
@@ -747,6 +744,31 @@ export function chooseDir(g, dir) {
   if (!g.pendingDir || !g.pendingDir.includes(dir)) return false;
   g.players[g.active].facing = dir;
   g.pendingDir = null;
+  return true;
+}
+
+function finishMovement(g) {
+  g.momentum = 0;
+  g.pendingDir = null;
+  g.phase = 'decide';
+  openBuy(g);
+  return g.phase;
+}
+
+// The ordinary player may give up the unused movement only at a real fork.
+export function canStopAtFork(g) {
+  return !(RULES.pushable || RULES.merge || RULES.dig) && g.active === 0 && !g.players[0].bankrupt
+    && g.phase === 'moving' && g.momentum > 0 && g.pendingDir?.length >= 2
+    // If the roll starts facing the same wall, you must turn instead of camping.
+    && Array.isArray(g.lastRoll) && walkMomentum(g.lastRoll) > g.momentum;
+}
+
+export function stopAtFork(g) {
+  if (!canStopAtFork(g)) return false;
+  const p = g.players[0];
+  const here = g.cells[p.seat];
+  pushLog(g, `你留在 (${here.col},${here.row})，放弃剩余 ${g.momentum} 步，朝${p.facing}不变`);
+  finishMovement(g);
   return true;
 }
 

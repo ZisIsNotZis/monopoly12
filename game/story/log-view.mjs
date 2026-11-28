@@ -157,11 +157,12 @@ async function open(W, H) {
   } };
 }
 
-// 走一回合：掷骰 → 一直按动作条上的第一个按钮（买/不买都行），直到没有可点的。
+// 走旧回放的路径：掷骰后按第一个原有动作；遇到方向选择就停。
+// 不让新增的「留在」或「结束并掷骰」改变这里用来测试流水滚动的输入。
 async function oneTurn(b) {
   await b.click('#actions button.primary');
   for (let i = 0; i < 8; i++) {
-    const acted = await b.click('#actions button.act');
+    const acted = await b.click('#actions button.act:not(.stop-at-fork):not(.continue-roll)');
     if (!acted) break;
     await delay(120);
   }

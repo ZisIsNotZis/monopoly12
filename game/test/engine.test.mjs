@@ -1,7 +1,7 @@
 // 引擎的不变量测试。不靠浏览器，不靠随机：骰子被临时固定。
 //   node game/test/engine.test.mjs
 import assert from 'node:assert/strict';
-import { makeGame, rollDice, advance, declineBuy, endTurn, buy, collectRentNow, assetsOf, cellAt, buyableNear, winner, straightRun, roadNeighbors, chooseDir, botPlan, previewDir, pushForecast, autoAdvance, explainLine, mortgage, unmortgageCost, upkeepDue, payForced, vacantNear, mortgageableOwned } from '../src/engine.js';
+import { makeGame, rollDice, advance, declineBuy, endTurn, buy, collectRentNow, assetsOf, cellAt, buyableNear, winner, straightRun, roadNeighbors, chooseDir, canStopAtFork, stopAtFork, botPlan, previewDir, pushForecast, autoAdvance, explainLine, mortgage, unmortgageCost, upkeepDue, payForced, vacantNear, mortgageableOwned } from '../src/engine.js';
 import { makeRng, nextDie } from '../src/rng.js';
 import * as save from '../src/save.js';
 import { readdirSync } from 'node:fs';
@@ -47,6 +47,35 @@ function withFixedDice(fn, g) {
 }
 
 console.log('monopoly12 引擎测试');
+
+t('留步：只在已走过的真人岔口开放，停后买地与结租仍分两步', () => {
+  const g = makeGame();
+  const [you, bot] = g.players;
+  const here = g.cells.find((c, seat) => c.kind === 'road' && roadNeighbors(g, c) >= 2 && vacantNear(g, { seat }).length);
+  assert.ok(here, '测试盘需要临地的路口');
+  you.seat = g.cells.indexOf(here);
+  Object.assign(g, { phase: 'moving', pendingDir: ['北', '南'], lastRoll: [3, 3] });
+  const rolled = RULES.momentumIsSum ? 6 : 3;
+  g.momentum = rolled;
+  assert.equal(canStopAtFork(g), false, '原地撞墙不能再留');
+  assert.equal(stopAtFork(g), false);
+  g.momentum = rolled - 1;
+  g.active = 1;
+  assert.equal(stopAtFork(g), false, '不改变对手指令');
+  g.active = 0;
+  const land = vacantNear(g, you)[0];
+  land.owner = bot.id;
+  const before = { seat: you.seat, facing: you.facing, cash: you.cash, deposit: bot.deposit, rng: g.rng.state };
+  assert.equal(stopAtFork(g), true);
+  assert.deepEqual([g.phase, g.momentum, g.pendingDir], ['decide', 0, null]);
+  assert.deepEqual(g.pendingBuy || [], vacantNear(g, you));
+  assert.deepEqual({ seat: you.seat, facing: you.facing, cash: you.cash, deposit: bot.deposit, rng: g.rng.state }, before);
+  assert.match(g.log.at(-1), /你留在 .*放弃剩余 \d+ 步/);
+  assert.equal(stopAtFork(g), false, '同一指令不能重放');
+  endTurn(g);
+  assert.equal(you.cash, before.cash - ECON.rent);
+  assert.equal(bot.deposit, before.deposit + ECON.rent);
+});
 
 t('初始状态：现金 = C0、无地、无存款', () => {
   const g = makeGame();

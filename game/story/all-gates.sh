@@ -41,7 +41,9 @@ run ui.smoke             "$NODE" game/test/ui.smoke.mjs
 run save-probe           "$NODE" game/test/save-probe.mjs
 run negctl-660           "$NODE" game/test/negctl-660.mjs
 run teeth-negctl         python3 game/test/teeth-negctl.py
-run verify-readme        python3 game/story/verify-readme.py
+run focus-visibility     "$NODE" game/story/focus-visibility.mjs
+run log-view            "$NODE" game/story/log-view.mjs
+run verify-readme        env M12_FOCUS_CURRENT=1 python3 game/story/verify-readme.py
 run verify-cites         python3 game/story/verify-cites.py
 run teeth-readme         python3 game/story/teeth-readme.py
 run teeth-cites          python3 game/story/teeth-cites.py
@@ -51,8 +53,6 @@ run teeth-dblclick       python3 game/story/teeth-dblclick.py
 run keyboard-buy         "$NODE" game/story/keyboard-buy.mjs
 run mobile-viewport      "$NODE" game/story/mobile-viewport-probe.mjs
 run mobile-decide        "$NODE" game/story/mobile-decide-probe.mjs
-run focus-visibility     "$NODE" game/story/focus-visibility.mjs
-run log-view            "$NODE" game/story/log-view.mjs
 run trace-probe          "$NODE" game/story/trace-probe.mjs
 run firstgame-probe      "$NODE" game/story/firstgame-probe.mjs
 run dir-shape-probe      "$NODE" game/story/dir-shape-probe.mjs
@@ -76,6 +76,11 @@ run fork-readability        env M12_EXPECT=game/story/fork-readability.json "$NO
 run first-fork-census      env M12_EXPECT=game/story/first-fork-census.json "$NODE" game/story/first-fork-census.mjs
 run short-fork-200         env M12_EXPECT=game/story/short-fork-probe.json "$NODE" game/story/short-fork-probe.mjs
 run short-fork-browser     env M12_SEED=26 M12_DAY=2 "$NODE" game/story/short-fork-browser.mjs
+NEXT_TMP=$(mktemp -d "${TMPDIR:-/tmp}/m12-next-gates.XXXXXX") || exit 1
+run next-fork-stay       "$NODE" game/story/next-fork-replay.mjs --seed 5 --day 1 --direction 北 --follow policy --max-buys 1 --record-days 1,2 --out "$NEXT_TMP/fork.json"
+run next-fork-pace       "$NODE" game/story/next-fork-replay.mjs --seed 144 --arm direction --direction-only --direction 南 --day 3 --follow policy --record-days 13 --compare-manual --out "$NEXT_TMP/pace.json"
+run next-fork-results    "$NODE" game/story/verify-next-fork.mjs "$NEXT_TMP/fork.json" "$NEXT_TMP/pace.json"
+echo "new replay receipts: $NEXT_TMP"
 run home-value            env M12_SEEDS=600 M12_OUT="$TMPDIR/m12home.json" M12_EXPECT=game/story/home-value-probe.json "$NODE" game/story/home-value-probe.mjs
 run buy-reason-probe    "$NODE" game/story/buy-reason-probe.mjs
 run buy-fork-probe           "$NODE" game/story/buy-fork-probe.mjs

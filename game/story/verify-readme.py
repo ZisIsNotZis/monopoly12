@@ -8,9 +8,11 @@ moves, and the README keeps saying 445.2. So each cited number is checked **twic
 
     python3 game/story/verify-readme.py                        # repo default
     python3 game/story/verify-readme.py <readme> <story-dir>   # for testing the checker itself
+    M12_FOCUS_CURRENT=1 python3 game/story/verify-readme.py     # after measuring current dist
 
 Exit 0 = every cited number reproduced; 1 = at least one drifted (each is printed).
 """
+import hashlib
 import json
 import os
 import re
@@ -26,6 +28,11 @@ IMPL = os.environ.get('M12_IMPL') or os.path.join(ROOT, 'docs', 'IMPLEMENTATION.
 
 text = open(README, encoding='utf-8').read()
 WALK = json.load(open(os.path.join(STORY, 'walk.json'), encoding='utf-8'))
+DIST = os.path.join(ROOT, 'game', 'dist', 'monopoly12.html')
+with open(DIST, 'rb') as dist_file:
+    payload = dist_file.read()
+LIVE_DIST = (len(payload), hashlib.sha256(payload).hexdigest())
+WALK_DIST = (WALK['dist_bytes'], WALK['dist_sha256'])  # published 1dfecf7, not the current HTML
 PROBE = {v: json.load(open(os.path.join(STORY, f'decide-probe-{v}.json'), encoding='utf-8'))
          for v in ('390x844', '1280x900')}
 
@@ -65,9 +72,9 @@ for v in ('390x844', '1280x900'):
     check(f'{v} action count', WALK['actions'][v], 121)
     need(WALK['offline']['external_requests'][v] == [], f'{v} made external requests')
     need(WALK['dist_unchanged_by_run'][v] is True, f'{v} changed the dist')
-check('dist bytes', WALK['dist_bytes'], 340492)
-cited(340492, 'dist bytes')  # the top-of-README identity line: bytes and sha must both be in prose
-check('dist sha256', WALK['dist_sha256'],
+check('historical WALK dist bytes', WALK['dist_bytes'], 340492)
+cited(340492, 'historical WALK dist bytes')
+check('historical WALK sha256', WALK['dist_sha256'],
       '0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403')
 need(all(x['scrollY'] == 0 for x in WALK['steps']),
      'some step scrolled; "the page was never scrolled" is no longer the measured premise')
@@ -318,7 +325,19 @@ focus = {r['viewport']: r for r in FOCUS['runs']}
 need(sorted(focus) == ['1280x900', '390x844'], f'focus run viewports: {sorted(focus)}')
 check('390 focused-cell topmost samples', focus['390x844']['look']['topmost'], 25)
 check('390 focused-cell in-viewport samples', focus['390x844']['look']['inViewport'], 25)
-check('390 focus head height', focus['390x844']['look']['headHeight'], 306.4)
+# Archived focus geometry is allowed in standalone docs/mutation checks. Full gates may
+# instead require a fresh probe matching the live payload exactly. An intermediate or
+# mixed bytes/hash identity cannot satisfy either mode.
+focus_dist = (FOCUS['dist']['bytes'], FOCUS['dist']['sha256'])
+need(FOCUS['mode'] == 'baseline', 'focus evidence must be a non-control run')
+if os.environ.get('M12_FOCUS_CURRENT') == '1':
+    check('focus run saw the current dist (bytes, sha256)', focus_dist, LIVE_DIST)
+else:
+    need(focus_dist in (WALK_DIST, LIVE_DIST),
+         f'focus run dist is neither published WALK nor current dist: {focus_dist}; '
+         'rerun game/story/focus-visibility.mjs')
+if focus_dist == WALK_DIST:
+    check('390 focus head height', focus['390x844']['look']['headHeight'], 306.4)
 # The cell must clear the sticky head, not merely be inside the viewport — that was the defect.
 need(focus['390x844']['look']['cellTop'] > focus['390x844']['look']['headBottom'],
      'the focused cell sits under the sticky head again (cellTop '
@@ -333,8 +352,6 @@ for v in ('390x844', '1280x900'):
     need(focus[v]['ext'] == 0, f'{v} focus run made external requests')
     need(focus[v]['cleanup']['aliveAfterKill0'] is False, f'{v} browser survived the kill')
     need(focus[v]['cleanup']['profileGone'] is True, f'{v} left a profile behind')
-check('focus run dist bytes', FOCUS['dist']['bytes'], WALK['dist_bytes'])
-check('focus run saw the same dist', FOCUS['dist']['sha256'], WALK['dist_sha256'])
 for y in (306.4, 319.4, 104):
     cited(y, 'keyboard focus geometry')
 need('T17' in text, 'README does not name the debt row it points at')
@@ -459,31 +476,31 @@ need(not _gscratch_out,
 # 44 and 38, exactly what the suites print, so the number printed in prose can be held to them.
 # Boundary to say out loud: a `t()` whose body makes zero assertions would still be counted, so
 # this pins "the page agrees with the file", not "every case asserts something".
-# `game/README.md` stamps the dist bytes + sha AND the main.js sha. All three are hand-maintained,
-# and measured 2026-11-27: the main.js sha there had been stale for at least two rebuilds without
-# a single red — the same class as T12 (a count nobody cross-checks). So read them, don't trust them.
-import hashlib  # noqa: E402
-_real_src_sha = hashlib.sha256(open(os.path.join(ROOT, 'game', 'src', 'main.js'), 'rb').read()).hexdigest()
-_gm = open(GAME_MD, encoding='utf-8').read()
-need(_real_src_sha in _gm, f'game/README.md does not stamp the real game/src/main.js sha ({_real_src_sha[:12]}…)')
-_claim_bytes = re.search(r'\*\*(\d{3},\d{3}) B\*\*', _gm)
-need(_claim_bytes is not None, 'game/README.md no longer prints the dist byte count')
-if _claim_bytes:
-    check('game/README dist bytes', int(_claim_bytes.group(1).replace(',', '')), WALK['dist_bytes'])
-need(WALK['dist_sha256'] in _gm, 'game/README.md does not stamp the current dist sha')
-# The identity line stamps THREE files. Only the main.js sha was gated; the style.css slot had
-# been filled with a copy of the dist sha (measured 2026-11-27), and nothing could go red because
-# the check only asked "is the dist sha present" — it always was. Gate the stylesheet on its own.
-_real_css_sha = hashlib.sha256(open(os.path.join(ROOT, 'game', 'style.css'), 'rb').read()).hexdigest()
-need(_real_css_sha in _gm, f'game/README.md does not stamp the real game/style.css sha ({_real_css_sha[:12]}\u2026)')
-need(_real_css_sha != WALK['dist_sha256'], 'style.css and dist hash to the same bytes — one of the two files is wrong')
+# Bind each field to its own slot on the current-artifact line. A historical stamp or a
+# correct hash copied into the wrong slot cannot satisfy the current check.
+_identity = re.search(
+    r'^当前候选双击件：\*\*([\d,]+) B\*\*，SHA-256 `([0-9a-f]{64})`'
+    r'（源 `game/src/main\.js` `([0-9a-f]{64})`、`game/style\.css` `([0-9a-f]{64})`）。$',
+    gtext, re.M)
+need(_identity is not None, 'game/README.md is missing the current artifact identity line')
+if _identity:
+    _size, _dist_sha, _main_sha, _css_sha = _identity.groups()
+    check('game/README current dist bytes', _size, f'{LIVE_DIST[0]:,}')
+    check('game/README current dist sha256', _dist_sha, LIVE_DIST[1])
+    for _path, _sha in (('game/src/main.js', _main_sha), ('game/style.css', _css_sha)):
+        with open(os.path.join(ROOT, _path), 'rb') as _file:
+            check(f'game/README current {_path} sha256', _sha, hashlib.sha256(_file.read()).hexdigest())
 
-for _claimed, _cmd in ((62, 'engine.test.mjs'), (47, 'ui.smoke.mjs')):
+_history = re.search(r'公开基线 `1dfecf7` 的双击件为 \*\*([\d,]+) B\*\*，SHA-256 `([0-9a-f]{64})`', gtext)
+need(_history is not None, 'game/README.md is missing the historical WALK identity line')
+if _history:
+    check('game/README historical WALK identity', _history.groups(), (f'{WALK_DIST[0]:,}', WALK_DIST[1]))
+
+for _cmd in ('engine.test.mjs', 'ui.smoke.mjs'):
     _src = open(os.path.join(ROOT, 'game', 'test', _cmd), encoding='utf-8').read()
-    _n = len(re.findall(r"^\s*t\(", _src, re.M))
-    check(f'{_cmd} registered cases', _n, _claimed)
-    need(re.search(r'game/test/' + re.escape(_cmd) + r'\s+#\s*' + str(_claimed) + ' 条', gtext)
-         is not None, f'game/README.md does not print {_claimed} 条 for {_cmd}')
+    _n = len(re.findall(r'^\s*t\(', _src, re.M))
+    _claims = re.findall(r'^node game/test/' + re.escape(_cmd) + r'[ \t]+#[ \t]*(\d+) 条', gtext, re.M)
+    check(f'game/README {_cmd} count vs registered cases', _claims, [str(_n)])
 
 # ---------------- the self-check counts (drifted once, uncaught) ----------------
 # These three are counts of *other gates*, so no evidence JSON holds them: the number in
@@ -713,14 +730,14 @@ cited('267.2', 'trade sentence bottom')
 
 # ---------------- RELEASE.md: the separately-publishable statement ----------------
 # The owner asked for a version that can be published on its own, so the page that *is* that
-# statement needs the same treatment as README.md: its identity line must match the artifact, and it
+# statement needs the same treatment as README.md: its identity line must match the historical WALK artifact, and it
 # must keep saying that the distance trade-off is only a hypothesis. (I had typed one digit of the
 # sha wrong when writing it — this is the gate for exactly that.)
 REL = os.path.join(ROOT, 'RELEASE.md')
 if os.path.exists(REL):
     _rel = open(REL, encoding='utf-8').read()
-    need(WALK['dist_sha256'] in _rel, 'RELEASE.md does not stamp the current dist sha')
-    need(f"{WALK['dist_bytes']:,}" in _rel, 'RELEASE.md does not stamp the current dist byte count')
+    need(WALK['dist_sha256'] in _rel, 'RELEASE.md does not stamp the historical WALK dist sha')
+    need(f"{WALK['dist_bytes']:,}" in _rel, 'RELEASE.md does not stamp the historical WALK dist byte count')
     need('假设' in _rel or '无实证支持' in _rel,
          'RELEASE.md no longer says the distance trade-off is only a hypothesis')
     need('这一拐' in _rel, 'RELEASE.md no longer names the shipped hint sentence')

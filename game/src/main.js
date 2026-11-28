@@ -1,6 +1,6 @@
 // 渲染与交互。引擎在 engine.js，所有临时值在 tuning.js。
 import {
-  makeGame, advance, rollDice, chooseDir, buy, declineBuy, endTurn,
+  makeGame, advance, rollDice, chooseDir, canStopAtFork, stopAtFork, buy, declineBuy, endTurn,
   dirCandidates, buyableNear, assetsOf, cellAt, neighbor, botPlan, winner,
   straightRun, roadNeighbors, previewDir, landingRent, rentIfSeated, pushForecast, autoAdvance,
   MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast, vacantNear,
@@ -553,11 +553,49 @@ function capturePlayerPush(before) {
   playerPush = g.lastPush !== before ? g.lastPush : null;
 }
 
-function finishPlayerTurn() {
+// A queued roll is one click's intent, never part of a checkpoint.
+let rollAfterBot = false;
+let previousStopReceipt = '';
+
+function finishPlayerTurn(queueRoll = false) {
+  if (g.active !== 0 || g.phase !== 'decide') return;
+  rollAfterBot = queueRoll;
   playerPush = null;
+  const { cash, deposit, seat } = g.players[0];
+  const { day } = g;
   endTurn(g);
+  previousStopReceipt = '';
+  if (queueRoll) {
+    const cashPaid = cash - g.players[0].cash;
+    const depositPaid = deposit - g.players[0].deposit;
+    const { col, row } = g.cells[seat];
+    if (cashPaid + depositPaid > 0) {
+      previousStopReceipt = `第 ${day} 天停在 (${col},${row})：实付租 ${cashPaid + depositPaid}（现金 ${cashPaid} + 存款 ${depositPaid}）。`;
+    }
+  }
   render();
   maybeBot();
+}
+
+function focusTurnStatus() {
+  const hint = $('hint');
+  hint.tabIndex = -1;
+  hint.focus({ preventScroll: true });
+  const { top, bottom } = hint.getBoundingClientRect();
+  // The fixed action is still available when the player is reading the ledger at the bottom.
+  if (top < 0 || bottom > window.innerHeight) window.scrollTo(0, 0);
+}
+
+function rollPlayer() {
+  if (g.active !== 0 || g.phase !== 'idle' || g.players[0].bankrupt) return;
+  const before = g.mergeCount || 0;
+  const pushBefore = g.lastPush;
+  const mom = rollDice(g);
+  const r = autoAdvance(g);
+  capturePlayerPush(pushBefore);
+  rollJustNotice = rollSentence(mom, r.steps, r.stop, r.phase, g.momentum, r.why);
+  captureMerges(before);
+  render();
 }
 
 function takeDir(dir) {
@@ -1042,7 +1080,7 @@ function renderActions(directionCosts) {
     return;
   }
   if (!isYourTurn) {
-    $('hint').textContent = '对手在想…';
+    $('hint').textContent = rollAfterBot ? '对手在走；轮到你时掷一次。' : '对手在想…';
     return;
   }
 
@@ -1127,19 +1165,7 @@ function renderActions(directionCosts) {
     const digNote = digBlock(you, addBtn) || '';
     const mortNote = mortgageBlock(you, addBtn);
     $('hint').textContent = `掷骰，看看这一回合还剩几步。${skeleton}${mergeNote}${digNote}${mortNote}`;
-    addBtn('掷骰', 'primary', () => {
-      const before = g.mergeCount || 0;
-      const pushBefore = g.lastPush;
-      const mom = rollDice(g);
-      // #1179：掷骰后的自动直行没有选择，但走了几步、剩下的步去哪了必须在下一屏读到。
-      // 步数与方向屏同源：`autoAdvance()` 用的就是 `previewDir()` 那一个 `stepTally`。
-      const r = autoAdvance(g);
-      capturePlayerPush(pushBefore);
-      rollJustNotice = rollSentence(mom, r.steps, r.stop, r.phase, g.momentum, r.why);
-      // #1085：掷骰后的**自动直行**也会合成（`step()` 末尾），这条路原来不提一句。
-      captureMerges(before);
-      render();
-    });
+    addBtn('掷骰', 'primary', rollPlayer);
     // 有存档就必须有「不开这局」的出口（IMPLEMENTATION.md §2.3 局档可被覆盖），
     // 否则读回来的局无法结束，想重开只能去清 localStorage。
     if (g.day > 1 || g.cells.some((c) => c.owner)) addBtn('重开一局', '', restart);
@@ -1252,7 +1278,22 @@ function renderActions(directionCosts) {
       ? ''
       : ` 这一屏没有方向按钮 —— 直接点棋盘上标着 ${g.pendingDir.map((d) => ARROW[d]).join(' / ')} 的那 ${g.pendingDir.length} 格。`;
     if (directionCosts) {
-      $('hint').textContent = `还剩 ${g.momentum} 步，前面走不通。`;
+      if (canStopAtFork(g)) {
+        const { col, row } = g.cells[you.seat];
+        const rent = landingRent(g, you.seat);
+        const offers = buyableNear(g, you);
+        const lands = offers.length === 1 ? `可买 (${offers[0].col},${offers[0].row})`
+          : offers.length ? `可买 ${offers.length} 块` : '无买得起的地';
+        addBtn(`留在 (${col},${row}) · 放弃 ${g.momentum} 步 · 应付租 ${rent} · ${lands}`, 'stop-at-fork', (event) => {
+          if (!stopAtFork(g)) return;
+          rollJustNotice = `已留在 (${col},${row})，朝${you.facing}不变。现在办这一停的事，还没结租。`;
+          render();
+          if (event?.detail === 0) focusTurnStatus();
+        }).title = `不点箭头、不再移动；下回合仍在这里朝${you.facing}。也可以不买。`;
+        $('hint').textContent = `还剩 ${g.momentum} 步，前面走不通。留下会少走这几步，朝${you.facing}不变。`;
+      } else {
+        $('hint').textContent = `还剩 ${g.momentum} 步，前面走不通。`;
+      }
       return diffSentence(preview).replace('，按上面每条写的数挑。', '。');
     }
     $('hint').textContent = `还剩 ${g.momentum} 步，前面走不通。${rows.join('；')}。${diffSentence(preview)}`
@@ -1824,9 +1865,17 @@ function renderActions(directionCosts) {
         $('hint').textContent = `${warning} ${$('hint').textContent}`;
       }
       $('hint').textContent += mortgageBlock(you, addBtn, gap);
-      addBtn(endLabel, 'primary', () => {
-        finishPlayerTurn();
-      });
+      addBtn(endLabel, 'primary', () => finishPlayerTurn());
+      if (gap <= 0 && g.day < 60 && !(RULES.pushable || RULES.merge || RULES.dig)) {
+        const due = stopRent ? `（先付租 ${stopRent.toLocaleString()}）` : '';
+        addBtn(`结束并掷骰${due}`, 'continue-roll', (event) => {
+          finishPlayerTurn(true);
+          // Keyboard activation removes the button. Keep focus on a non-activating
+          // status element so key repeat cannot activate a different action.
+          if (event?.detail === 0) focusTurnStatus();
+        }).title =
+          '先结算这一停，等对手走完，再掷一次；要先看账或操作地产，请选「结束回合」。';
+      }
     }
   }
 }
@@ -2110,6 +2159,9 @@ function render() {
     $('hint').textContent = `${digNotice} ${$('hint').textContent}`;
     digNotice = '';
   }
+  if (previousStopReceipt && g.active === 0) {
+    $('hint').textContent = `${previousStopReceipt} ${$('hint').textContent}`;
+  }
   if (directionCosts) appendDirectionCosts(directionCosts, directionSummary);
   // #1871：方向屏上把候选格滚进视口。只在「装不下」时动手 ⇒ 宽屏与所有非方向屏 0 像素。
   // 放在这里而不是 renderActions() 之后：上面几段 notice 会让 hint 长高，棋盘随之下移。
@@ -2189,12 +2241,22 @@ function botTurn() {
     if (plan.type === 'buy') buy(g, plan.cell.col, plan.cell.row);
     else declineBuy(g);
     endTurn(g);
-    render();
+    const queued = rollAfterBot;
+    rollAfterBot = false;
+    if (queued && g.active === 0 && g.phase === 'idle') {
+      // Preserve the regular checkpoint without consuming notices in an unpainted idle frame.
+      checkpoint(g);
+      rollPlayer();
+    } else render();
     return;
   }
 }
 
 render();
+// Space can only reach this normally non-focusable element after keyboard activation.
+$('hint').addEventListener('keydown', (event) => {
+  if (event.key === ' ') event.preventDefault();
+});
 
 /* #3296/T17：键盘焦点落在盘面格上时，浏览器自己那次「把焦点滚进视野」不知道屏顶压着一层
  * 钉住的 `#pane-head` —— 390×844 实测它把格停在 scrollY=407，而头高 306.4 ⇒ 格矩形 y 16.4–60
