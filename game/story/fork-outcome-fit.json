@@ -1,0 +1,76 @@
+{
+ "seeds": 135,
+ "forks": 135,
+ "usable": 135,
+ "byOutcome": {
+  "rent": {
+   "rent": {
+    "right": 38,
+    "wrong": 13,
+    "tie": 73,
+    "excluded": 11,
+    "accuracy": 74.5
+   },
+   "hits": {
+    "right": 62,
+    "wrong": 20,
+    "tie": 35,
+    "excluded": 9,
+    "accuracy": 75.6
+   },
+   "count": {
+    "right": 48,
+    "wrong": 27,
+    "tie": 49,
+    "excluded": 11,
+    "accuracy": 64
+   }
+  },
+  "assets": {
+   "rent": {
+    "right": 36,
+    "wrong": 11,
+    "tie": 82,
+    "excluded": 6,
+    "accuracy": 76.6
+   },
+   "hits": {
+    "right": 69,
+    "wrong": 22,
+    "tie": 31,
+    "excluded": 4,
+    "accuracy": 75.8
+   },
+   "count": {
+    "right": 44,
+    "wrong": 27,
+    "tie": 58,
+    "excluded": 6,
+    "accuracy": 62
+   }
+  },
+  "liquid": {
+   "rent": {
+    "right": 43,
+    "wrong": 4,
+    "tie": 82,
+    "excluded": 6,
+    "accuracy": 91.5
+   },
+   "hits": {
+    "right": 52,
+    "wrong": 39,
+    "tie": 31,
+    "excluded": 4,
+    "accuracy": 57.1
+   },
+   "count": {
+    "right": 57,
+    "wrong": 14,
+    "tie": 58,
+    "excluded": 6,
+    "accuracy": 80.3
+   }
+  }
+ }
+}

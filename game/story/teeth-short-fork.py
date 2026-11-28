@@ -24,7 +24,7 @@ NEEDED = ['walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json'
           'printed-clues-probe.json', 'dir-kind-probe.json', 'home-value-probe.json',
           'blind-sensitivity-probe.json', 'mobile-viewport-probe.json', 'mobile-decide-probe.json',
           'contrast-probe.json', 'contrast-replay.json', 'fork-evidence-probe.json',
-          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json']
+          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json']
 
 
 def fresh():
@@ -149,11 +149,18 @@ def _(tmp):
     edit_readme(tmp, '**117 局**', '**110 局**')
 
 
-@case('R14 the readability result is exaggerated (18 -> 20)', 'readability')
+@case('R14 the readability table is exaggerated', '那一行与证据不符')
 def _(tmp):
     # 18/20 decide from 「预计可收 N 次」; the other 2 are ties. Claiming all 20 would be
     # the same class of overstatement the owner caught in the frequency wording.
-    edit_readme(tmp, '**74.5%**', '**95%**')
+    edit_readme(tmp, '| 38 | 13 | 73 | **74.5%** |', '| 38 | 13 | 73 | **95%** |')
+
+
+@case('R15 the 91.5% is quoted without its coverage', 'without its coverage')
+def _(tmp):
+    # 91.5% holds on only 47 of 135 forks (82 have identical rent). Quoting it alone is the
+    # overstatement; the page must keep the denominator beside it.
+    edit_readme(tmp, '| **91.5%** | 47/135', '| **91.5%** | 全部')
 
 
 def main():

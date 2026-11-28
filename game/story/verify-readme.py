@@ -1172,8 +1172,19 @@ check('readability via hits right', FR['perQuantity']['hits']['right'], 62)
 check('readability via hits wrong', FR['perQuantity']['hits']['wrong'], 20)
 check('readability via count right', FR['perQuantity']['count']['right'], 48)
 check('readability via count wrong', FR['perQuantity']['count']['wrong'], 27)
-for _v in ('74.5%', '75.6%', '64.0%', '80.6%'):
-    cited(_v, f'readability accuracy {_v}')
+# 百分比**从计数推出来**再核对，而不是直接找字符串：`cited('75.6%')` 会因为在别处也出现
+# 而永远通过 —— 我把表格某一格改坏时它照样绿（R14 就是这么假绿的）。
+# 每个量**整行**都要与证据一致：右/错/相等三个数与推出来的百分数必须在同一行里。
+# 只判断「这个百分数在页面上出现过」不够——`75.6%` 在别处还有一处，把表格那一格改坏照样绿
+# （R14 连续三次假绿都是这个原因）。
+for _q, _label in (('rent', '落点要付的租'), ('hits', '预计可收 N 次'), ('count', '可买块数')):
+    _c = FR['perQuantity'][_q]
+    _r, _w, _t = _c['right'], _c['wrong'], _c['tie']
+    _acc = f'{100 * _r / (_r + _w):.1f}%'
+    _row = f'| {_r} | {_w} | {_t} | **{_acc}** |'
+    need(_row in text, f'README 的 {_label} 那一行与证据不符：应为 {_row.strip()}')
+need(f"{100 * FR['readable'] / FR['usableForks']:.1f}%" in text,
+     'README does not show the any-quantity rate computed from the shipped counts')
 # The retired claim: 18/20 came from a 20-fork sample that was almost all delta=1 noise.
 # 允许**提及**那个被撤回的数字（撤回本身要能读到），但不许再把它当成结论：
 # 只要出现 18/20，就必须同时出现「不成立」，否则就是又把旧结论写回去了。
@@ -1185,6 +1196,27 @@ need('抽样假象' in text, 'README no longer says the earlier 18/20 was a samp
 need('没有一个是承重的' in text,
      'README no longer states that none of the three printed quantities is decisive')
 need('这不是胜率' in text, 'README dropped the "not a win rate" caveat')
+
+# Which OUTCOME the printed numbers predict. Asking only about rent made every quantity look
+# useless; asking about the money left in hand changes the answer — but that signal exists on far
+# fewer forks (82 of 135 have identical rent). Both facts are pinned together so neither can be
+# quoted alone.
+FO = json.load(open(os.path.join(STORY, 'fork-outcome-fit.json'), encoding='utf-8'))
+check('outcome-fit forks', FO['forks'], 135)
+check('outcome-fit liquid via rent right', FO['byOutcome']['liquid']['rent']['right'], 43)
+check('outcome-fit liquid via rent wrong', FO['byOutcome']['liquid']['rent']['wrong'], 4)
+check('outcome-fit liquid via rent tie', FO['byOutcome']['liquid']['rent']['tie'], 82)
+check('outcome-fit rent via hits right', FO['byOutcome']['rent']['hits']['right'], 62)
+check('outcome-fit assets via rent right', FO['byOutcome']['assets']['rent']['right'], 36)
+for _v in ('91.5%', '76.6%', '75.6%'):
+    cited(_v, f'outcome accuracy {_v}')
+# 盯住**表格里的那一格**：覆盖率必须与 91.5% 同行出现，光在说明句里出现不算。
+need('| **91.5%** | 47/135' in text,
+     'README quotes the 91.5% without its coverage in the same table row (47 of 135 forks)')
+need('82 个两臂的租完全相同' in text, 'README no longer explains why rent cannot separate 82 forks')
+need('不能当成' in text,
+     'README must not present rent→cash as evidence that the player can pick a better route')
+
 
 
 
