@@ -24,7 +24,7 @@ NEEDED = ['walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.json'
           'printed-clues-probe.json', 'dir-kind-probe.json', 'home-value-probe.json',
           'blind-sensitivity-probe.json', 'mobile-viewport-probe.json', 'mobile-decide-probe.json',
           'contrast-probe.json', 'contrast-replay.json', 'fork-evidence-probe.json',
-          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json', 'fork-position-probe.json', 'fork-tie-cause.json']
+          'intent-probe.json', 'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json', 'fork-position-probe.json', 'fork-tie-cause.json', 'fork-playable-list.json']
 
 
 def fresh():
@@ -163,11 +163,11 @@ def _(tmp):
     edit_readme(tmp, '| **91.5%** | 47/135', '| **91.5%** | 全部')
 
 
-@case('R16 rent is claimed to be THE driver', 'must not claim rent is THE driver')
+@case('R16 the proportions are called a tautology again', 'not a tautology')
 def _(tmp):
     # The 6.4% flip rules out a PURE slot bias, but cheap-first occurs only once, so rent and
     # slot remain inseparable. Dropping that caveat turns a caveat into a claim.
-    edit_readme(tmp, '分不出「租金」与「位置」谁在起作用', '驱动因素是租金差，不是槽位顺序')
+    edit_readme(tmp, '仍然是观察结果，不是同义反复', '就是同义反复，不是观察结果')
 
 
 @case('R17 the early-ending forks are folded into the ten-turn comparison', 'equal-window trade-offs')
@@ -197,6 +197,13 @@ def _(tmp):
     # All 82 ties have zero opponent lots adjacent to BOTH landings. Blaming the screen
     # would send the next fix to copy instead of to the opening position.
     edit_readme(tmp, '付租这一列在最前面几天天然是空的', '付租这一列是屏幕漏印的')
+
+
+@case('R21 the assets counterevidence is dropped from the playable list', 'not the same as')
+def _(tmp):
+    # cheap-side wins liquid 34/39 but assets only 26/39 (11 losses). Quoting only the
+    # flattering number would turn a 87% tendency into a rule.
+    edit_readme(tmp, '「少付租」不等于「资产更高」', '「少付租」就等于「资产更高」')
 
 
 def main():

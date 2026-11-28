@@ -34,7 +34,7 @@ EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.jso
             'dir-trade-probe.json', 'dir-shape-probe.json', 'dir-distance-probe.json', 'choice-census-probe.json', 'third-quantity-probe.json',
             'blind-sensitivity-probe.json',
             'printed-clues-probe.json', 'dir-kind-probe.json', 'home-value-probe.json', 'mobile-viewport-probe.json', 'mobile-decide-probe.json', 'contrast-probe.json', 'fork-evidence-probe.json', 'contrast-replay.json',
-            'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json', 'fork-position-probe.json', 'fork-tie-cause.json')
+            'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json', 'fork-position-probe.json', 'fork-tie-cause.json', 'fork-playable-list.json')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 GAME_MD = os.path.join(ROOT, 'game', 'README.md')
 

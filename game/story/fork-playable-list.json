@@ -1,0 +1,39 @@
+{
+  "usableForks": 39,
+  "cheapSideLiquid": {
+    "more": 34,
+    "less": 3,
+    "same": 2
+  },
+  "cheapSideAssets": {
+    "more": 26,
+    "less": 11,
+    "same": 2
+  },
+  "liquidCounterexamples": [
+    {
+      "seed": 12,
+      "day": 2,
+      "rentA": 375,
+      "rentB": 0,
+      "liquidA": 4140,
+      "liquidB": 1695
+    },
+    {
+      "seed": 143,
+      "day": 2,
+      "rentA": 0,
+      "rentB": 202,
+      "liquidA": 3422,
+      "liquidB": 5762
+    },
+    {
+      "seed": 144,
+      "day": 3,
+      "rentA": 202,
+      "rentB": 0,
+      "liquidA": 1562,
+      "liquidB": 1198
+    }
+  ]
+}

@@ -1267,6 +1267,22 @@ for _v in ('57 个',):
     cited(_v, f'tie-cause {_v}')
 need('付租这一列在最前面几天天然是空的' in text,
      'README must say the rent column is structurally empty early, not that the screen omitted it')
+
+# The playable list: the cheap side wins on liquid cash 34 of 39 times, but on scored assets only
+# 26 of 39 (11 losses). Both are pinned so the page cannot quote the flattering one alone.
+PL = json.load(open(os.path.join(STORY, 'fork-playable-list.json'), encoding='utf-8'))
+check('playable forks', PL['usableForks'], 39)
+check('playable cheap liquid more', PL['cheapSideLiquid']['more'], 34)
+check('playable cheap liquid less', PL['cheapSideLiquid']['less'], 3)
+check('playable cheap assets more', PL['cheapSideAssets']['more'], 26)
+check('playable cheap assets less', PL['cheapSideAssets']['less'], 11)
+for _v in ('34/39', '26 次', '11 次'):
+    cited(_v, f'playable list {_v}')
+need('「少付租」不等于「资产更高」' in text,
+     'README must say paying less rent is not the same as scoring higher assets')
+for _s in (12, 143, 144):
+    need(f'| {_s} |' in text, f'README no longer lists the counterexample seed {_s}')
+
 need('两处落点的四邻里，对手的地各为 0 块' in text,
      'README must give the mechanism of the tie (zero opponent lots adjacent to either landing)')
 
@@ -1311,10 +1327,17 @@ need('91.5%' in text, 'README does not cite the 91.5% low-rent win rate')
 need('6.4%' in text, 'README does not cite the 6.4% figure that rules out a slot bias')
 # The grouping variable IS "does rent differ", so the two proportions differ by construction —
 # that is a tautology, not causal evidence. Pin the three facts, and forbid the causal claim.
-need('这两组的分组条件就是「租金是否相同」' in text,
-     'README must say the two groups are split BY rent, so differing proportions are tautological')
-for _t in ('62/82（75.6%）', '3/53（6.4%）', '第 1 位只有 1 次'):
+# The split IS by rent, but the differing winner proportions are an OBSERVATION, not a tautology
+# (the split does not presuppose which group favours the first slot). And the two denominators must
+# both be shown: 3/53 counts the 6 ties as losses; 3/47 is the honest rate among decided forks.
+need('仍然是观察结果，不是同义反复' in text,
+     'README must call the differing proportions an observation, not a tautology')
+for _t in ('62/82（75.6%）', '3/53（5.7%）', '3/47（6.4%）', '第 1 位只有 1 次'):
     need(_t in text, f'README must state the pinned fact {_t}')
+need('同义反复' not in text.replace('不是同义反复', ''),
+     'README must not claim the proportions are tautological')
+need('不能排除更复杂的、与位置相关的解释' in text,
+     'README must admit a position-related explanation cannot be excluded by this observation')
 need('分不出「租金」与「位置」谁在起作用' in text,
      'README must say these data cannot separate rent from slot order')
 need('既没证实也没证伪' in text,
