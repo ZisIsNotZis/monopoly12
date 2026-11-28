@@ -479,7 +479,7 @@ need(not _gscratch_out,
 # Bind each field to its own slot on the current-artifact line. A historical stamp or a
 # correct hash copied into the wrong slot cannot satisfy the current check.
 _identity = re.search(
-    r'^当前候选双击件：\*\*([\d,]+) B\*\*，SHA-256 `([0-9a-f]{64})`'
+    r'^当前双击件：\*\*([\d,]+) B\*\*，SHA-256 `([0-9a-f]{64})`'
     r'（源 `game/src/main\.js` `([0-9a-f]{64})`、`game/style\.css` `([0-9a-f]{64})`）。$',
     gtext, re.M)
 need(_identity is not None, 'game/README.md is missing the current artifact identity line')

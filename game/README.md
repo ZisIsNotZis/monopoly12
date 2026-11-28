@@ -16,11 +16,11 @@ node game/tools/check_dist.mjs
 
 **双击产出的 HTML 即可玩**（`file://`，不需要伴生文件）。已有一份的玩家不必重建。主游戏产物是生成物，但**随源码一起提交**（`#3257` 改）：干净检出里 `game/dist/monopoly12.html` 直接双击可玩，同一份检出也能用上面两条命令复建出同一字节（`check_dist` 重建后逐字节对账，产物落后于源即退出 1）。`src/maps.js`、`src/mapfit.js` 与 `src/landfit.js` 是已生成、随源码保留的输入；恢复本版本不需要重跑上游实验。
 
-当前候选双击件：**344,378 B**，SHA-256 `6acaa505395930d8e248988e067cc02703708b0da055cd3c1c2dad159e46de40`（源 `game/src/main.js` `a0bc649ccb35dd87b716c85eab7dc30b2fbbb4223db44c03f2c0fe18f6361742`、`game/style.css` `e1448159e055cab05e597d56731a0fb8f2581c504cbd007525d855ed774e3077`）。
+当前双击件：**344,378 B**，SHA-256 `6acaa505395930d8e248988e067cc02703708b0da055cd3c1c2dad159e46de40`（源 `game/src/main.js` `a0bc649ccb35dd87b716c85eab7dc30b2fbbb4223db44c03f2c0fe18f6361742`、`game/style.css` `e1448159e055cab05e597d56731a0fb8f2581c504cbd007525d855ed774e3077`）。
 
-默认盘候选改动：合条件的撞墙屏可选「留在」；它只停在原地，仍须处理这一停。普通落点若已付得起租且不是最后一天，可以「结束并掷骰」：先结这停的租，等对手走完，再掷一次。想停下看账或处理地产，选「结束回合」。可买地的选购屏、预计破产和最后一天不提供合并键。刷新不会补掷。
+默认盘玩法：合条件的撞墙屏可选「留在」；它只停在原地，仍须处理这一停。普通落点若已付得起租且不是最后一天，可以「结束并掷骰」：先结这停的租，等对手走完，再掷一次。想停下看账或处理地产，选「结束回合」。可买地的选购屏、预计破产和最后一天不提供合并键。刷新不会补掷。
 
-> **以下几段是历史实测，不是当前候选指纹或验收。** 公开基线 `1dfecf7` 的双击件为 **340,492 B**，SHA-256 `0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403`；仓库根的 `RELEASE.md` 与 `game/story/walk.json` 记录该基线。
+> **以下几段保留基线的历史实测。** 公开基线 `1dfecf7` 的双击件为 **340,492 B**，SHA-256 `0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403`；仓库根的 `RELEASE.md` 与 `game/story/walk.json` 记录该基线。
 
 **#3296 这一版修的是「买地屏看不见要买的地」**，不是文案：390×844 上买地屏原来盘面只露 81.4 px / 26%，三块待买地的格中心在 724.7 / 771.3 / 818.0、可见带底 697.3 ⇒ **0/3** 在带内；提示条只用文字点名三个坐标，三块地彼此什么位置关系读不出来。两处一起上：① `main.js` 的 `renderBoard()` 给 `g.pendingBuy` 每格加 `.buyable` 与角标（≥2 块用 ①②③，1 块用「买」），可点，走的是与「买 (col,row)」**同一条** `buy()` + `finishPlayerTurn()`；② `@media (max-width:860px)` 内 `#hint.buy-capped{max-height:240px;overflow-y:auto}`，按帧 add/remove 挂类（不用 `classList.toggle(x, force)`：桩不接受第二参）。
 
@@ -274,7 +274,7 @@ node game/story/focus-visibility.mjs --control   # 把 --head-h 强制为 0px �
 
 ## 历史研发自测（非主入口恢复步骤）
 
-以下命令依赖开发工作树的测试/历史夹具；前两条的测试注册数以当前候选为准。最小恢复只运行本页开头的两条 Node 命令。
+以下命令依赖开发工作树的测试/历史夹具；前两条的测试注册数以当前版本为准。最小恢复只运行本页开头的两条 Node 命令。
 ```
 node game/test/engine.test.mjs        # 63 条：引擎不变量 + 地图驱动 + 闸门/landfit
 node game/test/ui.smoke.mjs           # 47 条：真 import main.js 跑渲染 + H2 存盘 + #794 维持费可见 + 买地屏两侧理由（不进浏览器）
