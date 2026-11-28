@@ -10,6 +10,26 @@
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+<main id="launch" aria-labelledby="launch-title" hidden>
+  <header class="launch-head">
+    <h1 id="launch-title" tabindex="-1">Monopoly 12</h1>
+    <p>这次想怎么玩？</p>
+  </header>
+  <div class="launch-choices">
+    <section aria-labelledby="launch-normal-title">
+      <h2 id="launch-normal-title">普通局</h2>
+      <p>掷骰走地图，和对手买地收租，慢慢攒下一局。</p>
+      <p id="launch-save" class="launch-detail"></p>
+      <button type="button" class="act" id="launch-normal" aria-describedby="launch-save">开始普通局</button>
+    </section>
+    <section aria-labelledby="launch-trial-title">
+      <h2 id="launch-trial-title">经营试玩</h2>
+      <p>路会塌，地会被抢。买地等收租，还是留钱？看对手走完后，实际到账多少。</p>
+      <p class="launch-detail">单独开局，不动普通局存档。退出或刷新后，试玩从头开始。</p>
+      <a class="act" id="launch-trial">进入经营试玩</a>
+    </section>
+  </div>
+</main>
 <main id="app">
   <section id="board-pane">
     <!-- #1871：顶栏与 hint 包在同一个块里。800×600 上棋盘下沿的候选格要滚进来，
@@ -17,7 +37,7 @@
          包成一块后窄屏把它 sticky 在屏顶（见 style.css 的 860px 段），滚的是它下面的棋盘。
          宽屏不进那段规则 ⇒ 结构多一层，布局逐像素不变。 -->
     <div id="pane-head">
-      <header id="topbar">
+      <header id="topbar" tabindex="-1">
         <strong>Monopoly 12</strong>
         <span id="status">第 1 天 · 轮到你</span>
       </header>

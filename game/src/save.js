@@ -395,22 +395,29 @@ function migrateLegacy(ls) {
 }
 
 /** 开局恢复。status：restored（当前档或退回上一份，看 from/why）| none（本槽无档）| corrupt（有档但两份都坏）。 */
-export function restore(g) {
-  const ls = backend();
-  if (!ls) return { status: 'none', why: '没有本地存储可用' };
+export function restore(g, { readOnly = false } = {}) {
+  const disk = backend();
+  if (!disk) return { status: 'none', why: '没有本地存储可用' };
+  // 选择页需要知道能否继续，但连旧档迁移标记也不能写。让同一份归档判据
+  // 在临时叠层上判读，真正进入普通局时才用原后端重读并迁移。
+  const overlay = new Map();
+  const ls = readOnly ? {
+    getItem: (key) => overlay.has(key) ? overlay.get(key) : disk.getItem(key),
+    setItem: (key, value) => overlay.set(key, value),
+  } : disk;
   // #1029/#1048/#1057：先把改前的无模式位旧检查点归位（非破坏性；逐份；只在这次打开确实能证明归属时）。
   const mig = migrateLegacy(ls);
   // 别的图的档在别的槽里，这里根本看不到（曾经的 otherMap 分支因此不再需要）。
   const cur = readOne(ls, KEY());
   if (cur.ok) {
     apply(g, cur.body);
-    lastWritten = JSON.stringify(snapshot(g));
+    if (!readOnly) lastWritten = JSON.stringify(snapshot(g));
     return { status: 'restored', from: KEY(), migrated: mig || null };
   }
   const prev = readOne(ls, PREV());
   if (prev.ok) {
     apply(g, prev.body);
-    lastWritten = JSON.stringify(snapshot(g));
+    if (!readOnly) lastWritten = JSON.stringify(snapshot(g));
     return { status: 'restored', from: PREV(), why: cur.why, migrated: null };
   }
   const hadSomething = !!(ls.getItem(KEY()) || ls.getItem(PREV()) || ls.getItem(SHADOW()));

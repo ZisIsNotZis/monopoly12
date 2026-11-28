@@ -60,7 +60,8 @@ async function run(view, choice) {
   let ws, failure, lastStep = 'launch Chrome';
   browser.on('error', e => { failure = e; });
   const pending = new Map(), external = new Set(), taps = [], frames = {};
-  let id = 0;
+  let id = 0, dialogAnswer = null;
+  const dialogs = [];
   const send = (method, params={}) => new Promise((resolve, reject) => {
     const n=++id;
     const timeout=setTimeout(()=>{pending.delete(n);reject(Error(`CDP timeout: ${method}`));},5000);
@@ -102,6 +103,18 @@ async function run(view, choice) {
       await sleep(25);
     }
     throw Error(`${label} timed out (${JSON.stringify(s)})`);
+  }
+  async function waitLaunch(label, expected) {
+    for (let n=0; n<160; n++) {
+      const s=await ev(`(()=>{const e=document.querySelector('#launch');if(!e||e.hidden||!e.getBoundingClientRect().height)return null;return {ordinary:e.querySelector('#launch-normal')?.innerText,save:e.querySelector('#launch-save')?.innerText,trial:e.querySelector('#launch-trial')?.innerText,mode:location.search};})()`);
+      if (s?.ordinary===expected && s.trial==='进入经营试玩') {
+        frames[label]=s;
+        lastStep=label;
+        return s;
+      }
+      await sleep(25);
+    }
+    throw Error(`${label} timed out`);
   }
   async function market() {
     const at = (day,phase) => s => s.day===day && s.active===0 && s.phase===phase;
@@ -174,7 +187,7 @@ async function run(view, choice) {
     }
     await tap(btn('抵押 (2,1)'),'finance-one-parcel');
     const funded=await frame('funded',s=>at(10,'decide')(s)&&has(s,'买 (1,4)'),true);
-    assert.match(funded.hint,/可用 4,030.*用存款 1,760.*买完剩 30/);
+    assert.match(funded.hint,/可用 4,030.*收租存款 1,760.*买完剩 30/);
     assert.deepEqual(funded.mortgaged,[[2,1]]);
     await tap(btn('赎回 (2,1)'),'undo-financing');
     const unwound=await frame('unwound',s=>at(10,'decide')(s)&&!s.mortgaged.length&&!has(s,'买 (1,4)'));
@@ -237,9 +250,15 @@ async function run(view, choice) {
     ws.onmessage=({data})=>{
       const m=JSON.parse(data);
       if(m.method==='Network.requestWillBeSent'&&!/^(file|data|blob):/.test(m.params.request.url)) external.add(m.params.request.url);
+      if (m.method === 'Page.javascriptDialogOpening') {
+        dialogs.push({ ...m.params, accepted: dialogAnswer });
+        send('Page.handleJavaScriptDialog', { accept: dialogAnswer === true }).catch(e => {failure = e;});
+        dialogAnswer = null;
+      }
       const cb=pending.get(m.id);
       if(cb){pending.delete(m.id);cb(m);}
     };
+    await send('Page.enable');
     await send('Network.enable');
     await send('Network.setBlockedURLs',{urls:['http://*','https://*','ws://*','wss://*']});
     await send('Emulation.setDeviceMetricsOverride',{width:view.width,height:view.height,deviceScaleFactor:1,mobile:view.touch});
@@ -248,7 +267,9 @@ async function run(view, choice) {
     // Use a non-default seed and a real purchase so a fresh ordinary game cannot pass as restoration.
     ordinary.searchParams.set('seed','144');
     await send('Page.navigate',{url:ordinary.href});
-    const entry=await frame('ordinary-entry',s=>has(s,'试玩塌路'));
+    await waitLaunch('first-choice','开始普通局');
+    await tap(qs('#launch-normal'),'start-ordinary');
+    const entry=await frame('ordinary-entry',s=>has(s,'掷骰')&&has(s,'返回玩法选择'));
     assert.deepEqual(entry.viewport,[view.width,view.height]);
     assert.equal(entry.touch,+view.touch);
     assert.equal(entry.trial,null);
@@ -258,7 +279,11 @@ async function run(view, choice) {
     const saved=await frame('ordinary-checkpoint',s=>s.active===0&&s.phase==='idle'&&s.own.some(c=>c[2]==='you'));
     const original=await ev(saves);
     assert.notEqual(original,'[]');
-    await tap(btn('试玩塌路'),'enter-trial');
+    await tap(btn('返回玩法选择'),'ordinary-to-choice');
+    const middle=await waitLaunch('choice-with-save','继续普通局');
+    assert.match(middle.save,new RegExp(`第 ${saved.day} 天`));
+    assert.equal(await ev(saves),original);
+    await tap(qs('#launch-trial'),'enter-trial');
     const ready=await frame('start',s=>s.mode.includes('trial=road-collapse')&&has(s,'掷骰'));
     assert.deepEqual([ready.day,ready.live.label,ready.gap.kind],[1,'活','road']);
     assert.equal(await ev(saves),original);
@@ -332,16 +357,35 @@ async function run(view, choice) {
 
     if (marketStory) await market();
     }
+    if ((await ev(snap)).phase === 'idle' && (await ev(snap)).day > 1) {
+      const before = await ev(snap);
+      dialogAnswer = false;
+      await tap(btn('重开一局'),'cancel-trial-restart');
+      assert.match(dialogs.at(-1)?.message ?? '', /第 1 天重开/);
+      dialogAnswer = false;
+      await tap(btn('退出试玩'),'cancel-trial-exit');
+      assert.match(dialogs.at(-1)?.message ?? '', /这次试玩进度不会保留。普通局存档不受影响/);
+      const after = await frame('cancel-keeps-trial',s=>s.day===before.day&&s.phase==='idle'&&s.trial);
+      assert.deepEqual([after.players,after.own,after.trial],[before.players,before.own,before.trial]);
+      assert.equal(await ev(saves),original);
+    }
     await send('Page.reload');
     await frame('trial-reset',s=>s.day===1&&s.phase==='idle'&&s.live.label==='活'&&s.gap.kind==='road');
     assert.equal(await ev(saves),original);
+    dialogAnswer = true;
     await tap(btn('退出试玩'),'exit-trial');
+    assert.equal(dialogs.at(-1)?.accepted,true);
+    assert.match(dialogs.at(-1)?.message ?? '', /普通局存档不受影响/);
+    const gate=await waitLaunch('returned-to-choice','继续普通局');
+    assert.match(gate.save,new RegExp(`第 ${saved.day} 天`));
+    assert.equal(await ev(saves),original);
+    await tap(qs('#launch-normal'),'continue-ordinary');
     const back=await frame('returned',s=>!s.trial&&has(s,'掷骰'));
     assert.equal(new URLSearchParams(back.mode).get('seed'),ordinary.searchParams.get('seed'));
     assert.deepEqual([back.day,back.own,back.players],[saved.day,saved.own,saved.players]);
     assert.equal(await ev(saves),original);
     assert.deepEqual([...external],[]);
-    return {taps,frames,ordinarySaveSha256:hash(original),externalRequests:[...external]};
+    return {taps,frames,dialogs,ordinarySaveSha256:hash(original),externalRequests:[...external]};
   } catch (error) {
     throw new Error(`${name}: last step ${lastStep}: ${error.message}`,{cause:error});
   } finally {

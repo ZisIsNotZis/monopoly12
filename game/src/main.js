@@ -30,18 +30,18 @@ const $ = (id) => document.getElementById(id);
  */
 // 读档的提示**不进 g.log**：日志是存档的一部分，写进去就变成「每刷新一次日志多一行、
 // 还再次落盘」的自污染（#660 探针抓到的第一个差异就是它）。提示只活在这一次页面里。
-const restoreInfo = restore(g);
+let restoreInfo;
 let restoreNotice = '';
-if (restoreInfo.status === 'restored') {
-  // 退回上一份时必须说出来：C2 允许的损失上界是「一个检查点」，
-  // 但玩家有权知道自己是那个损失者（否则他会以为最后那一步是白走了的 bug）。
-  // 别拿写死的键名比：槽名带盘与种子（save.js 的 slot()），比字符串会永远不等。
-  restoreNotice = String(restoreInfo.from || '').endsWith('.prev')
-    ? `最新的存档坏了（${restoreInfo.why}），已退回上一个检查点（第 ${g.day} 天）。`
-    : `已读回上次的存档（第 ${g.day} 天），接着玩。想从头开始就点「重开一局」。`;
-} else if (restoreInfo.status === 'corrupt') {
-  restoreNotice = `上次的存档读不出（${restoreInfo.why}），已重新开局。`;
-  clearSave();
+function loadOrdinary() {
+  restoreInfo = restore(g);
+  if (restoreInfo.status === 'restored') {
+    restoreNotice = String(restoreInfo.from || '').endsWith('.prev')
+      ? `最新的存档坏了（${restoreInfo.why}），已退回上一个检查点（第 ${g.day} 天）。`
+      : `已读回上次的存档（第 ${g.day} 天），接着玩。想从头开始就点「重开一局」。`;
+  } else if (restoreInfo.status === 'corrupt') {
+    restoreNotice = `上次的存档读不出（${restoreInfo.why}），已重新开局。`;
+    clearSave();
+  }
 }
 
 /* ── 布局合格闸门（#439）──────────────────────────────────────────────
@@ -55,6 +55,42 @@ if (restoreInfo.status === 'restored') {
  */
 const FIT = MAP_FIT[BOARD.mapId];
 const PLAYABLE = !!(FIT && FIT.usable);
+const entryParams = new URLSearchParams(location.search);
+const launch = PLAYABLE && BOARD.mapId === DEFAULT_MAP && modeOf() === 'default'
+  && (!entryParams.has('map') || entryParams.get('map') === DEFAULT_MAP)
+  && !entryParams.has('trial') && $('launch');
+let choosing = false;
+let ordinaryOpened = false;
+
+function openLaunch({ initial = false } = {}) {
+  const preview = initial ? makeGame() : g;
+  const info = initial ? restore(preview, { readOnly: true }) : { status: 'restored' };
+  const saved = info.status === 'restored';
+  $('launch-normal').textContent = saved ? '继续普通局' : '开始普通局';
+  $('launch-save').textContent = saved ? `本机存档 · 第 ${preview.day} 天`
+    : info.status === 'corrupt' ? '旧档读不出；开始后将开一局新的。' : '普通局进度保存在本机。';
+  choosing = true;
+  $('app').hidden = true;
+  launch.hidden = false;
+  if (!initial) {
+    window.scrollTo(0, 0);
+    $('launch-title').focus({ preventScroll: true });
+  }
+}
+
+function enterOrdinary() {
+  if (!choosing) return;
+  choosing = false;
+  launch.hidden = true;
+  $('app').hidden = false;
+  if (!ordinaryOpened) {
+    loadOrdinary();
+    ordinaryOpened = true;
+  }
+  render();
+  maybeBot();
+  $('topbar').focus({ preventScroll: true });
+}
 
 /** 把 failedOn 的代号翻译成人能读的一句。 */
 function unfitReason(fit) {
@@ -558,12 +594,36 @@ function capturePlayerPush(before) {
 // A queued roll is one click's intent, never part of a checkpoint.
 let rollAfterBot = false;
 let previousStopReceipt = '';
-let trialCollection = null;
+let trialTurn = null;
+let marketDecision = null;
+const trialMoney = n => n.toLocaleString();
 
-function addContinueRoll(addBtn, stopRent) {
+function buyAtStop(col, row) {
+  if (!g.roadCollapse) return buy(g, col, row);
+  const { deposit } = g.players[0];
+  if (!buy(g, col, row)) return false;
+  const you = g.players[0];
+  marketDecision = { day: g.day, land: coord({ col, row }), spentDeposit: deposit - you.deposit };
+  return true;
+}
+
+function holdAtMarket(queueRoll = false) {
+  marketDecision = { day: g.day, funds: purchaseFunds(g, g.players[0]),
+    offered: g.pendingBuy.map(coord) };
+  declineBuy(g);
+  finishPlayerTurn(queueRoll);
+}
+
+function trialRoadLot(cell) {
+  const gap = g.roadCollapse?.last?.to;
+  return gap && cellAt(g, gap.col, gap.row)?.kind === 'road'
+    && Math.abs(gap.col - cell.col) + Math.abs(gap.row - cell.row) === 1 ? gap : null;
+}
+
+function addContinueRoll(addBtn, stopRent, settle = finishPlayerTurn) {
   const due = stopRent ? `（先付租 ${stopRent.toLocaleString()}）` : '';
   addBtn(`结束并掷骰${due}`, 'continue-roll', (event) => {
-    finishPlayerTurn(true);
+    settle(true);
     // Keyboard activation removes the button; don't let key repeat activate the next action.
     if (event?.detail === 0) focusTurnStatus();
   }).title = '先结算这一停，等对手走完，再掷一次；要先看账或操作地产，请选「结束回合」。';
@@ -577,9 +637,10 @@ function finishPlayerTurn(queueRoll = false) {
   const { day } = g;
   endTurn(g);
   previousStopReceipt = '';
+  const cashPaid = cash - g.players[0].cash;
+  const depositPaid = deposit - g.players[0].deposit;
+  if (g.roadCollapse && marketDecision?.day === day) marketDecision.paidRent = cashPaid + depositPaid;
   if (queueRoll) {
-    const cashPaid = cash - g.players[0].cash;
-    const depositPaid = deposit - g.players[0].deposit;
     const { col, row } = g.cells[seat];
     if (cashPaid + depositPaid > 0) {
       previousStopReceipt = `第 ${day} 天停在 (${col},${row})：实付租 ${cashPaid + depositPaid}（现金 ${cashPaid} + 存款 ${depositPaid}）。`;
@@ -645,7 +706,11 @@ function readDirectionCosts() {
     const count = options.length;
     if (!count) return { d, pv, land, rent, count, collapse, offer: '按当前归属和现金，到站无可负担地' };
     // 估收模拟没有带入这条分支的新路网；试玩只比较已知的当回合落点、租金和购地机会。
-    if (g.roadCollapse) return { d, pv, land, rent, count, collapse, offer: `可买 ${count} 块，每块 ${ECON.landPrice + ECON.buildCost}` };
+    if (g.roadCollapse) {
+      const roadLots = options.filter(trialRoadLot).map(coord);
+      return { d, pv, land, rent, count, collapse, offer: `可买 ${count} 块，每块 ${ECON.landPrice + ECON.buildCost}`
+        + (roadLots.length ? `；${roadLots.join('、')} 邻新路` : '') };
+    }
     const left = Math.max(0, LAND_FIT_SOURCE.days - g.day + 1);
     const need = Math.ceil((ECON.upkeepPerLand || 0) * Math.max(0, left - 1) / ECON.rent);
     const estimates = options.map(c => ({ c, hits: Math.round(stopForecast(g, c, { turns: left, reps: 40 }).hits) }));
@@ -827,7 +892,7 @@ function renderBoard(directionCosts) {
             + ` + 建 ${ECON.buildCost.toLocaleString()}）。点这一格等于按「买 (${c},${r})」。`
             + (mark.n > 1 ? ` 这一回合只能买一块：按任意一块或按「不买」，另 ${mark.n - 1} 块这一回合就买不到了。` : '');
         el.addEventListener('click', () => {
-          const bought = buy(g, c, r);
+          const bought = buyAtStop(c, r);
           if (!bought) {
             // 没成交就不能动回合：说明一句，留在这一屏（玩家还可以去抵押或按「不买」）。
             mortgageNotice = `买不了 (${c},${r})：${currency} ${purchaseFunds(g, you).toLocaleString()} 不够`
@@ -1229,10 +1294,13 @@ function renderActions(directionCosts) {
     // 否则读回来的局无法结束，想重开只能去清 localStorage。
     if (g.day > 1 || g.cells.some((c) => c.owner)) addBtn('重开一局', '', restart);
     if (g.roadCollapse) {
-      addBtn('退出试玩 · 返回普通局', 'mode', () => { location.href = roadTrialURL(true); });
+      addBtn('退出试玩 · 返回玩法选择', 'mode', exitRoadTrial);
       return;
     }
-    if ($('road-trial-link') && BOARD.mapId === DEFAULT_MAP && modeOf() === 'default') {
+    // #3824：试玩与普通局的选择只在开场 / 「返回玩法选择」那一层。掷骰旁边不再并排一个
+    // 看起来同样能开玩的按钮 —— 两轮盲试玩里，新读者就是把它当成可跳过的模式旁白。
+    if (launch) addBtn('返回玩法选择', 'mode', () => openLaunch()).id = 'return-launch';
+    else if ($('road-trial-link') && BOARD.mapId === DEFAULT_MAP && modeOf() === 'default') {
       addBtn('试玩塌路 · 普通进度保留', 'mode', () => { location.href = roadTrialURL(false); });
     }
     // #1028：玩家不查 README 也能开推挤。切换是**换一个槽**（#1029）而不是改当前局，
@@ -2195,27 +2263,36 @@ function renderTrialMarket(you, opts, repair, addBtn) {
     }
     mortgageBlock(you, addBtn, rent - funds);
     const gap = rent - funds;
-    addBtn(gap > 0 ? `结束回合（差 ${fmt(gap)}，将破产）` : '结束回合', 'primary', () => finishPlayerTurn());
-    if (!repair && gap <= 0 && g.day < 60) addContinueRoll(addBtn, rent);
+    addBtn(gap > 0 ? `结束回合（差 ${fmt(gap)}，将破产）` : '结束回合 · 不买，留钱', 'primary', () => holdAtMarket());
+    if (!repair && gap <= 0 && g.day < 60) addContinueRoll(addBtn, rent, holdAtMarket);
     return;
   }
   const fromDeposit = Math.max(0, cost - you.cash);
-  if (fromDeposit) hint.textContent += ` 这次会用存款 ${fmt(fromDeposit)}。`;
+  if (fromDeposit) hint.textContent += ` 买地用现金 ${fmt(cost - fromDeposit)} + 收租存款 ${fmt(fromDeposit)}。`;
   const rest = funds - cost;
   hint.textContent += ` 买完剩 ${fmt(rest)}${opts.length > 1 ? '，这次只能买一块' : ''}；新地维持费 ${fmt(upkeepDue(g, you, 1) - upkeepDue(g, you))}/回合。`;
   if (rest < rent) hint.textContent += ` ⚠ 买完差 ${fmt(rent - rest)} 付这一停的租，会破产。`;
-  else if (rest < ECON.rent) hint.textContent += ` 手头不足下一次租金 ${fmt(ECON.rent)}，要留意后面的现金。`;
+  else {
+    if (rent) hint.textContent += ` 再付本停租金 ${fmt(rent)}，手头剩 ${fmt(rest - rent)}。`;
+    if (rest - rent < ECON.rent) hint.textContent += ` 此时手头不到一块地的租金 ${fmt(ECON.rent)}。`;
+  }
+  hint.textContent += ` 不买：结租后留 ${fmt(Math.max(0, funds - rent))}，对手仍可买。`;
   for (const c of opts) {
     const estimated = stopForecast(g, c, { turns: 61 - g.day, reps: 8 });
-    const income = estimated ? ` · 余下约 ${Math.round(estimated.hits)} 次收租机会` : '';
-    addBtn(`买 ${coord(c)} · ${fmt(cost)}${income}`, 'buy', () => {
-      if (buy(g, c.col, c.row)) finishPlayerTurn();
+    const income = estimated ? ` · 整地估收 ${Math.round(estimated.hits)} 次` : '';
+    addBtn(`买 ${coord(c)} · ${fmt(cost)}${trialRoadLot(c) ? ' · 邻新路' : ''}${income}`, 'buy', () => {
+      if (buyAtStop(c.col, c.row)) finishPlayerTurn();
     });
   }
-  addBtn('不买', '', () => {
-    declineBuy(g);
-    finishPlayerTurn();
-  });
+  const method = document.createElement('p');
+  method.className = 'trial-market-method';
+  const roadside = opts.filter(trialRoadLot);
+  const newRoad = roadside.length ? trialRoadLot(roadside[0]) : null;
+  method.textContent = (newRoad
+    ? `邻新路：对手停 ${coord(newRoad)} 才触发这格租 ${fmt(ECON.rent)}/块。 ` : '')
+    + '整地估收是模拟次数，不是到账；包含所有相邻停点，不只算新路。';
+  hint.appendChild(method);
+  addBtn('不买 · 留钱', '', () => holdAtMarket());
   if (rest < rent) {
     // Being able to pay the seller must not hide the controls that cover today's rent.
     mortgageBlock(you, addBtn, rent - rest);
@@ -2260,20 +2337,43 @@ function renderRoadTrialNote(costs) {
     const hold = costs.filter(c => !c.collapse).map(({ d }) => `往${d}`);
     if (canStopAtFork(g)) hold.push('留步');
     note.textContent = shifts.map(({ d, collapse }) => `往${d}：${collapseEffect(collapse)}。`).join(' ')
-      + (hold.length ? ` ${hold.join('或')}，这段保留来路。` : '');
+      + (hold.length ? ` ${hold.join('或')}：你这一步不断来路；对手之后踩「活」仍可能断路。` : '');
 
   } else {
     note.textContent = `塌路试玩 · 踩上「活」路块，刚离开的格子会变成虚空（不能走）。有人站着就不断。停在断点旁可花 ${ECON.digCost} 挖通。刷新从头开始。`;
   }
   const hint = $('hint');
-  hint.prepend(note);
-  if (trialCollection && g.active === 0 && g.phase === 'idle') {
-    const receipt = document.createElement('p');
-    receipt.className = 'road-trial-note';
-    const { cells, sum } = trialCollection;
-    receipt.textContent = `${cells.join('、')} 刚收到 ${sum.toLocaleString()} 租金，已进存款，可以用来买地。`;
-    note.after(receipt);
+  if (repair || shifts.length || !trial.last) hint.prepend(note);
+  else hint.appendChild(note);
+  renderTrialReceipt(hint);
+}
+
+function renderTrialReceipt(hint) {
+  if (g.active !== 0 && g.phase !== 'over') return;
+  const reply = trialTurn;
+  if (!reply || (g.day !== reply.day + 1 && !(g.phase === 'over' && g.day === reply.day))) return;
+  const decision = marketDecision?.day === reply.day ? marketDecision : null;
+  if (!decision && !reply.sum) return;
+  const receipt = document.createElement('p');
+  receipt.className = 'trial-market-receipt';
+  const title = document.createElement('strong');
+  title.textContent = `第 ${reply.day} 天实账`;
+  const purchase = decision?.land
+    ? `买下 ${decision.land}${decision.spentDeposit ? `，用了 ${trialMoney(decision.spentDeposit)} 已收租金` : ''}。`
+    : decision ? `没有买地，结租前留下 ${trialMoney(decision.funds)}。` : '';
+  const rival = reply.bought ? `，买下${decision?.offered?.includes(reply.bought) ? '你刚才没买的 ' : ' '}${reply.bought}`
+    : decision ? '，没买地' : '';
+  const collected = reply.sum ? `${reply.receipts.map(r => r.land).join('、')} 刚收到 ${trialMoney(reply.sum)} 租金，已进存款。`
+    : '本轮收租 0。';
+  const paid = decision?.paidRent > 0 ? `你本停付租 ${trialMoney(decision.paidRent)}。` : '';
+  receipt.append(title, ` ${purchase}${paid}对手停在 ${reply.stop}${rival}。${collected}`);
+  if (decision && reply.receipts.length > 1) {
+    const byLand = reply.receipts.map(r => `${r.land} ${trialMoney(r.paidActual)}`).join('、');
+    receipt.append(` 分账：${byLand}。`);
   }
+  if (decision) receipt.append(` 轮末：现金 ${trialMoney(reply.cash)}，存款 ${trialMoney(reply.deposit)}。`);
+  if (g.phase === 'idle' || g.phase === 'over') hint.prepend(receipt);
+  else if (g.phase === 'decide') hint.appendChild(receipt);
 }
 
 function render() {
@@ -2391,7 +2491,7 @@ function roadTrialURL(exit) {
     if (seed !== null) u.searchParams.set('returnSeed', seed);
     else u.searchParams.delete('returnSeed');
     u.searchParams.set('trial', 'road-collapse');
-    u.searchParams.set('map', DEFAULT_MAP);
+    if (!launch) u.searchParams.set('map', DEFAULT_MAP);
     u.searchParams.set('seed', '5');
   }
   return u.href;
@@ -2400,8 +2500,9 @@ function renderSeedBar() {
   if (!seedBar) {
     const trialLink = $('road-trial-link');
     if (trialLink && ROAD_COLLAPSE_TRIAL) {
-      trialLink.textContent = '退出试玩 · 返回普通局';
+      trialLink.textContent = '退出试玩 · 返回玩法选择';
       trialLink.href = roadTrialURL(true);
+      trialLink.addEventListener('click', exitRoadTrial);
       trialLink.hidden = false;
       $('seed-card').classList.add('road-trial-seed');
     }
@@ -2414,8 +2515,16 @@ function renderSeedBar() {
   }
 }
 
+function exitRoadTrial(event) {
+  event?.preventDefault();
+  if (window.confirm('退出后，这次试玩进度不会保留。普通局存档不受影响。要返回玩法选择吗？')) {
+    location.href = roadTrialURL(true);
+  }
+}
+
 /** 重开一局：清掉三份存档再重新加载。不清就会一刷新又读回旧局（明明刚点了重开）。 */
 function restart() {
+  if (g.roadCollapse && !window.confirm('这次试玩将从第 1 天重开。继续吗？')) return;
   clearSave();
   location.reload();
 }
@@ -2451,8 +2560,12 @@ function botTurn() {
     return;
   }
   if (g.phase === 'decide') {
-    if (plan.type === 'buy') buy(g, plan.cell.col, plan.cell.row);
-    else {
+    const replyDay = g.day;
+    const replySeat = coord(g.cells[g.players[1].seat]);
+    let replyPurchase = null;
+    if (plan.type === 'buy') {
+      if (buy(g, plan.cell.col, plan.cell.row)) replyPurchase = coord(plan.cell);
+    } else {
       if (plan.type === 'reserve-rent') pushLog(g, `对手留出这次的 ${plan.rent} 租金，先不买地`);
       declineBuy(g);
     }
@@ -2463,10 +2576,8 @@ function botTurn() {
       const receipts = g.log.slice(beforeRent)
         .map((line, i) => explainLine(g, line, g.logIds[beforeRent + i]))
         .filter(entry => entry?.kind === 'rent' && entry.owner === me.name);
-      trialCollection = receipts.length ? {
-        cells: receipts.map(r => r.land),
-        sum: receipts.reduce((n, r) => n + r.paidActual, 0),
-      } : null;
+      trialTurn = { day: replyDay, stop: replySeat, bought: replyPurchase,
+        receipts, sum: receipts.reduce((n, r) => n + r.paidActual, 0), cash: me.cash, deposit: me.deposit };
     }
     const queued = rollAfterBot;
     rollAfterBot = false;
@@ -2479,7 +2590,14 @@ function botTurn() {
   }
 }
 
-render();
+if (launch) {
+  $('launch-trial').href = roadTrialURL(false);
+  $('launch-normal').addEventListener('click', enterOrdinary);
+  openLaunch({ initial: true });
+} else {
+  loadOrdinary();
+  render();
+}
 // Space can only reach this normally non-focusable element after keyboard activation.
 $('hint').addEventListener('keydown', (event) => {
   if (event.key === ' ') event.preventDefault();
@@ -2544,13 +2662,13 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 // #3256d：改窗宽会跨过 860/699/399 三档断点，条可能从 fixed 变 static（或反过来）⇒ 重算一次。
 // 只在有变化时才写（syncTailSpace 自己判「已够就不写」），所以静止时是 0 像素。
 if (typeof window !== 'undefined' && window.addEventListener) {
-  window.addEventListener('resize', () => { syncTailSpace(); });
+  window.addEventListener('resize', () => { if (!choosing) syncTailSpace(); });
 }
 // 读档可能正好落在「轮到对手」的检查点上（save.js 的 isCheckpoint 只看 phase，不看 active）。
 // 不把对手推起来的话，页面就永远停在「对手在想…」、一个按钮都没有 ——
 // #661 用真 file:// 与 DOM 桩两条路都复现了（`.scratch/661/hang-probe.mjs`）。
 // 这段必须排在 render() 之后：对手的第一步是 rollDice，要先让界面显示出来。
-if (PLAYABLE) maybeBot();
+if (PLAYABLE && !choosing) maybeBot();
 // 供验收脚本读状态（不影响游戏）。
 // #1048：把**读档结果**也如实报出来（只读，不参与玩法）。
 // 为什么需要：验收要能区分「这局是读回来的」与「这局是新开的」，而 g 里没有这个事实 ——

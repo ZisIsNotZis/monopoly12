@@ -18,6 +18,68 @@ body {
   font: 14px/1.55 "Iowan Old Style", "Songti SC", Georgia, serif;
 }
 
+#app[hidden], #launch[hidden] { display: none; }
+
+#launch {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 30px 20px 66px;
+}
+
+.launch-head {
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #50463b;
+}
+.launch-head h1 {
+  margin: 0;
+  color: var(--paper);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.launch-head h1:focus, #topbar:focus { outline: none; }
+.launch-head p { margin: 7px 0 0; color: #d9c8ae; font-size: 1.05rem; }
+
+.launch-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.launch-choices section {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid #5c5144;
+  border-radius: 12px;
+  padding: 20px 21px;
+}
+.launch-choices h2 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+.launch-choices p { margin: 0 0 10px; font-size: 1.02rem; line-height: 1.6; }
+.launch-choices .launch-detail { color: #655745; font-size: 0.9rem; }
+.launch-choices .act {
+  margin-top: auto;
+  padding: 12px 14px;
+  border-radius: 5px;
+  font-size: 1.02rem;
+  text-decoration: none;
+}
+.launch-choices .act::after { content: " →"; }
+#launch-trial.act { background: #ece0ca; }
+#launch-trial.act:hover { background: #f7efe1; }
+@media (max-width: 590px) {
+  #launch { padding: 22px 14px 30px; }
+  .launch-head { margin-bottom: 14px; }
+  .launch-choices { grid-template-columns: 1fr; gap: 12px; }
+  .launch-choices section { padding: 15px 16px; }
+}
+
 #app {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -394,6 +456,16 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
   border-inline-start: 3px solid #a74724;
   color: #763512;
   font-weight: 700;
+}
+.trial-market-method { margin: 5px 0; }
+.trial-market-receipt {
+  margin: 0 0 7px;
+  padding: 5px 8px;
+  border: 1px solid #a8b1a1;
+  border-radius: 4px;
+  background: #edf4e9;
+  color: #274431;
+  font-variant-numeric: tabular-nums;
 }
 .cell.collapse-road { box-shadow: inset 0 0 0 3px #a74724; }
 .cell.candidate[data-trial-direction] { color: #33230a; font-size: 16px; font-weight: 700; }

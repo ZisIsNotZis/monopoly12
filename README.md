@@ -8,9 +8,11 @@
 game/dist/monopoly12.html
 ```
 
-克隆后双击它（`file://`，不需要服务器、npm、伴生文件或联网）。当前版本为 **362,849 B / SHA-256 `bd2afbb405a9471351f81971db2ec030aad79af54c38f32a803ed3af3a63ff24`**，可用 `node game/tools/check_dist.mjs` 验同源。普通局的前一版固定于 `88e0fdc`。
+克隆后双击它（`file://`，不需要服务器、npm、伴生文件或联网）。当前版本为 **371,623 B / SHA-256 `65635c2047e221767a8cbd7daf7659f1148a191df1af06d4149bdcd340452bf9`**，可用 `node game/tools/check_dist.mjs` 验同源。普通局的前一版固定于 `88e0fdc`。
 
-**先试一把：[挖通之后，抢地还是等收租？](game/story/road-market.md)** 双击 HTML 后点「试玩塌路 · 普通进度保留」。挖路能改变你先到哪块地旁；抢到手，收来的租还能再投到地里。离开试玩可接着玩普通局。旧的[挖通／留断](game/story/road-response.md)和[北走／留步](game/story/road-collapse.md)对照也能照走。
+打开后先选择「开始普通局」或「进入经营试玩」。本机已有普通档时，首屏显示存档天数，可继续普通局。选普通局后再自己掷骰。经营试玩可先看现金、存款和本停租金，再决定买地或留钱；退出试玩可回到选择页，接着玩普通局。[开局与存档复验](game/story/start-choice.md)
+
+**先试一把：[挖通之后，抢地还是等收租？](game/story/road-market.md)** 从选择页进入经营试玩。挖路能改变你先到哪块地旁；抢到手，收来的租还能再投到地里。旧的[挖通／留断](game/story/road-response.md)和[北走／留步](game/story/road-collapse.md)对照也可以继续复玩。
 
 ## 已验收的普通局：撞墙后，留下还是继续？
 
