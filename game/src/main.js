@@ -622,11 +622,13 @@ function trialRoadLot(cell) {
 
 function addContinueRoll(addBtn, stopRent, settle = finishPlayerTurn) {
   const due = stopRent ? `（先付租 ${stopRent.toLocaleString()}）` : '';
-  addBtn(`结束并掷骰${due}`, 'continue-roll', (event) => {
+  const button = addBtn(`结束并掷骰${due}`, 'continue-roll', (event) => {
     settle(true);
     // Keyboard activation removes the button; don't let key repeat activate the next action.
     if (event?.detail === 0) focusTurnStatus();
-  }).title = '先结算这一停，等对手走完，再掷一次；要先看账或操作地产，请选「结束回合」。';
+  });
+  button.title = '先结算这一停，等对手走完，再掷一次；要先看账或操作地产，请选「结束回合」。';
+  return button;
 }
 
 function finishPlayerTurn(queueRoll = false) {
@@ -2016,9 +2018,28 @@ function renderActions(directionCosts) {
         $('hint').textContent = `${warning} ${$('hint').textContent}`;
       }
       $('hint').textContent += mortgageBlock(you, addBtn, gap);
-      addBtn(endLabel, 'primary', () => finishPlayerTurn());
-      if (!repair && gap <= 0 && g.day < 60 && !(RULES.pushable || RULES.merge || RULES.dig)) {
-        addContinueRoll(addBtn, stopRent);
+      const canContinue = !repair && gap <= 0 && g.day < 60 && !(RULES.pushable || RULES.merge || RULES.dig);
+      // The charge belongs to ending the stop, not to the optional next roll.
+      // Put it in the action bar, so it stays beside both choices on a phone.
+      const sharedRent = stopRent > 0;
+      if (sharedRent) {
+        const due = document.createElement('p');
+        due.id = 'stop-rent-due';
+        due.className = 'stop-rent-due';
+        const amount = document.createElement('strong');
+        amount.textContent = `本停应付租金 ${stopRent.toLocaleString()}。`;
+        const consequence = document.createElement('span');
+        consequence.textContent = gap > 0 ? '现在结束，钱不够付清，会破产。'
+          : canContinue ? '两种结束方式都会先付这笔租。' : '结束回合时付这笔租。';
+        due.appendChild(amount);
+        due.appendChild(consequence);
+        box.appendChild(due);
+      }
+      const end = addBtn(endLabel, 'primary', () => finishPlayerTurn());
+      const quick = canContinue ? addContinueRoll(addBtn, sharedRent ? 0 : stopRent) : null;
+      if (sharedRent) {
+        end.setAttribute('aria-describedby', 'stop-rent-due');
+        if (quick) quick.setAttribute('aria-describedby', 'stop-rent-due');
       }
     }
   }

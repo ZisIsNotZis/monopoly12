@@ -277,6 +277,15 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .seed-note.bad { color: #8c3a2a; }
 
 #actions { display: flex; flex-direction: column; gap: 8px; }
+.stop-rent-due {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #ebe2cf;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
 
 .act {
   font: inherit;
@@ -390,6 +399,10 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
   /* 两列：奇数个按钮时最后那个（通常是「不买」）独占一行，不会被挤成半宽看不清。 */
   #actions .act { text-align: center; }
   #actions .act:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* A shared rent line starts a new row. Keep the end pair together under it. */
+  #actions .stop-rent-due { grid-column: 1 / -1; }
+  #actions .stop-rent-due ~ .act:last-child { grid-column: auto; }
+  #actions .stop-rent-due + .act:last-child { grid-column: 1 / -1; }
   /* 底部留白必须 ≥ 固定条实际高度，否则最后一段内容永远露不全。
      #1643 初版这里写 132（按「四键两列 ~105」估的），是**猜的**；实测（probe/barheight.py，
      四种宽度同扫同一批屏）条高随「按钮文案换行」变化：
@@ -4730,11 +4743,13 @@ function trialRoadLot(cell) {
 
 function addContinueRoll(addBtn, stopRent, settle = finishPlayerTurn) {
   const due = stopRent ? `（先付租 ${stopRent.toLocaleString()}）` : '';
-  addBtn(`结束并掷骰${due}`, 'continue-roll', (event) => {
+  const button = addBtn(`结束并掷骰${due}`, 'continue-roll', (event) => {
     settle(true);
     // Keyboard activation removes the button; don't let key repeat activate the next action.
     if (event?.detail === 0) focusTurnStatus();
-  }).title = '先结算这一停，等对手走完，再掷一次；要先看账或操作地产，请选「结束回合」。';
+  });
+  button.title = '先结算这一停，等对手走完，再掷一次；要先看账或操作地产，请选「结束回合」。';
+  return button;
 }
 
 function finishPlayerTurn(queueRoll = false) {
@@ -6124,9 +6139,28 @@ function renderActions(directionCosts) {
         $('hint').textContent = `${warning} ${$('hint').textContent}`;
       }
       $('hint').textContent += mortgageBlock(you, addBtn, gap);
-      addBtn(endLabel, 'primary', () => finishPlayerTurn());
-      if (!repair && gap <= 0 && g.day < 60 && !(RULES.pushable || RULES.merge || RULES.dig)) {
-        addContinueRoll(addBtn, stopRent);
+      const canContinue = !repair && gap <= 0 && g.day < 60 && !(RULES.pushable || RULES.merge || RULES.dig);
+      // The charge belongs to ending the stop, not to the optional next roll.
+      // Put it in the action bar, so it stays beside both choices on a phone.
+      const sharedRent = stopRent > 0;
+      if (sharedRent) {
+        const due = document.createElement('p');
+        due.id = 'stop-rent-due';
+        due.className = 'stop-rent-due';
+        const amount = document.createElement('strong');
+        amount.textContent = `本停应付租金 ${stopRent.toLocaleString()}。`;
+        const consequence = document.createElement('span');
+        consequence.textContent = gap > 0 ? '现在结束，钱不够付清，会破产。'
+          : canContinue ? '两种结束方式都会先付这笔租。' : '结束回合时付这笔租。';
+        due.appendChild(amount);
+        due.appendChild(consequence);
+        box.appendChild(due);
+      }
+      const end = addBtn(endLabel, 'primary', () => finishPlayerTurn());
+      const quick = canContinue ? addContinueRoll(addBtn, sharedRent ? 0 : stopRent) : null;
+      if (sharedRent) {
+        end.setAttribute('aria-describedby', 'stop-rent-due');
+        if (quick) quick.setAttribute('aria-describedby', 'stop-rent-due');
       }
     }
   }

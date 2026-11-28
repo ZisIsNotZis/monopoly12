@@ -21,6 +21,9 @@ export function makeEl(tag = 'div') {
       contains(x) { return this._s.has(x); },
       toggle(x) { this._s.has(x) ? this._s.delete(x) : this._s.add(x); },
     },
+    _attrs: new Map(),
+    setAttribute(key, value) { this._attrs.set(String(key), String(value)); },
+    getAttribute(key) { return this._attrs.get(String(key)) ?? null; },
     _handlers: {},
     addEventListener(type, fn) { (this._handlers[type] = this._handlers[type] || []).push(fn); },
     /** 触发已注册的监听器（测试用：真按一下，不是假装按了）。 */
