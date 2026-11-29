@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 if (typeof globalThis.location === 'undefined') globalThis.location = { search: '?forkask=ask' };
 
 const { makeGame, advance, rollDice, chooseDir, endTurn, buy, declineBuy, buyableNear,
-  forkReading, canStopAtFork } = await import('../src/engine.js');
+  forkReading, forkAskDue, canStopAtFork } = await import('../src/engine.js');
 const { BOARD } = await import('../src/tuning.js');
 const { forkScreen, forkOpen, forkLines, stayAtFork, goAtFork, playOut, cloneGame, armForkAsk } =
   await import('../src/forkask.js');
@@ -99,6 +99,39 @@ test('负对照：第 3 天之前不问（开局两天不拿几何运气当选�
   assert.notEqual(stepIntoFork(g, 6, true, 2), 'fork', '第 2 天不许问');
   const g3 = corridor({ free: [[1, 0]] });
   assert.equal(stepIntoFork(g3, 6, true, 3), 'fork', '第 3 天该问');
+});
+
+test('负对照：两边印出来一模一样（都无地可买、付租相同）⇒ 不许问', () => {
+  // 2026-11-29 复核从 200 种子的真盘里抓到的反例（seed 128 第 4 天）的走廊版：
+  // 留 (4,1) 与走 (1,1) 各自的无主地是 (4,0) / (1,0)，**都不在买得起的范围内**（现金 1,000）
+  // ⇒ 屏上两行都是「付租 846，无地可买」，逐字一样。这种局面不许停：玩家读不出差别。
+  const g = corridor({ free: [[4, 0], [1, 0]], cash: 1_000 });
+  // 摆到「撞墙那一刻」：人在 (4,1) 朝东、还剩 3 步、唯一可走的是西。
+  // （同一读数也能从 (1,1) 掷 6 步自动走出去得到 —— 见下面的 `stepIntoFork` 一臂。）
+  g.day = 5; g.phase = 'moving'; g.active = 0; g.lastRoll = [3, 3];
+  g.momentum = 3; g.forkAsk = true; g.forkAsked = false; g.forkAsks = 0;
+  g.players[0].seat = idx(4, 1);
+  g.pendingDir = ['西'];
+  const r0 = forkReading(g);
+  assert.ok(r0, '这一停应当算得出读数');
+  assert.equal(r0.sameSet, false, 'vacant 集合确实不同（这正是旧判据会问的原因）');
+  assert.equal(r0.differs, false, '但屏上印出来一样 ⇒ 不构成真取舍');
+  const lines = forkLines(r0);
+  // 两行前面各自点名动作（「留 …」/「往西 走 N 步到 …」），后面那半才是**这一停的后果**。
+  // 这条反例的要点是后果那半逐字一样：付租一样、两边都「无地可买」。
+  const consequence = (s) => s.slice(s.indexOf('：') + 1).replace('这一停', '');
+  assert.equal(consequence(lines.stay), `付租 ${r0.stay.rent}，无地可买`);
+  assert.equal(consequence(lines.turn), `付租 ${r0.turn.rent}，无地可买`);
+  assert.equal(r0.stay.rent, r0.turn.rent, '两边付租也一样');
+  assert.equal(r0.stay.lots, 0); assert.equal(r0.turn.lots, 0);
+  assert.ok(lines.stay.endsWith('无地可买') && lines.turn.endsWith('无地可买'), '两边都无地可买');
+  assert.equal(r0.stay.rent, r0.turn.rent, '两边付租也一样');
+  assert.equal(forkAskDue(g), false, '屏上读不出差别 ⇒ 引擎不许问');
+  // 真 `advance()` 一臂：从 (1,1) 掷 6 步，自动走到 (4,1) 撞墙 —— 旧判据会在这里停。
+  const g2 = corridor({ free: [[4, 0], [1, 0]], cash: 1_000 });
+  assert.notEqual(stepIntoFork(g2, 6), 'fork', '屏上读不出差别 ⇒ 不许停');
+  assert.equal(forkScreen(g2), null);
+  assert.ok(g2.log.some((l) => l.includes('只有一条路可走，自动转西')), '应当照旧自动转过去');
 });
 
 test('一局只问一次：第二回同样的局面不再问', () => {

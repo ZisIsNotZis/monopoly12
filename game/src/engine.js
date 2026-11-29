@@ -400,12 +400,19 @@ export function forkReading(g) {
   const T = turn.vacant;
   const subset = (a, b) => a.every((k) => b.includes(k));
   const sameSet = S.length === T.length && subset(S, T);
+  // 「屏上印得出来」：两行的付租与可买地块必须真的不一样。为什么单独要这一条（2026-11-29 复核抓到）：
+  // `vacant` 里含**买不起**的地，而按钮上只印「可买 N 块」。于是会出现 vacant 不同、屏上却是
+  // 「留 (0,4)：这一停付租 282，无地可买 / 往北 … 付租 282，无地可买」—— 两行逐字一样，
+  // 提示条还写着「两条路的这一停不一样」。那是**屏上说了、实际读不出**，正是要避免的那件事。
+  // 200 种子实测只有 1 次（seed 128 第 4 天），但它是真反例，不是边角。
+  const printed = (x) => `${x.rent}|${x.lots}|${x.cells.join(';')}`;
+  const printsDifferent = printed(stay) !== printed(turn);
   // 「哪边更好」不在这里判：本作明确不说地一定好（每块地每回合 40 维持费、买地屏还会写
   // 「仅有预计收不回的地」）。所以「一边更便宜、地还是对方的超集」**不能**当成理由去压掉这一问 ——
   // 那等于我替玩家下了「贵的那边不值」的结论，与「不许说哪边更好」相冲。
   // 只留两种**非判断型**的压制条件：两边读数一样（`sameSet`）、或这一停根本走不到一个落点。
   const dominated = false;
-  const differs = (stay.col !== turn.col || stay.row !== turn.row) && !sameSet;
+  const differs = (stay.col !== turn.col || stay.row !== turn.row) && !sameSet && printsDifferent;
   return { here: { col: here.col, row: here.row }, stay, turn, differs, sameSet, dominated };
 }
 
