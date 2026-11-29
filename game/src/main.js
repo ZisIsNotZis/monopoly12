@@ -8,12 +8,14 @@ import {
   mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
   MORTGAGE_RATE,
   explainLine, upkeepDue, forecastRoadCollapse, previewCrossesRepair, purchaseFunds, pushLog,
+  forkReading,
 } from './engine.js';
 import { BOARD, ECON, DEFAULT_MAP, RULES, ROAD_COLLAPSE_TRIAL, modeOf } from './tuning.js';
 import { MAP_FIT } from './mapfit.js';
 import { LAND_FIT_SOURCE } from './landfit.js';
 import { restore, checkpoint, clear as clearSave } from './save.js';
 import { mountSeedBar } from './seedbar.js';
+import { armForkAsk, forkScreen, forkOpen, forkLines, stayAtFork, goAtFork } from './forkask.js';
 
 const g = makeGame({ roadCollapse: ROAD_COLLAPSE_TRIAL });
 const $ = (id) => document.getElementById(id);
@@ -575,6 +577,14 @@ function rollSentence(mom, steps, stop, phase, left, why) {
   // 改法：不再对成因下结论，只报引擎在 `lastStopWhy` 里记下的**那一格**（墙 ⇒ 挡住的格 / 边缘；
   // 拒推 ⇒ 推不动的货与理由，与 `pushSentence()` 同一句 `whyBlocked()`）。
   // 没有记录时只说「还没走出去就要先选方向」——不补一个我证明不了的成因。
+  // 撞墙岔口：`advance()` 返回 `'fork'`。不接这一支会掉到末尾的「走满 0 步」——
+  // 而同一屏还写着「还剩 4 步」，两句话互相打架（真浏览器截图里就是这个）。
+  if (phase === 'fork') {
+    const where = why && why.kind === 'wall' ? blockedKind(why) : '走到了棋盘边缘';
+    return steps === 0
+      ? `刚才掷出 ${mom} 步，一步也没走出去：${where}。这一回合还没结束，先选留在这里还是往前走。`
+      : `刚才掷出 ${mom} 步，已自动走了 ${steps} 步，还剩 ${left} 步；前面走不通，先选留在这里还是往前走。`;
+  }
   if (phase === 'dir') {
     if (steps !== 0) return `刚才掷出 ${mom} 步，已自动走了 ${steps} 步，还剩 ${left} 步要选方向。`;
     const blocked = why && why.kind === 'push'
@@ -673,6 +683,8 @@ function rollPlayer() {
   const before = g.mergeCount || 0;
   const pushBefore = g.lastPush;
   const mom = rollDice(g);
+  // 这一次掷骰在撞墙岔口可能问一次（引擎只在「两边能买的地不一样」时才停）。
+  armForkAsk(g);
   const r = autoAdvance(g);
   capturePlayerPush(pushBefore);
   rollJustNotice = rollSentence(mom, r.steps, r.stop, r.phase, g.momentum, r.why);
@@ -680,7 +692,53 @@ function rollPlayer() {
   render();
 }
 
+/* ── 撞墙岔口：留在这里，还是往前走（普通入口的唯一新提问点）────────────────
+ * 只在两边**能买的地不一样**时才出现；一样就不问（引擎 `forkAskDue()` 的门）。
+ * 屏上两个读数全部由引擎算（`forkReading()`），不说哪边好。
+ */
+function forkStay() {
+  if (!forkOpen(g)) return;
+  if (!stayAtFork(g)) return;
+  const me = g.players[0];
+  rollJustNotice = `你留在 ${coord(g.cells[me.seat])}，放弃剩余步数，朝${me.facing}不变。现在办这一停的事，还没结租。`;
+  render();
+}
+
+function forkGo() {
+  if (!forkOpen(g)) return;
+  // 这一屏的读数就是「按原路线走完」，所以按下去之后沿用同一个 `previewStop()` 报落点，
+  // 不在界面里另算一遍步数（屏上说的与走出来的必须是同一个数）。
+  const r = forkReading(g);
+  const mom = g.momentum;
+  goAtFork(g);
+  const ph = advance(g);
+  rollJustNotice = `刚才掷出 ${mom} 步：往${r.turn.d} 走 ${r.turn.steps} 步，停在 ${coord(r.turn)}。`
+    + (ph === 'decide' ? '这一条移动就到头了。' : '');
+  render();
+  if (ph === 'decide') maybeBot();
+}
+
+function renderForkScreen(fork, addBtn) {
+  // 只从 `renderActions()` 里调：`addBtn` 是那里的局部函数（写在这里只是为了让
+  // 「岔口屏长什么样」与「其他动作区」离得近）。从 `render()` 直接调会抛 ReferenceError，
+  // 而那个错会被当成「这一屏没画出来」—— 第一版就这样让整屏停在上一帧。
+  const lines = forkLines(fork);
+  const here = coord(fork.stay);
+  const ahead = coord(fork.turn);
+  $('hint').textContent = `还剩 ${g.momentum} 步，前面走不通。两条路的这一停不一样，选一边：`
+    + `${lines.stay}；${lines.turn}。点哪边就照哪边结算这一停。`;
+  const parcel = (x) => (x.lots ? `可买 ${x.cells.map((k) => `(${k})`).join('、')}` : '无地可买');
+  addBtn(`留 ${here} · 付租 ${fork.stay.rent} · ${parcel(fork.stay)}`, 'stop-at-fork', forkStay)
+    .title = `不再移动，朝${g.players[0].facing}不变；这一停按脚下四邻结算租金与本回合能买的地。`;
+  addBtn(`往${fork.turn.d} 走 ${fork.turn.steps} 步到 ${ahead} · 付租 ${fork.turn.rent} · ${parcel(fork.turn)}`,
+    'primary fork-go', forkGo)
+    .title = `照原来的路线走完这一回合，停到 ${ahead} 再结算。`;
+
+}
+
 function takeDir(dir, keyboard = false) {
+  // 岔口屏上那一格就是「往前走」：与按钮同一个动作，不另走一条路。
+  if (forkOpen(g)) { forkGo(); return; }
   const beforeCollapse = g.roadCollapse?.last;
   const before = g.mergeCount || 0;
   const pushBefore = g.lastPush;
@@ -1195,7 +1253,6 @@ function renderActions(directionCosts) {
   box.innerHTML = '';
   const you = g.players[0];
   const isYourTurn = g.active === 0;
-
   const addBtn = (label, cls, fn) => {
     const b = document.createElement('button');
     b.textContent = label;
@@ -1204,6 +1261,15 @@ function renderActions(directionCosts) {
     box.appendChild(b);
     return b;
   };
+
+  // 撞墙岔口屏：这一屏只问一件事（留在这里 / 往前走），所以先把它画完就返回 ——
+  // 不让下面的买地/抵押/掷骰键混进来（那会让玩家以为这一屏还能干别的）。
+  // ⚠ 必须写在 `addBtn` 定义**之后**：`const` 有暂时性死区，写在前面会抛 ReferenceError，
+  // 而那个错在浏览器里表现为「整屏停在上一帧」，极难看出来（第一版就是这样）。
+  if (g.forkScreenReading) {
+    renderForkScreen(g.forkScreenReading, addBtn);
+    return '';
+  }
 
   if (g.phase === 'over') {
     const v = winner(g);
@@ -2479,7 +2545,11 @@ function render() {
     renderUnfit();
     return;
   }
-  const directionCosts = readDirectionCosts();
+  const fork = forkScreen(g);
+  // 岔口屏是**这一帧**的读数：`renderActions()` 用它决定画哪一套按钮，
+  // 不把读数存进局面（局面里只有 `forkAsked` 这个闩，它要进存档）。
+  g.forkScreenReading = fork || null;
+  const directionCosts = fork ? null : readDirectionCosts();
   renderBoard(directionCosts);
   renderStats();
   renderLog();
@@ -2538,6 +2608,7 @@ function render() {
     $('hint').textContent = `${previousStopReceipt} ${$('hint').textContent}`;
   }
   if (directionCosts) appendDirectionCosts(directionCosts, directionSummary);
+
   renderRoadTrialNote(directionCosts);
   if (g.roadCollapse) syncTailSpace();
   // #1871：方向屏上把候选格滚进视口。只在「装不下」时动手 ⇒ 宽屏与所有非方向屏 0 像素。

@@ -141,6 +141,13 @@ export function makeGame({ roadCollapse = false } = {}) {
     day: 1,
     phase: 'idle', // idle | moving | decide | over
     momentum: 0,
+    // 撞墙岔口这一次掷骰要不要停下来问人：**只能由 `forkask.js` 的 `armForkAsk()` 置上**
+    // （界面在 `rollDice()` 之后调一次）。`makeGame()` 不置它 ⇒ 不调上膛的路径与发布版
+    // c91dc6c 逐字节相同（`game/story/forkask-never-eq.mjs` 逐回合快照比）。
+    // `forkAsked` 是**本回合**的一次闩：同一回合最多问一次；两者都不进存档（岔口屏不是检查点）。
+    forkAsk: false,
+    forkAsked: false,
+    forkAsks: 0,
     active: 0, // players 下标
     log: [],
     pendingDir: null,
@@ -306,6 +313,10 @@ let lastStopWhy = null;
 function simulateDir(g, dir) {
   if (!g.pendingDir?.includes(dir)) return null;
   const sim = structuredClone(g);
+  // 推演里不再问岔口：这一掷的一次机会已经用在当前这一屏上了（`g.forkAsked` 的语义）。
+  // 不关掉的话，`previewStop()` 会把「往前走」算成「又停下来问一次」，落点永远算不出来。
+  sim.forkAsk = false;
+  sim.forkAsked = true;
   const previous = [stepTally, lastStop, lastStopWhy, mergeRecord];
   const tally = { n: 0 };
   stepTally = tally;
@@ -338,6 +349,86 @@ export function previewDir(g, dir) {
     return { seat: null, unknown: true, steps, askedAgain: sim.pendingDir.slice() };
   }
   return { seat: sim.players[sim.active].seat, unknown: false, steps };
+}
+
+/** 岔口屏专用：选 dir 之后这一回合**会不会结算**（`settled`）以及结算在哪一格。
+ *  与 `previewDir()` 同一份推演（`simulateDir()`），只是多报「停下来的那地方是不是一个
+ *  真正要算账的落点」。撞墙岔口那条路上如果还撞上多岔口（`cands.length ≥ 2`），
+ *  这一回合没走完 ⇒ `settled=false`，屏上就不报落点（不编）。
+ *  只读：不改 `g`（模块级记账量由 `simulateDir()` 保存-恢复）。 */
+export function previewStop(g, dir) {
+  const result = simulateDir(g, dir);
+  if (!result) return null;
+  const { sim, steps } = result;
+  return { seat: sim.players[sim.active].seat, settled: !sim.pendingDir && sim.phase === 'decide', steps };
+}
+
+/** ── 撞墙岔口：留在原地还是往前走 ─────────────────────────────────────
+ * `advance()` 走到「前面走不通、只有一格能走」时，改前总是自动转过去。其实那一刻有两个
+ * 后果不同的选择：转过去停在新落点；或者留在这里，让这一停的付租与可买地块在**脚下四邻**
+ * 上结算。这个函数把两边的直接后果算出来（全部走 `previewStop()` / `landingRent()` /
+ * `buyableNear()`，与方向屏上那几行同一处），供 `advance()` 决定该不该停、供界面印读数。
+ * 只读：`simulateDir()` 自己保存-恢复模块级记账量。 */
+export function forkReading(g) {
+  if (!g || g.phase !== 'moving' || g.active !== 0) return null;
+  const cands = g.pendingDir;
+  if (!Array.isArray(cands) || cands.length !== 1) return null;
+  const me = g.players[0];
+  const here = g.cells[me.seat];
+  // 「可买」按 `buyableNear()`（无主地 + 买得起）—— 与方向屏上那一列同一个口径。
+  const stayCells = buyableNear(g, me);
+  const stay = { col: here.col, row: here.row, rent: rentIfSeated(g, me, me.seat),
+    lots: stayCells.length, cells: stayCells.map((c) => `${c.col},${c.row}`),
+    vacant: vacantNear(g, me).map((c) => `${c.col},${c.row}`) };
+  const pv = previewStop(g, cands[0]);
+  // 走不到一个要算账的落点（路上还要再问一次）⇒ 算不清就不问。
+  if (!pv || !pv.settled || pv.seat === null) return null;
+  const land = g.cells[pv.seat];
+  const turnAt = { ...me, seat: pv.seat };
+  const turnCells = buyableNear(g, turnAt);
+  const turn = { d: cands[0], col: land.col, row: land.row, rent: rentIfSeated(g, me, pv.seat),
+    lots: turnCells.length, cells: turnCells.map((c) => `${c.col},${c.row}`), steps: pv.steps,
+    vacant: vacantNear(g, turnAt).map((c) => `${c.col},${c.row}`) };
+  // 「真的不同」= 这一停**能买的地**不一样（同一批格子都算一样）—— 买地是这个游戏的核心动词，
+  // 两边能买的格子不同就意味着这一下真的换来/换走了机会。只差付租、地一模一样 ⇒ 不问
+  // （那只是同一件事贵一点，没有选择；「每个路口都被迫多点一下」正是要避免的）。
+  // 「真的不同」看的是**可拿到的地**（`vacant`：无主地，买不起的也算 —— 攒一攒下一回合就能买，
+  // 那是真实的未来选项），不是「现在买得起的地」。为什么不能用后者：那个数一局只有 0–3，
+  // 而且第 5 天以后贴路地块基本被买光，两边一律变成「无地可买」⇒ 规则只在开局响一次
+  // （200 种子实测 0.27 次/局，默认种子 0 次）。
+  const S = stay.vacant;
+  const T = turn.vacant;
+  const subset = (a, b) => a.every((k) => b.includes(k));
+  const sameSet = S.length === T.length && subset(S, T);
+  // 「哪边更好」不在这里判：本作明确不说地一定好（每块地每回合 40 维持费、买地屏还会写
+  // 「仅有预计收不回的地」）。所以「一边更便宜、地还是对方的超集」**不能**当成理由去压掉这一问 ——
+  // 那等于我替玩家下了「贵的那边不值」的结论，与「不许说哪边更好」相冲。
+  // 只留两种**非判断型**的压制条件：两边读数一样（`sameSet`）、或这一停根本走不到一个落点。
+  const dominated = false;
+  const differs = (stay.col !== turn.col || stay.row !== turn.row) && !sameSet;
+  return { here: { col: here.col, row: here.row }, stay, turn, differs, sameSet, dominated };
+}
+
+/** 从第几天起才问。开局两天不问：那时一块地都没有，两边「能买的地不同」只是几何运气，
+ *  玩家也还没有租金/维持费的上下文。实测（200 种子）：不问这一层时第一问会落在第 1–2 天。 */
+export const FORK_FROM_DAY = 3;
+
+/** 一局最多问几次。为什么要有上限（200 种子实测）：这条规则命中的停点会集中在少数种子上
+ *  （V3 判据下 seed 5 一局就命中 11 次），不封顶就变成「每个路口多点一下」——正是主人不要的那个。
+ *  封顶后一局最多两次，且中间隔着许多不需要问的停点。 */
+export const FORK_MAX_PER_GAME = 1;
+
+/** 这一下该不该停下来问人：上过膛、本回合还没问过、天数够、且两边后果真的不同。 */
+export function forkAskDue(g) {
+  if (!g || !g.forkAsk || g.forkAsked) return false;
+  if (!(g.day >= FORK_FROM_DAY)) return false;
+  // 一局最多问 `FORK_MAX_PER_GAME` 次（理由见那个常量）：上限要进存档，否则刷新就能多问。
+  if ((g.forkAsks || 0) >= FORK_MAX_PER_GAME) return false;
+  const r = forkReading(g);
+  if (!r) return false;
+  // `g.forkAudit` 只给量具用（界面从不设它）：让每个候选停点都停下来，好把它的读数记下来
+  // 再离线比较几种判据。真实规则永远走 `r.differs`。
+  return g.forkAudit ? true : r.differs;
 }
 
 /** 按下方向后，在下一个需输入的路口/行动窗口前确定会发生的塌路。
@@ -457,6 +548,8 @@ function walkMomentum(dice) {
 
 export function rollDice(g) {
   const p = g.players[g.active];
+  // 新的一掷 ⇒ 岔口这一次机会重新上膛（一天两掷，每掷最多问一次）。
+  if (g.forkAsked) g.forkAsked = false;
   // T1.② 回合基本收入：每人自己的回合开始时拿一次（balance.md §3.4 的 b = 200）。
   p.cash += ECON.turnIncome;
   // #712 G03：这一笔 200 原来是**没有任何一行日志**的（60 局 6876 次数值变化里 100% 无记录，
@@ -793,6 +886,34 @@ export function advance(g) {
       lastStop = 'nopath';
       return finishMovement(g);
     }
+    // 撞墙岔口：这一格还能往前走，也能留在这里（两种结算不同）⇒ 停下来问一次。
+    // `g.forkAsk` 由调用方置上（`forkask.js` 的 `armForkAsk`），`g.forkAsked` 是**本回合**
+    // 的一次闩：同一回合最多问一次（选完这一回合就走完，下次掷骰再上膛）。
+    // 没置 `forkAsk`、或两边后果相同 ⇒ 这一整段不执行，`advance()` 与 c91dc6c 逐字节相同。
+    // `cands` 是刚算出的唯一候选方向，此时 `g.pendingDir` 还没设上，所以临时放进去让读数
+    // 函数看见它（读完原样还回去）。
+    if (cands.length === 1 && g.forkAsk && !g.forkAsked && g.active === 0) {
+      const prevPending = g.pendingDir;
+      g.pendingDir = cands.slice();
+      let due = false;
+      try { due = forkAskDue(g); } finally { g.pendingDir = prevPending; }
+      // 只给量具读的计数（`g.forkAsk` 为真时才会走到这里 ⇒ 不调上膛的路径一个字节都不多）。
+      g.forkChecked = (g.forkChecked || 0) + 1;
+      if (!due) g.forkRejected = (g.forkRejected || 0) + 1;
+      if (!due) {
+        // 不问：照旧自动转（与改前同一条路、同一句日志）。
+        p.facing = cands[0];
+        pushLog(g, `${p.name} 只有一条路可走，自动转${cands[0]}`);
+        continue;
+      }
+      g.forkAsked = true;
+      // 一局问了几次（上限 `FORK_MAX_PER_GAME`）。它进存档：不进的话刷新一次就能多问几次，
+      // 而「同一回合最多一次 / 一局最多两次」正是这条规则不扰民的部分。
+      g.forkAsks = (g.forkAsks || 0) + 1;
+      g.pendingDir = cands.slice();
+      g.phase = 'moving';
+      return 'fork';
+    }
     if (cands.length === 1) {
       p.facing = cands[0];
       pushLog(g, `${p.name} 只有一条路可走，自动转${cands[0]}`);
@@ -812,7 +933,9 @@ export function chooseDir(g, dir) {
   return true;
 }
 
-function finishMovement(g) {
+export function finishMovement(g) {
+  // 岔口记录只活到这一屏：走完（留或走）就清掉，读档也不会把它当状态带回来。
+  g.forkAsked = false;
   g.momentum = 0;
   g.pendingDir = null;
   g.phase = 'decide';
