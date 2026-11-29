@@ -46,6 +46,10 @@ run focus-visibility     "$NODE" game/story/focus-visibility.mjs
 run log-view            "$NODE" game/story/log-view.mjs
 run verify-readme        env M12_FOCUS_CURRENT=1 python3 game/story/verify-readme.py
 run verify-cites         python3 game/story/verify-cites.py
+# teeth-tape 从没进过这个清单（`.scratch/gates73` 抓到）：它被单独跑过 9/9，
+# 但「整套失败 N 条」里从来没有它，也就从没证明过快进规则没坏。
+# 冷跑约 900 s（每条变异都要重建一次离线包），所以放在这里而不是跟其余 `teeth-*` 一排。
+run teeth-tape           python3 -u game/story/teeth-tape.py
 run teeth-readme         python3 game/story/teeth-readme.py
 run teeth-cites          python3 game/story/teeth-cites.py
 run decide-probe         "$NODE" game/story/decide-probe.mjs

@@ -178,6 +178,16 @@ async function run(W, H) {
     await b.ev('localStorage.clear()');
     await b.send('Page.navigate', { url: 'file://' + HTML + '?seed=1' });
     await delay(1300);
+    // 现在的入口把 `#app` 藏在启动屏后面（「开始普通局」），不按这一下页面里没有一行日志：
+    // 旧探针直接读，于是 rows=0 → `mid`/`grew` 永远红，而 `held`/`rowKept` 空真地「通过」。
+    // 这不是保位坏了，是探针还在用旧入口（`d6ef77f` 与本版在启动屏上都是 0 行；
+    // 按下去之后两版都能读到新行、回滚后都保住同一行 —— 主人真实浏览器实测）。
+    if (!(await b.click('#launch-normal'))) {
+      rec.steps.push({ phase: 'entry', ok: false });
+      throw new Error('入口按钮「开始普通局」点不到：这一版没有启动屏？');
+    }
+    await delay(600);
+    rec.steps.push({ phase: 'entry', ok: true });
 
     // ── A. 默认跟随：不碰窗，每回合后最新一行都必须在窗里。
     // 采样前先把卡放进可见带（只滚页面），否则 390 上窗整块在钉底条之下、采样全落空。
@@ -230,8 +240,8 @@ for (const [W, H] of [[390, 844], [1280, 900]]) {
   if (WANT && WANT !== W) continue;
   runs.push(await run(W, H));
 }
-await writeFile(OUT, JSON.stringify({ mode: 'log-view', dist: { sha256: distSha, bytes: distBuf.length },
-  runs }, null, 2) + '\n');
+const record = JSON.stringify({ mode: 'log-view', dist: { sha256: distSha, bytes: distBuf.length },
+  runs }, null, 2) + '\n';
 
 const bad = [];
 for (const r of runs) {
@@ -246,9 +256,14 @@ for (const r of runs) {
   if (!v.grew) bad.push(`${r.viewport}: 这一段没有新行进来，回看保位没被测到（假绿）`);
   if (r.ext !== 0) bad.push(`${r.viewport}: 有外部请求`);
 }
-console.log(`wrote ${OUT}`);
+// 只有**通过**才落盘。这个文件同时是 `verify-readme.py` 的输入：一次失败运行若把它盖上，
+// 红读数就会变成「基线」被下一轮当真（`.scratch/gates73/order-flip.sh` 实测：同一份 dist，
+// 先跑本探针一遍，`verify-readme` 就从 PASS 翻成「no new lines arrived」）。
+// 失败时只打印，盘上的证据保持上一份真读数 —— 与 `short-fork-browser.mjs` 同一道守卫。
 if (bad.length) {
-  console.log('LOG-VIEW: FAIL\n  · ' + bad.join('\n  · '));
+  console.log('LOG-VIEW: FAIL（证据文件未改写）\n  · ' + bad.join('\n  · '));
   process.exit(1);
 }
+await writeFile(OUT, record);
+console.log(`wrote ${OUT}`);
 console.log(`LOG-VIEW: ok（${runs.length} 档：默认跟随新消息；回看停在窗中间时，位置与他正在看的那一行都守住；新行确实进来过）`);

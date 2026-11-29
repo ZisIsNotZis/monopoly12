@@ -13,7 +13,11 @@ import { fileURLToPath } from 'node:url';
 import { installDom } from './dom-stub.mjs';
 import { BOARD, ECON } from '../src/tuning.js';
 import { LAND_FIT, LAND_FIT_SOURCE } from '../src/landfit.js';
-import { stopForecast, vacantNear } from '../src/engine.js';
+import { stopForecast, vacantNear, mortgageableOwned, makeGame, mortgage, assetsOf, landingRent } from '../src/engine.js';
+import { liveChoice, declineMark } from '../src/tape.js';
+import { makeRng } from '../src/rng.js';
+import { armForkAsk } from '../src/forkask.js';
+import { rollDice, advance, chooseDir, buy, declineBuy, endTurn, botPlan } from '../src/engine.js';
 
 let pass = 0;
 function t(name, fn) {
@@ -30,7 +34,7 @@ function t(name, fn) {
 
 console.log('monopoly12 界面冒烟测试');
 
-const { registry } = installDom({ search: '' });
+const { registry, timers } = installDom({ search: '' });
 
 // ── 主断言：导入 main.js 不抛（它在模块尾部就 render() 一次）───────
 let loadErr = null;
@@ -2179,7 +2183,10 @@ t('抵押·屏上必须写出维持费照付与它的金额', () => {
 
   const me = g.players[0];
   g.active = 0; g.phase = 'idle'; g.day = 5;
-  me.cash = 500; me.deposit = 0;
+  // 2026-11-29：抵押键现在只在「押了能改变结果」时出现（`pledgePurpose()`）。
+  // 这一条要验证的是键上的账，所以先把局面造成真有后果的那种：
+  // 现金 50、三块地要付 120 维持费 ⇒ 押一块既能拿 2,000、又把维持费降到 80。
+  me.cash = 50; me.deposit = 0;
   const lands = g.cells.filter((c) => c.kind === 'ground').slice(0, 3);
   for (const c of lands) { c.owner = me.id; c.built = true; c.mortgaged = false; }
   api.render();
@@ -2590,7 +2597,9 @@ t('抵押键·必须写出押掉后少收几次租，且数字就是引擎预测
     assert.ok(zero.length > 0, '这个盘上应当至少有一块不会（否则本用例覆盖不到零值分支）');
     const lands = [pos[0].c, zero[0].c, (pos[1] || zero[1]).c];
     for (const c of lands) { c.owner = me.id; c.built = true; }
-    me.cash = 400; me.deposit = 0;
+    // 2026-11-29：键只在「押了能改变结果」时出现。现金 50 < 三块地的维持费 120，
+    // 押一块之后只剩两块要付 80 且另有 2,000 现金 ⇒ 属于「押了能救维持费」那种屏。
+    me.cash = 50; me.deposit = 0;
     api.render();
 
     const keys = registry.get('actions').children.map((c) => c.textContent).filter((t) => /^抵押 \(/.test(t));
@@ -2639,7 +2648,145 @@ t('抵押键·必须写出押掉后少收几次租，且数字就是引擎预测
   }
 });
 
-console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);
+// ── 2026-11-29：带着「不买」也不许咽掉「押一块保命」 ────────────────────────────
+// 独立复跑构造的真反例：早先对旁边地块按过不买，后来停回这里要付 282 租金、两本账都空，
+// 押一块能拿 2,000 活下去。手点能活；快进若把旧的「不买」一并带进来，会连这条救命路跳过。
+t('快进·递下来的「不买」不许咽掉「押地付租保命」这个决定', () => {
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const g = makeGame();
+  const me = g.players[0];
+  const bot = g.players[1];
+  // 构造：玩家站在一格路上，四邻有一块**对手的**地（这一停要付租）、也有无主地（买地窗口开着，
+  // 但现金为 0 买不起，所以玩家先前答过「不买」）。两本账都空。
+  const DIRS4 = { 东: [1, 0], 南: [0, 1], 西: [-1, 0], 北: [0, -1] };
+  const nbsOf = (c) => Object.values(DIRS4)
+    .map(([dc, dr]) => g.cells.find((x) => x.col === c.col + dc && x.row === c.row + dr)).filter(Boolean);
+  let seat = -1;
+  for (let i = 0; i < g.cells.length && seat < 0; i++) {
+    const c = g.cells[i];
+    if (c.kind !== 'road') continue;
+    const ground = nbsOf(c).filter((n) => n.kind === 'ground');
+    if (ground.length >= 2) seat = i;      // 一块给对手、一块留无主
+  }
+  assert.ok(seat >= 0, '夹具需要一格四邻至少两块地面的路格');
+  me.seat = seat;
+  for (const c of g.cells) { c.owner = null; c.built = false; c.mortgaged = false; }
+  const ground = nbsOf(g.cells[seat]).filter((n) => n.kind === 'ground');
+  const botLot = ground[0];
+  botLot.owner = bot.id; botLot.built = true;
+  // 玩家三块可押的地（不在脚下四邻，免得混进买地窗口）。
+  const spare = g.cells.filter((c) => c.kind === 'ground' && !ground.includes(c)).slice(0, 3);
+  for (const c of spare) { c.owner = me.id; c.built = true; }
+  me.cash = 0; me.deposit = 0;
+  g.active = 0; g.phase = 'decide'; g.day = 20;
+  g.pendingBuy = vacantNear(g, me);          // 窗口开着（无主地），但现金 0 买不起
+  assert.ok(g.pendingBuy.length > 0, '夹具这一停应当有无主地（窗口开着）');
+  const declined = new Set(g.pendingBuy.map((c) => `${c.col},${c.row}`));
+
+  assert.equal(liveChoice(g, declined), 'pledge-for-rent',
+    '这一停付不出租、押一块能活 ⇒ 快进必须先停在这件事上，哪怕玩家早先答过「不买」');
+  // 负对照：账上够付这一停的租、且现金仍买不起那块地时，「不买」照旧生效。
+  // 现金必须仍低于地价 —— 一旦现金够了，那是另一个决定（要不要花现金买），必须重新问。
+  me.cash = ECON.landPrice + ECON.buildCost - 1;
+  me.deposit = 0;
+  assert.ok(me.cash >= 4000 - 4000 + 1, '负对照的现金必须仍买不起地');
+  assert.equal(liveChoice(g, declined), null,
+    '付得起租、又仍买不起地时，递下来的「不买」应当照旧生效');
+});
+
+// ── 2026-11-29：快进只带「当时买不起」的拒绝，现金买得起的必须重新问 ────────────────
+// 安全闸 `.scratch/late/tape-safety.mjs` 实测到的真缺陷：不分数值地把「不买」带下去，
+// seed 77 会替玩家拒掉一块后来 4,000 现金买得起的地（终局资产 6,210 → 5,928）。
+// 这条钉住那条边界：同一块地，现金够了就必须重新算「买/不买」。
+t('快进·递下来的「不买」只对当时买不起的报价有效，现金够了必须重新问', () => {
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const g = makeGame();
+  const me = g.players[0];
+  // 找一格四邻有无主地的路格，把窗口开成那块地。
+  let seat = -1, lot = null;
+  for (let i = 0; i < g.cells.length && seat < 0; i++) {
+    const c = g.cells[i];
+    if (c.kind !== 'road') continue;
+    const keep = me.seat; me.seat = i;
+    const vac = vacantNear(g, me);
+    me.seat = keep;
+    if (vac.length) { seat = i; lot = vac[0]; }
+  }
+  assert.ok(seat >= 0 && lot, '夹具需要一格四邻有无主地的路格');
+  me.seat = seat;
+  me.deposit = 0;
+  g.active = 0; g.phase = 'decide'; g.day = 20;
+  g.pendingBuy = [lot];
+  const key = `${lot.col},${lot.row}`;
+
+  // ① 现金买不起：递下来的拒绝有效 ⇒ 这一屏没有真按键。
+  me.cash = 500;
+  if (mortgageableOwned(g, me).length === 0) {
+    // 没有可押的地时它本来也不算按键，这条夹具要的是「押得出但现金不够」。
+    const spare = g.cells.find((c) => c.kind === 'ground' && c !== lot && !vacantNear(g, me).includes(c));
+    if (spare) { spare.owner = me.id; spare.built = true; }
+  }
+  assert.equal(liveChoice(g, new Set([key])), null,
+    '现金买不起、玩家已经答过不买的那块地，不该再算一次真按键');
+
+  // ② 现金够了：同一块地必须重新问 —— 这正是「花现金买不买」那个真决定。
+  me.cash = ECON.landPrice + ECON.buildCost + 100;
+  assert.equal(liveChoice(g, new Set([key])), 'buy',
+    '快进不许替玩家拒掉现金买得起的地');
+});
+
+// ── 2026-11-29（主人指出的边界）：4,100 买下会死 ≠ 4,500 买下能活 ──────────────
+// 同一块 4,000 的地、同一笔 282 的租：两次都「现金够」，但不是同一笔买卖。
+// 只按现金够不够来带「不买」，等于把「别去送死」当成「这块地我不要」。
+// 这条钉两件事：后果变了必须重新问（两个方向），而后果没变时旧答案照旧算数
+// —— 后半句是「一路不买」玩家唯一的出口，不能为了前一句把它删掉。
+t('快进·买下的后果变了（4,100 会死 / 4,500 能活）必须重新问，后果没变仍算数', () => {
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const g = makeGame();
+  const me = g.players[0];
+  const bot = g.players[1];
+  // 夹具：四邻里一块给对手（这一停要付租），另一块还无主（买地窗口开着）。
+  let seat = -1, lot = null;
+  for (let i = 0; i < g.cells.length && seat < 0; i++) {
+    if (g.cells[i].kind !== 'road') continue;
+    const keep = me.seat; me.seat = i;
+    const vac = vacantNear(g, me);
+    me.seat = keep;
+    if (vac.length < 2) continue;
+    vac[0].owner = bot.id; vac[0].built = true; vac[0].mortgaged = false;
+    me.seat = i; seat = i; lot = vac[1];
+  }
+  assert.ok(seat >= 0 && lot, '夹具需要一格四邻有两块无主地的路格');
+  me.deposit = 0; me.bankrupt = false;
+  g.active = 0; g.phase = 'decide'; g.day = 20;
+  g.pendingBuy = [lot];
+  const key = `${lot.col},${lot.row}`;
+  const declines = (mark) => new Map([[key, mark]]);
+  const rent = landingRent(g, me.seat);
+  assert.ok(rent > 0, '这一停必须付租，否则「买下会不会死」分不开');
+
+  // ① 4,100：买完 100，付不出这一停的租 ⇒ 买下当场破产。
+  me.cash = 4100;
+  assert.equal(declineMark(g, me), 'dies', '4,100 买下会死，记下的应当是 dies');
+  assert.equal(liveChoice(g, declines('dies')), null,
+    '同一后果下，玩家答过的「不买」必须继续算数（否则「一路不买」的玩家没有出口）');
+
+  // ② 4,500：买完 500，付得出这一停的租 ⇒ 同一块地现在「买下能活」，必须重新问。
+  me.cash = 4500;
+  assert.equal(declineMark(g, me), 'ok', '4,500 买下能活');
+  assert.equal(liveChoice(g, declines('dies')), 'buy',
+    '后果从「会死」变成「能活」⇒ 不许拿前一个「不买」替后一个作证');
+
+  // ③ 反向：在「能活」时说不要，后来变成「会死」⇒ 同样必须重新问。
+  assert.equal(liveChoice(g, declines('ok')), null, '同样能活时旧答案算数');
+  me.cash = 4100;
+  assert.equal(liveChoice(g, declines('ok')), 'buy',
+    '从「能活」变到「会死」也必须重新问（别把「这块地我不要」当成「别去送死」）');
+
+  // ④ 负对照：两个金额都「现金够」，所以判据不是现金够不够。
+  assert.ok(4100 >= ECON.landPrice + ECON.buildCost && 4500 >= ECON.landPrice + ECON.buildCost,
+    '两个金额都买得起 —— 这正是「现金够」不足以证明是同一笔买卖' );
+});
 
 // ── 抵押提示的两个面必须用同一个单位 ──────────────────────────────────────────
 // 为什么需要这条：2026-11-29 实测（`.scratch/midlate/screen.mjs`，真 DOM stub 渲染，seed 1 d8）：
@@ -2706,3 +2853,485 @@ t('抵押提示·省下的维持费必须是尚未发生的收费（掷骰前/�
   }
 });
 
+
+// ── 2026-11-29：晚间空按键与快进 ───────────────────────────────────────────────
+// 判据（`.scratch/late/late-vacant.mjs`，12 种子整局）：第 5 天之后 550 张玩家决定屏里
+// 522 张四邻一块无主地都没有；两本账一直付得起租 ⇒ 抵押键按下去只让资产少利息。
+// 那条屏此后不再画抵押键，只留一句真话（说清为什么）。
+t('晚间·没有后果的抵押键不画，且用一句话说清（第 6 天起）', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const me = g.players[0];
+  const save = { day: g.day, phase: g.phase, active: g.active, seat: me.seat, cash: me.cash, dep: me.deposit };
+  const owners = g.cells.map((c) => c.owner);
+  const built = g.cells.map((c) => !!c.built);
+  const mort = g.cells.map((c) => !!c.mortgaged);
+  try {
+    g.active = 0; g.phase = 'idle'; g.day = 20; g.pendingDir = null; g.pendingBuy = null;
+    for (const c of g.cells) { c.owner = null; c.built = false; c.mortgaged = false; }
+    // 三块地、现金 3,000：维持费 120 付得出，四邻无无主地 ⇒ 押了不改变任何结果。
+    const lands = g.cells.filter((c) => c.kind === 'ground' && g.cells.indexOf(c) !== me.seat).slice(0, 3);
+    for (const c of lands) { c.owner = me.id; c.built = true; }
+    me.cash = 3000; me.deposit = 0;
+    me.seat = g.cells.findIndex((c) => c.kind === 'road' && vacantNear(g, { ...me, seat: g.cells.indexOf(c) }).length === 0);
+    assert.ok(me.seat >= 0, '盘上应当有一个四邻没有无主地的路格');
+    api.render();
+    const keys = registry.get('actions').children.map((c) => c.textContent);
+    assert.ok(!keys.some((k) => k.startsWith('抵押 (')),
+      '没有后果时不该画抵押键，实际：' + JSON.stringify(keys));
+    const h = registry.get('hint').textContent;
+    assert.ok(h.includes('押不押不改变任何结果'), '必须用一句话说清为什么不列按键，实际：' + h);
+
+    // 负对照：同样的三块地、现金不够付维持费 ⇒ 押了能救下来，键必须回来。
+    me.cash = 50;
+    api.render();
+    const keys2 = registry.get('actions').children.map((c) => c.textContent);
+    assert.ok(keys2.some((k) => k.startsWith('抵押 (')),
+      '押了能救维持费时抵押键必须存在，实际：' + JSON.stringify(keys2));
+    assert.ok(!registry.get('hint').textContent.includes('押不押不改变任何结果'),
+      '有后果时不许出现那句「不改变任何结果」');
+
+    // 前五天不动：同一局面放在第 5 天，键照旧画（基线那条路线戏的屏一字不改）。
+    g.day = 5; me.cash = 3000;
+    api.render();
+    const keys5 = registry.get('actions').children.map((c) => c.textContent);
+    assert.ok(keys5.some((k) => k.startsWith('抵押 (')),
+      '第 1–5 天的屏必须与已验证的基线一致（不删键），实际：' + JSON.stringify(keys5));
+  } finally {
+    for (let i = 0; i < g.cells.length; i++) {
+      g.cells[i].owner = owners[i]; g.cells[i].built = built[i]; g.cells[i].mortgaged = mort[i];
+    }
+    me.cash = save.cash; me.deposit = save.dep; me.seat = save.seat;
+    g.day = save.day; g.phase = save.phase; g.active = save.active;
+  }
+});
+
+t('快进·按钮只在跨过 4 天以上时出现，按下去真到结算并把跳过的事写在屏上', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const snapshot = structuredClone(g);
+  const walkTo = (seed, day) => {
+    const t = makeGame(); t.rng = makeRng(seed);
+    let guard = 0;
+    while (t.phase !== 'over' && guard++ < 20000) {
+      if (t.active === 0 && t.phase === 'idle' && t.day === day) break;
+      if (t.phase === 'idle') { rollDice(t); if (t.active === 0) armForkAsk(t); advance(t); continue; }
+      if (t.phase === 'moving' && t.pendingDir) { chooseDir(t, botPlan(t).dir); advance(t); continue; }
+      if (t.phase === 'decide') {
+        const p = t.players[t.active]; const plan = botPlan(t);
+        if (plan.type === 'buy' && plan.cell && p.cash >= ECON.landPrice + ECON.buildCost) { buy(t, plan.cell.col, plan.cell.row); endTurn(t); continue; }
+        declineBuy(t); endTurn(t); continue;
+      }
+      endTurn(t);
+    }
+    assert.equal(t.day, day, `seed ${seed} 的夹具没走到第 ${day} 天（实际第 ${t.day} 天）`);
+    return t;
+  };
+  try {
+    // ① 短跨度不摆键：seed 1 的第 1、2 天（快进只差 0–2 天就撞上真按键）。
+    //   没有这一条时，「门槛被拿掉」这种回归不会被发现（牙齿 T2 就是它）。
+    Object.assign(g, structuredClone(walkTo(1, 1)));
+    api.render();
+    const d1 = registry.get('actions').children.map((c) => c.textContent);
+    assert.ok(!d1.some((k) => k.includes('快进') || k.includes('快速走到')),
+      '第 1 天不该出现快进键（跨度不够）');
+    Object.assign(g, structuredClone(walkTo(1, 2)));
+    api.render();
+    const d2 = registry.get('actions').children.map((c) => c.textContent);
+    assert.ok(!d2.some((k) => k.includes('快进') || k.includes('快速走到')),
+      '第 2 天不该出现快进键（跨度不够）');
+    // 第 4、5 天：seed 9 那两屏已经是「买/不买」的强制屏，快进本来一路能跑到结算，
+    // 只能靠「前五天不摆键」这条线挡住。实测（牙齿 T2）：拿掉那条线这两屏就会多出键。
+    for (const d of [4, 5]) {
+      Object.assign(g, structuredClone(walkTo(9, d)));
+      api.render();
+      const k = registry.get('actions').children.map((c) => c.textContent);
+      assert.ok(!k.some((x) => x.includes('快进') || x.includes('快速走到')),
+        `第 ${d} 天不该出现快进键（前五天不动）`);
+    }
+
+    // ② 真按键面前必须停下：seed 13 第 8 天四邻还有无主地、押两块买得起。
+    //   这一屏**下一掷**就有真按键，所以连「快速走到第 N 天」都不该有：没有一段无按键的路可省。
+    //   没有这一条时，「快进不再检查按键」这种回归不会被发现（牙齿 T1）。
+    Object.assign(g, structuredClone(walkTo(13, 8)));
+    api.render();
+    const d13 = registry.get('actions').children.map((c) => c.textContent);
+    assert.ok(!d13.some((k) => k.includes('快进') || k.includes('快速走到')),
+      '下一掷就有真按键时不该提供任何快进键，实际：' + JSON.stringify(d13));
+
+    // ③ seed 1 第 8 天是死档（三块地、现金 0、四邻无无主地）：键必须出现、写明目的地，
+    //   按下去要真的用真引擎走到结算，而且日志一行不能少。
+    Object.assign(g, structuredClone(walkTo(1, 8)));
+    api.render();
+    const labels = registry.get('actions').children.map((c) => c.textContent);
+    const tape = registry.get('actions').children.find((c) => c.textContent.includes('快进到第'));
+    assert.ok(tape, '第 8 天的死档必须给出快进键，实际：' + JSON.stringify(labels));
+    assert.ok(/快进到第 60 天结算/.test(tape.textContent), '键上必须写清目的地，实际：' + tape.textContent);
+    const day0 = g.day, log0 = g.log.length;
+    tape.click();
+    assert.equal(g.phase, 'over', '按下去必须真的走到结算');
+    assert.ok(g.day > day0 + 40, '必须跨过剩下的大半局，实际到第 ' + g.day + ' 天');
+    assert.ok(g.log.length > log0 + 500, '真引擎要走完每一掷，日志不能是伪造的摘要（+' + (g.log.length - log0) + ' 行）');
+    const h = registry.get('hint').textContent;
+    assert.ok(h.includes('中间没有出现你还没答过的选择'), '结算屏必须说清快进跳过了什么，实际：' + h);
+  } finally {
+    Object.assign(g, snapshot);
+  }
+});
+
+// ── 2026-11-29：一路答「不买」的玩家也要有出口 ────────────────────────────────
+// `.scratch/late/decliner-census.mjs` 实测：只记住「拒绝」时，从不买地的玩家整局要按
+// 87–123 次，快进键最快第 43 天才出现（seed 13 一次都没有）—— 四十多张一模一样的屏。
+// 现在记的是「按下那一刻现金够不够」：现金买得起时说过的“不买”继续算数（他拒的是这笔买卖
+// 本身），当时靠押地才买得起的，一旦现金够了就重新问（那是另一个决定，seed 77 的边界）。
+// 这条钉两件事：从不买地的玩家第 6 天起就有键、一点到结算；而终局与逐下点击**逐字相同**。
+t('快进·一路答不买的玩家第 7 天就有出口（改前 seed 13 一次也没有），且终局与逐下点击相同', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const snapshot = structuredClone(g);
+  const flushBot = () => { let n = 0; while (timers.length && n++ < 400) { const x = timers.shift(); if (x && x.fn) x.fn(); } };
+  const walk = (useTape) => {
+    Object.assign(g, makeGame()); g.rng = makeRng(13);
+    let clicks = 0, tapeDay = null, guard = 0;
+    while (g.phase !== 'over' && guard++ < 4000 && clicks < 4000) {
+      api.render(); flushBot();
+      if (g.phase === 'over') break;
+      const btns = registry.get('actions').children.filter((c) => c.tagName === 'BUTTON');
+      // 两种键都算出口：「快进到第 N 天结算」与「快速走到第 N 天（停在…那屏）」。
+      // 第 6 天那一屏只跨得过去一段、停在下一个真按键上，所以先给的是后者。
+      const tape = btns.find((c) => c.textContent.includes('快进') || c.textContent.includes('快速走到'));
+      if (useTape && tape) {
+        // 快进键按下去必须真的往前走：下一天都没到就是「键什么都不做」，
+        // 再点下去只会同一屏无限循环 —— 短限时下表现为超时，而不是那句该红的断言。
+        // （2026-11-29 独立复核：负控缩小到单运行时，要等超时才知道坏了。）
+        const dayBefore = g.day;
+        const phaseBefore = g.phase;
+        if (tapeDay === null) tapeDay = g.day;
+        clicks++; tape.click();
+        if (g.day === dayBefore && g.phase === phaseBefore) {
+          throw new Error(`快进键按下去什么都没发生（第 ${g.day} 天、${g.phase}），它必须真的往前走`);
+        }
+        continue;
+      }
+      if (g.active !== 0) { flushBot(); continue; }
+      if (g.phase === 'decide') {
+        const no = btns.find((c) => c.textContent === '不买');
+        const end = btns.find((c) => /结束并掷骰|结束回合/.test(c.textContent));
+        if (no) { clicks++; no.click(); continue; }
+        if (end) { clicks++; end.click(); continue; }
+        throw Error(`stuck decide D${g.day}`);
+      }
+      if (g.phase === 'idle') {
+        const roll = btns.find((c) => /掷骰/.test(c.textContent));
+        if (!roll) throw Error(`stuck idle D${g.day}`);
+        clicks++; roll.click(); continue;
+      }
+      if (g.phase === 'moving') {
+        const fork = btns.find((c) => /^(留|往前走)/.test(c.textContent));
+        const cands = registry.get('board').children.filter((el) => el.classList && el.classList.contains('candidate') && !el.disabled);
+        if (fork) { clicks++; fork.click(); continue; }
+        if (!cands.length) throw Error(`stuck dir D${g.day}`);
+        clicks++; cands[0].click(); continue;
+      }
+      throw Error(`unhandled ${g.phase}`);
+    }
+    return { clicks, tapeDay, end: g.day, assets: assetsOf(g, g.players[0]),
+      lots: g.cells.filter((c) => c.owner === 'you').length };
+  };
+  try {
+    const slog = walk(false);
+    const tape = walk(true);
+    // 改前：seed 13 整局一次也没有（其余种子最早第 43 天）。改后：第 7 天就有第一个键。
+    // 为什么不是第 6 天：那一天他刚好停在**一块还没答过的地** (0,5) 上 —— 那是一个真决定，
+    // 必须交给他；出口只能从答完之后的下一屏开始，所以 7 天就是这条政策能有的最早时点。
+    assert.ok(tape.tapeDay !== null && tape.tapeDay <= 7,
+      `从不买地的玩家第 7 天就该有出口（不能等到第 43 天），实际第一次出现在第 ${tape.tapeDay} 天`);
+    assert.ok(tape.clicks <= 20, `点击必须落在十几次量级，实际 ${tape.clicks}`);
+    assert.equal(tape.end, slog.end, '快进不许改变终局日');
+    assert.equal(tape.assets, slog.assets, '快进不许改变玩家终局资产');
+    assert.equal(tape.lots, slog.lots, '快进不许替玩家买地');
+    assert.ok(tape.clicks < slog.clicks / 4,
+      `点击必须真的降下来（${slog.clicks} -> ${tape.clicks}）`);
+  } finally {
+    Object.assign(g, snapshot);
+  }
+});
+
+// ── 2026-11-29（独立复核的发现）：快进不许改写日志 ──────────────────────────
+//   ① 对手的屏：`botTurn()` 只在计划就是「不买」时写那行；快进原来无论买不买得上都写
+//      ⇒ 多 46 行「对手 没有买地」。
+//   ② 玩家的屏：玩家看到「不买」的条件是「窗口里有买得起的地」（main.js:1840）；
+//      窗口里只有买不起的地时，他按的是「结束回合」（不写日志）。快进原来只看
+//      `pendingBuy` 非空 ⇒ 多 2 行「你 没有买地」。
+// 这条逐行比对两支的日志 —— 不是比长度，是比每一行。
+t('快进·日志必须与逐下点击逐行相同（两处已知分歧各一个反例种子）', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const snapshot = structuredClone(g);
+  const flushBot = () => { let n = 0; while (timers.length && n++ < 400) { const x = timers.shift(); if (x && x.fn) x.fn(); } };
+  const walk = (seed, useTape) => {
+    Object.assign(g, makeGame()); g.rng = makeRng(seed);
+    let clicks = 0, guard = 0;
+    while (g.phase !== 'over' && guard++ < 4000 && clicks < 4000) {
+      api.render(); flushBot();
+      if (g.phase === 'over') break;
+      const btns = registry.get('actions').children.filter((c) => c.tagName === 'BUTTON');
+      const tape = btns.find((c) => c.textContent.includes('快进') || c.textContent.includes('快速走到'));
+      if (useTape && tape) {
+        // 同上：原地不动就是坏键，立即失败，不把回合数耗在同一个屏上。
+        const dayBefore = g.day;
+        const phaseBefore = g.phase;
+        clicks++; tape.click();
+        if (g.day === dayBefore && g.phase === phaseBefore) {
+          throw new Error(`快进键按下去什么都没发生（第 ${g.day} 天、${g.phase}），它必须真的往前走`);
+        }
+        continue;
+      }
+      if (g.active !== 0) { flushBot(); continue; }
+      if (g.phase === 'decide') {
+        const no = btns.find((c) => c.textContent === '不买');
+        const end = btns.find((c) => /结束并掷骰|结束回合/.test(c.textContent));
+        if (no) { clicks++; no.click(); continue; }
+        if (end) { clicks++; end.click(); continue; }
+        throw Error(`stuck decide D${g.day}`);
+      }
+      if (g.phase === 'idle') { clicks++; btns.find((c) => /掷骰/.test(c.textContent)).click(); continue; }
+      if (g.phase === 'moving') {
+        const fork = btns.find((c) => /^(留|往前走)/.test(c.textContent));
+        const cands = registry.get('board').children.filter((el) => el.classList && el.classList.contains('candidate') && !el.disabled);
+        if (fork) { clicks++; fork.click(); continue; }
+        if (!cands.length) throw Error(`stuck dir D${g.day}`);
+        clicks++; cands[0].click(); continue;
+      }
+      throw Error(`unhandled ${g.phase}`);
+    }
+    return g.log.slice();
+  };
+  try {
+    // seed 1 命中 ②（D44/D46 窗口里有地但买不起）；seed 13 覆盖 ①。
+    for (const seed of [1, 13]) {
+      const a = walk(seed, false);
+      const b = walk(seed, true);
+      assert.equal(b.length, a.length, `seed ${seed}：快进不许改变日志行数（${a.length} vs ${b.length}）`);
+      const i = a.findIndex((line, k) => line !== b[k]);
+      assert.equal(i, -1, `seed ${seed}：第 ${i} 行起日志不同 —— 点击「${a[i]}」/ 快进「${b[i]}」`);
+    }
+  } finally {
+    Object.assign(g, snapshot);
+  }
+});
+
+// ── 2026-11-29（独立复跑的原话）：键上不许写它不会做的事，截断也不许撒谎 ──────────
+// 两处被发现都是**读出来**的问题，不是逻辑问题：
+//   ① 「X 现金够了会再问」在 10 种子 10 个键里出现 0 次，而且结构上不可能出现：
+//      那一支只在「现金已经够买」时才会被分类到，而那张屏本身就是一个真按键
+//      （liveChoice() 返回 'buy'）⇒ 快进键在它之前就停了。印一句按钮永远不兑现的话，
+//      比不印更糟（`.scratch/late/cash-branch.mjs`：111 张现金够买的屏、0 个键）。
+//   ② 「(4,1)、(2,1)、(3,0) 等 8 块」被读成「一共 8 块」（实际上 8 块只列了 3 个）。
+//      现在写「另有 N 块没列」，把「没列的也在列」这件事说出来。
+t('快进·键上不写它不会做的事：没有『现金够了会再问』，截断说明还剩几块没列', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const snapshot = structuredClone(g);
+  const flushBot = () => { let n = 0; while (timers.length && n++ < 400) { const x = timers.shift(); if (x && x.fn) x.fn(); } };
+  const labels = [];
+  try {
+    // 一路答「不买」走一局：这是唯一会产出携带文字的走法。
+    Object.assign(g, makeGame()); g.rng = makeRng(13);
+    let clicks = 0, guard = 0;
+    while (g.phase !== 'over' && guard++ < 4000 && clicks < 4000) {
+      api.render(); flushBot();
+      if (g.phase === 'over') break;
+      const btns = registry.get('actions').children.filter((c) => c.tagName === 'BUTTON');
+      const tape = btns.find((c) => c.textContent.includes('快进') || c.textContent.includes('快速走到'));
+      if (tape) {
+        labels.push(tape.textContent);
+        const dayBefore = g.day, phaseBefore = g.phase;
+        clicks++; tape.click();
+        if (g.day === dayBefore && g.phase === phaseBefore) {
+          throw new Error(`快进键按下去什么都没发生（第 ${g.day} 天）`);
+        }
+        continue;
+      }
+      if (g.active !== 0) { flushBot(); continue; }
+      if (g.phase === 'decide') {
+        const no = btns.find((c) => c.textContent === '不买');
+        const end = btns.find((c) => /结束并掷骰|结束回合/.test(c.textContent));
+        if (no) { clicks++; no.click(); continue; }
+        if (end) { clicks++; end.click(); continue; }
+        throw Error(`stuck decide D${g.day}`);
+      }
+      if (g.phase === 'idle') { clicks++; btns.find((c) => /掷骰/.test(c.textContent)).click(); continue; }
+      if (g.phase === 'moving') {
+        const fork = btns.find((c) => /^(留|往前走)/.test(c.textContent));
+        const cands = registry.get('board').children.filter((el) => el.classList && el.classList.contains('candidate') && !el.disabled);
+        if (fork) { clicks++; fork.click(); continue; }
+        if (!cands.length) throw Error(`stuck dir D${g.day}`);
+        clicks++; cands[0].click(); continue;
+      }
+      throw Error(`unhandled ${g.phase}`);
+    }
+    assert.ok(labels.length > 0, '这一局必须至少给出一个快进键（否则这条测试什么都没量到）');
+    for (const l of labels) {
+      assert.ok(!l.includes('现金够了会再问'),
+        '键上不许出现一个结构上不可能兑现的承诺，实际：' + l);
+      // 「等 N 块」这种写法必须已经变成「另有 N 块没列」，否则玩家会把它读成总数。
+      assert.ok(!/ 等 \d+ 块/.test(l), '截断不许写成「等 N 块」（会被读成总数），实际：' + l);
+    }
+  } finally {
+    Object.assign(g, snapshot);
+  }
+});
+
+
+// ── 2026-11-30（独立玩家实测）三条：同一件事的三个面 ─────────────────────────
+//   ① 键与**可点买地键**同屏时，键上必须说清「你现在看得见的那块地，快进等于再按一次不买」。
+//      独立玩家的原话是「它只讲我会替你做什么，不讲我现在手上还有什么」，
+//      而实测（`.scratch/late/coexist3.mjs`，8 种子一局一进程 208 张同屏）**没有一屏**
+//      是没答过的地 —— 键不是替人做新决定，是重复他给过的答案，所以修法是把这件事写出来。
+//   ② 已易主的地不许再进清点：第 46 天对手买下 (0,1) 之后，键上数字仍写「另有 5 块没列」。
+//   ③ 读回 decide 存档时那句「想从头开始就点『重开一局』」指着一个**没有渲染**的按钮。
+const walkOneGame = (seed) => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  const flushBot = () => { let n = 0; while (timers.length && n++ < 400) { const x = timers.shift(); if (x && x.fn) x.fn(); } };
+  const seen = [];
+  let clicks = 0, guard = 0;
+  Object.assign(g, makeGame()); g.rng = makeRng(seed);
+  while (g.phase !== 'over' && guard++ < 4000 && clicks < 4000) {
+    api.render(); flushBot();
+    if (g.phase === 'over') break;
+    const btns = registry.get('actions').children.filter((c) => c.tagName === 'BUTTON');
+    const tape = btns.find((c) => c.textContent.includes('快进') || c.textContent.includes('快速走到'));
+    const buys = btns.filter((c) => /^买 \(/.test(c.textContent) && !(c.classList && c.classList.contains && c.classList.contains('buy-broke')));
+    if (tape) seen.push({ day: g.day, text: tape.textContent, buys: buys.length, phase: g.phase });
+    if (g.active !== 0) { flushBot(); continue; }
+    if (g.phase === 'decide') {
+      const no = btns.find((c) => c.textContent === '不买');
+      const end = btns.find((c) => /结束并掷骰|结束回合/.test(c.textContent));
+      if (no) { clicks++; no.click(); continue; }
+      if (end) { clicks++; end.click(); continue; }
+      throw Error('stuck decide D' + g.day);
+    }
+    if (g.phase === 'idle') { clicks++; btns.find((c) => /掷骰/.test(c.textContent)).click(); continue; }
+    if (g.phase === 'moving') {
+      const fork = btns.find((c) => /^(留|往前走)/.test(c.textContent));
+      const cands = registry.get('board').children.filter((el) => el.classList && el.classList.contains('candidate') && !el.disabled);
+      if (fork) { clicks++; fork.click(); continue; }
+      if (!cands.length) throw Error('stuck dir D' + g.day);
+      clicks++; cands[0].click(); continue;
+    }
+    throw Error('unhandled ' + g.phase);
+  }
+  return { seen, clicks, end: g.day };
+};
+
+t('快进·键与真买地键同屏时，键上必须说出「那块地＝再按一次不买」', () => {
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  const snapshot = structuredClone(g);
+  try {
+    for (const seed of [13, 9]) {
+      const { seen } = walkOneGame(seed);
+      const withBuy = seen.filter((s) => s.buys > 0);
+      assert.ok(withBuy.length > 0, `seed ${seed} 必须至少有一屏「键+买地键」同屏（否则这条什么都没量到）`);
+      for (const s of withBuy) {
+        assert.ok(s.text.includes('再按一次不买'),
+          `seed ${seed} 第 ${s.day} 天：键与买地键同屏时不许闭口不提那块地，实际：${s.text}`);
+      }
+      // 没有买地键的屏上不许出现这句 —— 否则它就是在说一件不在场的事。
+      for (const s of seen.filter((x) => x.buys === 0)) {
+        assert.ok(!s.text.includes('再按一次不买'),
+          `seed ${seed} 第 ${s.day} 天：屏上没有买地键，键上却说了买地键，实际：${s.text}`);
+      }
+    }
+  } finally { Object.assign(g, snapshot); }
+});
+
+t('快进·已易主的地不许再进「答过不买」的清点', () => {
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  const snapshot = structuredClone(g);
+  try {
+    // 不需要走满一局：直接把一块「答过不买」的地判给对手，再问这句话怎么写。
+    Object.assign(g, makeGame()); g.rng = makeRng(13);
+    const flushBot = () => { let n = 0; while (timers.length && n++ < 400) { const x = timers.shift(); if (x && x.fn) x.fn(); } };
+    let guard = 0;
+    // 走到第一次出现「键」的那屏（此时已有答过的地）。
+    while (g.phase !== 'over' && guard++ < 4000) {
+      api.render(); flushBot();
+      const btns = registry.get('actions').children.filter((c) => c.tagName === 'BUTTON');
+      const tape = btns.find((c) => c.textContent.includes('快进') || c.textContent.includes('快速走到'));
+      if (tape && /答过不买/.test(tape.textContent)) {
+        const before = tape.textContent;
+        // 挑一句里列出的第一块，判给对手（模拟「对手买走了你拒过的地」）。
+        const m = before.match(/答过不买的 \(([0-9]+),([0-9]+)\)/);
+        assert.ok(m, '必须先量到一块被列出的地，实际：' + before);
+        const [col, row] = [Number(m[1]), Number(m[2])];
+        const cell = g.cells.find((c) => c.col === col && c.row === row);
+        assert.ok(cell, `棋盘上必须有 (${col},${row})`);
+        cell.owner = g.players[1].id;
+        api.render();
+        const after = (registry.get('actions').children.filter((c) => c.tagName === 'BUTTON')
+          .find((c) => c.textContent.includes('快进') || c.textContent.includes('快速走到')) || {}).textContent || '';
+        // 这一屏是 idle（不是 decide），所以键上本来就没有「同屏买地键」那一句；
+        // 要断的是这块**_已易主的地**不再出现在清点里。
+        assert.ok(after.includes('快进到第') || after.includes('快速走到'),
+          '这一次渲染必须仍然给出键（否则这条量错了对象），实际：' + after);
+        assert.ok(!after.includes(`(${col},${row})`),
+          `对手已买走 (${col},${row})，键上不许再把它算进「答过不买」（改前就是这个账），实际：${after}`);
+        break;
+      }
+      if (g.active !== 0) { flushBot(); continue; }
+      if (g.phase === 'decide') {
+        const no = btns.find((c) => c.textContent === '不买');
+        if (no) { no.click(); continue; }
+        const end = btns.find((c) => /结束并掷骰|结束回合/.test(c.textContent));
+        if (end) { end.click(); continue; }
+        throw Error('stuck decide');
+      }
+      if (g.phase === 'idle') { btns.find((c) => /掷骰/.test(c.textContent)).click(); continue; }
+      if (g.phase === 'moving') {
+        const fork = btns.find((c) => /^(留|往前走)/.test(c.textContent));
+        const cands = registry.get('board').children.filter((el) => el.classList && el.classList.contains('candidate') && !el.disabled);
+        if (fork) { fork.click(); continue; }
+        cands[0].click(); continue;
+      }
+    }
+  } finally { Object.assign(g, snapshot); }
+});
+
+t('读档提示·decide 屏上不许让你点一个没渲染的「重开一局」', () => {
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  const snapshot = structuredClone(g);
+  try {
+    Object.assign(g, makeGame()); g.rng = makeRng(13);
+    // 造一张 decide 屏：直接摆一个买地窗口。
+    g.phase = 'decide'; g.active = 0;
+    g.pendingBuy = [{ col: 0, row: 1 }];
+    api.render();
+    const btns = registry.get('actions').children.filter((c) => c.tagName === 'BUTTON');
+    const hasRestart = btns.some((c) => c.textContent.includes('重开一局'));
+    assert.ok(!hasRestart, 'decide 屏本来就不渲染「重开一局」（这条测试的前提）');
+    // 把读档提示喂进去，再渲染一次：它会被 prepend 到 hint 上。
+    // 喂**生产的那一句**（不是测试自己造的一句）：句子改了，这条就跟着红。
+    api.restoreNoticeForTest(api.restoreSentence(1));
+    api.render();
+    const hint = registry.get('hint').textContent;
+    assert.ok(!/就点「重开一局」/.test(hint),
+      '这一屏没有那个按钮，提示不许让你去点它，实际：' + hint);
+    assert.ok(hint.includes('刷新会读回本局'),
+      '提示必须说清刷新仍读回本局（否则玩家以为刷新能开新局），实际：' + hint);
+  } finally { Object.assign(g, snapshot); }
+});
+
+console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);

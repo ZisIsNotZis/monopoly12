@@ -29,7 +29,18 @@ for (const [run, place, land, result] of [
   assert.match(run.clicks[2].target.label, new RegExp(`^买 \\(${land}\\)`));
   assert.equal(run.clicks[2].kind, 'buy');
   assert.equal(run.counts.buy, 1);
-  assert.equal(run.clickCount, 122);
+  // 122 → 123: 2c20456 added the day-4 fork question (seed 5 asks there — staying at (0,4)
+  // offers (1,4),(0,5), walking north to (0,2) offers (1,2),(0,1), so the two lines really
+  // differ). Both arms are 123 now; their per-kind split differs only in stay vs continue.
+  assert.equal(run.clickCount, 123);
+  assert.equal(run.counts.direction, 3);
+  assert.equal(run.counts.decline, run.counts.roll - 1);
+  // Every recorded click is accounted for by exactly one kind — no unexplained click.
+  assert.equal(run.clickCount,
+    run.counts.roll + run.counts.direction + run.counts.buy + run.counts.decline
+      + (run.counts.stay ?? 0) + (run.counts.continue ?? 0) + (run.counts.end ?? 0));
+  // Still exactly 60 player turns: a continue click already contains the roll, and stay is
+  // a separate screen on top of that turn. Neither adds a turn.
   assert.equal(run.counts.roll + (run.counts.continue ?? 0), 60);
   assert.match(run.end.hint, result);
 }
@@ -39,7 +50,10 @@ const repeatWall = stay.clicks.find(c => c.before.day === 2 && c.kind === 'direc
 assert.equal(repeatWall?.target.dir, '北');
 assert.equal(stay.counts.stay, 1);
 const [auto, manual] = p.runs;
-assert.deepEqual([auto.clickCount, manual.clickCount], [65, 121]);
+// 121/65 → 122/66 with the same day-4 fork question (2c20456); the 56-click saving is unchanged.
+assert.deepEqual([auto.clickCount, manual.clickCount], [66, 122]);
+// The saving is exactly one click per merged roll: no other kind of click got cheaper.
+assert.equal(manual.clickCount - auto.clickCount, auto.counts.continue);
 assert.deepEqual([p.comparisons.manual.rolls, p.comparisons.manual.sameEndAndLog], [60, true]);
 for (const run of [auto, manual]) {
   const settlement = run.windows.find(w => w.day === 13 && w.mark === 'settlement');
@@ -49,4 +63,4 @@ for (const run of [auto, manual]) {
 }
 const next = auto.windows.find(w => w.day === 13 && w.mark === 'next-player-screen');
 assert.match(next.state.hint, /^第 13 天停在 \(0,4\)：实付租 202（现金 80 \+ 存款 122）。/);
-console.log('NEXT-FORK: PASS（留/北各 122；南侧 121→65，仍各 60 掷，第 13 天实付 202 有回执）');
+console.log('NEXT-FORK: PASS（留/北各 123（60 掷 + 3 岔口 + 1 买 + 59 不买）；南侧 122→66，省 56 次，仍各 60 掷，第 13 天实付 202 有回执）');

@@ -160,6 +160,11 @@ async function run(arm, manual) {
       if (blockFailure) throw blockFailure;
       return r.result.value;
     };
+    const click = async ({ x, y }) => {
+      for (const type of ['mousePressed', 'mouseReleased']) {
+        await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      }
+    };
     await send('Page.enable');
     await send('Network.enable');
     await send('Network.setBlockedURLs', { urls: ['http://*', 'https://*', 'ws://*', 'wss://*'] });
@@ -169,8 +174,25 @@ async function run(arm, manual) {
     const elapsed = () => Math.round(performance.now() - started);
     const nav = await send('Page.navigate', { url: url.href });
     assert(!nav.errorText, nav.errorText);
+    let launch;
+    while (!launch && elapsed() < 12000) {
+      launch = await page(() => {
+        const el = document.getElementById('launch-normal');
+        if (!el || el.disabled || !el.getClientRects().length) return null;
+        const box = el.getBoundingClientRect();
+        const x = Math.round(box.left + box.width / 2), y = Math.round(box.top + box.height / 2);
+        return el.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
+      });
+      if (!launch) await delay(50);
+    }
+    assert(launch, 'ordinary-game button was not visible after navigation');
+    await click(launch);
     let state;
-    while (!state && elapsed() < 12000) { state = await snap(page); if (!state) await delay(50); }
+    while (elapsed() < 12000) {
+      state = await snap(page);
+      if (state?.seed === String(seed)) break;
+      await delay(50);
+    }
     assert.equal(state?.seed, String(seed), 'seed did not boot');
     assert.equal(state?.day, 1, 'not a fresh game');
     const boot = state, readyMs = elapsed(), clicks = [];
@@ -240,9 +262,7 @@ async function run(arm, manual) {
       lastScroll = hit?.scrollY ?? lastScroll;
       assert(hit?.ok, `covered click ${kind} ${target.label}: ${JSON.stringify(hit)}`);
       const atMs = elapsed();
-      for (const type of ['mousePressed', 'mouseReleased']) {
-        await send('Input.dispatchMouseEvent', { type, x: hit.x, y: hit.y, button: 'left', clickCount: 1 });
-      }
+      await click(hit);
       const after = await snap(page);
       assert.notDeepEqual(digest(after), digest(state), `click had no game effect: ${kind} ${target.label}`);
       const delta = after.logSeq - state.logSeq;

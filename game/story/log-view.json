@@ -1,21 +1,25 @@
 {
   "mode": "log-view",
   "dist": {
-    "sha256": "0ff34cad345b9ccae9eb8a9476d2a157ebcc5763b7060a09d6b9e4ec56c5c403",
-    "bytes": 340492
+    "sha256": "40310af9f00f47ab28d64990a9555be2c3b0a6a7b8073450f68bff00efa65043",
+    "bytes": 438043
   },
   "runs": [
     {
       "viewport": "390x844",
       "steps": [
         {
+          "phase": "entry",
+          "ok": true
+        },
+        {
           "phase": "follow",
           "turn": 0,
           "band": {
-            "bandTop": 274,
-            "bandBottom": 597,
-            "top": 394,
-            "bottom": 584,
+            "bandTop": 294,
+            "bandBottom": 568,
+            "top": 365,
+            "bottom": 555,
             "height": 190,
             "inBand": true
           },
@@ -34,9 +38,9 @@
           "turn": 1,
           "band": {
             "bandTop": 0,
-            "bandBottom": 765,
-            "top": 394,
-            "bottom": 584,
+            "bandBottom": 697,
+            "top": 365,
+            "bottom": 555,
             "height": 190,
             "inBand": true
           },
@@ -55,9 +59,9 @@
           "turn": 2,
           "band": {
             "bandTop": 0,
-            "bandBottom": 597,
-            "top": 394,
-            "bottom": 584,
+            "bandBottom": 568,
+            "top": 365,
+            "bottom": 555,
             "height": 190,
             "inBand": true
           },
@@ -75,9 +79,9 @@
           "phase": "read-back-before",
           "band": {
             "bandTop": 0,
-            "bandBottom": 597,
-            "top": 394,
-            "bottom": 584,
+            "bandBottom": 568,
+            "top": 365,
+            "bottom": 555,
             "height": 190,
             "inBand": true
           },
@@ -120,6 +124,10 @@
       "viewport": "1280x900",
       "steps": [
         {
+          "phase": "entry",
+          "ok": true
+        },
+        {
           "phase": "follow",
           "turn": 0,
           "band": {
@@ -146,8 +154,8 @@
           "band": {
             "bandTop": 0,
             "bandBottom": 900,
-            "top": 625,
-            "bottom": 815,
+            "top": 673,
+            "bottom": 863,
             "height": 190,
             "inBand": true
           },

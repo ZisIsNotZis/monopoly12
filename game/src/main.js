@@ -16,6 +16,7 @@ import { LAND_FIT_SOURCE } from './landfit.js';
 import { restore, checkpoint, clear as clearSave } from './save.js';
 import { mountSeedBar } from './seedbar.js';
 import { armForkAsk, forkScreen, forkOpen, forkLines, stayAtFork, goAtFork } from './forkask.js';
+import { TAPE_ON, liveChoice, pledgePurpose, tapeForward, declineMark, declineHolds } from './tape.js';
 
 const g = makeGame({ roadCollapse: ROAD_COLLAPSE_TRIAL });
 const $ = (id) => document.getElementById(id);
@@ -34,12 +35,28 @@ const $ = (id) => document.getElementById(id);
 // 还再次落盘」的自污染（#660 探针抓到的第一个差异就是它）。提示只活在这一次页面里。
 let restoreInfo;
 let restoreNotice = '';
+
+/** 读回存档时第一屏那一句。**只有一个实现**（#1048 的纪律）：文案与按钮必须同源，
+ *  否则「让你点一个这一屏没有的键」这类话就没法被断言抓住。
+ *  2026-11-30（独立玩家实测）：改前这句写「想从头开始就点「重开一局」」，而 `重开一局`
+ *  只在 idle / 终局分支加（1540 / 1639 行）—— 读回 decide 存档时第一屏既不是 idle、
+ *  也没有终局键，玩家查遍 DOM 找不到它。现在只说每张屏上都成立的事。 */
+function restoreSentence(day) {
+  return `已读回上次的存档（第 ${day} 天），接着玩。刷新会读回本局；`
+    + '想重开要等这回合走到能点「重开一局」的那一屏（掷骰前或结算后）。';
+}
+
 function loadOrdinary() {
   restoreInfo = restore(g);
   if (restoreInfo.status === 'restored') {
     restoreNotice = String(restoreInfo.from || '').endsWith('.prev')
       ? `最新的存档坏了（${restoreInfo.why}），已退回上一个检查点（第 ${g.day} 天）。`
-      : `已读回上次的存档（第 ${g.day} 天），接着玩。想从头开始就点「重开一局」。`;
+      // 2026-11-30（独立玩家实测的真缺陷）：这一句在 **decide 屏**上指着不存在的按钮。
+      // `重开一局` 只在 idle / 终局分支加（1540 / 1639 行），而读回 decide 存档时第一屏
+      // 既不是 idle、也没有终局键 —— 玩家查遍 DOM 找不到它，想放弃这一局只能先玩完。
+      // 所以这句话只说它在**每张屏上都成立**的那一半：存档读回来了、刷新仍读回本局；
+      // 想重开就先走到能重开的那一屏。文案与按钮同源，不承诺不存在的键。
+      : restoreSentence(g.day);
   } else if (restoreInfo.status === 'corrupt') {
     restoreNotice = `上次的存档读不出（${restoreInfo.why}），已重新开局。`;
     clearSave();
@@ -399,6 +416,16 @@ function mortgageBlock(you, addBtn, rentGap = 0) {
   if (!free.length && !held.length) return '';
   // 与引擎同一个数（`engine.js` 的 MORTGAGE_RATE），不写死 0.5。
   const amount = Math.round(landValue() * MORTGAGE_RATE);
+  // 2026-11-29：没有后果的抵押键不再画。
+  // 实测（`.scratch/late/late-vacant.mjs`，12 种子整局）：第 5 天之后玩家停在同样的两格来回，
+  // 550 张晚间决定屏里有 522 张四邻一块无主地都没有 —— 押三块也凑不出一次买地；
+  // 而两本账一直付得起租，所以抵押也不改变任何一停的生死。
+  // 那一屏上原有的 3 个抵押键按住哪一个都只让资产少一点（赎回收利息），是空按键。
+  // 判据与快进共用 `pledgePurpose()`（买地 / 付租 / 付维持费），不另算一套。
+  // 前五天一字不改：那边的路线戏刚被独立复验过（两条真选择、屏上可比），
+  // 删键会改变玩家读到的那个屏幕。门槛有意写在天数上，不写「有没有用」——
+  // 那五天里已经有 4,000 现金的屏也存在。
+  const purpose = g.day <= 5 ? 'early' : pledgePurpose(g, you);
   const coversRent = rentGap > 0 && amount >= rentGap ? ' · 可补足本次租金' : '';
   // #3168：把这一屏日志里已经写着的「对手为哪块地付了租」贴到对应按钮上。
   // 眼下几个抵押键只差坐标，玩家得自己把日志里的 `停在 (0,2)：四邻 (1,2)` 对回按钮。
@@ -430,7 +457,8 @@ function mortgageBlock(you, addBtn, rentGap = 0) {
     forgoCache.set(key, val);
     return val;
   };
-  for (const c of free) {
+  // 有目的才画键：买得起、能补租、能救维持费。否则下面只留一句真话，不留按键。
+  for (const c of (purpose ? free : [])) {
     const rec = receivables.get(`${c.col},${c.row}`);
     // 只写**这一侧**能支撑的事（与买地屏 allNote 同一套措辞纪律）：预计还能收几次租、折成多少钱。
     // 不说「值得 / 划算 / 该不该」，也不预测胜负 —— 那是玩家的事。
@@ -530,7 +558,7 @@ function mortgageBlock(you, addBtn, rentGap = 0) {
   // 掷骰后抵押时，同一屏要把「这一回合那份已经付了」说出口 —— 否则读者会把
   // 「≈2,080」当成「现在按下去立刻省这么多」。
   const paidThisTurn = !phaseIdle && savedUpkeep > 0;
-  const head = free.length
+  const head = purpose
     ? ` 你有 ${free.length} 块地可以抵押：一块换 ${amount.toLocaleString()} 现金；`
       + `押掉之后这块地不再收租，也不再付它的维持费 ${savedUpkeep}/回合`
       + (ownTurnsLeft > 0 && savedUpkeep > 0
@@ -542,7 +570,18 @@ function mortgageBlock(you, addBtn, rentGap = 0) {
     ? ` 抵押中的 ${held.length} 块（${held.map((c) => `(${c.col},${c.row})`).join('、')}）：今天赎回共要 `
       + `${held.reduce((s, c) => s + unmortgageCost(g, c), 0).toLocaleString()}，这几块现在不收租。`
     : '';
-  return head + tail;
+  // 没有后果时只留一句真话：能押、但不能改变任何结果。为什么不给按键：
+  // 押一块只让资产少掉利息（`assetsOf()` 把赎回额当负债扣），而那一步不会换来任何一个选择。
+  // 不写成建议也不写成预言：只报这一屏能验证的两个数。
+  const idleNote = (g.day > 5 && !purpose && free.length)
+    ? ` 你有 ${free.length} 块地可以押，一块换 ${amount.toLocaleString()} 现金；`
+      + (phaseIdle
+        // 掷骰前：这一次押不押能改变的就只有「维持费付不付得出」。
+        ? `但两本账付得起下一次维持费，押不押不改变任何结果，所以不列按键。`
+        // 走完之后：能改变的就只有「这一停买不买得起」与「这一停的租付不付得出」。
+        : `但这一停押不押都一样：四邻没有无主地可买，两本账也付得起这一停的租，所以不列按键。`)
+    : '';
+  return head + tail + idleNote;
 }
 
 function digBlock(you, addBtn) {
@@ -617,6 +656,8 @@ let mergeJustNotice = null;
 let digNotice = '';
 // #1784：抵押/赎回那一下真发生了什么，只在那一屏说一次（与 digNotice 同一套纪律）。
 let mortgageNotice = '';
+// 快进那一下真跳过了什么：与上面几个 notice 同一套纪律（只说一次、不进日志、不进存档）。
+let tapeNotice = '';
 
 /** #1179：掷骰后那一段自动直行，走了几步、剩下的步去哪了。
  *  为什么这屏需要一句：点「掷骰」后玩家常常**直接落到买地屏**（默认盘实测 2212/2251 = 98.3%
@@ -773,6 +814,162 @@ function focusTurnStatus() {
   const { top, bottom } = hint.getBoundingClientRect();
   // The fixed action is still available when the player is reading the ledger at the bottom.
   if (top < 0 || bottom > window.innerHeight) window.scrollTo(0, 0);
+}
+
+/** 玩家按过的「不买」：`Map<'col,row', { mark, day }>`。`mark` 是他按下那一屏上**现金够不够**
+/** 玩家按过的「不买」：`Map<'col,row', { mark, day }>`。`mark` 是**他按下那一屏上买下会怎样**
+ *  （口径在 `tape.js` 的 `declineMark()`，与屏上那句「买下这一下就当场破产 / 能再付 N 次租」同一把尺）。
+ *  快进只把**他已经给过的答案**往后带：同一块地、同一个后果，就照样拒绕；换了一块地、或买下的
+ *  后果变了（现金够了 / 买下会不会送命变了）、或出现别的后果（租金付不出、岔口、方向），就停下交还。
+ *  不进存档：它不是玩家状态，只是这一屏的上下文。
+ *  为什么需要（独立复跑 2026-11-29）：真实玩家一路停在「买/不买」这一屏，seed 9 从第 6 天到
+ *  第 60 天反复被问同样的两块地（(0,1) 与 (0,5) 交替），不把答案带下去就永远没有可代按的路。
+ *  为什么要记「后果」而不是「现金够不够」（`.scratch/late/decliner-census.mjs` + 主人 2026-11-29 的边界）：
+ *  只记住「拒绕」时，一路答不买的玩家 seed 13 整局 123 次点击、一次出口都没有；而只看现金够不够，
+ *  又会把「4,100 买下就死」和「4,500 买下能活」当成同一笔买卖 —— 那不是同一个回答。 */
+const declinedLots = new Map();
+
+/** 这一局有效的答案。`day` 一起记是为了**跨局清空**：`restart()` 是整页重载，但测试与探针
+ *  在同一个模块里换局（`Object.assign(g, makeGame())`），旧的「不买」会漏给新的一局 ——
+ *  `day` 只往前走，所以「记下的天 > 现在的天」一定是上一局留下的。与 `forgoCache` 同一条纪律。 */
+function liveDeclines() {
+  const out = new Map();
+  for (const [k, e] of declinedLots) if (e.day <= g.day) out.set(k, e.mark);
+  return out;
+}
+
+function rememberDecline() {
+  if (g.phase !== 'decide' || !g.pendingBuy) return;
+  const mark = declineMark(g);
+  for (const c of g.pendingBuy) declinedLots.set(`${c.col},${c.row}`, { mark, day: g.day });
+}
+
+/** 把「哪些继续不买、哪些会再问」写成一句能读的话。键上、提示里都用这一句，不另写一份。
+ *  分类只问 `tape.js` 的 `declineHolds()`（与快进同一个判据），所以键上说的就是快进会做的。
+ *  为什么两件事必须同时说：快进不是一个不做决定的键 —— 它对已经答过的地照旧按不买。
+ *  只写「快进到第 N 天」会让玩家以为那几块地还会再问他。 */
+function carryText(marks, cap = 3) {
+  const held = [], moved = [];
+  for (const [k, m] of marks) {
+    // 'short'（当时买不起）不进任何一句：它只在「现金已经够了」时才离开 held，
+    // 而那样的屏上本来就有真按键（liveChoice() 会返回 'buy'）⇒ 快进键在那一屏之前
+    // 就已经停下了，这一句永远印不出来。实测 10 种子 10 个键、0 次
+    // （.scratch/late/cash-branch.mjs）；印一句按钮永远不会兑现的话比不印更糟。
+    if (m === 'short') continue;
+    // 2026-11-30（独立玩家实测抓到）：被对手买走的地不进来。
+    // 第 46 天对手买下 (0,1) 之后，第 45/46/47 天的键都还写「另有 5 块没列」—— 数字一个字没变。
+    // 一块已经易主的地不可能再卖给玩家，「你继续不买」对它没有意义；把它算进清点，
+    // 玩家就会拿「我拒过几块」去对一个已经缩小的集合，账目对不上。
+    // 只改**这句话**，不改快进的判据（`liveDeclines()` 仍带着它）：别人手里的一块地
+    // 本来就不会再成为报价，所以剔除它不改变任何一次停点。
+    const cell = g.cells.find((c) => `${c.col},${c.row}` === k);
+    if (cell && cell.owner !== null && cell.owner !== undefined) continue;
+    if (declineHolds(g, m)) held.push(k);
+    else moved.push(k);
+  }
+  // 「等 N 块」被独立复跑的玩家读成「一共有 N 块」（列 3 个、再写「等 8 块」，数不出
+  // 那是总数还是剩下的）。现在写**剩下几块没列**，让这句话只说自己知道的事。
+  const list = (keys) => keys.slice(0, cap).map((k) => `(${k})`).join('、')
+    + (keys.length > cap ? ` 等，另有 ${keys.length - cap} 块没列` : '');
+  const parts = [];
+  if (held.length) parts.push(`答过不买的 ${list(held)} 继续不买`);
+  if (moved.length) parts.push(`${list(moved)} 买下的后果变了会再问`);
+  return parts.length ? `（${parts.join('；')}）` : '';
+}
+
+/** 快进的按钮：文案先报目的地，按下去真的跑，跑完再说做了什么。
+ *  刻意不用「跳过后面的天」这种说法：快进只跳「没有按键能改变结果」的那一段，
+ *  它会在第一张真决策屏停住——这句话必须写在按钮上，否则玩家会等一张永不停下的屏。
+ *  两个版本（中途停下的「快速走到」与一路到结算的「快进到第 N 天」）都要把那句话说完：
+ *  主人 2026-11-29 指出的缺口正是「中途版没说它对答过的地做了什么」。 */
+function tapeOffer(fromDecide) {
+  const probe = structuredClone(g);
+  const marks = liveDeclines();
+  const carry = carryText(marks);
+  // 2026-11-30（独立玩家实测最后一处真缺陷）：这一屏上摆着真买地键、键又是「一路到结算」，
+  // 玩家就是把下面那个读成「这些我都不买了，直接看完」。逐屏取证（`.scratch/late/coexist3.mjs`，
+  // 8 种子一局一进程，key+buy 同屏 208 屏）**没有一屏是没答过的地**：键只出现在
+  // 玩家刚在更早某屏对同一块地按过「不买」的时候（seed 13 的 (0,1)：第 4 天问过、第 6 天重问）。
+  // 所以它不是替人做新决定，而是重复他给过的答案 —— 而屏上没有一句话说这件事。
+  // 修法是把已有事实写出来，不是把键拿掉（拿掉会把已验过的 122→16 击出口退回去）。
+  // 只在这两件事同时成立时加：这一屏确有可点的买地键，且它早先被答过不买、后果没变。
+  const reAsk = (() => {
+    // 两个版本都要带：中途停下的那种（seed 29/41 第 7 天）同样会与可点买地键同屏。
+    // 它到了目的地会停下再问，所以不会替人做新决定；但「下面这个键键并不提你手上那块」
+    // 这个读法是一样的，所以那句话也照说。
+    if (g.phase !== 'decide') return '';
+    const win = g.pendingBuy || [];
+    if (!win.length) return '';
+    const cash = g.players[0].cash;
+    // 与买地键同一把尺（`main.js:1851` 的 `cost0`），不另算一套。
+    const cost0 = ECON.landPrice + ECON.buildCost;
+    const answered = win.filter((c) => cash >= cost0
+      && marks.has(`${c.col},${c.row}`)
+      && declineHolds(g, marks.get(`${c.col},${c.row}`)));
+    if (!answered.length) return '';
+    const at = answered.map((c) => `(${c.col},${c.row})`).join('、');
+    // 不用「你早先答过不买」：同一行后面的 `carry` 已经在数「答过不买的 … 继续不买」，
+    // 两句并排会把同一块地数两遍，读者得自己减去。这里只说那件屏上看不到的事 ——
+    // 「你现在看得见的那块买地键，按快进等于再按一次不买」。
+    return `（屏上 ${at} 的买地键＝再按一次不买；后果没变）`;
+  })();
+  // 从走完之后的屏起跑时，先把这一回合结束掉再掷 —— 与玩家按「结束并掷骰」同一条路。
+  // 没有这一步，键只会出现在「掷骰前」那一屏；而普通玩家一路按的是「结束并掷骰」，
+  // 根本不会停在那一屏（独立复跑实测：seed 9 直到第 60 天才看见这个键）。
+  const r = tapeForward(probe, { leadRoll: fromDecide, declined: marks });
+  if (r.stop === 'cap') return null;
+  // 前五天一个键都不多：那五天的屏已被独立复验（两条真选择、屏上可比），
+  // 加一个「快进」会改变玩家读到的那几屏。这是一条可逆的天数线，不是手感判断。
+  if (g.day <= 5) return null;
+  if (r.stop === 'live') {
+    // 只为了省一天两天不摆这个键：那点点击不值一个新按钮，而前五天正是路线戏所在。
+    // 实测（`.scratch/late/live-per-seed.mjs`）seed 1/3/9/29/41 的真按键全在第 1–5 天，
+    // 第 6 天起一直到结算都没有第二个。
+    // 走完之后的记录屏上，玩家下一步本来只有「结束并掷骰」，所以门槛放到 2 天。
+    if (!fromDecide && r.day - g.day < 4) return null;
+    if (fromDecide && r.day - g.day < 2) return null;
+    return {
+      label: `快速走到第 ${r.day} 天（停在「${TAPE_WHY[r.why] || '有能改变结果的按键'}」那屏）${reAsk}${carry}`,
+      title: '中间如果出现一张你还没答过的屏（新的一块地、押地凑钱、岔口、方向）就在那里停下，交还给你；'
+        + '也不会替你买地。'
+        + (carry ? `对已经答过的地：${carry.slice(1, -1)}——只要买下的后果不变，就不再来问你。` : ''),
+    };
+  }
+  return {
+    label: `快进到第 ${r.day - 1} 天结算${reAsk}${carry}`,
+    title: '从这里到结算，你答过「不买」的那些地照旧不买（与你自己刚按的一样），'
+      + '但只在买下的后果与当时相同的那段时间里算数：现金够了、或买下会不会当场破产变了，快进就会停下来再问你一次。'
+      + '中间没有新的一块地、也没有岔口或方向要选；用的是同一串骰子、同一个对手，日志一行不少。',
+  };
+}
+
+function addTapeAction(addBtn, fromDecide = false) {
+  const offer = tapeOffer(fromDecide);
+  if (!offer) return;
+  addBtn(offer.label, 'tape', () => tapeGo(fromDecide)).title = offer.title;
+}
+
+const TAPE_WHY = {
+  buy: '买地',
+  'pledge-then-buy': '押地凑钱买地',
+  'pledge-for-rent': '押地付租',
+  'pledge-for-upkeep': '押地付维持费',
+  fork: '岔口',
+  dir: '选方向',
+};
+
+function tapeGo(fromDecide = false) {
+  const declined = liveDeclines();
+  const r = tapeForward(g, { leadRoll: fromDecide, declined });
+  if (r.stop === 'live') {
+    tapeNotice = `快进到第 ${r.day} 天，停在这里：${TAPE_WHY[r.why] || '有能改变结果的按键'}。`;
+  } else if (r.stop === 'over') {
+    tapeNotice = `快进到第 ${r.day - 1} 天结算。中间没有出现你还没答过的选择。`;
+  } else {
+    tapeNotice = '快进停下了（到了一个要你决定的屏）。';
+  }
+  checkpoint(g);
+  render();
 }
 
 function rollPlayer() {
@@ -1484,6 +1681,10 @@ function renderActions(directionCosts) {
       : `掷骰，看看这一回合还剩几步。${skeleton}${mergeNote}${digNote}${mortNote}`;
     const repair = addRoadRepairAction(you, addBtn);
     addBtn(repair ? '留断并掷骰' : '掷骰', 'primary', rollPlayer);
+    // 快进：只在「这一掷之后一段里没有任何按键能改变结果」时才出现。
+    // 判据在 `tape.js`（`tapeForward()` 遇到任何真按键就停），这里只负责把目的地先说清楚：
+    // 玩家按之前要能读到「会跳过哪几天、停在哪」，而不是一个不知道会去哪的按钮。
+    if (TAPE_ON && !repair) addTapeAction(addBtn);
     // 有存档就必须有「不开这局」的出口（IMPLEMENTATION.md §2.3 局档可被覆盖），
     // 否则读回来的局无法结束，想重开只能去清 localStorage。
     if (g.day > 1 || g.cells.some((c) => c.owner)) addBtn('重开一局', '', restart);
@@ -2081,9 +2282,14 @@ function renderActions(directionCosts) {
       // （这条被覆盖写漏过一次：真按钮驱动当场报 stuck-decide，hint 说有 1 块无主地，
       //   动作区却没任何按钮。）
       addBtn('不买', '', () => {
+        rememberDecline();
         declineBuy(g);
         finishPlayerTurn();
       });
+      // 买不起、也没法押地凑的时候，这一屏只有「不买」这一条路。玩家真正会停下来的
+      // 就是这一屏（一路按「结束并掷骰」的人根本不到掷骰前那一屏），所以快进键摆在这里。
+      // 买得起或押得出时 `tapeOffer()` 会返回 null —— 那一屏确实有选择。
+      if (TAPE_ON && !repair) addTapeAction(addBtn, true);
     } else {
       // #1432（屏上说了、实际不成立）：这一支原来无条件写「四邻没有可买的地」。
       // 但 `pendingBuy` 为空有**两条**路径，不是一条：
@@ -2218,6 +2424,9 @@ function renderActions(directionCosts) {
       }
       const end = addBtn(endLabel, 'primary', () => finishPlayerTurn());
       const quick = canContinue ? addContinueRoll(addBtn, sharedRent ? 0 : stopRent) : null;
+      // 快进也要摆在这一屏：这一屏才是玩家真正会停下来的地方（一路「结束并掷骰」的人
+      // 从不到达掷骰前那一屏）。目的地仍写在键上；任何真按键面前它不会出现。
+      if (TAPE_ON && !repair && gap <= 0) addTapeAction(addBtn, true);
       if (sharedRent) {
         end.setAttribute('aria-describedby', 'stop-rent-due');
         if (quick) quick.setAttribute('aria-describedby', 'stop-rent-due');
@@ -2690,6 +2899,10 @@ function render() {
     $('hint').textContent = `${mortgageNotice} ${$('hint').textContent}`;
     mortgageNotice = '';
   }
+  if (tapeNotice) {
+    $('hint').textContent = `${tapeNotice} ${$('hint').textContent}`;
+    tapeNotice = '';
+  }
   // #1179：掷骰那一下的自动直行结果。排在合成提示**之后**：合成是这一段推进里发生的事，
   // 步数是这段推进本身 —— 两句只在同一屏出现时才有先后，那时先说「合成了什么」更贴近刚看到的盘面。
   if (rollJustNotice && g.active === 0) {
@@ -2946,6 +3159,10 @@ window.__monopoly12 = { g, render, playable: PLAYABLE, mapId: BOARD.mapId, fit: 
   // 「格上沿是否被 sticky 头盖住」，否则只能靠截图目测。
   revealFocusedCell,
   syncFocusMargin,
+  // 2026-11-30：读档提示的唯一实现必须在测试里能被直接喂一次 —— 否则「它在 decide 屏上
+  // 让你点一个没渲染的按钮」只能靠真浏览器读回存档才量得到，而那条路现在起不来。
+  restoreSentence,
+  restoreNoticeForTest: (s) => { restoreNotice = String(s ?? ''); },
   // #1415：把模式开关交出去。守护测试要能区分「本进程没开挖（默认盘，不该有这一段）」
   // 与「开挖了但屏上没说」—— 否则那条断言在默认盘上会静默通过，看起来像绿的。
   RULES };

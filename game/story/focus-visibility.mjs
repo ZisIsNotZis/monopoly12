@@ -15,7 +15,7 @@
 import { spawn } from 'node:child_process';
 
 
-import { mkdtemp, readFile, rm, readdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, open as openFile, readFile, rm, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -67,14 +67,24 @@ const LOOK = `(() => {
 
 async function open(W, H) {
   const profile = await mkdtemp(join(tmpdir(), 'm12-focus-'));
-  const child = spawn(CHROME, ['--headless=new', '--disable-gpu', '--disable-background-networking',
+  // `stdio` 必须**不接管道**：这台宿主机上 Chrome 一启动就往 stderr 写大段 GPU 崩溃栈，
+  // 管道缓冲（64 KB）被填满而这里从不读它 ⇒ Chrome 阻塞在写 stderr 上，永远不会写
+  // `DevToolsActivePort`，探针报「no devtools port」（2026-11-29 实测：手工把同样的命令
+  // 重定向到文件就能起来。这是探针的死锁，不是浏览器起不来）。所以写两份文件，不接管道。
+  const logOut = await openFile(join(profile, 'chrome.out'), 'w');
+  const logErr = await openFile(join(profile, 'chrome.err'), 'w');
+  const child = spawn(CHROME, ['--headless=new', '--disable-gpu', '--disable-dev-shm-usage', '--disable-background-networking',
     '--no-first-run', '--remote-debugging-port=0', '--user-data-dir=' + profile,
-    '--window-size=' + W + ',' + H, 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    '--window-size=' + W + ',' + H, 'about:blank'], { stdio: ['ignore', logOut.fd, logErr.fd] });
   let port = null;
   for (let i = 0; i < 200 && !port; i++) {
     try { port = Number((await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]); }
     catch { await delay(50); }
   }
+  // 这两份文件句柄与子进程无关（子进程已经 dup 了它们），探针自己得关掉，
+  // 否则 Node 会在 GC 时提示「关闭了未显式 close 的 fd」。
+  await logOut.close();
+  await logErr.close();
   if (!port) throw Error('no devtools port from ' + CHROME);
   const [tab] = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
   const socket = new WebSocket(tab.webSocketDebuggerUrl);
