@@ -109,6 +109,21 @@ run map-boards-probe         "$NODE" game/story/map-boards-probe.mjs
 run map-step-probe           "$NODE" game/story/map-step-probe.mjs
 run upkeep-sweep-probe       "$NODE" game/story/upkeep-sweep-probe.mjs
 
+# 撞墙岔口「留在这里还是往前走」（forkask）。九个探针一个都不能漏：漏登记的话
+# 「全部门禁绿」只是「有些门禁没跑过」。顺序从便宜到贵，浏览器那条放最后。
+run forkask-modes          "$NODE" game/story/forkask-modes.mjs
+run forkask-save-check     "$NODE" game/story/forkask-save-check.mjs
+run forkask-trace          "$NODE" game/story/forkask-trace.mjs
+run forkask-never-eq       "$NODE" game/story/forkask-never-eq.mjs
+run forkask-receipt        "$NODE" game/story/forkask-receipt.mjs
+run forkask-thresholds     "$NODE" game/story/forkask-thresholds.mjs
+run forkask-probe          "$NODE" game/story/forkask-probe.mjs
+run forkask-identical      "$NODE" game/story/forkask-identical.mjs
+# 真浏览器：要 CHROME_BIN（上面已兜底找 puppeteer 缓存）+ 可写的 TMPDIR 放 profile。
+# 两档各跑一次 —— 390 走触摸仿真，与 1280 是两条代码路径。截图落 $NEXT_TMP，不碰别人的目录。
+run forkask-browser-1280   env M12_WIDTH=1280 M12_HEIGHT=900 M12_OUT="$NEXT_TMP/forkask-shots" "$NODE" game/story/forkask-browser.mjs
+run forkask-browser-390    env M12_WIDTH=390 M12_HEIGHT=844 M12_OUT="$NEXT_TMP/forkask-shots" "$NODE" game/story/forkask-browser.mjs
+
 echo
 echo "dist after:  $(bytes) B / $(sha)"
 echo "GATES FAILED: $fail"
