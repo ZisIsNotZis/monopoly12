@@ -4268,6 +4268,13 @@ const CONTENT_GLYPH = { 货: '▣', 木: '▤', 箱: '▩' };
 const CONTENT_CLASS = { 货: 'goods', 木: 'wood', 箱: 'crate' };
 const ARROW = { 东: '→', 南: '↓', 西: '←', 北: '↑' };
 let botTimer = null;
+/* 抵押键上那句「押掉后少收 ≈ N 次租」的缓存。键 = `c,r:day`。
+ * `stopForecast()` 一次 6~16 ms（实测 `.scratch/midchoice/forecast-cost.mjs`：3 块 × 10 轮 = 154 ms），
+ * 而 `mortgageBlock()` 每一屏都跑，不缓存会让每次点击都卡一下。同一天同一块的答案不会变：
+ * 抵押只改这块地自己的 `mortgaged` 位，不改对手的走法抽样。按天缓存即成立。 */
+const forgoCache = new Map();
+// 不需要单独清：`restart()` 是 `location.reload()`（模块重载），读档/开新局都换一局，
+// 而 `day` 只会往前走 ⇒ 旧键不会被再次命中。
 
 /* #1240：本盘上**一站最多能挨着几块对手的地** —— 也就是一停最多付几次租。
  * 为什么要这个数：引擎收租是「四邻每块对手的地各收一次 ECON.rent」
@@ -4561,17 +4568,72 @@ function mortgageBlock(you, addBtn, rentGap = 0) {
     hit.times += 1;
     receivables.set(m[2], hit);
   }
+  // 2026-11 独看第 3 天的抵押屏（seed 13，发布字节）时发现的缺口：
+  //   买地键写着「≈收 28 次 / 回本 11 次」，同一屏风格的抵押键却只写「拿 2,000 现金」+ 本屏已收过多少。
+  //   于是「按下去换到现金、但放弃以后能收的租」这一侧在**按钮上**一个字都没有，玩家只能从 hint 里
+  //   「这块地不再收租」自己推。而抵押恰恰是当时唯一能动的键。
+  // 补法与买地屏同一把尺（`stopForecast()`，同一个 engine 函数、同一个 reps），只是用在
+  //   **我已经持有的地**上：问「对手接下来还会在它的四邻停几次」。
+  // 每条按天缓存：一次 6~16 ms（`.scratch/midchoice/forecast-cost.mjs`），渲染每屏都要调，不缓存会卡。
+  const forgo = (cell) => {
+    const key = `${cell.col},${cell.row}:${g.day}`;
+    const got = forgoCache.get(key);
+    if (got !== undefined) return got;
+    const turns = Math.max(0, LAND_FIT_SOURCE.days - g.day + 1);
+    const f = stopForecast(g, cell, { turns, reps: 40 });
+    const val = f ? Math.round(f.hits) : 0;
+    forgoCache.set(key, val);
+    return val;
+  };
   for (const c of free) {
     const rec = receivables.get(`${c.col},${c.row}`);
+    // 只写**这一侧**能支撑的事（与买地屏 allNote 同一套措辞纪律）：预计还能收几次租、折成多少钱。
+    // 不说「值得 / 划算 / 该不该」，也不预测胜负 —— 那是玩家的事。
+    // 长度纪律（#3202）：这个键本来就已经带着「拿 2,000 现金」+ 本屏回执，再叠一句就会翻第三行、
+    // 把 `#actions` 顶上去盖住玩家脚下那格。本句只带两个数（次数、折算成多少钱），
+    // 竖线分隔与前一段的 `·` 区分开。
+    // 一律是**估计**，且与旁边的「本屏收 202」分属两个时间窗（回执是过去、这句是往后）。
+    // 上一版的零值写法是「之后收不到它的租」—— 它与同一键上的「本屏收 202」当场对打，
+    // 玩家读到的是自相矛盾。改成统一的 `≈N 次` 口径（与买地键的「≈收 28/12 次」同一把尺）。
+    // 实测两个时间窗必须各自带标签：第 3 天 (4,3) 会同时印出「本屏收 202」与「之后≈0 次租」，
+    // 不带标签时读者第一反应是自相矛盾（我自己的检查器就把它报成了矛盾）。
+    //   「本屏已收 202 (3,3)」= 这一屏日志里的回执（过去，`#3168` 的既有事实）
+    //   「押掉后少收≈N 次租」= `stopForecast()` 对本局剩余天数的抽样期望（未来）
+    //
+    // 2026-11-29 主人反馈：按钮上只写「往后≈0 次」，读者不知道在数什么。改法与判据：
+    //   ① 名词要写出来，而且要是**玩家放弃的那个东西**：这块地往后还能替你在对手停靠时收几次租。
+    //      所以是「少收 N 次**租**」，不是「N 次」。
+    //   ② 动词「少收」比「往后」有用：它把这句话接到按下去的动作上，读者不用自己把「往后」
+    //      与「抵押」两段词接起来（旧文案里「往后」离按钮开头隔了 20 多个字）。
+    //   ③ 金额也必须标成估计：hits 是四舍五入后的平均值，`=5,656` 是比这个数更强的承诺。
+    // 长度代价实测（`.scratch/midchoice/measure-decide.cjs` 与 `measure-last.cjs`，真浏览器，
+    //   三个宽度：读的是**这个键自己的**换行高度，不是整条按钮条 —— 栅格 stretch 会让同一行
+    //   两个键都报同一个数，我第一版量具就栽在这上面）：
+    //     390：零 3→4 行、正数 4→4 行、最宽（回执+正数）5→5 行；条顶到脚下格余量 199→199/178
+    //     320：零 4→5 行、正数 4→5 行、最宽 5→6 行；余量 161→161/140
+    //     1280：2→3 行（条在侧栏里，不与棋盘抢位置）
+    //   每一档都仍在脚下格之下（余量正数），所以多出来的这一行是**版面夹剩下的**，不是白拿的。
+    //   换成「次租金」在这三个宽度上都不再多一行，但读起来更绕，取「次租」。
+    // 零值也是**稳定**的几何事实，不是抽样噪声：同一天同一格 reps 10/40/120/400 全部给 0
+    // （`.scratch/midchoice/zero-stability.mjs`，seed 13 第 3 天 (4,3) 与 (4,1)；
+    //   同时在 (1,4) 上这四个 reps 都给 29）⇒ 可以照实印。
+    const hits = forgo(c);
+    // 390×844 实测（`.scratch/midchoice/shots13/label-390x844.png`）：写成「≈28 次租（5,656）」时
+    // 括号里的金额被挤到第三行单独一行，读上去像两个不相干的数。去掉全角括号，
+    // 让次数与金额待在同一个短语里。
+    // 「≈」也放在金额前：hits 已经是取整后的平均值，`=5,656` 就把一个估计写成了等式。
+    const forgoes = hits > 0
+      ? ` · 押掉后少收≈${hits} 次租≈${(hits * ECON.rent).toLocaleString()}`
+      : ' · 押掉后少收≈0 次租';
     // 有回执就照实报停在哪格、本屏合计多少；多条只补次数，不引申趋势。
     // #3202：单次分支压到一行能放下（`本屏` + 金额 + ASCII 坐标，全角括号会多 46 px 直接翻第三行）；
     //   第三行会把 `#actions` 顶上去盖住玩家自己脚下那格，宁可短句也不切自己的格。
     const receipt = rec
       ? (rec.times > 1
-        ? ` · 本屏收租 ${rec.paid.toLocaleString()}（${rec.times} 次）`
-        : ` · 本屏收 ${rec.paid.toLocaleString()} (${rec.stop})`)
+        ? ` · 本屏已收 ${rec.paid.toLocaleString()}（${rec.times} 次）`
+        : ` · 本屏已收 ${rec.paid.toLocaleString()} (${rec.stop})`)
       : '';
-    addBtn(`抵押 (${c.col},${c.row}) — 拿 ${amount.toLocaleString()} 现金${coversRent}${receipt}`, 'mortgage', () => {
+    addBtn(`抵押 (${c.col},${c.row}) — 拿 ${amount.toLocaleString()} 现金${coversRent}${receipt}${forgoes}`, 'mortgage', () => {
       const r = mortgage(g, c.col, c.row);
       mortgageNotice = r.ok
         ? `刚才抵押了 (${c.col},${c.row})，拿 ${r.amount.toLocaleString()} 现金；这块地从此不收租，赎回要加利息。`

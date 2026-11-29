@@ -2562,5 +2562,82 @@ t('方向屏写出这一拐的取舍：少付多少租、换到几块可买', ()
   }
 });
 
+// ── 抵押键必须说出「押掉以后少收多少」────────────────────────────────────────
+// 为什么需要这条：2026-11-29 主人看第 3 天的抵押屏，读到的是「拿 2,000 现金 · 往后≈0 次」——
+// 数字没错，但**看不出在数什么**。买地键早就把另一面印出来了（「≈收 28/12 次」），抵押键是
+// 当时唯一能动的键，却只有一半。这条钉三件事：名词在、数字来自引擎自己的预测、不是常量文案。
+t('抵押键·必须写出押掉后少收几次租，且数字就是引擎预测的那个数', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const me = g.players[0];
+  const save = { day: g.day, phase: g.phase, active: g.active, seat: me.seat, cash: me.cash, dep: me.deposit };
+  const owners = g.cells.map((c) => c.owner);
+  const built = g.cells.map((c) => !!c.built);
+  const mort = g.cells.map((c) => !!c.mortgaged);
+  try {
+    // 第 5 天，三块地都不在脚下（这样抵押键存在）。
+    // 选地时**按引擎预测挑**，保证零值与非零值两支都被覆盖到 —— 第一版随手取前三块，
+    // 三块全是 ≈0，于是「= 5,656」那一支从没被跑过（负对照只打中了零值分支）。
+    g.active = 0; g.phase = 'decide'; g.day = 5; g.pendingDir = null; g.pendingBuy = null;
+    for (const c of g.cells) { c.owner = null; c.built = false; c.mortgaged = false; }
+    const turns0 = Math.max(0, LAND_FIT_SOURCE.days - g.day + 1);
+    const cand = g.cells.filter((c) => c.kind === 'ground' && g.cells.indexOf(c) !== me.seat)
+      .map((c) => ({ c, hits: Math.round(stopForecast(g, c, { turns: turns0, reps: 40 }).hits) }));
+    const zero = cand.filter((x) => x.hits === 0);
+    const pos = cand.filter((x) => x.hits > 0).sort((a, b) => b.hits - a.hits);
+    assert.ok(pos.length > 0, '这个盘上应当至少有一块地会被对手停靠（否则本用例覆盖不到非零分支）');
+    assert.ok(zero.length > 0, '这个盘上应当至少有一块不会（否则本用例覆盖不到零值分支）');
+    const lands = [pos[0].c, zero[0].c, (pos[1] || zero[1]).c];
+    for (const c of lands) { c.owner = me.id; c.built = true; }
+    me.cash = 400; me.deposit = 0;
+    api.render();
+
+    const keys = registry.get('actions').children.map((c) => c.textContent).filter((t) => /^抵押 \(/.test(t));
+    assert.ok(keys.length > 0, '应当有抵押键，实际：' + JSON.stringify(registry.get('actions').children.map((c) => c.textContent)));
+
+    const turns = Math.max(0, LAND_FIT_SOURCE.days - g.day + 1);
+    const printed = [];
+    for (const k of keys) {
+      const at = /^抵押 \((\d+),(\d+)\)/.exec(k);
+      const cell = g.cells[g.cells.findIndex((c) => c.col === Number(at[1]) && c.row === Number(at[2]))];
+      // ① 名词与动词都在：读者要知道数的是「租」、而且是「押掉以后少收」。
+      assert.ok(/押掉后少收≈\d+ 次租/.test(k),
+        `抵押键必须写明押掉后少收几次「租」（主人反馈：只写「往后≈N 次」看不出在数什么），实际：${k}`);
+      // ② 零值也要带名词，否则又回到「0 次什么」。
+      if (/≈0 次/.test(k)) assert.ok(/≈0 次租/.test(k), '零值也必须写出名词，实际：' + k);
+      // ③ 数字必须是引擎自己算的，不是写死的常量。
+      const shown = Number(/押掉后少收≈(\d+) 次租/.exec(k)[1]);
+      const want = Math.round(stopForecast(g, cell, { turns, reps: 40 }).hits);
+      assert.equal(shown, want, `(${cell.col},${cell.row}) 屏上印 ${shown}，引擎预测 ${want}`);
+      printed.push(shown);
+    }
+    // ④ 非零分支必须把金额也印出来，而且也是引擎的数（这一支第一版没跑到，现在钉住）。
+    const nonZero = keys.filter((k) => !/≈0 次租/.test(k));
+    assert.ok(nonZero.length > 0, '夹具必须覆盖到非零分支，实际键：' + JSON.stringify(keys));
+    for (const k of nonZero) {
+      const m = /押掉后少收≈(\d+) 次租≈([\d,]+)/.exec(k);
+      assert.ok(m, `非零分支必须同时给出次数与折合金额（金额也必须带 ≈，它是由取整后的平均值算出来的）），实际：${k}`);
+      const want = Number(m[1]) * ECON.rent;
+      assert.equal(Number(m[2].replace(/,/g, '')), want,
+        `金额必须是 ${m[1]} × ${ECON.rent} = ${want}，实际：${k}`);
+    }
+    // ⑤ 负对照：如果每个键都印同一个数，就说明有一个常量在冒充预测。
+    const wantSet = lands.map((c) => Math.round(stopForecast(g, c, { turns, reps: 40 }).hits)).sort();
+    assert.deepEqual([...printed].sort(), wantSet,
+      `屏上的一组数 ${JSON.stringify(printed)} 必须等于引擎对这三块地的预测 ${JSON.stringify(wantSet)} —— 否则就是常量文案`);
+    // ⑥ 仍然不许给建议词（与买地屏同一套措辞纪律）。
+    for (const w of ['建议', '应该', '最好', '划算']) {
+      for (const k of keys) assert.ok(!k.includes(w), `抵押键不许出现建议词「${w}」，实际：${k}`);
+    }
+  } finally {
+    for (let i = 0; i < g.cells.length; i++) {
+      g.cells[i].owner = owners[i]; g.cells[i].built = built[i]; g.cells[i].mortgaged = mort[i];
+    }
+    me.cash = save.cash; me.deposit = save.dep; me.seat = save.seat;
+    g.day = save.day; g.phase = save.phase; g.active = save.active;
+  }
+});
+
 console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);
 
