@@ -2641,3 +2641,68 @@ t('抵押键·必须写出押掉后少收几次租，且数字就是引擎预测
 
 console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);
 
+// ── 抵押提示的两个面必须用同一个单位 ──────────────────────────────────────────
+// 为什么需要这条：2026-11-29 实测（`.scratch/midlate/screen.mjs`，真 DOM stub 渲染，seed 1 d8）：
+//   键上写「押掉后少收≈26 次租≈7,332」（**总额**，剩余窗口），
+//   提示里写「不再付它的维持费 40/回合」（**单价**）。
+// 同一屏两个面用两种单位 ⇒ 读者得自己在脑子里折算一次才能比。
+// 而两个窗口本来一致（都是「剩下多少个自己的回合」，`LAND_FIT_SOURCE.days - g.day + 1`）。
+// 这条钉四件事：总额在、窗口与键上那个数同源、乘数就是引擎的维持费、以及负对照（第 60 天不印）。
+t('抵押提示·省下的维持费必须是尚未发生的收费（掷骰前/后两条路径）', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const me = g.players[0];
+  const save = { day: g.day, phase: g.phase, active: g.active, seat: me.seat, cash: me.cash, dep: me.deposit };
+  const owners = g.cells.map((c) => c.owner);
+  const built = g.cells.map((c) => !!c.built);
+  const mort = g.cells.map((c) => !!c.mortgaged);
+  try {
+    const per = Math.round(ECON.upkeepPerLand || 0);
+    for (const c of g.cells) { c.owner = null; c.built = false; c.mortgaged = false; }
+    const lands = g.cells.filter((c) => c.kind === 'ground').slice(0, 3);
+    for (const c of lands) { c.owner = me.id; c.built = true; }
+    me.cash = 80; me.deposit = 0;
+
+    // ① 擲骰**前**（idle）：今天的维持费还没扣 ⇒ 窗口含今天。
+    g.active = 0; g.phase = 'idle'; g.day = 8; g.pendingDir = null; g.pendingBuy = null;
+    api.render();
+    const hIdle = registry.get('hint').textContent;
+    const turnsIdle = Math.max(0, LAND_FIT_SOURCE.days - 8 + 1);
+    assert.ok(hIdle.includes(`剩 ${turnsIdle} 个你的回合≈${(per * turnsIdle).toLocaleString()}`),
+      `掷骰前应当是「剩 ${turnsIdle} 个你的回合」，实际：` + hIdle);
+    assert.ok(!hIdle.includes('已经付过'), '掷骰前不该说已经付过，实际：' + hIdle);
+
+    // ② 擲骰**后**（decide）：这一回合那份已经付过 ⇒ 窗口少一格，且要明说。
+    g.phase = 'decide'; g.pendingDir = null; g.pendingBuy = null;
+    api.render();
+    const hDecide = registry.get('hint').textContent;
+    const turnsAfter = Math.max(0, LAND_FIT_SOURCE.days - (8 + 1) + 1);
+    assert.ok(hDecide.includes('这一回合那份已经付过'),
+      '掷骰后抵押必须说明这一回合那份已付（主人实测：掷骰后抵押仍付了 40），实际：' + hDecide);
+    assert.ok(hDecide.includes(`剩 ${turnsAfter} 个你的回合≈${(per * turnsAfter).toLocaleString()}`),
+      `掷骰后应当是「剩 ${turnsAfter} 个你的回合」，实际：` + hDecide);
+    assert.notEqual(turnsIdle, turnsAfter, '两条路径的窗口必须相差一格（这正是被修掉的错）');
+
+    // ③ 第 60 天掷骰后：不会再扣维持费 ⇒ 不许印任何节省总额。
+    g.day = 60; g.phase = 'decide';
+    api.render();
+    const h60 = registry.get('hint').textContent;
+    assert.ok(!/个你的回合≈/.test(h60),
+      '第 60 天掷骰后已经不会再付维持费，不许印节省总额，实际：' + h60);
+
+    // ④ 第 60 天掷骰前：还有今天这一份 ⇒ 正好 1 个回合。
+    g.phase = 'idle';
+    api.render();
+    const h60i = registry.get('hint').textContent;
+    assert.ok(h60i.includes(`剩 1 个你的回合≈${per.toLocaleString()}`),
+      `第 60 天掷骰前应当正好剩 1 个自己的回合，实际：` + h60i);
+  } finally {
+    for (let i = 0; i < g.cells.length; i++) {
+      g.cells[i].owner = owners[i]; g.cells[i].built = built[i]; g.cells[i].mortgaged = mort[i];
+    }
+    me.cash = save.cash; me.deposit = save.dep; me.seat = save.seat;
+    g.day = save.day; g.phase = save.phase; g.active = save.active;
+  }
+});
+

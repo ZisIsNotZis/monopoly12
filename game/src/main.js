@@ -496,10 +496,45 @@ function mortgageBlock(you, addBtn, rentGap = 0) {
   // 现在这句话就按交换的两面写：省下多少维持费、少收多少租、赎回要多少。
   const upkeepPer = ECON.upkeepPerLand || 0;
   const savedUpkeep = upkeepPer;
+  // 2026-11-29：把「省下的维持费」换算到与键上「少收≈K 次租≈金额」**同一个窗口**。
+  // 为什么必须换算：键上印的是剩余窗口的总额（`≈26 次 × 282 = 7,332`），
+  // 而这里原来印的是**单价**（`40/回合`）。同一屏上两个面用两种单位，
+  // 读者得自己在脑子里折算一次才能比 —— 实测（`.scratch/midlate/balance.mjs`，6 种子）
+  // 两个窗口本来就一致：都是「剩下多少个自己的回合」。
+  //   52 个自己的回合 ⇒ 少付 40×52 = 2,080，而同一块地少收≈7,332 ⇒ 净 −5,252。
+  // 这也是「从不抵押在 6 局里 5 局更好」的原因（`.scratch/midlate/mortsweep.mjs`）。
+  // 纪律：天数仍从天数来（不改引擎），只把单价乘成总额；抵押中的地不计维持费的口径
+  // 仍只取自 `upkeepDue()` —— 这里说的是「少付一块地的量」，就是 `upkeepPerLand`。
+  // 窗口必须与键上那个「≈K 次租」**逐格相同**：它来自 `forgo()` 的
+  // `LAND_FIT_SOURCE.days - g.day + 1`（含今天）。差一格就会让两个数不可比 ——
+  // 而不可比正是这次要修的病。
+  // 【2026-11-29 更正・主人实测】维持费在 `rollDice()` 那一刻就扣了
+  // （`engine.js` 里在掷骰之后、moved 之前扣未抵押地数 × 40）。所以：
+  //   · 掷骰**前**抵押 ⇒ 这一回合就少付一份；
+  //   · 掷骰**后**（= 决定屏/买地屏上）抵押 ⇒ 这一回合那份**已经付过了**，省 0，从下一回合起才开始省。
+  // 我上一版直接拿租金预测的天数表达式（含今天）乘，于是把「已经付掉的那一份」也算进了节省里 ——
+  // 第 60 天那一屏更明显：窗口是 1，可那天根本不会再扣一次维持费。
+  // 现在只数**尚未发生**的收费：窗口首日是「下一次会扣维持费的那一天」。
+  //
+  // 判据（`.scratch/midlate/upkeep_timing.mjs`，seed 1 第 5 天，三块未抵押）：
+  //   不抵押       掷骰前 76 → 掷骰后 156，日志「付维持费 120（3 块地）」
+  //   掷骰前抵押   掷骰前 76 → 掷骰后 2,196，日志「付维持费 80（2 块地）」（+2,000 抵押额）
+  //   掷骰后抵押   掷骰后 156 → 抵押后 2,156，日志仍「付维持费 120（3 块地）」⇒ 这一回合省 0
+  const phaseIdle = g.phase === 'idle';
+  // 还没掷骰 ⇒ 今天这份还没扣；已经掷过 ⇒ 今天这份付过了，从明天算。
+  const firstUnpaidDay = phaseIdle ? g.day : g.day + 1;
+  const ownTurnsLeft = Math.max(0, LAND_FIT_SOURCE.days - firstUnpaidDay + 1);
+  const upkeepTotal = savedUpkeep * ownTurnsLeft;
+  // 掷骰后抵押时，同一屏要把「这一回合那份已经付了」说出口 —— 否则读者会把
+  // 「≈2,080」当成「现在按下去立刻省这么多」。
+  const paidThisTurn = !phaseIdle && savedUpkeep > 0;
   const head = free.length
     ? ` 你有 ${free.length} 块地可以抵押：一块换 ${amount.toLocaleString()} 现金；`
-      + `押掉之后这块地不再收租，也不再付它的维持费 ${savedUpkeep}/回合；`
-      + `赎回额每天涨 ${Math.round(amount * 0.01)}。`
+      + `押掉之后这块地不再收租，也不再付它的维持费 ${savedUpkeep}/回合`
+      + (ownTurnsLeft > 0 && savedUpkeep > 0
+        ? `（${paidThisTurn ? '这一回合那份已经付过，从下一回合起' : ''}剩 ${ownTurnsLeft} 个你的回合≈${upkeepTotal.toLocaleString()}）`
+        : '')
+      + `；赎回额每天涨 ${Math.round(amount * 0.01)}。`
     : '';
   const tail = held.length
     ? ` 抵押中的 ${held.length} 块（${held.map((c) => `(${c.col},${c.row})`).join('、')}）：今天赎回共要 `

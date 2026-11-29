@@ -101,8 +101,8 @@ TABLE = {
          'where the redeem price is computed'),
     ('game/README.md', 90, 91):
         (90, '为什么不写「还能直行几格」', 'why the cell reports landing spot, not straight-ahead cells'),
-    ('game/src/main.js', 789, 795):
-        (789, 'const estimates = options.map(c => ({ c, hits:', 'where the 估收 N 次 forecast is computed'),
+    ('game/src/main.js', 824, 830):
+        (824, 'const estimates = options.map(c => ({ c, hits:', 'where the 估收 N 次 forecast is computed'),
     # -- 与文档不一致的四处
     ('docs/PRODUCT.md', 1138, 1138):
         (1138, '4. **每个数值变化都能点到底。**', 'the click-through requirement the prototype does not meet'),
@@ -120,16 +120,16 @@ TABLE = {
     ('game/src/engine.js', 1393, 1394):
         (1393, 'collectRentNow(g);',
          "endTurn() settles THIS STOP's rent — the 202 at seed 144 is rent, not upkeep"),
-    ('game/src/main.js', 901, 902):
-        (901, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
+    ('game/src/main.js', 936, 937):
+        (936, 'el.title = `(${c},${r}) ${KIND_NAME[cell.kind] || cell.kind}`;',
          'the owned-cell title that carries only coordinates'),
     ('game/README.md', 85, 88):
         (85, '负责人坐在浏览器前，从按下「掷骰」到这一回合结束，要经历三件事：', 'the three-beat turn text the run contradicts'),
-    ('game/src/main.js', 1109, 1114):
-        (1109, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
+    ('game/src/main.js', 1144, 1149):
+        (1144, '? `第 ${Math.min(g.day, 60)} 天 · 本局已结束', 'the deliberate day clamp that makes 60 vs 61'),
     # -- 可读（整屏）: 日志窗每次重绘都钉到底（T11 修好后；修前是「只在推挤/合并时」）
-    ('game/src/main.js', 1228, 1231):
-        (1228, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
+    ('game/src/main.js', 1263, 1266):
+        (1263, 'ol.scrollTop = before.atBottom ? max : Math.min(before.scrollTop, max);',
          'the whole rule in one line: follow when the reader was at the bottom, otherwise put his '
          'position back — and capture must happen before innerHTML is cleared'),
 }

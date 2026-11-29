@@ -16,7 +16,7 @@ node game/tools/check_dist.mjs
 
 **双击产出的 HTML 即可玩**（`file://`，不需要伴生文件）。已有一份的玩家不必重建。主游戏产物是生成物，但**随源码一起提交**（`#3257` 改）：干净检出里 `game/dist/monopoly12.html` 直接双击可玩，同一份检出也能用上面两条命令复建出同一字节（`check_dist` 重建后逐字节对账，产物落后于源即退出 1）。`src/maps.js`、`src/mapfit.js` 与 `src/landfit.js` 是已生成、随源码保留的输入；恢复本版本不需要重跑上游实验。
 
-当前双击件：**385,179 B**，SHA-256 `2662c75008a8060cf8c9551042f0f92a9ce711e55862be0578ee5bfd3d980251`（源 `game/src/main.js` `87cda1ce9822787b528273d621ae51f4531bffb94920c3260aae7b9551f8cc5b`、`game/style.css` `b39b072d06ce69886174b58fcbc9db34826d54a8b5830b7b15d6fd430fdb7ed4`）。
+当前双击件：**388,353 B**，SHA-256 `f9eaaba336cd6483c1379f3d0a905efa2276750acbdd67457c21271641dd9cba`（源 `game/src/main.js` `a40a0337a110d0fefe6310378f6ff1b18ef4ef262ab271a85718c343bda240a5`、`game/style.css` `b39b072d06ce69886174b58fcbc9db34826d54a8b5830b7b15d6fd430fdb7ed4`）。
 
 **塌路试玩**：从普通盘点「试玩塌路 · 普通进度保留」。挖通后，先抢到的地收来的租可用于再买地；对手若买地就付不起当前这一停的租，会先不买。两条规则只在试玩生效。[实际对照和复跑](story/road-market.md)。
 
@@ -279,7 +279,7 @@ node game/story/focus-visibility.mjs --control   # 把 --head-h 强制为 0px �
 以下命令依赖开发工作树的测试/历史夹具；前两条的测试注册数以当前版本为准。最小恢复只运行本页开头的两条 Node 命令。
 ```
 node game/test/engine.test.mjs        # 63 条：引擎不变量 + 地图驱动 + 闸门/landfit
-node game/test/ui.smoke.mjs           # 48 条：真 import main.js 跑渲染 + H2 存盘 + #794 维持费可见 + 买地屏两侧理由（不进浏览器）
+node game/test/ui.smoke.mjs           # 49 条：真 import main.js 跑渲染 + H2 存盘 + #794 维持费可见 + 买地屏两侧理由（不进浏览器）
 node game/test/upkeep.test.mjs        # 6 条：持有维持费（默认 40；含「关时一分不扣」「开时恰好扣 n×单价」
                                       #        与 #801 的可达性护栏：默认参数下玩家持不到 6 块地）
 node game/test/negctl.mjs             # 1 条：负对照，证明冒烟测试有牙
