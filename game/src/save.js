@@ -134,6 +134,10 @@ export function snapshot(g) {
     ...(RULES.dig ? { dugCount: g.dugCount || 0 } : {}),
     pushCount: g.pushCount || 0,
     pushBlocked: g.pushBlocked || 0,
+    // 撞墙岔口一局问了几次（上限 `FORK_MAX_PER_GAME`）。必须入档：不进的话刷新一次就能
+    // 多问几次，而「同一回合最多一次、一局最多两次」正是这条规则不扰民的部分。
+    // 老档没有这个键 ⇒ 读回成 0（等于「这一局还没问过」），与旧行为一致。
+    forkAsks: g.forkAsks || 0,
     players: g.players.map((p) => ({
       // wallHits 也要存（#G13 量 C4 时跑出来的）：IMPLEMENTATION.md §3.1 要的是
       // 「从任一检查点继续，后续检查点**逐字节**相同」。漏了它，从检查点恢复后
@@ -285,6 +289,8 @@ export function apply(g, s) {
   g.pendingDir = s.pendingDir ? s.pendingDir.slice() : null;
   g.pushCount = s.pushCount || 0;
   g.pushBlocked = s.pushBlocked || 0;
+  // 老档（本切片之前写的）没有这个键 ⇒ 0；岔口这一次机会由 `armForkAsk()` 每次掷骰重上膛。
+  g.forkAsks = s.forkAsks || 0;
   g.dugCount = s.dugCount || 0;
   for (let i = 0; i < g.cells.length; i++) {
     g.cells[i].owner = s.cells[i].owner;
