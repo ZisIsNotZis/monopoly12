@@ -8,9 +8,11 @@
 game/dist/monopoly12.html
 ```
 
-克隆后双击它（`file://`，不需要服务器、npm、伴生文件或联网）。当前版本为 **388,353 B / SHA-256 `f9eaaba336cd6483c1379f3d0a905efa2276750acbdd67457c21271641dd9cba`**，可用 `node game/tools/build_onefile.mjs && node game/tools/check_dist.mjs` 从这份源码复建并验同源。本切片从 `c91dc6c`（379,508 B / `bf61ed36…`）复建，在抵押键上补了一句「押掉后少收≈N 次租≈多少钱」——只改显示，不改规则、存档或任何结局（同一驱动、同一种子，改前改后的点击序列、流水与终局逐字相同）。普通局沿用原规则。
+克隆后双击它（`file://`，无需服务器、npm、伴生文件或联网）。[复建方法和当前产物指纹](game/README.md#复建并玩双击单文件推荐)。
 
 打开后先选择「开始普通局」或「进入经营试玩」。本机已有普通档时，首屏显示存档天数，可继续普通局。选普通局后再自己掷骰。经营试玩可先看现金、存款和本停租金，再决定买地或留钱；退出试玩可回到选择页，接着玩普通局。[开局与存档复验](game/story/start-choice.md)
+
+普通局前几天遇到值得比较的撞墙岔口时，可以留步或继续，屏幕会列出两处的应付租金和购地机会。后段仍按原节奏走到结算，重复行动是当前待改进的体验。
 
 **先试一把：[挖通之后，抢地还是等收租？](game/story/road-market.md)** 从选择页进入经营试玩。挖路能改变你先到哪块地旁；抢到手，收来的租还能再投到地里。旧的[挖通／留断](game/story/road-response.md)和[北走／留步](game/story/road-collapse.md)对照也可以继续复玩。
 
@@ -19,7 +21,7 @@ game/dist/monopoly12.html
 ```sh
 TMPDIR=/tmp M12_SEED=9 node game/story/seed-replay.mjs        # 360×640 触摸，走到第 5 天，约 7 秒
 TMPDIR=/tmp M12_SEED=9 M12_WIDTH=1280 M12_HEIGHT=900 node game/story/seed-replay.mjs
-TMPDIR=/tmp M12_SEED=1 M12_DAYS=60 M12_BUDGET_MS=600000 node game/story/seed-replay.mjs   # 一局到底
+TMPDIR=/tmp M12_SEED=9 M12_DAYS=60 M12_BUDGET_MS=90000 node game/story/seed-replay.mjs   # 一局到底
 ```
 
 **`M12_SEED` 写进地址**（`?seed=`），而不是只写进回执。跑完会逐条印出这次凭什么算过：
