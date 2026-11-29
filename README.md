@@ -14,6 +14,30 @@ game/dist/monopoly12.html
 
 **先试一把：[挖通之后，抢地还是等收租？](game/story/road-market.md)** 从选择页进入经营试玩。挖路能改变你先到哪块地旁；抢到手，收来的租还能再投到地里。旧的[挖通／留断](game/story/road-response.md)和[北走／留步](game/story/road-collapse.md)对照也可以继续复玩。
 
+## 复跑一次：给个种子，它真的就是这一局的种子
+
+```sh
+TMPDIR=/tmp M12_SEED=9 node game/story/seed-replay.mjs        # 360×640 触摸，走到第 5 天，约 7 秒
+TMPDIR=/tmp M12_SEED=9 M12_WIDTH=1280 M12_HEIGHT=900 node game/story/seed-replay.mjs
+TMPDIR=/tmp M12_SEED=1 M12_DAYS=60 M12_BUDGET_MS=600000 node game/story/seed-replay.mjs   # 一局到底
+```
+
+**`M12_SEED` 写进地址**（`?seed=`），而不是只写进回执。跑完会逐条印出这次凭什么算过：
+页面种子卡 = 标记、**盘面逐格**与 node 侧同种子算出的完全一致、**第一掷**也一致（骰序同样由种子决定）、
+真的走过自己的回合、真的遇到过岔口屏、每个自己回合都无横向溢出、没有外部请求。
+任何一条没过就退 1，并把那一屏的原话记进回执。
+
+```sh
+TMPDIR=/tmp M12_SEED=9 M12_DROP_SEED=1 node game/story/seed-replay.mjs   # 负对照：必须判红、退 1
+python3 game/story/teeth-seed-replay.py                                   # 三条变异各只红自己那条
+python3 game/story/teeth-seed-replay.py --control                         # 不注入变异：必须全绿
+```
+
+为什么要有这一支：`forkask-browser.mjs` 原来只把 `M12_SEED` 当成回执上的标签，六次导航都是裸
+`file://…monopoly12.html` —— `M12_SEED=9` 与不传跑的是同一局（两次都停在 seed 1 的第 4 天），
+回执却写着 `"seed": 9`。**传种子而实际跑默认种子**，比没有参数更糟：它让「按这个种子复跑」
+变成一句做不到的话。那支现在也带 `?seed=` 了，并在开局后断言种子卡。
+
 ## 已验收的普通局：撞墙后，留下还是继续？
 
 1. 开普通旧原盘，种子栏输入 **5**，点「用这个种子开局」；从这局初始画面点「掷骰」。第一次掷 **5+5**，已走 **3** 步，在 **(3,3)** 朝东撞墙，还剩 **7** 步。

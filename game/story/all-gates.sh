@@ -124,6 +124,57 @@ run forkask-identical      "$NODE" game/story/forkask-identical.mjs
 run forkask-browser-1280   env M12_WIDTH=1280 M12_HEIGHT=900 M12_OUT="$NEXT_TMP/forkask-shots" "$NODE" game/story/forkask-browser.mjs
 run forkask-browser-390    env M12_WIDTH=390 M12_HEIGHT=844 M12_OUT="$NEXT_TMP/forkask-shots" "$NODE" game/story/forkask-browser.mjs
 
+# 种子入口（短、可复跑、标号就是种子）。
+# 这条钉住的是「M12_SEED 真的成为这一局的种子」：盘面逐格与第一掷都要等于 node 侧同种子的
+# 期望值，页面读不到、或不一致都退 1。两档视口各一次（触摸 / 鼠标是两条编码路径），
+# 外加负对照：故意不带 ?seed= 时必须判红 —— 一个永远不会红的检查等于没有检查。
+run seed-replay-360      env M12_WIDTH=360 M12_HEIGHT=640 M12_SHOTS="$NEXT_TMP/seed-shots" M12_OUT="$NEXT_TMP/seed-360.json" "$NODE" game/story/seed-replay.mjs
+run seed-replay-1280     env M12_WIDTH=1280 M12_HEIGHT=900 M12_SHOTS="$NEXT_TMP/seed-shots" M12_OUT="$NEXT_TMP/seed-1280.json" "$NODE" game/story/seed-replay.mjs
+# 负对照必须证明「真的打开了游戏、并且真的认出了走错的那一局」。
+# 为什么不能只看退出码：Chrome 起不来、页面没加载、脚本自己崩，都会退非 0 ——
+# 那时这条闸门会以「判红成功」变绿，而它其实什么也没验。
+# 所以读**回执**：盘面必须是真读过页面（roadCountPage 是个数），
+# 并且三条种子判据都因为「是另一个局」而红，而不是因为别的原因红。
+seed_replay_negative() {
+  local receipt="$NEXT_TMP/seed-neg.json"
+  rm -f "$receipt"
+  if env M12_SEED=9 M12_DROP_SEED=1 M12_SHOTS="$NEXT_TMP/seed-shots" M12_OUT="$receipt" \
+      "$NODE" game/story/seed-replay.mjs >/dev/null 2>&1; then
+    echo 'FAIL: 不带 ?seed= 时 seed-replay 仍然退 0（种子证明是空的）'
+    return 1
+  fi
+  if [ ! -f "$receipt" ]; then
+    echo 'FAIL: 负对照没有写出回执 —— 退非 0 可能只是崩了，什么也没验'
+    return 1
+  fi
+  python3 - "$receipt" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1], encoding='utf-8'))
+p = r.get('proof') or {}
+# ① 真的打开过游戏：这两项只有从活的页面上读得到。
+if not isinstance(p.get('roadCountPage'), int):
+    print('FAIL: 没有从页面读到盘面（roadCountPage 不是数）—— 负对照没打开游戏'); sys.exit(1)
+if not p.get('boardMatches') is False:
+    print('FAIL: 盘面竟然与 seed 9 一致 —— 负对照没有真的换成另一个局'); sys.exit(1)
+if not p.get('diceMatches') is False:
+    print('FAIL: 第一掷竟然与 seed 9 一致 —— 没有识别出走错的局'); sys.exit(1)
+if p.get('pageSeedMatches') is not False:
+    print('FAIL: 种子卡竟然等于 9 —— 没有识别出走错的局'); sys.exit(1)
+# ② 红的必须是这三条「认错局」的判据，别的条目不参与本次判定。
+failed = {c['why'] for c in (r.get('checks') or []) if not c['done']}
+want = {'页面种子卡 = 标记', '盘面逐格 = node 侧同种子', '第一掷 = node 侧同种子'}
+if not want <= failed:
+    print(f'FAIL: 这几条没红：{sorted(want - failed)}'); sys.exit(1)
+print(f"PASS: 负对照真打开了游戏（路口 {p['roadCountPage']} 块），"
+      f"读到种子卡「{p.get('pageSeedText')}」、第一掷「{p.get('diceSeen')}」，"
+      f"并认出了这不是 seed 9")
+PY
+}
+run seed-replay-negative seed_replay_negative
+run teeth-seed-replay   python3 game/story/teeth-seed-replay.py
+# 晚期还有没有「买地」这个决定：押 k 块能不能凑够一块地价、而四邻又真有无主地。
+run late-buy             "$NODE" game/story/late-buy-probe.mjs
+
 echo
 echo "dist after:  $(bytes) B / $(sha)"
 echo "GATES FAILED: $fail"

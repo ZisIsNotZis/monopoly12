@@ -30,6 +30,10 @@ const W = Number(process.env.M12_WIDTH || 1280);
 const Hp = Number(process.env.M12_HEIGHT || (W > 700 ? 900 : 844));
 const MOBILE = W <= 420;
 const SEED = Number(process.env.M12_SEED || 1);
+// 种子必须进**地址**，不只是进回执。改前这里只把 SEED 写进结果标签，六次导航都是
+// 裸 `file://…monopoly12.html` ⇒ `M12_SEED=9` 与不传跑的是同一局（实测两次岔口屏逐字相同、
+// 都是 seed 1），回执却写着 "seed": 9 —— 「按我给的种子复跑」于是根本做不到。
+const URL_ = 'file://' + HTML + '?seed=' + SEED;
 const TAG = `${W}x${Hp}-seed${SEED}`;
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -194,22 +198,37 @@ async function driveToFork(maxSteps = 500) {
   return { reached: false, trace, why: 'maxSteps', last };
 }
 
-const result = { viewport: `${W}x${Hp}`, seed: SEED, steps: [] };
-await send('Page.navigate', { url: 'file://' + HTML });
+const result = { viewport: `${W}x${Hp}`, seed: SEED, url: URL_, steps: [] };
+await send('Page.navigate', { url: URL_ });
 await delay(900);
 await ev('localStorage.clear()');
 
 // 普通入口：先在选择页按「开始普通局」。
-await send('Page.navigate', { url: 'file://' + HTML });
+await send('Page.navigate', { url: URL_ });
 await delay(700);
 const entered = await clickButton('开始普通局', 'body');
 result.steps.push({ act: 'enter', ok: entered });
+
+// 「标记 = 种子」的现地证明：种子卡与盘面都必须来自 M12_SEED（不是默认种子）。
+// 没有这两条，回执里的 "seed" 只是一个变量名，而不是被跑过的那个局。
+result.seedProof = await ev(`(() => { const g = window.__monopoly12 && window.__monopoly12.g;
+  if (!g) return null;
+  return { card: (document.getElementById('seed-now') || {}).textContent || null,
+    mapText: (document.getElementById('map-now') || {}).textContent || null,
+    roads: g.cells.filter((c) => c.kind === 'road').length }; })()`);
+if (!result.seedProof || String(result.seedProof.card) !== String(SEED)) {
+  throw Error(`种子卡写的是「${result.seedProof && result.seedProof.card}」，M12_SEED 是 ${SEED}`
+    + ' —— 地址里的 ?seed= 没进页面');
+}
 
 // 一路按同一套打法走到岔口屏。
 const drive = await driveToFork();
 const forkScreen = drive.reached ? drive.screen : null;
 result.steps.push({ act: 'drive', reached: drive.reached, clicks: drive.trace.length, why: drive.why || null,
   trace: drive.trace.slice(-6), last: drive.last || null });
+// 骰序也由种子决定：走到岔口时日志里应已有第一掷，把它记进回执供人核对。
+result.seedProof.firstDie = await ev(`(() => { const g = window.__monopoly12.g;
+  return (g.log || []).find((l) => l.includes(' 掷出 ')) || null; })()`);
 if (!forkScreen) {
   result.ok = false; result.why = 'never reached the fork screen';
 } else {
@@ -254,10 +273,10 @@ if (!forkScreen) {
   result.shotAfterGo = await shot('after-go');
 
   // 回到岔口屏（同一驱动、同一种子），走「留」。
-  await send('Page.navigate', { url: 'file://' + HTML });
+  await send('Page.navigate', { url: URL_ });
   await delay(700);
   await ev('localStorage.clear()');
-  await send('Page.navigate', { url: 'file://' + HTML });
+  await send('Page.navigate', { url: URL_ });
   await delay(700);
   await clickButton('开始普通局', 'body');
   const drive2 = await driveToFork();
@@ -270,10 +289,10 @@ if (!forkScreen) {
   result.shotAfterStay = await shot('after-stay');
 
   // 键盘：回到岔口屏，焦点放到棋盘候选格上，用 **真的** Tab/Enter 键把「往前走」走通。
-  await send('Page.navigate', { url: 'file://' + HTML });
+  await send('Page.navigate', { url: URL_ });
   await delay(700);
   await ev('localStorage.clear()');
-  await send('Page.navigate', { url: 'file://' + HTML });
+  await send('Page.navigate', { url: URL_ });
   await delay(700);
   await clickButton('开始普通局', 'body');
   const drive3 = await driveToFork();
