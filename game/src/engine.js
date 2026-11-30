@@ -827,21 +827,21 @@ export function forecastMergeTurn(g, dir) {
  *  为什么放在引擎：步数必须来自真代码。这里用的是与 `previewDir()` **同一个 `stepTally`**
  *  （`step()` 里唯一那一行 `stepTally.n += 1`），所以两条路的「走了几步」不可能分家。
  *  返回 `{ steps, stop }`，`stop ∈ 'exhausted' | 'wall' | 'nopath'`。 */
-export function autoAdvance(g) {
+export function autoAdvance(g, { pauseAfterSwap = false } = {}) {
   const prevTally = stepTally;
   const tally = { n: 0 };
   stepTally = tally;
   let phase;
   try {
-    phase = advance(g);
+    phase = advance(g, { pauseAfterSwap });
   } finally {
     stepTally = prevTally;
   }
   return { phase, steps: tally.n, stop: lastStop, why: lastStopWhy };
 }
 
-/** 把直行跑到不能再跑，返回这一轮撞没撞墙。 */
-function runStraight(g) {
+/** 跑完这段直行，除非试玩界面要展示刚完成的原子换位。 */
+function runStraight(g, watchSwap) {
   const p = g.players[g.active];
   while (g.momentum > 0) {
     if (!step(g)) {
@@ -861,20 +861,22 @@ function runStraight(g) {
       } else {
         pushLog(g, `${p.name} ${what}，剩 ${g.momentum} 步`);
       }
-      return true;
+      return;
     }
+    if (watchSwap && g.roadCollapse.last) return 'road-swap';
   }
-  return false;
 }
 
 /** 推进到下一个需要人的地方：要么停下来问方向，要么结束移动进入买地阶段。 */
-export function advance(g) {
+export function advance(g, { pauseAfterSwap = false } = {}) {
   if (g.phase !== 'moving') return g.phase;
   lastStop = null;
   lastStopWhy = null;
   const p = g.players[g.active];
+  // Presentation-only stop: previews and bots run uninterrupted. Resume with advance(g).
+  const watchSwap = pauseAfterSwap && g.active === 0 && Boolean(g.roadCollapse?.at);
   while (true) {
-    runStraight(g);
+    if (runStraight(g, watchSwap) === 'road-swap') return 'road-swap';
     if (g.momentum <= 0) {
       lastStop = lastStop || 'exhausted';
       return finishMovement(g);

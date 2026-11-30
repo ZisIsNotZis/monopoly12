@@ -3,9 +3,12 @@ import {findChrome} from '../../chrome-path.mjs';
 const {chromium} = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {mkdirSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const out=process.argv[2];
+const dist='game/dist/monopoly12.html';
+const artifact=readFileSync(dist);
 if(out) mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({executablePath:findChrome(),
  args:['--single-process','--no-zygote','--disable-gpu','--disable-software-rasterizer']});
@@ -14,7 +17,7 @@ try{
  const errors=[],external=[],taps=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():(external.push(r.request().url()),r.abort()));
- await page.goto(pathToFileURL(resolve('game/dist/monopoly12.html')).href);
+ await page.goto(pathToFileURL(resolve(dist)).href);
  page.setDefaultTimeout(4000);
  async function action(locator, label){
   const button=locator.first();
@@ -47,6 +50,10 @@ try{
  assert.match(await page.locator('#hint').innerText(),/9 次/);
  assert.deepEqual(errors,[]); assert.deepEqual(external,[]);
  const receipt={taps,receipts,reopenedSameOpening:true};
- if(out) writeFileSync(join(out,'combined.json'),JSON.stringify(receipt,null,2)+'\n');
+ assert.deepEqual(readFileSync(dist),artifact);
+ if(out) {
+  writeFileSync(join(out,'combined.json'),JSON.stringify(receipt,null,2)+'\n');
+  writeFileSync(join(out,'artifact.sha256'),`${createHash('sha256').update(artifact).digest('hex')}  ${dist}\n`);
+ }
  console.log(JSON.stringify(receipt));
 } finally{await browser.close()}

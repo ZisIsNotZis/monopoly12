@@ -97,6 +97,37 @@ test('J17: one step ends on the entered grid, old grid becomes ownerless void, n
   assert.deepEqual(book(g), [[balances[0][0] - ECON.rent, 0], [balances[1][0], ECON.rent]]);
 });
 
+test('trial presentation pauses after the real swap, then resumes without changing the turn', () => {
+  for (const momentum of [7, 1]) {
+    const paused = firstFork();
+    paused.momentum = momentum;
+    const uninterrupted = structuredClone(paused);
+    assert.equal(move(uninterrupted, '北').phase, 'decide');
+    const balances = book(paused);
+    const rng = structuredClone(paused.rng);
+    assert.equal(E.chooseDir(paused, '北'), true);
+    assert.deepEqual(E.autoAdvance(paused, { pauseAfterSwap: true }), {
+      phase: 'road-swap', steps: 1, stop: null, why: null,
+    });
+    assert.equal(paused.phase, 'moving');
+    assert.equal(paused.pendingDir, null);
+    assert.equal(paused.pendingBuy, null);
+    assert.deepEqual(position(paused), [3, 2]);
+    assert.deepEqual(paused.roadCollapse.last, event('you'));
+    assert.equal(at(paused, 3, 3).kind, 'void');
+    assert.equal(paused.momentum, momentum - 1);
+    assert.deepEqual(book(paused), balances);
+    assert.deepEqual(paused.rng, rng);
+    assert.equal(E.advance(paused), 'decide');
+    assert.deepEqual(paused, uninterrupted);
+  }
+  for (const [trial, direction] of [[false, '北'], [true, '南']]) {
+    const g = firstFork(trial);
+    assert.equal(E.chooseDir(g, direction), true);
+    assert.equal(E.advance(g, { pauseAfterSwap: true }), 'decide');
+  }
+});
+
 test('forecast includes a deterministic automatic turn but never chooses at the next fork', () => {
   const g = E.makeGame({ roadCollapse: true });
   g.players[0].seat = seatOf(2, 3);

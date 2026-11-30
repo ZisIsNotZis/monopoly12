@@ -62,11 +62,25 @@ def check(what, actual, expected):
     need(actual == expected, f'{what}: evidence says {actual}, expects {expected}')
 
 
-# Exact-byte identity of the independent final default-game replay (not the historical WALK).
+# Keep the independently signed ordinary replay on its original artifact. A fixed-route
+# rerun proves the trial build keeps that route and its receipts, not a new blind playtest.
 _final = os.path.join(ROOT, 'game', 'story', 'blind-replay', 'final')
+_swap = os.path.join(STORY, 'road-swap')
+_rerun = os.path.join(_swap, 'ordinary')
 with open(os.path.join(_final, 'artifact.sha256'), encoding='utf-8') as _stamp:
-    check('independent final replay identifies the current dist', _stamp.read().strip(),
+    check('signed independent ordinary replay still identifies its release', _stamp.read().strip(),
+          '731fb16d7d8105cbdb5d5a1b55a3a58d459a54b12e50d4604540f5f8cc8da2e4  game/dist/monopoly12.html')
+with open(os.path.join(_rerun, 'artifact.sha256'), encoding='utf-8') as _stamp:
+    check('ordinary replay rerun identifies the current dist', _stamp.read().strip(),
           f'{LIVE_DIST[1]}  game/dist/monopoly12.html')
+with open(os.path.join(_final, 'combined.json'), 'rb') as _baseline, \
+     open(os.path.join(_rerun, 'combined.json'), 'rb') as _current:
+    need(_current.read() == _baseline.read(), 'ordinary replay route or settlement receipt changed')
+with open(os.path.join(_swap, 'replay.json'), encoding='utf-8') as _proof:
+    _road = json.load(_proof)
+    check('swap/repair replay identifies the current dist', _road['artifact'],
+          {'bytes': LIVE_DIST[0], 'sha256': LIVE_DIST[1]})
+    check('swap/repair replay passed', _road['pass'], True)
 
 # ---------------- the run as a whole ----------------
 need(len(WALK['steps']) == 14, f'walk.json has {len(WALK["steps"])} steps, not 14')

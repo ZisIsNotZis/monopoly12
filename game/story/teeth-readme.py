@@ -56,6 +56,7 @@ def fresh():
     shutil.copy(GAME_MD, os.path.join(tmp, 'game-README.md'))
     for f in EVIDENCE:
         shutil.copy(os.path.join(STORY, f), os.path.join(tmp, f))
+    shutil.copytree(os.path.join(STORY, 'road-swap'), os.path.join(tmp, 'road-swap'))
     return tmp
 
 
@@ -530,6 +531,25 @@ def _(tmp):
         d['summary']['declineBest'] = d['summary']['declineJudged']
     edit_json(os.path.join(tmp, 'buy-fork-probe.json'), f)
 
+
+@case('M46 a replay receipt names another artifact', 'swap/repair replay identifies')
+def _(tmp):
+    edit_json(os.path.join(tmp, 'road-swap', 'replay.json'),
+              lambda d: d['artifact'].__setitem__('sha256', '0' * 64))
+
+
+@case('M47 the ordinary fixed-route rerun stays on the old artifact', 'ordinary replay rerun identifies')
+def _(tmp):
+    p = os.path.join(tmp, 'road-swap', 'ordinary', 'artifact.sha256')
+    t = open(p, encoding='utf-8').read()
+    assert t.startswith(json.load(open(os.path.join(tmp, 'road-swap', 'replay.json'), encoding='utf-8'))['artifact']['sha256'])
+    open(p, 'w', encoding='utf-8').write(t.replace(t[:32], 'f' * 32, 1))
+
+
+@case('M48 the fixed-route rerun prints a different receipt', 'ordinary replay route or settlement receipt changed')
+def _(tmp):
+    edit_json(os.path.join(tmp, 'road-swap', 'ordinary', 'combined.json'),
+              lambda d: d.__setitem__('reopenedSameOpening', False))
 
 @case('M45 the consequence spread collapses to zero everywhere', 'buy-fork')
 def _(tmp):

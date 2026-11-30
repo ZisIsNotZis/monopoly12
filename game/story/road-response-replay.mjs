@@ -45,7 +45,7 @@ const snap = `(() => {
     hint:text('#hint'), note:text('.road-trial-note'), noteBox:box(el('.road-trial-note')), log:[...document.querySelectorAll('#log li')].map(e=>e.innerText),
     actions:[...document.querySelectorAll('#actions button')].map(e=>({text:e.innerText,disabled:e.disabled,box:box(e)})),
     dirs:[...document.querySelectorAll('.cell.candidate')].map(e=>e.dataset.dir),
-    live:mark(3,2), gap:mark(3,3), trial:g.roadCollapse ?? null, y:scrollY,
+    live:mark(3,2), gap:mark(3,3), farSide:mark(3,4), trial:g.roadCollapse ?? null, y:scrollY,
     viewport:[innerWidth,innerHeight], touch:navigator.maxTouchPoints, mode:location.search };
 })()`;
 const action = (s, label) => s.actions.find(a => a.text.startsWith(label));
@@ -86,6 +86,22 @@ async function run(view, choice) {
     }
     taps.push({label,text:p.text,xy:[x,y].map(n=>+n.toFixed(1))});
     lastStep=label;
+  }
+  async function press(key, code) {
+    const base = {key,code:key,windowsVirtualKeyCode:code,nativeVirtualKeyCode:code};
+    await send('Input.dispatchKeyEvent', key==='Enter'
+      ? {...base,type:'keyDown',text:'\r',unmodifiedText:'\r'} : {...base,type:'rawKeyDown'});
+    await send('Input.dispatchKeyEvent', {...base,type:'keyUp'});
+  }
+  async function keyboardActivate(selector) {
+    for (let tabs=0; tabs<=20; tabs++) {
+      if (await ev(`document.activeElement === (${selector})`)) {
+        await press('Enter',13);
+        return tabs;
+      }
+      await press('Tab',9);
+    }
+    throw Error(`not in the Tab sequence: ${selector}`);
   }
   async function frame(label, predicate, screenshot=false) {
     let s;
@@ -208,7 +224,8 @@ async function run(view, choice) {
     const deciding = day => s => s.day===day && s.phase==='decide' && s.active===0;
     const nextDay = day => frame(`day${day}-ready`,s=>s.day===day&&s.phase==='idle'&&s.active===0);
     for (const [day,dir,parcel] of [[1,'南','(3,5)'],[2,'西','(2,5)'],[3,null,'(1,2)']]) {
-      await tap(btn('掷骰'),`day${day}-roll`);
+      const rollLabel = day === 2 ? '留断并掷骰' : '掷骰';
+      await tap(btn(rollLabel),`day${day}-roll`);
       if (dir) {
         await frame(`day${day}-fork`,s=>s.dirs.includes(dir));
         await tap(qs(`.cell.candidate[data-dir="${dir}"]`),`day${day}-${dir}`);
@@ -303,6 +320,14 @@ async function run(view, choice) {
     assert.match(fork.note,/往北.*\(3,2\).*\(3,3\).*断.*往南.*留步/);
     assert.deepEqual([fork.live.box.hit,fork.gap.box.hit,fork.gap.label],[true,true,'将断']);
     await tap(qs('.cell.candidate[data-dir="北"]'),'go-north');
+    const swapped=await frame('swap',s=>has(s,'继续移动'),true);
+    assert.deepEqual([swapped.phase,swapped.players[0].xy,swapped.momentum,swapped.lastRoll], ['moving',[3,2],6,[5,5]]);
+    assert.deepEqual([swapped.live.label,swapped.gap.label,swapped.gap.kind], ['你到','断','void']);
+    assert.ok(fullyVisible(swapped.live.box) && fullyVisible(swapped.gap.box) && fullyVisible(action(swapped,'继续移动').box));
+    assert.match(swapped.hint,/换位完成.*从 \(3,3\) 到了 \(3,2\).*「活」路块退到 \(3,3\).*断口.*剩 6 步/);
+    assert.equal(swapped.actions.length,1);
+    assert.deepEqual(swapped.players.map(p=>p.cash),fork.players.map(p=>p.cash));
+    await tap(btn('继续移动'),'resume-after-swap');
     const landed=await frame('landed',s=>s.phase==='decide'&&s.active===0,true);
     assert.equal(landed.actions.filter(a=>a.text.startsWith('买 (')).length,3);
     assert.match(landed.hint,/这次只能买一块/);
@@ -320,6 +345,8 @@ async function run(view, choice) {
       assert.ok(a && !a.disabled && fullyVisible(a.box), `${label} not readable/reachable: ${JSON.stringify(a)}`);
     }
     assert.ok(fullyVisible(offer.gap.box) && fullyVisible(offer.live.box), `local board clipped: ${JSON.stringify([offer.live, offer.gap])}`);
+    assert.equal(offer.farSide.label,'可通');
+    assert.ok(fullyVisible(offer.farSide.box), `connection clipped: ${JSON.stringify(offer.farSide)}`);
     assert.ok(fullyVisible(offer.noteBox), `trade-off clipped: ${JSON.stringify(offer.noteBox)}`);
     const balances = marketStory ? '8,360.*7,860' : '12,400.*11,900';
     assert.match(offer.note,new RegExp(`修不修.*花 500.*公共路.*本轮不补步.*${balances}.*朝南.*直走最多 2 格.*原地被挡.*结束回合.*省下 500.*保留断点`,'s'));
@@ -344,7 +371,7 @@ async function run(view, choice) {
     assert.match(day3.note,dig?/已挖通 \(3,3\).*都能走/:/断路.*\(3,3\).*不能走/);
     assert.equal(await ev(saves),original);
     await tap(btn('掷骰'),'third-roll');
-    const followed=await frame('day3-move',s=>s.day===3&&s.phase!=='idle'&&s.active===0);
+    const followed=await frame('day3-move',s=>s.day===3&&s.phase!=='idle'&&s.active===0,!marketStory);
     assert.equal(followed.gap.kind,dig?'road':'void');
     assert.deepEqual([followed.players[0].xy,followed.lastRoll,followed.momentum],dig?[[3,4],[6,2],6]:[[3,2],[6,2],8]);
     assert.match(followed.hint,dig?/已自动走了 2 步/:/一步也没走出去：被 \(3,3\) 挡住/);
@@ -361,6 +388,7 @@ async function run(view, choice) {
     assert.equal(day4.players[0].cash,east.players[0].cash-expectedRent-(marketStory?4000:0));
     assert.equal(day4.players[0].cash,marketStory?4020:dig?12100:12318);
     assert.equal(day4.players[1].deposit-east.players[1].deposit,expectedRent);
+    assert.match(day4.hint,new RegExp(`你本停实付租 ${expectedRent}。`));
     if (!dig) assert.ok(day4.log.some(l=>/^你 停在 \(4,2\).*付.*282 租金/.test(l)),JSON.stringify(day4.log));
     assert.equal(await ev(saves),original);
 
@@ -381,6 +409,20 @@ async function run(view, choice) {
     await send('Page.reload');
     await frame('trial-reset',s=>s.day===1&&s.phase==='idle'&&s.live.label==='活'&&s.gap.kind==='road');
     assert.equal(await ev(saves),original);
+    if (!marketStory && view.name==='mobile' && choice==='dig') {
+      const rollTabs = await keyboardActivate(btn('掷骰'));
+      await frame('keyboard-fork',s=>s.dirs.includes('北'));
+      const northTabs = await keyboardActivate(qs('.cell.candidate[data-dir="北"]'));
+      const result = await frame('keyboard-swap',s=>has(s,'继续移动'),true);
+      assert.ok(fullyVisible(result.live.box) && fullyVisible(result.gap.box) && fullyVisible(action(result,'继续移动').box));
+      assert.ok(await ev(`document.activeElement === document.querySelector('#hint') && document.activeElement.matches(':focus-visible')`));
+      const continueTabs = await keyboardActivate(btn('继续移动'));
+      await frame('keyboard-landed',s=>s.phase==='decide' && has(s,'不买'));
+      frames.keyboard = {rollTabs,northTabs,continueTabs,bothCellsVisible:true,focusedStatus:true};
+      await send('Page.reload');
+      await frame('after-keyboard-reset',s=>s.day===1&&s.phase==='idle'&&s.live.label==='活');
+      assert.equal(await ev(saves),original);
+    }
     dialogAnswer = true;
     await tap(btn('退出试玩'),'exit-trial');
     assert.equal(dialogs.at(-1)?.accepted,true);
@@ -421,7 +463,11 @@ if (marketStory) {
     assert.deepEqual(keep.frames['day10-decision'].players,reinvest.frames['day10-decision'].players);
     assert.deepEqual(keep.frames['day10-decision'].lastRoll,reinvest.frames['day10-decision'].lastRoll);
   }
-} else for(const view of [{name:'desktop',width:1280,height:900,touch:false},{name:'mobile',width:390,height:844,touch:true}]) {
+} else for(const view of [
+  {name:'desktop',width:1280,height:900,touch:false},
+  {name:'mobile',width:390,height:844,touch:true},
+  {name:'compact',width:360,height:640,touch:true},
+].filter(v=>!process.env.ROAD_VIEW || v.name===process.env.ROAD_VIEW)) {
   const dig=await run(view,'dig');
   const keep=await run(view,'keep');
   assert.deepEqual(dig.frames.offer.players,keep.frames.offer.players,'branches must start with the same position and cash');
@@ -431,4 +477,21 @@ if (marketStory) {
   report[view.name]={dig,keep};
 }
 assert.deepEqual(await readFile(url),artifact,'artifact changed during replay');
-console.log(JSON.stringify({pass:true,...report},null,2));
+const output = process.env.ROAD_REPORT === 'summary' && !marketStory ? {
+  pass:true, artifact:report.artifact,
+  views:Object.fromEntries(Object.entries(report).filter(([name])=>name!=='artifact').map(([name,arms])=>[
+    name, Object.fromEntries(Object.entries(arms).map(([arm,{frames,externalRequests}])=>{
+      const swap=frames.swap, offer=frames.offer, move=frames['day3-move'];
+      const end=frames['day4-ready'], east=frames['day3-east'];
+      return [arm,{viewport:swap.viewport, touch:swap.touch,
+        swap:{from:[3,3],to:swap.players[0].xy,block:swap.trial.last,remaining:swap.momentum,
+          board:[swap.live.label,swap.gap.label], sameScreen:true},
+        repair:{cash:offer.players[0].cash, connected:offer.farSide.label, sameScreen:true,
+          after:frames.response.players[0].cash, gapAfter:frames.response.gap.kind},
+        next:{dice:move.lastRoll, fork:move.players[0].xy, eastStop:east.players[0].xy,
+          paid:east.players[0].cash-end.players[0].cash, cash:end.players[0].cash},
+        ...(frames.keyboard ? {keyboard:frames.keyboard} : {}), ordinarySaveUnchanged:true,externalRequests}];
+    }))
+  ])),
+} : {pass:true,...report};
+console.log(JSON.stringify(output,null,2));

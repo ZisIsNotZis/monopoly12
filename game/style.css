@@ -494,8 +494,12 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 }
 .cell.collapse-road { box-shadow: inset 0 0 0 3px #a74724; }
 .cell.candidate[data-trial-direction] { color: #33230a; font-size: 16px; font-weight: 700; }
+.cell.swap-arrival { box-shadow: inset 0 0 0 3px #175974; }
+.cell.swap-arrival[data-collapse-label]::before { background: #175974; }
 .cell.collapse-target { box-shadow: inset 0 0 0 3px #a74724; }
 .cell.collapse-void { box-shadow: inset 0 0 0 2px #ab5c39; }
+.cell.repair-far-side { box-shadow: inset 0 0 0 2px #276749; }
+.cell.repair-far-side[data-collapse-label]::before { background: #276749; }
 .cell.collapse-repaired { box-shadow: inset 0 0 0 2px #276749; }
 .cell.collapse-repaired[data-collapse-label]::before { background: #276749; }
 .road-response-note { padding: 8px 10px; border: 1px solid #b68a64; border-radius: 4px; background: #fff7ea; font-weight: 400; }

@@ -1,16 +1,7 @@
 // Render-level guard for the South repair offer. Engine-only probes cannot see this copy:
 // they never paint the idle screen or exercise its post-roll wording.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { installDom } from './dom-stub.mjs';
-
-const src = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-assert.match(src, /你这一回合已经走完，不能再补步/, 'a post-move repair must say the turn cannot add steps');
-assert.match(src, /你现在还没掷骰/, 'a pre-roll repair must say the roll is still ahead');
-assert.match(src, /买到：把/, 'the offer must name the two cells this repair reconnects');
-assert.match(src, /留断：省下/, 'the offer must say what declining leaves available');
-assert.doesNotMatch(src, /挖通后，掷骰时可选向/,
-  'the former unconditional “you can always go this way” claim is false when a fork opens first');
 
 const { registry } = installDom({ search: '?seed=5&trial=road-collapse' });
 await import('../src/main.js');
@@ -41,12 +32,10 @@ api.render();
 const hint = registry.get('hint').textContent;
 const actions = registry.get('actions').children.map((c) => c.textContent);
 assert.match(hint, /修不修 \(3,3\)/);
-assert.match(hint, /买到：把 \(3,2\) 和 \(3,4\) 重新连上/);
-assert.match(hint, /之后朝北走能穿过 \(3,3\)/);
-assert.match(hint, /付租 282，四邻 2 块无主地/);
-assert.match(hint, /直行尽头是 \(3,1\)：真走到那里时付租 282/);
-assert.match(hint, /你现在还没掷骰：这一回合按「掷骰」就可能走到新路上去/);
-assert.match(hint, /留断：省下 500/);
+assert.match(hint, /从这里朝北，挖通后可直走最多 3 格到 \(3,1\)；不挖则原地被挡/);
+assert.match(hint, /你现在还没掷骰/);
+assert.match(hint, /留断并掷骰.*省下 500/);
+assert.doesNotMatch(hint, /挖通后，掷骰时可选向/);
 assert.ok(actions.includes('留断并掷骰'), JSON.stringify(actions));
 assert.ok(actions.some((x) => x.startsWith('挖通 (3,3)')), JSON.stringify(actions));
 console.log('  ok  South idle repair offer names its real condition and both actions');
@@ -57,7 +46,7 @@ const repair = registry.get('actions').children.find((c) => c.textContent.starts
 repair.fire('click');
 assert.ok(E.repairableGap(g) === null);
 const paid = registry.get('hint').textContent;
-assert.match(paid, /之后朝北可穿过它；真直走到 \(3,1\) 时付租 282/, 'the purchase must say where it leads and its rent');
+assert.match(paid, /之后朝北可穿过它；若最终停在 \(3,1\)，结算时付租 282/, 'the purchase must say where it leads and its rent');
 assert.match(paid, /你现在还没掷骰：下一步按「掷骰」，这一回合就可能走上去/,
   'the idle-screen purchase must name the control that is actually available now');
 assert.ok(registry.get('actions').children.some((c) => c.textContent === '掷骰'),
@@ -74,3 +63,24 @@ assert.match(atFork, /那一格是地块，不是路面/, 'blocked-cell text mus
 assert.match(atFork, /上新路 \(3,3\)/);
 assert.equal((atFork.match(/上新路 \(3,3\)/g) || []).length, 1);
 console.log('  ok  real click path exposes exactly one new-road direction, not two');
+
+const north = E.makeGame({ roadCollapse: true });
+// Copy into the real page's game object and play the North UI, including the swap pause.
+Object.assign(g, north);
+api.render();
+registry.get('actions').children.find(c => c.textContent === '掷骰').fire('click');
+const northCell = registry.get('board').children.find(c => c.dataset.dir === '北');
+northCell.fire('click');
+assert.match(registry.get('hint').textContent, /换位完成.*剩 6 步/);
+registry.get('actions').children.find(c => c.textContent === '继续移动').fire('click');
+E.declineBuy(g); E.endTurn(g);
+E.rollDice(g);
+while (E.advance(g) === 'dir') E.chooseDir(g, E.botPlan(g).dir);
+const secondPlan = E.botPlan(g);
+if (secondPlan.type === 'buy') E.buy(g, secondPlan.cell.col, secondPlan.cell.row);
+E.endTurn(g);
+api.render();
+registry.get('actions').children.find(c => c.textContent === '掷骰').fire('click');
+const afterMove = registry.get('hint').textContent;
+assert.match(afterMove, /本轮不补步.*朝南.*直走最多 2 格.*结束回合.*省下 500/);
+assert.doesNotMatch(afterMove, /你现在还没掷骰/);

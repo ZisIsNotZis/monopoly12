@@ -504,8 +504,12 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 }
 .cell.collapse-road { box-shadow: inset 0 0 0 3px #a74724; }
 .cell.candidate[data-trial-direction] { color: #33230a; font-size: 16px; font-weight: 700; }
+.cell.swap-arrival { box-shadow: inset 0 0 0 3px #175974; }
+.cell.swap-arrival[data-collapse-label]::before { background: #175974; }
 .cell.collapse-target { box-shadow: inset 0 0 0 3px #a74724; }
 .cell.collapse-void { box-shadow: inset 0 0 0 2px #ab5c39; }
+.cell.repair-far-side { box-shadow: inset 0 0 0 2px #276749; }
+.cell.repair-far-side[data-collapse-label]::before { background: #276749; }
 .cell.collapse-repaired { box-shadow: inset 0 0 0 2px #276749; }
 .cell.collapse-repaired[data-collapse-label]::before { background: #276749; }
 .road-response-note { padding: 8px 10px; border: 1px solid #b68a64; border-radius: 4px; background: #fff7ea; font-weight: 400; }
@@ -545,7 +549,7 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
     </section>
     <section aria-labelledby="launch-trial-title">
       <h2 id="launch-trial-title">经营试玩</h2>
-      <p>路会塌，地会被抢。对手踩断你脚边的路后，下一轮可以花 500 挖通再走。买地等收租，还是留钱？看对手走完后，实际到账多少。</p>
+      <p>走一步，和路块换个位置。「活」路块会在身后变成断口；留断还是花 500 挖通？路变了，能买的地和要付的租也会变。</p>
       <p class="launch-detail">单独开局，不动普通局存档。退出或刷新后，试玩从头开始。</p>
       <a class="act" id="launch-trial">进入经营试玩</a>
     </section>
@@ -2816,21 +2820,21 @@ function forecastMergeTurn(g, dir) {
  *  为什么放在引擎：步数必须来自真代码。这里用的是与 `previewDir()` **同一个 `stepTally`**
  *  （`step()` 里唯一那一行 `stepTally.n += 1`），所以两条路的「走了几步」不可能分家。
  *  返回 `{ steps, stop }`，`stop ∈ 'exhausted' | 'wall' | 'nopath'`。 */
-function autoAdvance(g) {
+function autoAdvance(g, { pauseAfterSwap = false } = {}) {
   const prevTally = stepTally;
   const tally = { n: 0 };
   stepTally = tally;
   let phase;
   try {
-    phase = advance(g);
+    phase = advance(g, { pauseAfterSwap });
   } finally {
     stepTally = prevTally;
   }
   return { phase, steps: tally.n, stop: lastStop, why: lastStopWhy };
 }
 
-/** 把直行跑到不能再跑，返回这一轮撞没撞墙。 */
-function runStraight(g) {
+/** 跑完这段直行，除非试玩界面要展示刚完成的原子换位。 */
+function runStraight(g, watchSwap) {
   const p = g.players[g.active];
   while (g.momentum > 0) {
     if (!step(g)) {
@@ -2850,20 +2854,22 @@ function runStraight(g) {
       } else {
         pushLog(g, `${p.name} ${what}，剩 ${g.momentum} 步`);
       }
-      return true;
+      return;
     }
+    if (watchSwap && g.roadCollapse.last) return 'road-swap';
   }
-  return false;
 }
 
 /** 推进到下一个需要人的地方：要么停下来问方向，要么结束移动进入买地阶段。 */
-function advance(g) {
+function advance(g, { pauseAfterSwap = false } = {}) {
   if (g.phase !== 'moving') return g.phase;
   lastStop = null;
   lastStopWhy = null;
   const p = g.players[g.active];
+  // Presentation-only stop: previews and bots run uninterrupted. Resume with advance(g).
+  const watchSwap = pauseAfterSwap && g.active === 0 && Boolean(g.roadCollapse?.at);
   while (true) {
-    runStraight(g);
+    if (runStraight(g, watchSwap) === 'road-swap') return 'road-swap';
     if (g.momentum <= 0) {
       lastStop = lastStop || 'exhausted';
       return finishMovement(g);
@@ -5522,6 +5528,7 @@ function capturePlayerPush(before) {
 let rollAfterBot = false;
 let previousStopReceipt = '';
 let trialTurn = null;
+let swapPaused = false; // Trial-only presentation stop; never saved or used by forecasts.
 let marketDecision = null;
 const trialMoney = n => n.toLocaleString();
 
@@ -5581,6 +5588,7 @@ function finishPlayerTurn(queueRoll = false) {
 
 function focusTurnStatus() {
   const hint = $('hint');
+  if (typeof hint.focus !== 'function') return;
   hint.tabIndex = -1;
   hint.focus({ preventScroll: true });
   const { top, bottom } = hint.getBoundingClientRect();
@@ -5749,9 +5757,14 @@ function rollPlayer() {
   const mom = rollDice(g);
   // 这一次掷骰在撞墙岔口可能问一次（引擎只在「两边能买的地不一样」时才停）。
   armForkAsk(g);
-  const r = autoAdvance(g);
+  const r = autoAdvance(g, { pauseAfterSwap: Boolean(g.roadCollapse) });
+  if (r.phase === 'road-swap') { showRoadSwap(); return; }
   capturePlayerPush(pushBefore);
-  rollJustNotice = rollSentence(mom, r.steps, r.stop, r.phase, g.momentum, r.why);
+  const repair = g.roadCollapse && repairableGap(g);
+  const blockedByGap = repair && r.why?.kind === 'wall' && atCoord(repair, r.why.col, r.why.row);
+  rollJustNotice = blockedByGap
+    ? `走了 ${r.steps} 步后被 ${coord(repair)} 挡住。`
+    : rollSentence(mom, r.steps, r.stop, r.phase, g.momentum, r.why);
   captureMerges(before);
   render();
 }
@@ -5800,22 +5813,34 @@ function renderForkScreen(fork, addBtn) {
 
 }
 
-function takeDir(dir, keyboard = false) {
+function takeDir(dir) {
   // 岔口屏上那一格就是「往前走」：与按钮同一个动作，不另走一条路。
   if (forkOpen(g)) { forkGo(); return; }
-  const beforeCollapse = g.roadCollapse?.last;
   const before = g.mergeCount || 0;
   const pushBefore = g.lastPush;
-  chooseDir(g, dir);
-  const ph = advance(g);
+  if (!chooseDir(g, dir)) return;
+  const ph = advance(g, { pauseAfterSwap: Boolean(g.roadCollapse) });
+  if (ph === 'road-swap') { showRoadSwap(); return; }
   capturePlayerPush(pushBefore);
   captureMerges(before);
   render();
-  if (keyboard && !beforeCollapse && g.roadCollapse?.last) {
-    if (ph === 'decide') window.scrollTo(0, 0);
-    focusTurnStatus();
-  }
   if (ph === 'decide') maybeBot();
+}
+
+function showRoadSwap() {
+  swapPaused = true;
+  render();
+  focusTurnStatus();
+  // The sticky hint can be visible even when the keyboard left the entire board above it.
+  window.scrollTo?.(0, 0);
+}
+
+function continueRoadSwap(event) {
+  if (!swapPaused) return;
+  swapPaused = false;
+  advance(g);
+  render();
+  if (event?.detail === 0) focusTurnStatus();
 }
 
 /* ── 渲染 ─────────────────────────────────────────────────────────────── */
@@ -5824,7 +5849,7 @@ const coord = ({ col, row }) => `(${col},${row})`;
 // The count describes the choice at that stop, not how many lots can be bought.
 const directionBuyChoices = count => count === 1 ? '可买 1 块' : `${count} 块中可买 1 块`;
 const atCoord = (spot, col, row) => spot?.col === col && spot.row === row;
-const collapseEffect = ({ from, to }) => `踩上 ${coord(from)} 后，刚离开的 ${coord(to)} 会断，不能再走`;
+const collapseEffect = ({ from, to }) => `你从 ${coord(to)} 走到 ${coord(from)}；「活」路块换到你身后的 ${coord(to)}，立刻变成断口`;
 
 // #1988: same forecast as #1979; one read shared by the table and the board.
 function readDirectionCosts() {
@@ -5907,6 +5932,8 @@ function renderBoard(directionCosts) {
   const active = g.players[g.active];
   const cands = g.phase === 'moving' && g.pendingDir ? g.pendingDir : [];
   const here = g.cells[active.seat];
+  const repair = trial ? repairableGap(g) : null;
+  const farSide = repair && cellAt(g, 2 * repair.col - here.col, 2 * repair.row - here.row);
   // #1028：这一屏每个候选方向的推挤预判（坐标现算，一次算好给所有格子用）。
   // 默认盘（pushable=false）时每一项都是 {kind:'off'}，下面的标记一个都不加。
   const fc = cands.map((d) => ({ d, f: pushForecast(g, d) }));
@@ -6088,7 +6115,7 @@ function renderBoard(directionCosts) {
           }
           // #1071：棋盘候选格与动作区按钮走**同一条**路（早先这里是另一份
           // chooseDir+advance+render，于是合成提示只在按钮那条路上出现）。
-          el.addEventListener('click', (event) => { takeDir(d, event?.detail === 0); });
+          el.addEventListener('click', () => takeDir(d));
         }      }
 
       if (trial) {
@@ -6108,6 +6135,16 @@ function renderBoard(directionCosts) {
           el.dataset.collapseLabel = broken ? '断' : '通';
           el.title = broken ? `${coord(cell)} 断路：虚空，不能走、不能买`
             : `${coord(cell)} 已挖通：公共路面，能走、不能买`;
+        }
+        if (farSide?.kind === 'road' && atCoord(farSide, c, r)) {
+          el.classList.add('repair-far-side');
+          el.dataset.collapseLabel = '可通';
+          el.title += ` · 挖通 ${coord(repair)} 后可直达这段路`;
+        }
+        if (swapPaused && atCoord(trial.last?.from, c, r)) {
+          el.classList.add('swap-arrival');
+          el.dataset.collapseLabel = '你到';
+          el.title += ' · 你刚换到这一格';
         }
         const pick = collapses.find(({ d }) => d === el.dataset.dir);
         if (pick) el.title += ` · ${collapseEffect(pick.collapse)}`;
@@ -6339,6 +6376,14 @@ function renderActions(directionCosts) {
     box.appendChild(b);
     return b;
   };
+
+  if (swapPaused) {
+    const { from, to } = g.roadCollapse.last;
+    $('hint').textContent = `换位完成：你从 ${coord(to)} 到了 ${coord(from)}；「活」路块退到 ${coord(to)}，在那里变成了断口。`
+      + ` 身后不能原路返回。还剩 ${g.momentum} 步；继续走完再买地、结租。`;
+    addBtn(g.momentum ? '继续移动' : '办理这一停', 'primary swap-continue', continueRoadSwap);
+    return;
+  }
 
   // 撞墙岔口屏：这一屏只问一件事（留在这里 / 往前走），所以先把它画完就返回 ——
   // 不让下面的买地/抵押/掷骰键混进来（那会让玩家以为这一屏还能干别的）。
@@ -7515,7 +7560,7 @@ function renderTrialMarket(you, opts, repair, addBtn) {
 
 function renderRoadTrialNote(costs) {
   const trial = g.roadCollapse;
-  if (!trial) return;
+  if (!trial || swapPaused) return;
   const note = document.createElement('p');
   note.className = 'road-trial-note';
   const shifts = costs?.filter(c => c.collapse) || [];
@@ -7532,39 +7577,25 @@ function renderRoadTrialNote(costs) {
       runEnd = beyond;
       for (let i = 0, n = straightRun(g, beyond, dir); i < n; i++) runEnd = neighbor(g, runEnd, dir);
     }
-    const endSeat = runEnd ? runEnd.row * BOARD.cols + runEnd.col : null;
-    const endLots = runEnd ? vacantNear(g, { ...you, seat: endSeat }) : [];
-    // Phrased as what happens *if you actually get there*: the next roll is not known yet.
-    const runDetail = runEnd
-      ? `直行尽头是 (${runEnd.col},${runEnd.row})：真走到那里时付租 ${landingRent(g, endSeat)}`
-        + (endLots.length
-          ? `，四邻 ${endLots.length} 块无主地${endLots.length === 1 ? `（${coord(endLots[0])}）` : ''}。`
-          : '，四邻没有无主地。')
-      : (beyond ? '新路另一侧不是路面，走过去只能到这一格。' : '新路另一侧是棋盘外，走过去只能到这一格。');
+    const distance = runEnd ? Math.abs(runEnd.col - here.col) + Math.abs(runEnd.row - here.row) : 1;
     const canBuy = g.pendingBuy?.length && purchaseFunds(g, you) >= landValue();
     const beforeRoll = g.phase === 'idle';
-    const end = beforeRoll ? '留断并掷骰' : canBuy ? '不挖，照常买地或跳过' : '不挖，直接结束回合';
+    const leave = beforeRoll ? '留断并掷骰' : canBuy ? '照常买地或跳过' : '结束回合';
     const fee = ECON.digCost;
     note.classList.add('road-response-note');
     const lead = document.createElement('strong');
     lead.textContent = `修不修 ${coord(repair)}？`;
-    const cash = you.cash >= fee ? `现金 ${you.cash.toLocaleString()} → ${(you.cash - fee).toLocaleString()}。` : '现金不够，暂时不能挖。';
-    // Two genuinely different moments. Say the action the player can take *here*.
-    const when = beforeRoll
-      ? `你现在还没掷骰：这一回合按「掷骰」就可能走到新路上去。`
-      : g.day === 60 ? '今天是最后一天，这一回合结束后不能再掷骰。'
-      : `你这一回合已经走完，不能再补步：先结束回合，下一次轮到你掷骰时才用得上。`;
-    const leave = beforeRoll ? `留断：省下 ${fee}，直接按「掷骰」。`
-      : `留断：省下 ${fee}，${canBuy ? '照常买地或跳过' : '直接结束回合'}。`;
-    note.append(lead, `花 ${fee}：${coord(repair)} 从断口变公共路，你和对手都能走、都不能买。${cash}`);
-    const what = document.createElement('span');
-    what.className = 'road-repair-what';
-    what.textContent = `买到：把 ${coord(beyond || repair)} 和 ${coord(here)} 重新连上；`
-      + `之后朝${dir}走能穿过 ${coord(repair)}。${runDetail}`;
+    const cash = you.cash >= fee ? `现金 ${trialMoney(you.cash)} → ${trialMoney(you.cash - fee)}。` : '现金不够，暂时不能挖。';
+    note.append(lead, `花 ${fee}，挖成双方都能走、不能买的公共路。${beforeRoll ? '你现在还没掷骰。' : '本轮不补步。'}${cash}`);
+    const route = document.createElement('span');
+    route.className = 'road-repair-what';
+    route.textContent = runEnd
+      ? `从这里朝${dir}，挖通后可直走最多 ${distance} 格到 ${coord(runEnd)}；不挖则原地被挡。`
+      : `挖通后朝${dir}只可走到 ${coord(repair)}：${beyond ? '新路另一侧不是路面' : '另一侧是棋盘外'}。不挖则原地被挡。`;
     const still = document.createElement('span');
     still.className = 'road-repair-still';
-    still.textContent = `${when} ${leave}`;
-    note.append(what, still);
+    still.textContent = `选「${leave}」：省下 ${fee}，保留断点。`;
+    note.append(route, still);
   } else if (trial.last) {
     const { from, to, player } = trial.last;
     const who = player === 'you' ? '你' : '对手';
@@ -7583,11 +7614,11 @@ function renderRoadTrialNote(costs) {
         let end = beyond?.kind === 'road' ? beyond : null;
         if (end) for (let i = 0, n = straightRun(g, beyond, dir); i < n; i++) end = neighbor(g, end, dir);
         nextRoute = `之后朝${dir}可穿过它`
-          + (end ? `；真直走到 (${end.col},${end.row}) 时付租 ${landingRent(g, end.row * BOARD.cols + end.col)}。`
+          + (end ? `；若最终停在 (${end.col},${end.row})，结算时付租 ${landingRent(g, end.row * BOARD.cols + end.col)}。`
             : '，另一侧没有可直走的路面。');
       }
     }
-    note.textContent = broken ? `断路 · ${who}踩过 ${coord(from)}；${coord(to)} 现在不能走，也不能买。`
+    note.textContent = broken ? `断路 · ${who}与 ${coord(from)} 的「活」路块换位；它退到 ${coord(to)} 变成断口，不能走，也不能买。`
       : used ? `这回合你走上了新路 ${coord(to)}。`
       : `已挖通 ${coord(to)} · 付了 ${ECON.digCost}，这一格现在是公共路，你和对手都能走，不能买。${nextRoute}`
         + (g.phase === 'idle'
@@ -7600,15 +7631,15 @@ function renderRoadTrialNote(costs) {
       + (hold.length ? ` ${hold.join('或')}：你这一步不断来路；对手之后踩「活」仍可能断路。` : '');
 
   } else {
-    note.textContent = `塌路试玩 · 踩上「活」路块，刚离开的格子会变成虚空（不能走）。有人站着就不断。停在断点旁可花 ${ECON.digCost} 挖通。刷新从头开始。`;
+    note.textContent = `塌路试玩 · 和「活」路块换位时，它退到你身后，变成走不过去的断口。若身后还站着对手就不断。刷新从头开始。`;
   }
   const hint = $('hint');
   if (repair || shifts.length || !trial.last) hint.prepend(note);
   else hint.appendChild(note);
-  renderTrialReceipt(hint);
+  renderTrialReceipt(hint, Boolean(repair));
 }
 
-function renderTrialReceipt(hint) {
+function renderTrialReceipt(hint, compact = false) {
   if (g.active !== 0 && g.phase !== 'over') return;
   const reply = trialTurn;
   if (!reply || (g.day !== reply.day + 1 && !(g.phase === 'over' && g.day === reply.day))) return;
@@ -7625,14 +7656,21 @@ function renderTrialReceipt(hint) {
     : decision ? '，没买地' : '';
   const collected = reply.sum ? `${reply.receipts.map(r => r.land).join('、')} 刚收到 ${trialMoney(reply.sum)} 租金，已进存款。`
     : '本轮收租 0。';
-  const paid = decision?.paidRent > 0 ? `你本停付租 ${trialMoney(decision.paidRent)}。` : '';
+  const paid = decision ? `你本停实付租 ${trialMoney(decision.paidRent)}。` : '';
   receipt.append(title, ` ${purchase}${paid}对手停在 ${reply.stop}${rival}。${collected}`);
   if (decision && reply.receipts.length > 1) {
     const byLand = reply.receipts.map(r => `${r.land} ${trialMoney(r.paidActual)}`).join('、');
     receipt.append(` 分账：${byLand}。`);
   }
   if (decision) receipt.append(` 轮末：现金 ${trialMoney(reply.cash)}，存款 ${trialMoney(reply.deposit)}。`);
-  if (g.phase === 'idle' || g.phase === 'over') hint.prepend(receipt);
+  if (compact) {
+    // At the repair choice prioritize the local board. Yesterday's full receipt is still here.
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = `查看第 ${reply.day} 天实账`;
+    details.append(summary, receipt);
+    hint.appendChild(details);
+  } else if (g.phase === 'idle' || g.phase === 'over') hint.prepend(receipt);
   else if (g.phase === 'decide') hint.appendChild(receipt);
 }
 
