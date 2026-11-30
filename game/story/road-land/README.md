@@ -35,7 +35,7 @@
 
 [六臂回执](replay.json)绑定最终单页：1280×900 鼠标、360×640 触摸各三臂。两档在第 2 天决策处不滚动就能看见三个按钮、说明和断口两边三格。复验了正常存档的前后字节、退出后恢复原地块、外部请求为零。[小屏报价](compact-develop-land-offer.png) · [挖通新增北向](desktop-repair-day2-route.png) · [小屏实收与存款](compact-develop-land-settlement.png)。这组是固定路线验收，不算第三次盲玩。
 
-已有的北线留断／挖通在三档窗口仍得到[同样的路线和账本](north-replay.json)。[普通局整局](ordinary/combined.json)回执与发布版逐字节一致，仍以 19,762 对 19,118 胜出，实收 16,356、付租 16,074，并能重开同一开局。最终双击件 [SHA-256](ordinary/artifact.sha256)。
+已有的北线留断／挖通在三档窗口仍得到[同样的路线和账本](north-replay.json)。这份与[换位三档那份](../road-swap/replay.json)是**同一支探针、同一个默认互换故事的两份归档**（逐字段相同，只有各自重钉时的 artifact 不同），不是第二份独立证据。[普通局整局](ordinary/combined.json)回执与发布版逐字节一致，仍以 19,762 对 19,118 胜出，实收 16,356、付租 16,074，并能重开同一开局。最终双击件 [SHA-256](ordinary/artifact.sha256)。
 
 从仓库根运行（Node 24、已有 Chromium；本地用 CfT 149 headless shell，可设 `CHROME_BIN`）：
 
