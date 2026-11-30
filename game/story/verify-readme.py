@@ -570,6 +570,23 @@ need(_history is not None, 'game/README.md is missing the historical WALK identi
 if _history:
     check('game/README historical WALK identity', _history.groups(), (f'{WALK_DIST[0]:,}', WALK_DIST[1]))
 
+# ---------------- 根页里那一句「本版可复建」到底说了什么 ----------------
+# 2026-12-01 (#4529): this page printed 「逐字节相同的 447,830 B / `339392c1…`」. That number
+# entered at `cd985ee` and survived four rebuilds while `check_dist.mjs` kept comparing "fresh
+# build vs dist on disk": it never reads prose, so nothing was ever going to red it. Two rules,
+# asserted in different directions so neither can absorb the other:
+#   1. NEGATIVE: no byte count + 64-hex pair for the CURRENT artifact may be printed here. One
+#      place carries the identity (`game/README.md`); a second copy is a second thing to go stale.
+#      The historical WALK stamp on line 61 is exempt -- it names its own release (`1dfecf7`) and
+#      cannot be mistaken for the current build.
+#   2. POSITIVE: the sentence must name the file that carries the identity.
+_cur = re.findall(r'\*\*([\d,]+) B\*\* / `([0-9a-f]{64})`', text)
+need(_cur == [], f'README.md prints a current-artifact byte count + sha256 ({_cur}); the identity '
+                 f'belongs only on game/README.md -- a second copy is a second thing to go stale, '
+                 f'and check_dist never reads prose')
+need('`game/README.md` 的当前产物身份行' in text,
+     'README.md no longer points the reader at the one place the artifact identity is written')
+
 for _cmd in ('engine.test.mjs', 'ui.smoke.mjs'):
     _src = open(os.path.join(ROOT, 'game', 'test', _cmd), encoding='utf-8').read()
     _n = len(re.findall(r'^\s*t\(', _src, re.M))

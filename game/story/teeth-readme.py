@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Teeth test for game/story/verify-readme.py — the checker's own mutation suite.
 
-Each case copies README + the story JSON into a temp tree, breaks exactly ONE thing,
-and runs the shipped checker against that copy. Expectations:
+Each case copies README + the story JSON (and the three story subdirectories the checker opens)
+into a temp tree, breaks exactly ONE thing, and runs the shipped checker against that copy.
+Expectations:
   · the run must exit 1,
   · the failure text must name the thing that was broken (not some unrelated assertion),
-  · the pristine copy must stay green (the harness itself is not the defect).
+  · the pristine copy must stay green (the harness itself is not the defect),
+  · every declared case must actually execute — a case that never ran is a FAILURE, not a skip.
+
+The last expectation exists because of #4529 (2026-12-01): the copy step was missing one
+directory the checker opens, the control run died before the first mutation, and 45 cases
+collapsed into a single "TEETH: FAIL" line.
 
     python3 game/story/teeth-readme.py
 
@@ -35,6 +41,14 @@ EVIDENCE = ('walk.json', 'decide-probe-390x844.json', 'decide-probe-1280x900.jso
             'blind-sensitivity-probe.json',
             'printed-clues-probe.json', 'dir-kind-probe.json', 'home-value-probe.json', 'mobile-viewport-probe.json', 'mobile-decide-probe.json', 'contrast-probe.json', 'fork-evidence-probe.json', 'contrast-replay.json',
             'short-fork-browser-26.json', 'short-fork-browser-189.json', 'short-fork-probe.json', 'first-fork-census.json', 'fork-readability.json', 'fork-outcome-fit.json', 'fork-position-probe.json', 'fork-tie-cause.json', 'fork-playable-list.json', 'playable-recipe.json')
+# Every subdirectory `verify-readme.py` opens under its STORY argument. Not "the story dir" --
+# only these: the suite must not silently start depending on 17 MB of screenshots.
+#   road-land/         replay.json, north-replay.json, ordinary/artifact.sha256, ordinary/combined.json
+#   repair-ledger/     final-closure.json
+#   road-swap/         the receipt mutated by cases M46-M48 (README pins it as a second archive)
+# If the checker starts reading a new one and this list is not updated, the control run fails
+# loudly with FileNotFoundError -- which is exactly how this defect announced itself.
+READ_DIRS = ('road-land', 'repair-ledger', 'road-swap')
 IMPL_DOC = os.path.join(ROOT, 'docs', 'IMPLEMENTATION.md')
 GAME_MD = os.path.join(ROOT, 'game', 'README.md')
 
@@ -50,13 +64,24 @@ def run(readme, story, impl=None, game_md=None):
 
 
 def fresh():
+    """A temp tree holding every path the checker opens through its STORY argument.
+
+    2026-12-01 (#4529): this used to copy `road-swap/` and nothing else. When the receipts moved
+    to `road-land/` the checker began opening `road-land/ordinary/artifact.sha256`, `fresh()`
+    kept copying the old directory, and the CONTROL run died with `FileNotFoundError` before a
+    single mutation executed -- 45 cases reported as "TEETH: FAIL" with no case ever run. A
+    harness that crashes reads like "nothing to see". So the copy list is now derived from what
+    the checker actually opens (kept honest by `EXPECTED_READS` below, which asserts each path
+    exists here), and `main()` asserts every case really executed.
+    """
     tmp = tempfile.mkdtemp(prefix='m12teeth-')
     shutil.copy(README, os.path.join(tmp, 'README.md'))
     shutil.copy(IMPL_DOC, os.path.join(tmp, 'IMPLEMENTATION.md'))
     shutil.copy(GAME_MD, os.path.join(tmp, 'game-README.md'))
     for f in EVIDENCE:
         shutil.copy(os.path.join(STORY, f), os.path.join(tmp, f))
-    shutil.copytree(os.path.join(STORY, 'road-swap'), os.path.join(tmp, 'road-swap'))
+    for d in READ_DIRS:
+        shutil.copytree(os.path.join(STORY, d), os.path.join(tmp, d))
     return tmp
 
 
@@ -532,24 +557,51 @@ def _(tmp):
     edit_json(os.path.join(tmp, 'buy-fork-probe.json'), f)
 
 
-@case('M46 a replay receipt names another artifact', 'swap/repair replay identifies')
+# M46-M48 moved from `road-swap/` to `road-land/` on 2026-12-01 (#4529). The receipts live in
+# `road-land/` since #4501; these three cases kept editing `road-swap/`, which nothing reads --
+# so they passed as vacuous greens (rc=0, "expected text MISSING"). A mutation aimed at a file
+# the checker never opens is not a weak case, it is no case: it reports the opposite of the truth.
+@case('M46 a replay receipt names another artifact', 'swap/repair replay still carries its recorded release stamp')
 def _(tmp):
-    edit_json(os.path.join(tmp, 'road-swap', 'replay.json'),
+    edit_json(os.path.join(tmp, 'road-land', 'north-replay.json'),
               lambda d: d['artifact'].__setitem__('sha256', '0' * 64))
 
 
 @case('M47 the ordinary fixed-route rerun stays on the old artifact', 'ordinary replay rerun identifies')
 def _(tmp):
-    p = os.path.join(tmp, 'road-swap', 'ordinary', 'artifact.sha256')
+    # The rebuilt receipt must name the dist that is on disk now; `f`*32 is the wrong-version shape.
+    p = os.path.join(tmp, 'road-land', 'ordinary', 'artifact.sha256')
     t = open(p, encoding='utf-8').read()
-    assert t.startswith(json.load(open(os.path.join(tmp, 'road-swap', 'replay.json'), encoding='utf-8'))['artifact']['sha256'])
+    assert json.load(open(os.path.join(tmp, 'road-land', 'north-replay.json'), encoding='utf-8'))['artifact']['sha256'] not in t
     open(p, 'w', encoding='utf-8').write(t.replace(t[:32], 'f' * 32, 1))
 
 
-@case('M48 the fixed-route rerun prints a different receipt', 'ordinary replay route or settlement receipt changed')
+@case('M48 the fixed-route rerun prints a different receipt', 'ordinary replay route changed')
 def _(tmp):
-    edit_json(os.path.join(tmp, 'road-swap', 'ordinary', 'combined.json'),
-              lambda d: d.__setitem__('reopenedSameOpening', False))
+    # Mutate a TAP, not `reopenedSameOpening`: that flag has its own assertion with its own
+    # message, so flipping it reds a different sentence than this case claims to test.
+    edit_json(os.path.join(tmp, 'road-land', 'ordinary', 'combined.json'),
+              lambda d: d['taps'].__setitem__(1, '买'))
+
+# ---------------- #4529: the root page's own 「本版可复建」 sentence ----------------
+# The defect these two hold: README.md printed 「逐字节相同的 447,830 B / `339392c1…`」 for four
+# rebuilds. `check_dist.mjs` only compares fresh build vs dist on disk, and verify-readme's dist
+# assertions targeted game/README.md -- so a green gate never covered that sentence. Both halves
+# are now gated: a second copy must not exist, and the pointer must be written down.
+@case('M49 the root page copies the current dist identity onto itself again', 'byte count + sha256')
+def _(tmp):
+    # The healthy value is read from the dist on disk, never typed: a literal turns this case into
+    # a no-op (or a false red) the moment the artifact is rebuilt -- the exact failure of M1.
+    payload = open(os.path.join(ROOT, 'game', 'dist', 'monopoly12.html'), 'rb').read()
+    size, sha = f'{len(payload):,}', hashlib.sha256(payload).hexdigest()
+    edit_text(tmp, '当前版本干净检出可复建出', f'当前版本干净检出可复建出**{size} B** / `{sha}`：')
+
+
+@case('M50 the root page stops saying where the artifact identity lives', 'artifact identity is written')
+def _(tmp):
+    edit_text(tmp, '`game/README.md` 的当前产物身份行', '本页'
+              )
+
 
 @case('M45 the consequence spread collapses to zero everywhere', 'buy-fork')
 def _(tmp):
@@ -561,6 +613,13 @@ def _(tmp):
 
 def main():
     print(f'TEETH: {len(CASES)} cases against game/story/verify-readme.py')
+    # #4529: this suite once "failed" with 0 of 45 cases executed, because the control copy was
+    # missing a directory the checker opens. Nothing was tested and nothing said so. Two guards:
+    #   1. every directory in READ_DIRS exists in the story tree (the copy list cannot rot silently);
+    #   2. the number of cases that actually produced a verdict equals the number declared.
+    for d in READ_DIRS:
+        assert os.path.isdir(os.path.join(STORY, d)), f'READ_DIRS names {d}, which is not in the tree'
+    executed = []
     # Control: the untouched copy must be green, or "red" means nothing.
     tmp = fresh()
     gm_tmp = os.path.join(tmp, 'game-README.md')
@@ -580,6 +639,7 @@ def main():
                       os.path.join(tmp, 'game-README.md'))
         shutil.rmtree(tmp)
         ok = rc == 1 and expectation in out
+        executed.append(name)
         bad += not ok
         print(f'  {"ok  " if ok else "FAIL"} {name}: rc={rc}, expected text «{expectation}» '
               f'{"found" if expectation in out else "MISSING"}')
@@ -588,8 +648,14 @@ def main():
 
     # A mutation must break exactly the assertion it names: count the failures too, so a
     # case that reds five things (and happens to include the expected word) is not "ok".
+    # And a case that never ran is a FAILURE, not a skip: that is how 45 mutations once became
+    # zero without anyone noticing (#4529).
+    if len(executed) != len(CASES):
+        print(f'TEETH: FAIL -- only {len(executed)} of {len(CASES)} cases executed; '
+              f'missing: {sorted(set(n for n, _, _ in CASES) - set(executed))}')
+        return 1
     print(f'TEETH: {"PASS" if bad == 0 else "FAIL"} ({len(CASES) - bad}/{len(CASES)} cases red on the '
-          f'thing they broke, control green)')
+          f'thing they broke, control green; {len(executed)}/{len(CASES)} executed)')
     return 0 if bad == 0 else 1
 
 
