@@ -678,6 +678,28 @@ cited(110, 'log-view read-back position')
 need(f'自己的 {teeth_cases} 个变异' in text,
      f'README does not say teeth-readme has {teeth_cases} variants')
 
+
+# The same two numbers are printed a SECOND time inside the command fence (`# 49 个变异…`,
+# `# 4 个变异：…`). Until #4550 only the prose copies above were matched, so the fence could say
+# any number and the run stayed green: measured on `e7f57e3`, changing the fence to 46
+# (teeth-readme) and to 5 (teeth-cites) each left rc=0 / `PASS`, while the same edit to the prose
+# copy red'd on its own mutation. A second printed copy of a number with no judge is exactly the
+# defect the root page's 447,830 B sentence had -- so both copies are now checked, not just one.
+def fence_count(command, actual):
+    """The `# N 个变异` printed beside a gate command must equal what that suite really has."""
+    hits = [ln for ln in text.splitlines() if ln.startswith('python3 game/story/' + command)]
+    need(len(hits) == 1,
+         f'README must print the {command} command on exactly one line, found {len(hits)}')
+    m = re.search(r'# (\d+) 个变异', hits[0]) if hits else None
+    need(m is not None, f'README prints no 「N 个变异」 count beside the {command} command')
+    if m:
+        need(int(m.group(1)) == actual,
+             f'README prints {m.group(1)} 个变异 beside {command}, but the suite has {actual}')
+
+
+fence_count('teeth-readme.py', teeth_cases)
+fence_count('teeth-cites.py', cites_cases)
+
 # ---------------- 买地屏两侧的理由：位置也是判据 ----------------
 # README 引了 y=124.5 / y=336 来证明「理由在首屏」。那是几何读数，会跟着文案长度变，
 # 所以它必须来自一条随源提交的探针（`game/story/buy-reason-probe.mjs`），不是手抄。

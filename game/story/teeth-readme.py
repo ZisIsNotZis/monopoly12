@@ -603,6 +603,33 @@ def _(tmp):
               )
 
 
+# ---------------- #4550: the counts printed INSIDE the command fence ----------------
+# Measured defect (2026-12-01, on `e7f57e3`): the root page prints the two suite sizes twice --
+# once in prose ("它自己的 47 个变异", "（4 个变异") and once in the gate fence ("# 47 个变异……",
+# "# 4 个变异：……"). Only the prose copies were matched, so editing the fence copies to 46 and 5
+# left the run green. These two cases hold the fence copies; the numbers are read from the suites,
+# never typed, so adding a case cannot turn them into a false red.
+def _fence_count(tmp, command):
+    t = open(os.path.join(tmp, 'README.md'), encoding='utf-8').read()
+    ln = [x for x in t.splitlines() if x.startswith('python3 game/story/' + command)]
+    assert len(ln) == 1, f'the case assumed one {command} fence line, found {len(ln)}'
+    m = re.search(r'# (\d+) 个变异', ln[0])
+    assert m, f'the case assumed a 「N 个变异」 count beside {command} and there is none'
+    return int(m.group(1))
+
+
+@case('M51 the gate fence understates the teeth-readme case count', '个变异 beside teeth-readme.py')
+def _(tmp):
+    n = _fence_count(tmp, 'teeth-readme.py')
+    edit_text(tmp, f'# {n} 个变异', f'# {n - 1} 个变异')
+
+
+@case('M52 the gate fence overstates the teeth-cites mutation count', '个变异 beside teeth-cites.py')
+def _(tmp):
+    n = _fence_count(tmp, 'teeth-cites.py')
+    edit_text(tmp, f'# {n} 个变异', f'# {n + 1} 个变异')
+
+
 @case('M45 the consequence spread collapses to zero everywhere', 'buy-fork')
 def _(tmp):
     def f(d):
