@@ -29,13 +29,15 @@
 
 ## 离线复跑
 
-仓库根目录运行。需要 Node 与本地 Chromium（必要时将 `CHROME_BIN` 指向可执行文件）。探针读屏并发触摸事件，不会替玩家写存档或调用游戏动作；每臂独立浏览器存档。
+仓库根目录运行。需要 Node 与本地 Chromium（必要时将 `CHROME_BIN` 指向可执行文件）。探针读屏并发触摸事件，不会替玩家写存档或调用游戏动作；每臂独立浏览器存档。 WSL 上把 `TMPDIR` 指向 Linux 文件系统的实际路径。复跑输出放在忽略的 `.tmp`，核对完成就清理。
 
 ```sh
 node game/tools/check_dist.mjs
 node game/test/ui.smoke.mjs
-export TMPDIR=/tmp M12_SEED=26 M12_DAYS=60 M12_WIDTH=360 M12_HEIGHT=640
-replay=$(mktemp -d)
+export M12_SEED=26 M12_DAYS=60 M12_WIDTH=360 M12_HEIGHT=640
+mkdir -p .tmp
+replay=$(mktemp -d -p .tmp late-strategy.XXXXXXXX)
+trap 'rm -r -- "$replay"' EXIT
 for mode in manual fast fast-end; do
   M12_TAPE_PARITY="$mode" M12_SHOTS="$replay/$mode" M12_OUT="$replay/$mode/receipt.json" node game/story/seed-replay.mjs || break
 done
