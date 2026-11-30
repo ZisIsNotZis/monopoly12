@@ -6,7 +6,8 @@
 > （下表与下面各节的记录都是上一轮的，本轮未改）。
 >
 > 已推送：**这一片的代码提交是 `5c25666`**（父提交 `292c1f1`，fast-forward，未 force）；本段文字随其后的一个提交进 master，
-> 所以 `origin/master` 的头部会比 `5c25666` 再往后一格（那一格只改文档）。
+> 所以 `origin/master` 的头部会比 `5c25666` 再往后一格：那是 `7c628d6`，只改这一页。
+> 2026-11-30 19:5x 两次 `ls-remote` 都读到 `7c628d6a2ec76768c34bfacd139613d9ac634b23`，与本地 HEAD 逐字相同。
 > 核对回执：`git ls-remote origin refs/heads/master` 连续两次都给出 `5c2566618cd8907c4f9940dd1ffb92a77fa7cf36`，
 > 与本地 `git rev-parse HEAD` 逐字相同。产物 `game/dist/monopoly12.html` = 455,564 B /
 > `3c3a4894704999f37bf7a1b57de55cb60b9fe1a2ae1e7f0bf9a29e741702b155`。
