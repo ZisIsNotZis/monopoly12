@@ -1083,6 +1083,21 @@ export function repairableGap(g) {
   return cell;
 }
 
+export const developGapCost = () => ECON.digCost + landValue();
+
+/** 把同一个断口开发成自有地产。保持断路，沿用四邻租金和持有规则。 */
+export function developGap(g, col, row) {
+  const cell = repairableGap(g);
+  if (!cell || cell.col !== col || cell.row !== row) return false;
+  const p = g.players[0];
+  const cost = developGapCost();
+  if (p.cash < cost) return false;
+  p.cash -= cost;
+  Object.assign(cell, { kind: 'ground', owner: p.id, built: true });
+  pushLog(g, `${p.name} 开发断口 (${col},${row})，付 ${cost}，建成自有地产（仍不能走），剩现金 ${p.cash}`);
+  return true;
+}
+
 /** 脚下四邻里现在能挖的虚空格（给界面用；只读）。返回 [{col,row}]，按方向序。 */
 export function diggableNear(g, player) {
   if (!RULES.dig) return [];

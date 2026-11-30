@@ -4,7 +4,7 @@ import {
   dirCandidates, buyableNear, assetsOf, cellAt, neighbor, botPlan, winner,
   straightRun, roadNeighbors, previewDir, landingRent, rentIfSeated, pushForecast, autoAdvance,
   MERGE_RECIPES, mergeCandidate, forecastMergeTurn, stopForecast, vacantNear,
-  dig, diggableNear, repairableGap,
+  dig, diggableNear, repairableGap, developGap, developGapCost,
   mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
   MORTGAGE_RATE,
   explainLine, upkeepDue, forecastRoadCollapse, previewCrossesRepair, purchaseFunds, pushLog,
@@ -1352,11 +1352,16 @@ function renderBoard(directionCosts) {
           el.title += ' · 走带「会断路」标记的方向时这里会塌';
         }
         if (atCoord(trial.last?.to, c, r)) {
-          const broken = cell.kind === 'void';
-          el.classList.add(broken ? 'collapse-void' : 'collapse-repaired');
-          el.dataset.collapseLabel = broken ? '断' : '通';
-          el.title = broken ? `${coord(cell)} 断路：虚空，不能走、不能买`
-            : `${coord(cell)} 已挖通：公共路面，能走、不能买`;
+          if (cell.kind === 'ground') {
+            el.dataset.collapseLabel = '地';
+            el.title += ' · 由断口开发，仍不能走';
+          } else {
+            const broken = cell.kind === 'void';
+            el.classList.add(broken ? 'collapse-void' : 'collapse-repaired');
+            el.dataset.collapseLabel = broken ? '断' : '通';
+            el.title = broken ? `${coord(cell)} 断路：虚空，不能走、不能买`
+              : `${coord(cell)} 已挖通：公共路面，能走、不能买`;
+          }
         }
         if (farSide?.kind === 'road' && atCoord(farSide, c, r)) {
           el.classList.add('repair-far-side');
@@ -1568,7 +1573,7 @@ function ordinaryReplayHint(you) {
   return `${rent} 重开一局仍用同一串骰子。${next}`;
 }
 
-function addRoadRepairAction(you, addBtn) {
+function addGapActions(you, addBtn) {
   const repair = repairableGap(g);
   if (!repair) return null;
   const fee = ECON.digCost;
@@ -1580,6 +1585,14 @@ function addRoadRepairAction(you, addBtn) {
   });
   button.disabled = you.cash < fee;
   if (button.disabled) button.textContent += '（现金不够）';
+  const cost = developGapCost();
+  const develop = addBtn(`开发 ${coord(repair)} · 付 ${trialMoney(cost)}`, 'buy', (event) => {
+    if (!developGap(g, repair.col, repair.row)) digNotice = '没开发成：需要相邻的断口和足够现金。';
+    render();
+    if (event?.detail === 0) focusTurnStatus();
+  });
+  develop.disabled = you.cash < cost;
+  if (develop.disabled) develop.textContent += '（现金不够）';
   return repair;
 }
 
@@ -1729,10 +1742,10 @@ function renderActions(directionCosts) {
     // 关闭时这一段一个字都不加，默认盘 hint 与改前逐字相同。
     const digNote = digBlock(you, addBtn) || '';
     const mortNote = mortgageBlock(you, addBtn);
-    $('hint').textContent = g.roadCollapse
+    const repair = addGapActions(you, addBtn);
+    $('hint').textContent = repair ? '' : g.roadCollapse
       ? `掷骰继续。${mine ? `${rentable} 块地在收租；每回合净收入 ${net}（收入减维持费）。抵押后停收租，赎回有利息。` : ''}`
       : `掷骰，看看这一回合还剩几步。${skeleton}${mergeNote}${digNote}${mortNote}`;
-    const repair = addRoadRepairAction(you, addBtn);
     addBtn(repair ? '留断并掷骰' : '掷骰', 'primary', rollPlayer);
     // 快进：只在「这一掷之后一段里没有任何按键能改变结果」时才出现。
     // 判据在 `tape.js`（`tapeForward()` 遇到任何真按键就停），这里只负责把目的地先说清楚：
@@ -1918,7 +1931,7 @@ function renderActions(directionCosts) {
     return;
   }
   if (g.phase === 'decide') {
-    const repair = addRoadRepairAction(you, addBtn);
+    const repair = addGapActions(you, addBtn);
     const cost0 = ECON.landPrice + ECON.buildCost;
     // 2026-11-27（实玩发现的死路）：买地窗口原来只在移动结束那一刻按**当时的现金**算一次，
     // 而抵押/赎回会改现金却不会重算窗口。seed 13 第 5 天实测：现金 680、脚下就有一块
@@ -2806,22 +2819,23 @@ function renderRoadTrialNote(costs) {
     const fee = ECON.digCost;
     note.classList.add('road-response-note');
     const lead = document.createElement('strong');
-    lead.textContent = `修不修 ${coord(repair)}？`;
-    const cash = you.cash >= fee ? `现金 ${trialMoney(you.cash)} → ${trialMoney(you.cash - fee)}。` : '现金不够，暂时不能挖。';
-    note.append(lead, `花 ${fee}，挖成双方都能走、不能买的公共路。${beforeRoll ? '你现在还没掷骰。' : '本轮不补步。'}${cash}`);
+    lead.textContent = `怎么用断口 ${coord(repair)}？`;
     const route = document.createElement('span');
     route.className = 'road-repair-what';
-    route.textContent = runEnd
-      ? `从这里朝${dir}，挖通后可直走最多 ${distance} 格到 ${coord(runEnd)}；不挖则原地被挡。`
-      : `挖通后朝${dir}只可走到 ${coord(repair)}：${beyond ? '新路另一侧不是路面' : '另一侧是棋盘外'}。不挖则原地被挡。`;
+    route.textContent = `挖通 ${fee}：双方可走、不能买。朝${dir}最多走 ${distance} 格到 ${coord(runEnd || repair)}。`;
+    const land = document.createElement('span');
+    land.className = 'road-repair-what';
+    const cost = developGapCost();
+    land.textContent = `开发 ${trialMoney(cost)}：归你，仍不能走。对手停在四邻，你收租 ${ECON.rent}；每回合维持费 ${ECON.upkeepPerLand}。`;
     const still = document.createElement('span');
     still.className = 'road-repair-still';
-    still.textContent = `选「${leave}」：省下 ${fee}，保留断点。`;
-    note.append(route, still);
+    still.textContent = `留断不花钱（${leave}）。${beforeRoll ? '' : '本轮不补步。'}`;
+    note.append(lead, route, land, still);
   } else if (trial.last) {
     const { from, to, player } = trial.last;
     const who = player === 'you' ? '你' : '对手';
-    const broken = cellAt(g, to.col, to.row).kind === 'void';
+    const gapKind = cellAt(g, to.col, to.row).kind;
+    const broken = gapKind === 'void';
     const used = trial.roadUsedDay === g.day && g.active === 0;
     let nextRoute = '';
     if (!broken && !used && trial.repaired && g.active === 0) {
@@ -2841,11 +2855,12 @@ function renderRoadTrialNote(costs) {
       }
     }
     note.textContent = broken ? `断路 · ${who}与 ${coord(from)} 的「活」路块换位；它退到 ${coord(to)} 变成断口，不能走，也不能买。`
+      : gapKind === 'ground' ? `已开发 ${coord(to)} · 付了 ${trialMoney(developGapCost())}；不能通行，对手停在四邻才结租。`
       : used ? `这回合你走上了新路 ${coord(to)}。`
       : `已挖通 ${coord(to)} · 付了 ${ECON.digCost}，这一格现在是公共路，你和对手都能走，不能买。${nextRoute}`
         + (g.phase === 'idle'
           ? '你现在还没掷骰：下一步按「掷骰」，这一回合就可能走上去。'
-          : '你这一回合已经走完，不能再补步：先按「结束回合」或「结束并掷骰」，下一次轮到你再掷骰走它。');
+          : g.phase === 'decide' ? '你这一回合已经走完，不能再补步；下一次轮到你再掷骰。' : '');
   } else if (shifts.length) {
     const hold = costs.filter(c => !c.collapse).map(({ d }) => `往${d}`);
     if (canStopAtFork(g)) hold.push('留步');

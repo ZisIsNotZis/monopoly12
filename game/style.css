@@ -507,6 +507,10 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .road-response-note .road-repair-what,
 .road-response-note .road-repair-still { display: block; margin-top: 4px; line-height: 1.45; }
 .road-response-note .road-repair-still { color: #4a3a2a; }
+@media (max-width: 400px) {
+  .road-response-note { margin-bottom: 4px; padding-block: 4px; }
+  .road-response-note :is(.road-repair-what, .road-repair-still) { margin-top: 3px; }
+}
 .act.repair { border: 2px solid #276749; background: #edf7f0; color: #174d31; font-weight: 700; }
 .act.repair:disabled { border-color: #9a9a9a; background: #f2f2f2; color: #666; font-weight: 400; }
 .cell[data-collapse-label] { position: relative; }

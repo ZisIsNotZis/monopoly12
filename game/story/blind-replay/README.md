@@ -36,7 +36,7 @@
 
 另一轮独立复验在本轮签收的 **`772a4e4` 双击件**（446,014 B，[完整 SHA-256](final/artifact.sha256)）从裸 `file://` 走默认首轮，第 3、4 天分别买 `(1,2)`、`(0,5)`，第 6 天点快进，第 60 天以 **19,762 对 19,118** 胜出。结算显示实收 **16,356**、付租 **16,074**；点重开再掷，能回到同一首轮。全程按可见控件，不改存档或注入对局状态。[逐步回执](final/combined.json) · [结算截图](final/final-recap.png)。这是浏览器复验，不是招募的真人试玩，也不说明真人自发重开的比例。
 
-当前分支换位切片打包后，[同路线与账本回执](../road-swap/ordinary/combined.json)已重跑，比对逐字节一致；不是再做一次盲玩。想核签收件，以下命令在 `772a4e4` 检出执行；想重跑当前件，把第一行路径改为 `game/story/road-swap/ordinary/artifact.sha256`。固定路线脚本需本机 Playwright 和 Chromium；`PLAYWRIGHT_MODULE` 与 `CHROME_BIN` 可指向已有安装，不下载依赖。从仓库根目录运行：
+换位和断口开发打包后，普通局[同路线与账本回执](../road-land/ordinary/combined.json)仍逐字节一致；不是再做一次盲玩。想核历史签收件，以下命令在 `772a4e4` 检出执行；想重跑当前件，把第一行路径改为 `game/story/road-land/ordinary/artifact.sha256`。固定路线脚本需本机 Playwright 和 Chromium；`PLAYWRIGHT_MODULE` 与 `CHROME_BIN` 可指向已有安装，不下载依赖。从仓库根目录运行：
 
 ```sh
 sha256sum -c game/story/blind-replay/final/artifact.sha256

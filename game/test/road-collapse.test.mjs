@@ -316,7 +316,7 @@ test('only the trial can reinvest deposits; a failed purchase leaves both books 
   }
 });
 
-function southWindow() {
+function southWindow(repair = true) {
   // Shipped seed, genuine first-turn South. The bot crosses the live block while the player is
   // already on its south neighbor, so the gap opens only after the player's own action window.
   const g = firstFork();
@@ -327,6 +327,7 @@ function southWindow() {
   assert.equal(g.active, 0);
   assert.equal(g.phase, 'idle');
   assert.equal(E.repairableGap(g), at(g, 3, 3));
+  if (!repair) return g;
   assert.equal(E.dig(g, 3, 3).ok, true);
   assert.deepEqual(g.roadCollapse.repaired, { col: 3, row: 3 });
   return g;
@@ -390,4 +391,64 @@ test('trial rival reserves actual rent before a discretionary purchase, includin
       assert.equal(bot.bankrupt, false);
     }
   }
+});
+
+
+test('developing is cash-only, trial-only, and consumes the same offer as repair', () => {
+  const fresh = southWindow(false);
+  const cost = E.developGapCost();
+  for (const g of [E.makeGame(), southWindow(), ...['moving', 'dir', 'over'].map(phase => ({ ...structuredClone(fresh), phase })), { ...structuredClone(fresh), active: 1 }]) {
+    const before = structuredClone(g);
+    assert.equal(E.developGap(g, 3, 3), false);
+    assert.deepEqual(g, before);
+  }
+  for (const g of [responseOffer(), fresh]) {
+    const p = g.players[0];
+    p.cash = cost - 1;
+    p.deposit = cost;
+    const before = structuredClone(g);
+    assert.equal(E.developGap(g, 3, 3), false);
+    assert.deepEqual(g, before);
+    p.cash += 1;
+    assert.equal(E.developGap(g, 0, 0), false);
+    assert.equal(E.developGap(g, 3, 3), true);
+    assert.equal(p.cash, 0);
+    assert.equal(p.deposit, cost);
+    assert.equal(g.day, before.day);
+    assert.equal(g.phase, before.phase);
+    assert.equal(g.momentum, before.momentum);
+    assert.deepEqual(g.rng, before.rng);
+    assert.equal(g.pendingBuy, before.pendingBuy);
+    assert.equal(E.upkeepDue(g, p), ECON.upkeepPerLand);
+    const land = at(g, 3, 3);
+    assert.deepEqual(land, { col: 3, row: 3, kind: 'ground', owner: 'you', built: true, content: null });
+    assert.equal(E.passable(land), false);
+    assert.equal(E.repairableGap(g), null);
+    const developed = structuredClone(g);
+    assert.equal(E.developGap(g, 3, 3), false);
+    assert.equal(E.dig(g, 3, 3).ok, false);
+    assert.deepEqual(g, developed);
+  }
+});
+
+test('same shipped roll and East choice: development keeps the same player route as leaving the gap, but earns rent', () => {
+  const leave = southWindow(false);
+  const land = structuredClone(leave);
+  assert.equal(E.developGap(land, 3, 3), true);
+  for (const g of [leave, land]) {
+    E.rollDice(g);
+    assert.deepEqual(g.lastRoll, [1, 4]);
+    assert.equal(E.autoAdvance(g).phase, 'dir');
+    assert.equal(g.pendingDir.includes('北'), false);
+    assert.equal(move(g, '东').phase, 'decide');
+    passBuy(g);
+    finishBot(g);
+  }
+  assert.deepEqual(position(land, land.players[0]), position(leave, leave.players[0]));
+  assert.deepEqual(position(land, land.players[1]), [3, 2]);
+  assert.deepEqual(position(leave, leave.players[1]), [3, 2]);
+  assert.equal(leave.players[0].deposit, 0);
+  assert.equal(land.players[0].deposit, ECON.rent);
+  assert.equal(leave.players[0].cash - land.players[0].cash, E.developGapCost() + ECON.upkeepPerLand);
+  assert.ok(land.log.some(line => /四邻 \(3,3\) 是 你 的地.*租金/.test(line)));
 });

@@ -1,6 +1,7 @@
 // Replay both responses from the normal offline entry, in Chrome with mouse and touch.
 // node game/story/road-response-replay.mjs [path/to/offline.html] [existing-shot-dir]
 // ROAD_STORY=market extends the replay to a first purchase, rent, and a reinvestment decision.
+// ROAD_STORY=land runs the three pre-roll responses from the same naturally collapsed gap.
 // No app calls or storage writes; the exposed game state is read only for assertions.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -15,6 +16,7 @@ const url = process.argv[2] ? pathToFileURL(resolve(process.argv[2])) : new URL(
 const { findChrome } = await import(pathToFileURL(join(dirname(fileURLToPath(url)), '../story/chrome-path.mjs')));
 const shots = process.argv[3];
 const marketStory = process.env.ROAD_STORY === 'market';
+const landStory = process.env.ROAD_STORY === 'land';
 const artifact = await readFile(url);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -73,7 +75,38 @@ async function run(view, choice) {
     if (exceptionDetails) throw Error(exceptionDetails.exception?.description || exceptionDetails.text);
     return result.value;
   }
+  // Use real touch swipes or wheel events. Never scroll or click through the DOM.
+  const scrolls = [];
+  async function reveal(selector, label) {
+    for (let n=0;n<6;n++) {
+      const p = await ev(`(()=>{const e=${selector};if(!e)return null;const r=e.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,top:r.top,bottom:r.bottom,hit:e.contains(document.elementFromPoint(x,y)),scrollY};})()`);
+      assert.ok(p,`${label} not present`);
+      if (fullyVisible(p)) return;
+      const towardBottom = p.y > view.height/2;
+      const x = Math.round(view.width-10);
+      const covered = p.top>=0 && p.bottom<=view.height;
+      // Start above the sticky controls, using a short swipe if they cover the last local cell.
+      const distance = Math.min(230, Math.round(view.height*(covered?.09:.32)));
+      const start = Math.round(view.height*(towardBottom?.66:.24));
+      const end = start+(towardBottom?-distance:distance);
+      if (view.touch) {
+        await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});
+        for (let i=1;i<=9;i++) {
+          await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(start+(end-start)*i/9)}]});
+          await sleep(18);
+        }
+        await sleep(100);
+        await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      } else {
+        await send('Input.dispatchMouseEvent',{type:'mouseWheel',x,y:Math.round(view.height/2),deltaX:0,deltaY:towardBottom?distance:-distance});
+      }
+      await sleep(180);
+      scrolls.push({label,input:view.touch?'touch swipe':'wheel',from:p.scrollY,to:await ev('scrollY')});
+    }
+    throw Error(`${label} not fully visible after input scroll`);
+  }
   async function tap(selector, label) {
+    if (landStory) await reveal(selector,label);
     const p=await ev(`(()=>{const e=${selector};if(!e)return null;const r=e.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:e.contains(document.elementFromPoint(x,y)),text:e.innerText,disabled:e.disabled};})()`);
     assert.ok(p?.hit && !p.disabled, `${label} not reachable without scrolling: ${JSON.stringify(p)}`);
     const {x,y}=p;
@@ -220,6 +253,74 @@ async function run(view, choice) {
     assert.ok(paid.logs.some(x=>/四邻 \(2,5\) 是 你 的地，付 .* = 282 租金/.test(x)));
     assert.ok(!paid.players[1].bankrupt);
   }
+  async function checkLand() {
+    const at = (day, phase) => s => s.day === day && s.active === 0 && s.phase === phase;
+    await tap(btn('掷骰'), 'day1-roll');
+    const fork = await frame('day1-fork', s => s.dirs.includes('南'));
+    assert.deepEqual(fork.lastRoll, [5,5]);
+    await tap(qs('.cell.candidate[data-dir="南"]'), 'day1-south');
+    const stop = await frame('day1-south-stop', at(1,'decide'));
+    assert.equal(stop.gap.kind, 'road', 'the human south route must leave the collapse for the rival');
+    assert.equal(stop.trial.last, null);
+    await tap(btn('不买'), 'day1-no-purchase');
+    const offer = await frame('land-offer', s => at(2,'idle')(s) && has(s,'留断并掷骰'), true);
+    assert.deepEqual([offer.gap.kind, offer.gap.label, offer.trial.last?.player], ['void','断','bot']);
+    for (const [label, pattern] of [['开发 (3,3)', /4,500/], ['挖通 (3,3)', /500/], ['留断并掷骰', /留断/]]) {
+      const button = action(offer,label);
+      assert.ok(button && !button.disabled, `${label} must be offered before rolling`);
+      assert.match(button.text,pattern);
+      await reveal(btn(label), label);
+    }
+    assert.match(offer.note,/挖通 500：双方可走、不能买/);
+    assert.match(offer.note,/开发 4,500：归你，仍不能走.*收租 282.*维持费/s);
+    assert.match(offer.note,/留断不花钱/);
+    for (const [x,y] of [[3,2],[3,3],[3,4]]) {
+      await reveal(qs(`.cell[data-col="${x}"][data-row="${y}"]`), `local cell (${x},${y})`);
+    }
+    const atChoice = await frame('choice-ready', at(2,'idle'), true);
+    frames.choiceVisibility = {
+      controls: ['开发 (3,3)','挖通 (3,3)','留断并掷骰'].map(label => [label, fullyVisible(action(atChoice,label).box)]),
+      localGrid: [atChoice.live,atChoice.gap,atChoice.farSide].map(cell=>fullyVisible(cell.box)),
+      tradeoff: fullyVisible(atChoice.noteBox), scrollY:atChoice.y,
+    };
+    assert.ok(frames.choiceVisibility.controls.every(([,visible])=>visible));
+    assert.ok(frames.choiceVisibility.localGrid.every(Boolean));
+    assert.ok(frames.choiceVisibility.tradeoff,'the board and decision trade-off should be visible together');
+
+    const developed = choice === 'develop', repaired = choice === 'repair';
+    const fee = developed ? 4500 : repaired ? 500 : 0;
+    const kind = developed ? 'ground' : repaired ? 'road' : 'void';
+    if (fee) await tap(btn(developed ? '开发 (3,3)' : '挖通 (3,3)'), `choose-${choice}`);
+    const effect = await frame('land-effect', s=>at(2,'idle')(s) && s.gap.kind===kind, true);
+    const expectedDebit = structuredClone(offer.players);
+    expectedDebit[0].cash -= fee;
+    assert.deepEqual(effect.players,expectedDebit,'construction must change only player cash, before the dice');
+    assert.deepEqual(effect.own,developed ? [...offer.own,[3,3,'you']] : offer.own);
+    assert.equal(has(effect,'开发 (3,3)'),!fee);
+    assert.equal(has(effect,'挖通 (3,3)'),!fee);
+    assert.deepEqual(effect.lastRoll,offer.lastRoll,'construction is not a roll');
+
+    await tap(btn(fee ? '掷骰' : '留断并掷骰'), 'day2-roll');
+    const west = await frame('day2-route', s=>at(2,'decide')(s) || (s.day===2 && s.active===0 && s.dirs.includes('西')), true);
+    if (repaired && west.phase==='moving') assert.doesNotMatch(west.note,/已经走完/);
+    if (west.phase!=='decide') await tap(qs('.cell.candidate[data-dir="西"]'), 'day2-west');
+    const landed = await frame('day2-stop', at(2,'decide'), true);
+    assert.deepEqual(landed.lastRoll,[1,4]);
+    if (!repaired) assert.deepEqual(landed.players[0].xy,[2,4]);
+    await tap(btn(has(landed,'不买') ? '不买' : '结束回合'), 'day2-no-purchase');
+    const settled = await frame('land-settlement', at(3,'idle'), true);
+    assert.equal(settled.gap.kind,kind);
+    assert.deepEqual(settled.own.filter(([x,y])=>x===3&&y===3),developed ? [[3,3,'you']] : []);
+    assert.equal(settled.players[0].deposit-offer.players[0].deposit,developed ? 282 : 0);
+    if (developed) {
+      assert.deepEqual(settled.players[1].xy,[3,2]);
+      assert.match(settled.hint,/对手停在 \(3,2\).*\(3,3\) 刚收到 282 租金，已进存款/s);
+      assert.ok(settled.logs.some(l=>/对手 停在 \(3,2\).*\(3,3\).*付.*282 租金/.test(l)), JSON.stringify(settled.logs));
+    }
+    frames.land = {choice, fee, kind, cashBefore:offer.players[0].cash, cashAfter:effect.players[0].cash,
+      dice:landed.lastRoll, directions:west.dirs,
+      playerStop:landed.players[0].xy, rivalStop:settled.players[1].xy, rent:settled.players[0].deposit-offer.players[0].deposit};
+  }
   async function checkRentBuffer() {
     const deciding = day => s => s.day===day && s.phase==='decide' && s.active===0;
     const nextDay = day => frame(`day${day}-ready`,s=>s.day===day&&s.phase==='idle'&&s.active===0);
@@ -305,7 +406,8 @@ async function run(view, choice) {
     assert.deepEqual([ready.day,ready.live.label,ready.gap.kind],[1,'活','road']);
     assert.equal(await ev(saves),original);
 
-    if (choice==='rent-buffer') await checkRentBuffer();
+    if (landStory) await checkLand();
+    else if (choice==='rent-buffer') await checkRentBuffer();
     else {
     await tap(btn('掷骰'),'first-roll');
     const fork=await frame('forecast',s=>s.dirs.includes('北')&&s.dirs.includes('南'),true);
@@ -348,8 +450,7 @@ async function run(view, choice) {
     assert.equal(offer.farSide.label,'可通');
     assert.ok(fullyVisible(offer.farSide.box), `connection clipped: ${JSON.stringify(offer.farSide)}`);
     assert.ok(fullyVisible(offer.noteBox), `trade-off clipped: ${JSON.stringify(offer.noteBox)}`);
-    const balances = marketStory ? '8,360.*7,860' : '12,400.*11,900';
-    assert.match(offer.note,new RegExp(`修不修.*花 500.*公共路.*本轮不补步.*${balances}.*朝南.*直走最多 2 格.*原地被挡.*结束回合.*省下 500.*保留断点`,'s'));
+    assert.match(offer.note,/怎么用断口.*挖通 500.*朝南最多走 2 格.*开发 4,500.*收租 282.*维持费 40.*留断不花钱（结束回合）。本轮不补步/s);
     assert.equal(await ev(saves),original);
 
     const dig=marketStory||choice==='dig';
@@ -409,7 +510,7 @@ async function run(view, choice) {
     await send('Page.reload');
     await frame('trial-reset',s=>s.day===1&&s.phase==='idle'&&s.live.label==='活'&&s.gap.kind==='road');
     assert.equal(await ev(saves),original);
-    if (!marketStory && view.name==='mobile' && choice==='dig') {
+    if (!marketStory && !landStory && view.name==='mobile' && choice==='dig') {
       const rollTabs = await keyboardActivate(btn('掷骰'));
       await frame('keyboard-fork',s=>s.dirs.includes('北'));
       const northTabs = await keyboardActivate(qs('.cell.candidate[data-dir="北"]'));
@@ -436,7 +537,7 @@ async function run(view, choice) {
     assert.deepEqual([back.day,back.own,back.players],[saved.day,saved.own,saved.players]);
     assert.equal(await ev(saves),original);
     assert.deepEqual([...external],[]);
-    return {taps,frames,dialogs,ordinarySaveSha256:hash(original),externalRequests:[...external]};
+    return {taps,frames,dialogs,ordinarySaveSha256:hash(original),externalRequests:[...external],...(landStory?{scrolls}:{})};
   } catch (error) {
     throw new Error(`${name}: last step ${lastStep}: ${error.message}`,{cause:error});
   } finally {
@@ -452,7 +553,26 @@ async function run(view, choice) {
 }
 
 const report={artifact:{bytes:artifact.length,sha256:hash(artifact)}};
-if (marketStory) {
+if (landStory) {
+  const views=[{name:'desktop',width:1280,height:900,touch:false},{name:'compact',width:360,height:640,touch:true}];
+  for (const view of views.filter(v=>!process.env.ROAD_VIEW || v.name===process.env.ROAD_VIEW)) {
+    const arms={};
+    for (const choice of ['develop','repair','leave']) arms[choice]=await run(view,choice);
+    const {develop,repair,leave}=arms;
+    for (const other of [repair,leave]) {
+      assert.deepEqual(develop.frames['land-offer'].players,other.frames['land-offer'].players);
+      assert.deepEqual(develop.frames['land-offer'].own,other.frames['land-offer'].own);
+      assert.deepEqual(develop.frames['day2-stop'].lastRoll,other.frames['day2-stop'].lastRoll);
+    }
+    assert.deepEqual(develop.frames.land.playerStop,leave.frames.land.playerStop,'private ground still blocks walking like a gap');
+    assert.deepEqual(repair.frames.land.playerStop,leave.frames.land.playerStop,'the shared west route is a matched control');
+    assert.deepEqual(develop.frames['day2-route'].dirs,leave.frames['day2-route'].dirs);
+    assert.ok(!leave.frames['day2-route'].dirs.includes('北'));
+    assert.ok(repair.frames['day2-route'].dirs.includes('北'),'public repair must open a new north route');
+    report[view.name]=arms;
+  }
+  assert.ok(Object.keys(report).length > 1,'Unknown ROAD_VIEW for land replay');
+} else if (marketStory) {
   const views=[{name:'desktop',width:1280,height:900,touch:false},{name:'mobile',width:390,height:844,touch:true}];
   for (const view of views.filter(v=>!process.env.ROAD_VIEW || v.name===process.env.ROAD_VIEW)) {
     report[view.name]={};
@@ -477,7 +597,15 @@ if (marketStory) {
   report[view.name]={dig,keep};
 }
 assert.deepEqual(await readFile(url),artifact,'artifact changed during replay');
-const output = process.env.ROAD_REPORT === 'summary' && !marketStory ? {
+const output = process.env.ROAD_REPORT === 'summary' && landStory ? {
+  pass:true, artifact:report.artifact,
+  views:Object.fromEntries(Object.entries(report).filter(([name])=>name!=='artifact').map(([name,arms])=>[
+    name,Object.fromEntries(Object.entries(arms).map(([arm,{frames,scrolls,externalRequests}])=>[
+      arm,{...frames.land,viewport:frames['land-offer'].viewport,touch:frames['land-offer'].touch,
+        choiceVisibility:frames.choiceVisibility,scrolls,ordinarySaveUnchanged:true,externalRequests},
+    ])),
+  ])),
+} : process.env.ROAD_REPORT === 'summary' && !marketStory ? {
   pass:true, artifact:report.artifact,
   views:Object.fromEntries(Object.entries(report).filter(([name])=>name!=='artifact').map(([name,arms])=>[
     name, Object.fromEntries(Object.entries(arms).map(([arm,{frames,externalRequests}])=>{

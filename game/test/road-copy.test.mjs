@@ -31,14 +31,14 @@ api.render();
 
 const hint = registry.get('hint').textContent;
 const actions = registry.get('actions').children.map((c) => c.textContent);
-assert.match(hint, /修不修 \(3,3\)/);
-assert.match(hint, /从这里朝北，挖通后可直走最多 3 格到 \(3,1\)；不挖则原地被挡/);
-assert.match(hint, /你现在还没掷骰/);
-assert.match(hint, /留断并掷骰.*省下 500/);
-assert.doesNotMatch(hint, /挖通后，掷骰时可选向/);
+assert.match(hint, /怎么用断口 \(3,3\)/);
+assert.match(hint, /挖通 500：双方可走、不能买。朝北最多走 3 格到 \(3,1\)/);
+assert.match(hint, /开发 4,500：归你，仍不能走。对手停在四邻，你收租 282；每回合维持费 40/);
+assert.match(hint, /留断不花钱（留断并掷骰）/);
 assert.ok(actions.includes('留断并掷骰'), JSON.stringify(actions));
-assert.ok(actions.some((x) => x.startsWith('挖通 (3,3)')), JSON.stringify(actions));
-console.log('  ok  South idle repair offer names its real condition and both actions');
+assert.ok(actions.includes('挖通 (3,3) · 付 500'), JSON.stringify(actions));
+assert.ok(actions.includes('开发 (3,3) · 付 4,500'), JSON.stringify(actions));
+console.log('  ok  South idle offer describes the three different uses of the gap');
 
 // Take the repair through the real button, then roll the real shipped die: (1,4). The screen
 // must expose the genuine blocked-departure North choice and nothing must claim a guaranteed link.
@@ -60,6 +60,7 @@ assert.equal(E.previewCrossesRepair(g, '东'), false);
 assert.equal(E.previewCrossesRepair(g, '西'), false);
 const atFork = registry.get('hint').textContent;
 assert.match(atFork, /那一格是地块，不是路面/, 'blocked-cell text must distinguish a ground lot');
+assert.doesNotMatch(atFork, /这一回合已经走完/);
 assert.match(atFork, /上新路 \(3,3\)/);
 assert.equal((atFork.match(/上新路 \(3,3\)/g) || []).length, 1);
 console.log('  ok  real click path exposes exactly one new-road direction, not two');
@@ -82,5 +83,5 @@ E.endTurn(g);
 api.render();
 registry.get('actions').children.find(c => c.textContent === '掷骰').fire('click');
 const afterMove = registry.get('hint').textContent;
-assert.match(afterMove, /本轮不补步.*朝南.*直走最多 2 格.*结束回合.*省下 500/);
+assert.match(afterMove, /朝南最多走 2 格.*留断不花钱（结束回合）。本轮不补步/);
 assert.doesNotMatch(afterMove, /你现在还没掷骰/);

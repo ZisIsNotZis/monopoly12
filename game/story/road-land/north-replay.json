@@ -1,0 +1,376 @@
+{
+  "pass": true,
+  "artifact": {
+    "bytes": 449387,
+    "sha256": "13cc3c70343600e9329a5142204c511b9538af55fc6e7921e1554e97bc61ac5f"
+  },
+  "views": {
+    "desktop": {
+      "dig": {
+        "viewport": [
+          1280,
+          900
+        ],
+        "touch": 0,
+        "swap": {
+          "from": [
+            3,
+            3
+          ],
+          "to": [
+            3,
+            2
+          ],
+          "block": {
+            "from": {
+              "col": 3,
+              "row": 2
+            },
+            "to": {
+              "col": 3,
+              "row": 3
+            },
+            "player": "you"
+          },
+          "remaining": 6,
+          "board": [
+            "你到",
+            "断"
+          ],
+          "sameScreen": true
+        },
+        "repair": {
+          "cash": 12400,
+          "connected": "可通",
+          "sameScreen": true,
+          "after": 11900,
+          "gapAfter": "road"
+        },
+        "next": {
+          "dice": [
+            6,
+            2
+          ],
+          "fork": [
+            3,
+            4
+          ],
+          "eastStop": [
+            4,
+            4
+          ],
+          "paid": 0,
+          "cash": 12100
+        },
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      },
+      "keep": {
+        "viewport": [
+          1280,
+          900
+        ],
+        "touch": 0,
+        "swap": {
+          "from": [
+            3,
+            3
+          ],
+          "to": [
+            3,
+            2
+          ],
+          "block": {
+            "from": {
+              "col": 3,
+              "row": 2
+            },
+            "to": {
+              "col": 3,
+              "row": 3
+            },
+            "player": "you"
+          },
+          "remaining": 6,
+          "board": [
+            "你到",
+            "断"
+          ],
+          "sameScreen": true
+        },
+        "repair": {
+          "cash": 12400,
+          "connected": "可通",
+          "sameScreen": true,
+          "after": 12400,
+          "gapAfter": "void"
+        },
+        "next": {
+          "dice": [
+            6,
+            2
+          ],
+          "fork": [
+            3,
+            2
+          ],
+          "eastStop": [
+            4,
+            2
+          ],
+          "paid": 282,
+          "cash": 12318
+        },
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      }
+    },
+    "mobile": {
+      "dig": {
+        "viewport": [
+          390,
+          844
+        ],
+        "touch": 1,
+        "swap": {
+          "from": [
+            3,
+            3
+          ],
+          "to": [
+            3,
+            2
+          ],
+          "block": {
+            "from": {
+              "col": 3,
+              "row": 2
+            },
+            "to": {
+              "col": 3,
+              "row": 3
+            },
+            "player": "you"
+          },
+          "remaining": 6,
+          "board": [
+            "你到",
+            "断"
+          ],
+          "sameScreen": true
+        },
+        "repair": {
+          "cash": 12400,
+          "connected": "可通",
+          "sameScreen": true,
+          "after": 11900,
+          "gapAfter": "road"
+        },
+        "next": {
+          "dice": [
+            6,
+            2
+          ],
+          "fork": [
+            3,
+            4
+          ],
+          "eastStop": [
+            4,
+            4
+          ],
+          "paid": 0,
+          "cash": 12100
+        },
+        "keyboard": {
+          "rollTabs": 2,
+          "northTabs": 4,
+          "continueTabs": 2,
+          "bothCellsVisible": true,
+          "focusedStatus": true
+        },
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      },
+      "keep": {
+        "viewport": [
+          390,
+          844
+        ],
+        "touch": 1,
+        "swap": {
+          "from": [
+            3,
+            3
+          ],
+          "to": [
+            3,
+            2
+          ],
+          "block": {
+            "from": {
+              "col": 3,
+              "row": 2
+            },
+            "to": {
+              "col": 3,
+              "row": 3
+            },
+            "player": "you"
+          },
+          "remaining": 6,
+          "board": [
+            "你到",
+            "断"
+          ],
+          "sameScreen": true
+        },
+        "repair": {
+          "cash": 12400,
+          "connected": "可通",
+          "sameScreen": true,
+          "after": 12400,
+          "gapAfter": "void"
+        },
+        "next": {
+          "dice": [
+            6,
+            2
+          ],
+          "fork": [
+            3,
+            2
+          ],
+          "eastStop": [
+            4,
+            2
+          ],
+          "paid": 282,
+          "cash": 12318
+        },
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      }
+    },
+    "compact": {
+      "dig": {
+        "viewport": [
+          360,
+          640
+        ],
+        "touch": 1,
+        "swap": {
+          "from": [
+            3,
+            3
+          ],
+          "to": [
+            3,
+            2
+          ],
+          "block": {
+            "from": {
+              "col": 3,
+              "row": 2
+            },
+            "to": {
+              "col": 3,
+              "row": 3
+            },
+            "player": "you"
+          },
+          "remaining": 6,
+          "board": [
+            "你到",
+            "断"
+          ],
+          "sameScreen": true
+        },
+        "repair": {
+          "cash": 12400,
+          "connected": "可通",
+          "sameScreen": true,
+          "after": 11900,
+          "gapAfter": "road"
+        },
+        "next": {
+          "dice": [
+            6,
+            2
+          ],
+          "fork": [
+            3,
+            4
+          ],
+          "eastStop": [
+            4,
+            4
+          ],
+          "paid": 0,
+          "cash": 12100
+        },
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      },
+      "keep": {
+        "viewport": [
+          360,
+          640
+        ],
+        "touch": 1,
+        "swap": {
+          "from": [
+            3,
+            3
+          ],
+          "to": [
+            3,
+            2
+          ],
+          "block": {
+            "from": {
+              "col": 3,
+              "row": 2
+            },
+            "to": {
+              "col": 3,
+              "row": 3
+            },
+            "player": "you"
+          },
+          "remaining": 6,
+          "board": [
+            "你到",
+            "断"
+          ],
+          "sameScreen": true
+        },
+        "repair": {
+          "cash": 12400,
+          "connected": "可通",
+          "sameScreen": true,
+          "after": 12400,
+          "gapAfter": "void"
+        },
+        "next": {
+          "dice": [
+            6,
+            2
+          ],
+          "fork": [
+            3,
+            2
+          ],
+          "eastStop": [
+            4,
+            2
+          ],
+          "paid": 282,
+          "cash": 12318
+        },
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      }
+    }
+  }
+}

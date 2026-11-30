@@ -1,0 +1,345 @@
+{
+  "pass": true,
+  "artifact": {
+    "bytes": 449387,
+    "sha256": "13cc3c70343600e9329a5142204c511b9538af55fc6e7921e1554e97bc61ac5f"
+  },
+  "views": {
+    "desktop": {
+      "develop": {
+        "choice": "develop",
+        "fee": 4500,
+        "kind": "ground",
+        "cashBefore": 12200,
+        "cashAfter": 7700,
+        "dice": [
+          1,
+          4
+        ],
+        "directions": [
+          "西",
+          "东"
+        ],
+        "playerStop": [
+          2,
+          4
+        ],
+        "rivalStop": [
+          3,
+          2
+        ],
+        "rent": 282,
+        "viewport": [
+          1280,
+          900
+        ],
+        "touch": 0,
+        "choiceVisibility": {
+          "controls": [
+            [
+              "开发 (3,3)",
+              true
+            ],
+            [
+              "挖通 (3,3)",
+              true
+            ],
+            [
+              "留断并掷骰",
+              true
+            ]
+          ],
+          "localGrid": [
+            true,
+            true,
+            true
+          ],
+          "tradeoff": true,
+          "scrollY": 0
+        },
+        "scrolls": [],
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      },
+      "repair": {
+        "choice": "repair",
+        "fee": 500,
+        "kind": "road",
+        "cashBefore": 12200,
+        "cashAfter": 11700,
+        "dice": [
+          1,
+          4
+        ],
+        "directions": [
+          "北",
+          "西",
+          "东"
+        ],
+        "playerStop": [
+          2,
+          4
+        ],
+        "rivalStop": [
+          3,
+          4
+        ],
+        "rent": 0,
+        "viewport": [
+          1280,
+          900
+        ],
+        "touch": 0,
+        "choiceVisibility": {
+          "controls": [
+            [
+              "开发 (3,3)",
+              true
+            ],
+            [
+              "挖通 (3,3)",
+              true
+            ],
+            [
+              "留断并掷骰",
+              true
+            ]
+          ],
+          "localGrid": [
+            true,
+            true,
+            true
+          ],
+          "tradeoff": true,
+          "scrollY": 0
+        },
+        "scrolls": [],
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      },
+      "leave": {
+        "choice": "leave",
+        "fee": 0,
+        "kind": "void",
+        "cashBefore": 12200,
+        "cashAfter": 12200,
+        "dice": [
+          1,
+          4
+        ],
+        "directions": [
+          "西",
+          "东"
+        ],
+        "playerStop": [
+          2,
+          4
+        ],
+        "rivalStop": [
+          3,
+          2
+        ],
+        "rent": 0,
+        "viewport": [
+          1280,
+          900
+        ],
+        "touch": 0,
+        "choiceVisibility": {
+          "controls": [
+            [
+              "开发 (3,3)",
+              true
+            ],
+            [
+              "挖通 (3,3)",
+              true
+            ],
+            [
+              "留断并掷骰",
+              true
+            ]
+          ],
+          "localGrid": [
+            true,
+            true,
+            true
+          ],
+          "tradeoff": true,
+          "scrollY": 0
+        },
+        "scrolls": [],
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      }
+    },
+    "compact": {
+      "develop": {
+        "choice": "develop",
+        "fee": 4500,
+        "kind": "ground",
+        "cashBefore": 12200,
+        "cashAfter": 7700,
+        "dice": [
+          1,
+          4
+        ],
+        "directions": [
+          "西",
+          "东"
+        ],
+        "playerStop": [
+          2,
+          4
+        ],
+        "rivalStop": [
+          3,
+          2
+        ],
+        "rent": 282,
+        "viewport": [
+          360,
+          640
+        ],
+        "touch": 1,
+        "choiceVisibility": {
+          "controls": [
+            [
+              "开发 (3,3)",
+              true
+            ],
+            [
+              "挖通 (3,3)",
+              true
+            ],
+            [
+              "留断并掷骰",
+              true
+            ]
+          ],
+          "localGrid": [
+            true,
+            true,
+            true
+          ],
+          "tradeoff": true,
+          "scrollY": 0
+        },
+        "scrolls": [],
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      },
+      "repair": {
+        "choice": "repair",
+        "fee": 500,
+        "kind": "road",
+        "cashBefore": 12200,
+        "cashAfter": 11700,
+        "dice": [
+          1,
+          4
+        ],
+        "directions": [
+          "北",
+          "西",
+          "东"
+        ],
+        "playerStop": [
+          2,
+          4
+        ],
+        "rivalStop": [
+          3,
+          4
+        ],
+        "rent": 0,
+        "viewport": [
+          360,
+          640
+        ],
+        "touch": 1,
+        "choiceVisibility": {
+          "controls": [
+            [
+              "开发 (3,3)",
+              true
+            ],
+            [
+              "挖通 (3,3)",
+              true
+            ],
+            [
+              "留断并掷骰",
+              true
+            ]
+          ],
+          "localGrid": [
+            true,
+            true,
+            true
+          ],
+          "tradeoff": true,
+          "scrollY": 0
+        },
+        "scrolls": [],
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      },
+      "leave": {
+        "choice": "leave",
+        "fee": 0,
+        "kind": "void",
+        "cashBefore": 12200,
+        "cashAfter": 12200,
+        "dice": [
+          1,
+          4
+        ],
+        "directions": [
+          "西",
+          "东"
+        ],
+        "playerStop": [
+          2,
+          4
+        ],
+        "rivalStop": [
+          3,
+          2
+        ],
+        "rent": 0,
+        "viewport": [
+          360,
+          640
+        ],
+        "touch": 1,
+        "choiceVisibility": {
+          "controls": [
+            [
+              "开发 (3,3)",
+              true
+            ],
+            [
+              "挖通 (3,3)",
+              true
+            ],
+            [
+              "留断并掷骰",
+              true
+            ]
+          ],
+          "localGrid": [
+            true,
+            true,
+            true
+          ],
+          "tradeoff": true,
+          "scrollY": 0
+        },
+        "scrolls": [],
+        "ordinarySaveUnchanged": true,
+        "externalRequests": []
+      }
+    }
+  }
+}
