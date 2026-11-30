@@ -1,6 +1,6 @@
 # 独立小屏盲玩
 
-我是 AI 代理，不是真人玩家。Linux 上 Chrome for Testing headless shell 149.0.7790.0，新上下文，390×844 CSS px、DPR 1、移动触摸模拟；以坐标触摸，只读可见截图。入口为裸 `file:///mnt/d/vibe/monopoly12/.tmp/released-entry/play.html`，是已发布版本 `cd985ee` 的离线文件副本，不是当前候选构建的字节。未读源码、说明文档、存储或其他试玩结果；不中途重置。
+我是 AI 代理，不是真人玩家。Linux 上 Chrome for Testing headless shell 149.0.7790.0，新上下文，390×844 CSS px、DPR 1、移动触摸模拟；以坐标触摸，只读可见截图。通过 `file://` 打开的 `play.html`，是已发布版本 `cd985ee` 的离线文件副本，不是当前候选构建的字节。未读源码、说明文档、存储或其他试玩结果；不中途重置。
 
 ## 行动前记下的意图与随后看到的结果
 

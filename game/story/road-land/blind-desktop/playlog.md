@@ -1,6 +1,6 @@
 # 裸 file:// 桌面盲玩
 
-我是浏览器操作代理，不是真人玩家。桌面 Chromium（CfT 149，Linux headless shell），1440×900；独立新会话、仅用可见画面和鼠标操作。裸入口 `file:///mnt/d/vibe/monopoly12/.tmp/released-entry/play.html` 是已发布版本 `cd985ee` 的离线文件副本，不是当前候选版本的字节。
+我是浏览器操作代理，不是真人玩家。桌面 Chromium（CfT 149，Linux headless shell），1440×900；独立新会话、仅用可见画面和鼠标操作。通过 `file://` 打开的 `play.html` 是已发布版本 `cd985ee` 的离线文件副本，不是当前候选版本的字节。
 
 从持久会话首屏到第 3 天验证截图约 **8 分 19 秒**（按本地截图时间，含读屏与记录）。
 

@@ -5549,6 +5549,8 @@ function capturePlayerPush(before) {
 let rollAfterBot = false;
 let previousStopReceipt = '';
 let trialTurn = null;
+let trialStop = null;
+let trialRepair = null;
 let swapPaused = false; // Trial-only presentation stop; never saved or used by forecasts.
 let marketDecision = null;
 const trialMoney = n => n.toLocaleString();
@@ -5596,7 +5598,7 @@ function finishPlayerTurn(queueRoll = false) {
   previousStopReceipt = '';
   const cashPaid = cash - g.players[0].cash;
   const depositPaid = deposit - g.players[0].deposit;
-  if (g.roadCollapse && marketDecision?.day === day) marketDecision.paidRent = cashPaid + depositPaid;
+  if (g.roadCollapse) trialStop = { day, stop: coord(g.cells[seat]), paidRent: cashPaid + depositPaid };
   if (queueRoll) {
     const { col, row } = g.cells[seat];
     if (cashPaid + depositPaid > 0) {
@@ -6379,6 +6381,7 @@ function addGapActions(you, addBtn) {
   const button = addBtn(`挖通 ${coord(repair)} · 付 ${fee}`, 'repair', (event) => {
     const result = dig(g, repair.col, repair.row);
     if (!result.ok) digNotice = `没挖成：${result.why}。`;
+    else trialRepair = { day: g.day, gap: coord(repair), fee };
     render();
     if (event?.detail === 0) focusTurnStatus();
   });
@@ -7592,6 +7595,15 @@ function renderTrialMarket(you, opts, repair, addBtn) {
   }
 }
 
+// Geometry only, not a prediction of which way you will go or where your dice will stop you.
+function endBeyondGap(gap, dir) {
+  const beyond = neighbor(g, gap, dir);
+  if (beyond?.kind !== 'road') return null;
+  let end = beyond;
+  for (let i = 0, n = straightRun(g, beyond, dir); i < n; i++) end = neighbor(g, end, dir);
+  return end;
+}
+
 function renderRoadTrialNote(costs) {
   const trial = g.roadCollapse;
   if (!trial || swapPaused) return;
@@ -7603,15 +7615,9 @@ function renderRoadTrialNote(costs) {
     const you = g.players[0];
     const here = g.cells[you.seat];
     const dir = ['北', '南', '西', '东'].find(d => neighbor(g, here, d) === repair);
-    // `neighbor()` returns null off-board: the far side of the gap may not exist at all.
-    // Keep that a renderable case instead of reading through null.
-    const beyond = neighbor(g, repair, dir);
-    let runEnd = null;
-    if (beyond?.kind === 'road') {
-      runEnd = beyond;
-      for (let i = 0, n = straightRun(g, beyond, dir); i < n; i++) runEnd = neighbor(g, runEnd, dir);
-    }
-    const distance = runEnd ? Math.abs(runEnd.col - here.col) + Math.abs(runEnd.row - here.row) : 1;
+    const runEnd = endBeyondGap(repair, dir) || repair;
+    const distance = Math.abs(runEnd.col - here.col) + Math.abs(runEnd.row - here.row);
+    const endRent = landingRent(g, runEnd.row * BOARD.cols + runEnd.col);
     const canBuy = g.pendingBuy?.length && purchaseFunds(g, you) >= landValue();
     const beforeRoll = g.phase === 'idle';
     const leave = beforeRoll ? '留断并掷骰' : canBuy ? '照常买地或跳过' : '结束回合';
@@ -7621,7 +7627,8 @@ function renderRoadTrialNote(costs) {
     lead.textContent = `怎么用断口 ${coord(repair)}？`;
     const route = document.createElement('span');
     route.className = 'road-repair-what';
-    route.textContent = `挖通 ${fee}：双方可走、不能买。朝${dir}最多走 ${distance} 格到 ${coord(runEnd || repair)}。`;
+    route.textContent = `挖通 ${fee}：双方可走、不能买。朝${dir}最多走 ${distance} 格到 ${coord(runEnd)}`
+      + `；若停在那，付租 ${trialMoney(endRent)}。`;
     const land = document.createElement('span');
     land.className = 'road-repair-what';
     const cost = developGapCost();
@@ -7637,7 +7644,8 @@ function renderRoadTrialNote(costs) {
     const broken = gapKind === 'void';
     const used = trial.roadUsedDay === g.day && g.active === 0;
     let nextRoute = '';
-    if (!broken && !used && trial.repaired && g.active === 0) {
+    const justRepaired = trialRepair?.day === g.day && g.active === 0;
+    if (justRepaired && !used && trial.repaired) {
       const me = g.players[0];
       const here = g.cells[me.seat];
       const dir = ['北', '南', '西', '东'].find(d => {
@@ -7645,9 +7653,7 @@ function renderRoadTrialNote(costs) {
         return n && n.col === trial.repaired.col && n.row === trial.repaired.row;
       });
       if (dir) {
-        const beyond = neighbor(g, trial.repaired, dir);
-        let end = beyond?.kind === 'road' ? beyond : null;
-        if (end) for (let i = 0, n = straightRun(g, beyond, dir); i < n; i++) end = neighbor(g, end, dir);
+        const end = endBeyondGap(trial.repaired, dir);
         nextRoute = `之后朝${dir}可穿过它`
           + (end ? `；若最终停在 (${end.col},${end.row})，结算时付租 ${landingRent(g, end.row * BOARD.cols + end.col)}。`
             : '，另一侧没有可直走的路面。');
@@ -7656,10 +7662,10 @@ function renderRoadTrialNote(costs) {
     note.textContent = broken ? `断路 · ${who}与 ${coord(from)} 的「活」路块换位；它退到 ${coord(to)} 变成断口，不能走，也不能买。`
       : gapKind === 'ground' ? `已开发 ${coord(to)} · 付了 ${trialMoney(developGapCost())}；不能通行，对手停在四邻才结租。`
       : used ? `这回合你走上了新路 ${coord(to)}。`
-      : `已挖通 ${coord(to)} · 付了 ${ECON.digCost}，这一格现在是公共路，你和对手都能走，不能买。${nextRoute}`
-        + (g.phase === 'idle'
+      : `已挖通 ${coord(to)}${justRepaired ? ` · 付了 ${trialRepair.fee}` : ''}；现在是公共路，你和对手都能走，不能买。${nextRoute}`
+        + (justRepaired && g.phase === 'idle'
           ? '你现在还没掷骰：下一步按「掷骰」，这一回合就可能走上去。'
-          : g.phase === 'decide' ? '你这一回合已经走完，不能再补步；下一次轮到你再掷骰。' : '');
+          : justRepaired && g.phase === 'decide' ? '你这一回合已经走完，不能再补步；下一次轮到你再掷骰。' : '');
   } else if (shifts.length) {
     const hold = costs.filter(c => !c.collapse).map(({ d }) => `往${d}`);
     if (canStopAtFork(g)) hold.push('留步');
@@ -7680,7 +7686,10 @@ function renderTrialReceipt(hint, compact = false) {
   const reply = trialTurn;
   if (!reply || (g.day !== reply.day + 1 && !(g.phase === 'over' && g.day === reply.day))) return;
   const decision = marketDecision?.day === reply.day ? marketDecision : null;
-  if (!decision && !reply.sum) return;
+  const built = trialRepair?.day === reply.day ? trialRepair : null;
+  const crossed = g.roadCollapse.roadUsedDay === reply.day && trialRepair;
+  const stop = trialStop?.day === reply.day ? trialStop : null;
+  if (!decision && !reply.sum && !built && !crossed) return;
   const receipt = document.createElement('p');
   receipt.className = 'trial-market-receipt';
   const title = document.createElement('strong');
@@ -7692,13 +7701,15 @@ function renderTrialReceipt(hint, compact = false) {
     : decision ? '，没买地' : '';
   const collected = reply.sum ? `${reply.receipts.map(r => r.land).join('、')} 刚收到 ${trialMoney(reply.sum)} 租金，已进存款。`
     : '本轮收租 0。';
-  const paid = decision ? `你本停实付租 ${trialMoney(decision.paidRent)}。` : '';
-  receipt.append(title, ` ${purchase}${paid}对手停在 ${reply.stop}${rival}。${collected}`);
+  const repairBill = built ? `挖通 ${built.gap} 实付 ${trialMoney(built.fee)}。` : '';
+  const travelled = crossed && stop ? `走过新路 ${crossed.gap}，停在 ${stop.stop}。` : '';
+  const paid = stop && (decision || built || crossed) ? `你本停实付租 ${trialMoney(stop.paidRent)}。` : '';
+  receipt.append(title, ` ${repairBill}${travelled}${purchase}${paid}对手停在 ${reply.stop}${rival}。${collected}`);
   if (decision && reply.receipts.length > 1) {
     const byLand = reply.receipts.map(r => `${r.land} ${trialMoney(r.paidActual)}`).join('、');
     receipt.append(` 分账：${byLand}。`);
   }
-  if (decision) receipt.append(` 轮末：现金 ${trialMoney(reply.cash)}，存款 ${trialMoney(reply.deposit)}。`);
+  if (decision || built || crossed) receipt.append(` 轮末：现金 ${trialMoney(reply.cash)}，存款 ${trialMoney(reply.deposit)}。`);
   if (compact) {
     // At the repair choice prioritize the local board. Yesterday's full receipt is still here.
     const details = document.createElement('details');

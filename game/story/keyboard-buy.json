@@ -1,8 +1,8 @@
 {
   "mode": "keyboard-buy",
   "dist": {
-    "sha256": "13cc3c70343600e9329a5142204c511b9538af55fc6e7921e1554e97bc61ac5f",
-    "bytes": 449387
+    "sha256": "d41aed87d4673ddc3e62caaf1dd1a47954ce1d03a2e23053ba6d9954061e0ffb",
+    "bytes": 450046
   },
   "mouseDispatchCalls": 0,
   "runs": [
@@ -106,7 +106,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "13cc3c70343600e9329a5142204c511b9538af55fc6e7921e1554e97bc61ac5f",
+      "distShaAfter": "d41aed87d4673ddc3e62caaf1dd1a47954ce1d03a2e23053ba6d9954061e0ffb",
       "distSame": true,
       "mouse": 0,
       "ext": 0,
@@ -216,7 +216,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "13cc3c70343600e9329a5142204c511b9538af55fc6e7921e1554e97bc61ac5f",
+      "distShaAfter": "d41aed87d4673ddc3e62caaf1dd1a47954ce1d03a2e23053ba6d9954061e0ffb",
       "distSame": true,
       "mouse": 0,
       "ext": 0,
@@ -313,7 +313,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "13cc3c70343600e9329a5142204c511b9538af55fc6e7921e1554e97bc61ac5f",
+      "distShaAfter": "d41aed87d4673ddc3e62caaf1dd1a47954ce1d03a2e23053ba6d9954061e0ffb",
       "distSame": true,
       "mouse": 0,
       "ext": 0,
@@ -410,7 +410,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "13cc3c70343600e9329a5142204c511b9538af55fc6e7921e1554e97bc61ac5f",
+      "distShaAfter": "d41aed87d4673ddc3e62caaf1dd1a47954ce1d03a2e23053ba6d9954061e0ffb",
       "distSame": true,
       "mouse": 0,
       "ext": 0,
@@ -613,7 +613,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "13cc3c70343600e9329a5142204c511b9538af55fc6e7921e1554e97bc61ac5f",
+      "distShaAfter": "d41aed87d4673ddc3e62caaf1dd1a47954ce1d03a2e23053ba6d9954061e0ffb",
       "distSame": true,
       "mouse": 0,
       "ext": 0,
@@ -816,7 +816,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "13cc3c70343600e9329a5142204c511b9538af55fc6e7921e1554e97bc61ac5f",
+      "distShaAfter": "d41aed87d4673ddc3e62caaf1dd1a47954ce1d03a2e23053ba6d9954061e0ffb",
       "distSame": true,
       "mouse": 0,
       "ext": 0,

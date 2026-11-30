@@ -2,6 +2,7 @@
 // node game/story/road-response-replay.mjs [path/to/offline.html] [existing-shot-dir]
 // ROAD_STORY=market extends the replay to a first purchase, rent, and a reinvestment decision.
 // ROAD_STORY=land runs the three pre-roll responses from the same naturally collapsed gap.
+// ROAD_STORY=repair-ledger follows the two observed timing windows through the real repair buttons.
 // No app calls or storage writes; the exposed game state is read only for assertions.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -17,6 +18,7 @@ const { findChrome } = await import(pathToFileURL(join(dirname(fileURLToPath(url
 const shots = process.argv[3];
 const marketStory = process.env.ROAD_STORY === 'market';
 const landStory = process.env.ROAD_STORY === 'land';
+const ledgerStory = process.env.ROAD_STORY === 'repair-ledger';
 const artifact = await readFile(url);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -106,7 +108,7 @@ async function run(view, choice) {
     throw Error(`${label} not fully visible after input scroll`);
   }
   async function tap(selector, label) {
-    if (landStory) await reveal(selector,label);
+    if (landStory || ledgerStory) await reveal(selector,label);
     const p=await ev(`(()=>{const e=${selector};if(!e)return null;const r=e.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:e.contains(document.elementFromPoint(x,y)),text:e.innerText,disabled:e.disabled};})()`);
     assert.ok(p?.hit && !p.disabled, `${label} not reachable without scrolling: ${JSON.stringify(p)}`);
     const {x,y}=p;
@@ -271,7 +273,7 @@ async function run(view, choice) {
       assert.match(button.text,pattern);
       await reveal(btn(label), label);
     }
-    assert.match(offer.note,/挖通 500：双方可走、不能买/);
+    assert.match(offer.note,/挖通 500：双方可走、不能买。朝北最多走 3 格到 \(3,1\)；若停在那，付租 282/);
     assert.match(offer.note,/开发 4,500：归你，仍不能走.*收租 282.*维持费/s);
     assert.match(offer.note,/留断不花钱/);
     for (const [x,y] of [[3,2],[3,3],[3,4]]) {
@@ -303,7 +305,8 @@ async function run(view, choice) {
     await tap(btn(fee ? '掷骰' : '留断并掷骰'), 'day2-roll');
     const west = await frame('day2-route', s=>at(2,'decide')(s) || (s.day===2 && s.active===0 && s.dirs.includes('西')), true);
     if (repaired && west.phase==='moving') assert.doesNotMatch(west.note,/已经走完/);
-    if (west.phase!=='decide') await tap(qs('.cell.candidate[data-dir="西"]'), 'day2-west');
+    const dir = ledgerStory ? '北' : '西';
+    if (west.phase!=='decide') await tap(qs(`.cell.candidate[data-dir="${dir}"]`), `day2-${dir}`);
     const landed = await frame('day2-stop', at(2,'decide'), true);
     assert.deepEqual(landed.lastRoll,[1,4]);
     if (!repaired) assert.deepEqual(landed.players[0].xy,[2,4]);
@@ -316,6 +319,19 @@ async function run(view, choice) {
       assert.deepEqual(settled.players[1].xy,[3,2]);
       assert.match(settled.hint,/对手停在 \(3,2\).*\(3,3\) 刚收到 282 租金，已进存款/s);
       assert.ok(settled.logs.some(l=>/对手 停在 \(3,2\).*\(3,3\).*付.*282 租金/.test(l)), JSON.stringify(settled.logs));
+    }
+    if (ledgerStory) {
+      assert.ok(repaired && west.dirs.includes('北'));
+      assert.deepEqual(landed.players[0].xy,[3,1]);
+      assert.equal(landed.trial.roadUsedDay,2);
+      assert.equal(landed.players[0].cash,effect.players[0].cash + 200,'roll income, rent not paid yet');
+      assert.equal(settled.players[0].cash,landed.players[0].cash - 282);
+      assert.equal(settled.players[1].deposit,offer.players[1].deposit + 282);
+      assert.match(settled.hint,/第 2 天实账 挖通 \(3,3\) 实付 500。走过新路 \(3,3\)，停在 \(3,1\)。.*你本停实付租 282。.*轮末：现金 11,618，存款 0/s);
+      assert.doesNotMatch(settled.note,/这一回合就可能走上去/);
+      frames.ledger = {day:2, timing:'before-roll', quote:offer.note, before:offer.players[0].cash,
+        afterRepair:effect.players[0].cash, afterRoll:landed.players[0].cash, afterSettlement:settled.players[0].cash,
+        payerStop:landed.players[0].xy, rent:282, crossedDay:2};
     }
     frames.land = {choice, fee, kind, cashBefore:offer.players[0].cash, cashAfter:effect.players[0].cash,
       dice:landed.lastRoll, directions:west.dirs,
@@ -406,7 +422,7 @@ async function run(view, choice) {
     assert.deepEqual([ready.day,ready.live.label,ready.gap.kind],[1,'活','road']);
     assert.equal(await ev(saves),original);
 
-    if (landStory) await checkLand();
+    if (landStory || (ledgerStory && choice==='repair')) await checkLand();
     else if (choice==='rent-buffer') await checkRentBuffer();
     else {
     await tap(btn('掷骰'),'first-roll');
@@ -471,6 +487,15 @@ async function run(view, choice) {
     assert.deepEqual([day3.gap.kind,day3.gap.label,day3.players[0].facing],[dig?'road':'void',dig?'通':'断','南']);
     assert.match(day3.note,dig?/已挖通 \(3,3\).*都能走/:/断路.*\(3,3\).*不能走/);
     assert.equal(await ev(saves),original);
+    if (ledgerStory) {
+      assert.equal(response.trial.roadUsedDay,undefined,'after the roll, repair must not move the player');
+      assert.equal(day3.players[0].cash,response.players[0].cash);
+      assert.match(day3.hint,/第 2 天实账 挖通 \(3,3\) 实付 500。你本停实付租 0。.*轮末：现金 11,900，存款 0/s);
+      assert.doesNotMatch(day3.hint,/走过新路|这一回合就可能走上去/);
+      frames.ledger = {day:2,timing:'after-move',quote:offer.note,before:offer.players[0].cash,
+        afterRepair:response.players[0].cash,afterSettlement:day3.players[0].cash,
+        payerStop:response.players[0].xy,rent:0,crossedDay:null};
+    }
     await tap(btn('掷骰'),'third-roll');
     const followed=await frame('day3-move',s=>s.day===3&&s.phase!=='idle'&&s.active===0,!marketStory);
     assert.equal(followed.gap.kind,dig?'road':'void');
@@ -493,6 +518,12 @@ async function run(view, choice) {
     if (!dig) assert.ok(day4.log.some(l=>/^你 停在 \(4,2\).*付.*282 租金/.test(l)),JSON.stringify(day4.log));
     assert.equal(await ev(saves),original);
 
+    if (ledgerStory) {
+      assert.equal(followed.trial.roadUsedDay,3);
+      assert.match(day4.hint,/第 3 天实账 走过新路 \(3,3\)，停在 \(4,4\)。.*你本停实付租 0。.*现金 12,100/s);
+      assert.doesNotMatch(day4.hint,/第 3 天实账 挖通.*实付 500/);
+      frames.ledger.nextDay = {day:3,cash:day4.players[0].cash,stop:east.players[0].xy,rent:expectedRent,crossedDay:3};
+    }
     if (marketStory) await market();
     }
     if ((await ev(snap)).phase === 'idle' && (await ev(snap)).day > 1) {
@@ -507,8 +538,18 @@ async function run(view, choice) {
       assert.deepEqual([after.players,after.own,after.trial],[before.players,before.own,before.trial]);
       assert.equal(await ev(saves),original);
     }
-    await send('Page.reload');
-    await frame('trial-reset',s=>s.day===1&&s.phase==='idle'&&s.live.label==='活'&&s.gap.kind==='road');
+    if (ledgerStory) {
+      dialogAnswer = true;
+      await tap(btn('重开一局'),'accept-trial-restart');
+      assert.match(dialogs.at(-1)?.message ?? '', /第 1 天重开/);
+      assert.equal(dialogs.at(-1)?.accepted,true);
+    } else await send('Page.reload');
+    const reset = await frame('trial-reset',s=>s.day===1&&s.phase==='idle'&&s.live.label==='活'&&s.gap.kind==='road');
+    if (ledgerStory) {
+      assert.equal(reset.players[0].cash,12000);
+      assert.doesNotMatch(reset.hint,/实账|已挖通/);
+      frames.ledger.restart = {day:reset.day,cash:reset.players[0].cash,gap:reset.gap.kind};
+    }
     assert.equal(await ev(saves),original);
     if (!marketStory && !landStory && view.name==='mobile' && choice==='dig') {
       const rollTabs = await keyboardActivate(btn('掷骰'));
@@ -553,7 +594,18 @@ async function run(view, choice) {
 }
 
 const report={artifact:{bytes:artifact.length,sha256:hash(artifact)}};
-if (landStory) {
+if (ledgerStory) {
+  for (const view of [{name:'desktop',width:1280,height:900,touch:false},{name:'compact',width:360,height:640,touch:true}]
+    .filter(v=>!process.env.ROAD_VIEW || v.name===process.env.ROAD_VIEW)) {
+    report[view.name]={};
+    for (const choice of ['repair','dig']) {
+      const {frames,externalRequests} = await run(view,choice);
+      report[view.name][frames.ledger.timing] = {...frames.ledger, viewport:[view.width,view.height], touch:view.touch,
+        ordinarySaveUnchanged:true, externalRequests};
+    }
+  }
+  assert.ok(Object.keys(report).length > 1,'Unknown ROAD_VIEW for repair replay');
+} else if (landStory) {
   const views=[{name:'desktop',width:1280,height:900,touch:false},{name:'compact',width:360,height:640,touch:true}];
   for (const view of views.filter(v=>!process.env.ROAD_VIEW || v.name===process.env.ROAD_VIEW)) {
     const arms={};
@@ -597,7 +649,7 @@ if (landStory) {
   report[view.name]={dig,keep};
 }
 assert.deepEqual(await readFile(url),artifact,'artifact changed during replay');
-const output = process.env.ROAD_REPORT === 'summary' && landStory ? {
+const output = ledgerStory ? {pass:true,...report} : process.env.ROAD_REPORT === 'summary' && landStory ? {
   pass:true, artifact:report.artifact,
   views:Object.fromEntries(Object.entries(report).filter(([name])=>name!=='artifact').map(([name,arms])=>[
     name,Object.fromEntries(Object.entries(arms).map(([arm,{frames,scrolls,externalRequests}])=>[

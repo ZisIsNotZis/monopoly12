@@ -16,7 +16,7 @@ node game/tools/check_dist.mjs
 
 **双击产出的 HTML 即可玩**（`file://`，不需要伴生文件）。已有一份的玩家不必重建。主游戏产物是生成物，但**随源码一起提交**（`#3257` 改）：干净检出里 `game/dist/monopoly12.html` 直接双击可玩，同一份检出也能用上面两条命令复建出同一字节（`check_dist` 重建后逐字节对账，产物落后于源即退出 1）。`src/maps.js`、`src/mapfit.js` 与 `src/landfit.js` 是已生成、随源码保留的输入；恢复本版本不需要重跑上游实验。
 
-当前双击件：**449,387 B**，SHA-256 `13cc3c70343600e9329a5142204c511b9538af55fc6e7921e1554e97bc61ac5f`（源 `game/src/main.js` `70675842899b5512b4f5bdbc21f19aac2d2e173c0a5e132d16d12a4a3fced714`、`game/style.css` `a2f15f0604e4b59770648fc330b34ac7d5d95003b4a88e5ef64fb73bf5aebda5`）。
+当前双击件：**450,046 B**，SHA-256 `d41aed87d4673ddc3e62caaf1dd1a47954ce1d03a2e23053ba6d9954061e0ffb`（源 `game/src/main.js` `07140dd269f88f2cf9f705abcffd49356aef33ba430f0f6cfbb4c997bd41360a`、`game/style.css` `a2f15f0604e4b59770648fc330b34ac7d5d95003b4a88e5ef64fb73bf5aebda5`）。
 
 **想盲玩？** 双击单页，点「开始普通局」，别先看下面的复现路线。首日遇到同为零的多个买地报价，盘上编号和短买键对应，想核账可展开「怎么算的？」。结算会列出实收与付租，并可用同一串骰子重开，换一个决定看看。[普通局盲玩与复核](story/blind-replay/README.md)
 

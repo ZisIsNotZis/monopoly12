@@ -91,6 +91,16 @@ with open(os.path.join(_land, 'replay.json'), encoding='utf-8') as _proof:
         check(f'{_view} gap rent', {k: v['rent'] for k, v in _arms.items()},
               {'develop': 282, 'repair': 0, 'leave': 0})
 
+with open(os.path.join(STORY, 'repair-ledger', 'final-closure.json'), encoding='utf-8') as _proof:
+    _ledger = json.load(_proof)
+    check('repair ledger replay identifies the current dist', _ledger['artifact'],
+          {'bytes': LIVE_DIST[0], 'sha256': LIVE_DIST[1]})
+    check('repair ledger replay passed', _ledger['pass'], True)
+    for _view in ('desktop', 'compact'):
+        check(f'{_view} repair ledger first settlement balances',
+              {k: v['afterSettlement'] for k, v in _ledger[_view].items()},
+              {'before-roll': 11618, 'after-move': 11900})
+
 # ---------------- the run as a whole ----------------
 need(len(WALK['steps']) == 14, f'walk.json has {len(WALK["steps"])} steps, not 14')
 cited(14, 'step count')
