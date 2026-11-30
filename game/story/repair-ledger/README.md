@@ -8,10 +8,12 @@
 > 产物 `game/dist/monopoly12.html` = 462,552 B / `0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448`。
 >
 > **已推送（SSH，fast-forward，未 force）**。代码提交是 `4f3095e`（父提交 `3a90c47`）；
-> 它之后还有三个只改证据/文档的提交（`1a6ec56` 回执、`d8a112c` 清本机路径、`8ef5e82` 随证据附上探针、
-> `44eab23` 修正引用）—— 产品与 `game/dist` 在那三个提交里逐字节未动，可以自己核：
+> 它之后还有四个只改证据/文档的提交（`1a6ec56` 回执、`d8a112c` 清本机路径、`8ef5e82` 随证据附上探针、
+> `44eab23` 修正引用）—— 产品与 `game/dist` 在这些提交里逐字节未动，可以自己核：
 > `git log --oneline 4f3095e..HEAD -- game/src game/dist game/index.html game/style.css` 为空。
-> 远端最终 `HEAD` = **`44eab23`**（这篇文档提交之前的那一个；本页再推一次就是文档提交，所以不把它当判据）。
+> 不把「远端 HEAD 是哪个 SHA」写成本页判据：写在这一页上的 SHA 会自己把这一页再推后一格。
+> 要核就自己取：`git ls-remote git@github.com:ZisIsNotZis/monopoly12.git refs/heads/master`，
+> 再用上面那条 `merge-base --is-ancestor` 确认代码提交在里面。
 > 推前、推后各一次 `git ls-remote git@github.com:ZisIsNotZis/monopoly12.git refs/heads/master` 原文：
 >
 > ```
@@ -28,8 +30,18 @@
 > **盲玩者没有重招**；本片没有重跑整局对局探针（清单见 RESULT §5）。
 > **下面那句「普通局前五日 12 张屏与上一版逐字相同」仅适用于 2026-11-30 那一片**：这一片有意在侧栏
 > 加了一句常驻的资产等式，所以前五日不再逐字相同 —— 逐屏比对新旧两版 `body.innerText`，
-> 三张不同的屏**每张只多那两行**（`资产 = …` 与 `存款：…`），标题、折叠卡、按钮、提示条一个字没动
-> （`.tmp/howpanel/first5text.py`）。
+> 第 1–5 天共 **12 张屏**（第 1 天 3 · 第 2 天 2 · 第 3 天 2 · 第 4 天 3 · 第 5 天 2），
+> **11 张每张只多那两句**（`资产 = …` 与 `存款：…`；按 `innerText` 逐行数是 4 行，因为这两句
+> 前后各带一个块级空行），**第 1 张（开局模式卡）逐字节相同**；
+> 标题、折叠卡、按钮、提示条一个字没动
+> （[`blind-read-4443/tools/first5text.py`](blind-read-4443/tools/first5text.py)，随库提交、可直接重跑）。
+>
+> **⚠ 这条读数一开始是错的，改过之后才如上**：原句写「三张不同的屏每张只多那两行」，而当时的探针
+> 没有方向屏分支，第 3 天就中断、只比了第 1 天的三张屏，报告行却照旧印「前五日」。
+> 原文与错因逐条留在 [blind-read-4443/RESULT.md](blind-read-4443/RESULT.md) §5 第 6 条，没有静默替换。
+> 探针现在逐屏记 `day`，并在「第 1 天之后少于 2 张屏」时拒绝报绿；
+> `python3 game/story/repair-ledger/blind-read-4443/tools/first5text.py --selftest` 是不需要浏览器的负对照
+> （健康臂绿、三条变异臂各自真红）。
 >
 > ---
 >
