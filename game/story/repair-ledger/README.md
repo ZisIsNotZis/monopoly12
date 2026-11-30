@@ -6,6 +6,21 @@
 > 数就是 `assetsOf()` 的返回值。开局那张估算卡位置一个字没动（搬进侧栏会把买地键从 y=487 推到 711）。
 > 证据与三块分区在 [blind-read-4443/RESULT.md](blind-read-4443/RESULT.md)；两位读者的原记录在 `blind-read-4443/r1` 与 `r2`。
 > 产物 `game/dist/monopoly12.html` = 462,552 B / `0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448`。
+>
+> **已推送（SSH，fast-forward，未 force）**。代码提交是 `4f3095e`，父提交 `3a90c47`。
+> 推前、推后各一次 `git ls-remote git@github.com:ZisIsNotZis/monopoly12.git refs/heads/master` 原文：
+>
+> ```
+> 推前: 3a90c473d6a5522d6ad2b2aa8917a3eec5afb683  refs/heads/master
+> 推后: 4f3095e47ae85946de8fe9f4078b4ac68c90264b  refs/heads/master
+> ```
+>
+> 核对方法（不把会自己往后追的 HEAD 写成本页判据）：
+>
+> ```sh
+> git fetch origin && git merge-base --is-ancestor 4f3095e origin/master && echo "代码提交已在远端"
+> ```
+>
 > **盲玩者没有重招**；本片没有重跑整局对局探针（清单见 RESULT §5）。
 > **下面那句「普通局前五日 12 张屏与上一版逐字相同」仅适用于 2026-11-30 那一片**：这一片有意在侧栏
 > 加了一句常驻的资产等式，所以前五日不再逐字相同 —— 逐屏比对新旧两版 `body.innerText`，
