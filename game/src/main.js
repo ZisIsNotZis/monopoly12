@@ -913,10 +913,8 @@ function tapeOffer(fromDecide) {
     // 「你现在看得见的那块买地键，按快进等于再按一次不买」。
     return `（屏上 ${at} 的买地键＝再按一次不买；后果没变）`;
   })();
-  // 从走完之后的屏起跑时，先把这一回合结束掉再掷 —— 与玩家按「结束并掷骰」同一条路。
-  // 没有这一步，键只会出现在「掷骰前」那一屏；而普通玩家一路按的是「结束并掷骰」，
-  // 根本不会停在那一屏（独立复跑实测：seed 9 直到第 60 天才看见这个键）。
-  const r = tapeForward(probe, { leadRoll: fromDecide, declined: marks });
+  // 决定屏上也提供快进。引擎按当屏可用的按钮区分「不买」与「结束回合」，保证日志相同。
+  const r = tapeForward(probe, { declined: marks });
   if (r.stop === 'cap') return null;
   // 前五天一个键都不多：那五天的屏已被独立复验（两条真选择、屏上可比），
   // 加一个「快进」会改变玩家读到的那几屏。这是一条可逆的天数线，不是手感判断。
@@ -946,7 +944,7 @@ function tapeOffer(fromDecide) {
 function addTapeAction(addBtn, fromDecide = false) {
   const offer = tapeOffer(fromDecide);
   if (!offer) return;
-  addBtn(offer.label, 'tape', () => tapeGo(fromDecide)).title = offer.title;
+  addBtn(offer.label, 'tape', tapeGo).title = offer.title;
 }
 
 const TAPE_WHY = {
@@ -958,9 +956,9 @@ const TAPE_WHY = {
   dir: '选方向',
 };
 
-function tapeGo(fromDecide = false) {
+function tapeGo() {
   const declined = liveDeclines();
-  const r = tapeForward(g, { leadRoll: fromDecide, declined });
+  const r = tapeForward(g, { declined });
   if (r.stop === 'live') {
     tapeNotice = `快进到第 ${r.day} 天，停在这里：${TAPE_WHY[r.why] || '有能改变结果的按键'}。`;
   } else if (r.stop === 'over') {

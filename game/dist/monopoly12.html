@@ -4646,7 +4646,7 @@ function liveChoice(g, declined = null) {
  *  见 `declineMarks()`）；只对这几块生效，`Set`/数组按旧的「买不起」口径收。
  *  `days` 是这一次跨过的天数，`receipts` 是逐天的账（给回执用，不写进日志）。
  */
-function tapeForward(g, { cap = 4000, leadRoll = false, declined = null } = {}) {
+function tapeForward(g, { cap = 4000, declined = null } = {}) {
   const carried = declineMarks(declined);
   const liveForTape = (gg) => liveChoice(gg, carried);
   const startDay = g.day;
@@ -4659,19 +4659,6 @@ function tapeForward(g, { cap = 4000, leadRoll = false, declined = null } = {}) 
     if (g.active === 0 && g.phase !== 'over') {
       const live = liveForTape(g);
       if (live) return { stop: 'live', why: live, day: g.day, steps, startDay, startCash, startDeposit, startLog };
-      // `leadRoll`：从走完之后的决定屏上起跑时，先把这一回合结束、再掷下一掷 ——
-      // 与玩家按「结束并掷骰」的那条路一致。买/不买屏上的「结束回合」本来也会立刻再掷，
-      // 所以这里不多走一步，只把「玩家本来一定会按的那一下」让快进代按。
-      if (leadRoll && g.phase === 'decide') {
-        // 玩家在这一屏上会按的是「结束回合/结束并掷骰」（`finishPlayerTurn()` → `endTurn()`），
-        // 它**不写**「你 没有买地」。这里不能多调 `declineBuy()`：
-        // 它只做两件事 —— 把 `pendingBuy` 置空（`endTurn()` 本来也会）与写那行日志。
-        // 独立复核 2026-11-29 实测：多调一次会让快进比逐下点击多写 2 行日志（seed 1 的 D44/D46），
-        // 而键上写着「日志一行不少」，读者会以为两支的日志该逐字一样。
-        endTurn(g);
-        leadRoll = false;
-        continue;
-      }
     }
     if (g.phase === 'idle') {
       rollDice(g);
@@ -5652,10 +5639,8 @@ function tapeOffer(fromDecide) {
     // 「你现在看得见的那块买地键，按快进等于再按一次不买」。
     return `（屏上 ${at} 的买地键＝再按一次不买；后果没变）`;
   })();
-  // 从走完之后的屏起跑时，先把这一回合结束掉再掷 —— 与玩家按「结束并掷骰」同一条路。
-  // 没有这一步，键只会出现在「掷骰前」那一屏；而普通玩家一路按的是「结束并掷骰」，
-  // 根本不会停在那一屏（独立复跑实测：seed 9 直到第 60 天才看见这个键）。
-  const r = tapeForward(probe, { leadRoll: fromDecide, declined: marks });
+  // 决定屏上也提供快进。引擎按当屏可用的按钮区分「不买」与「结束回合」，保证日志相同。
+  const r = tapeForward(probe, { declined: marks });
   if (r.stop === 'cap') return null;
   // 前五天一个键都不多：那五天的屏已被独立复验（两条真选择、屏上可比），
   // 加一个「快进」会改变玩家读到的那几屏。这是一条可逆的天数线，不是手感判断。
@@ -5685,7 +5670,7 @@ function tapeOffer(fromDecide) {
 function addTapeAction(addBtn, fromDecide = false) {
   const offer = tapeOffer(fromDecide);
   if (!offer) return;
-  addBtn(offer.label, 'tape', () => tapeGo(fromDecide)).title = offer.title;
+  addBtn(offer.label, 'tape', tapeGo).title = offer.title;
 }
 
 const TAPE_WHY = {
@@ -5697,9 +5682,9 @@ const TAPE_WHY = {
   dir: '选方向',
 };
 
-function tapeGo(fromDecide = false) {
+function tapeGo() {
   const declined = liveDeclines();
-  const r = tapeForward(g, { leadRoll: fromDecide, declined });
+  const r = tapeForward(g, { declined });
   if (r.stop === 'live') {
     tapeNotice = `快进到第 ${r.day} 天，停在这里：${TAPE_WHY[r.why] || '有能改变结果的按键'}。`;
   } else if (r.stop === 'over') {

@@ -1,0 +1,648 @@
+{
+  "htmlSha256": "345a3a0f3ccd53441e0a2916c541f6eff304df5cf6a5f697f43e0a01289c0d3b",
+  "logHashFormat": "SHA-256 of UTF-8 lines joined by LF, without trailing LF",
+  "runs": {
+    "manual": {
+      "seed": 26,
+      "viewport": "360x640",
+      "touch": true,
+      "distBytes": 441259,
+      "proof": {
+        "pageSeedText": "26",
+        "pageMapText": "-",
+        "pageSeedMatches": true,
+        "boardMatches": true,
+        "roadCountExpected": 14,
+        "roadCountPage": 14,
+        "diceExpected": "4+5",
+        "diceSeen": "4+5",
+        "diceRaw": "你 掷出 4+5 = 9 步",
+        "diceMatches": true
+      },
+      "externalRequests": 0,
+      "counts": {
+        "forks": 2,
+        "forksByKind": {
+          "stay-go": 2
+        },
+        "buys": 1,
+        "declines": 15,
+        "mortgages": 0,
+        "rolls": 60,
+        "days": 61,
+        "actions": 79
+      },
+      "outcome": {
+        "day": 61,
+        "status": "第 60 天 · 本局已结束 · 现金 0 · 存款 8,484 · 资产 你 12,484 · 对手 26,196",
+        "hint": "第 60 天走完，按资产判，对手 赢（资产 26,196）。终局：对手 26,196 · 你 12,484。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+        "cash": 0,
+        "deposit": 8484,
+        "lands": 1,
+        "botCash": 0,
+        "botLands": 3
+      },
+      "rollProof": {
+        "first": "你 掷出 4+5 = 9 步",
+        "diceLines": 120,
+        "sha256": "6c5c2925ab66409730fe9a315b6bd3f0554b1bf4ff3632b42e831bc7fc4a87f4"
+      },
+      "log": {
+        "lines": 877,
+        "sha256": "9bd2d75ee41604081fe79fd02a562168b1bbc8ac3a0a77216d9c89d10cd8cda8"
+      }
+    },
+    "fast": {
+      "seed": 26,
+      "viewport": "360x640",
+      "touch": true,
+      "distBytes": 441259,
+      "proof": {
+        "pageSeedText": "26",
+        "pageMapText": "-",
+        "pageSeedMatches": true,
+        "boardMatches": true,
+        "roadCountExpected": 14,
+        "roadCountPage": 14,
+        "diceExpected": "4+5",
+        "diceSeen": "4+5",
+        "diceRaw": "你 掷出 4+5 = 9 步",
+        "diceMatches": true
+      },
+      "externalRequests": 0,
+      "counts": {
+        "forks": 2,
+        "forksByKind": {
+          "stay-go": 2
+        },
+        "buys": 1,
+        "declines": 2,
+        "mortgages": 0,
+        "rolls": 6,
+        "days": 7,
+        "actions": 12
+      },
+      "outcome": {
+        "day": 61,
+        "status": "第 60 天 · 本局已结束 · 现金 0 · 存款 8,484 · 资产 你 12,484 · 对手 26,196",
+        "hint": "第 5 天停在 (0,4)：实付租 327（现金 327 + 存款 0）。 快进到第 60 天结算。中间没有出现你还没答过的选择。 第 60 天走完，按资产判，对手 赢（资产 26,196）。终局：对手 26,196 · 你 12,484。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+        "cash": 0,
+        "deposit": 8484,
+        "lands": 1,
+        "botCash": 0,
+        "botLands": 3
+      },
+      "rollProof": {
+        "first": "你 掷出 4+5 = 9 步",
+        "diceLines": 120,
+        "sha256": "6c5c2925ab66409730fe9a315b6bd3f0554b1bf4ff3632b42e831bc7fc4a87f4"
+      },
+      "log": {
+        "lines": 877,
+        "sha256": "9bd2d75ee41604081fe79fd02a562168b1bbc8ac3a0a77216d9c89d10cd8cda8"
+      },
+      "decisiveClicks": [
+        {
+          "act": "tape",
+          "day": 6,
+          "phase": "decide",
+          "seat": "0,2",
+          "buttons": [
+            "买 (0,1) — 4,000 · 剩 55 天≈收 27/7 次",
+            "不买",
+            "快进到第 60 天结算（屏上 (0,1) 的买地键＝再按一次不买；后果没变）（答过不买的 (0,1) 继续不买）"
+          ],
+          "clicked": "快进到第 60 天结算（屏上 (0,1) 的买地键＝再按一次不买；后果没变）（答过不买的 (0,1) 继续不买）"
+        }
+      ]
+    },
+    "fast-end": {
+      "seed": 26,
+      "viewport": "360x640",
+      "touch": true,
+      "distBytes": 441259,
+      "proof": {
+        "pageSeedText": "26",
+        "pageMapText": "-",
+        "pageSeedMatches": true,
+        "boardMatches": true,
+        "roadCountExpected": 14,
+        "roadCountPage": 14,
+        "diceExpected": "4+5",
+        "diceSeen": "4+5",
+        "diceRaw": "你 掷出 4+5 = 9 步",
+        "diceMatches": true
+      },
+      "externalRequests": 0,
+      "counts": {
+        "forks": 2,
+        "forksByKind": {
+          "stay-go": 2
+        },
+        "buys": 1,
+        "declines": 3,
+        "mortgages": 0,
+        "rolls": 7,
+        "days": 8,
+        "actions": 14
+      },
+      "outcome": {
+        "day": 61,
+        "status": "第 60 天 · 本局已结束 · 现金 0 · 存款 8,484 · 资产 你 12,484 · 对手 26,196",
+        "hint": "快进到第 60 天结算。中间没有出现你还没答过的选择。 第 60 天走完，按资产判，对手 赢（资产 26,196）。终局：对手 26,196 · 你 12,484。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+        "cash": 0,
+        "deposit": 8484,
+        "lands": 1,
+        "botCash": 0,
+        "botLands": 3
+      },
+      "rollProof": {
+        "first": "你 掷出 4+5 = 9 步",
+        "diceLines": 120,
+        "sha256": "6c5c2925ab66409730fe9a315b6bd3f0554b1bf4ff3632b42e831bc7fc4a87f4"
+      },
+      "log": {
+        "lines": 877,
+        "sha256": "9bd2d75ee41604081fe79fd02a562168b1bbc8ac3a0a77216d9c89d10cd8cda8"
+      },
+      "decisiveClicks": [
+        {
+          "act": "tape",
+          "day": 7,
+          "phase": "decide",
+          "seat": "0,4",
+          "buttons": [
+            "结束回合",
+            "结束并掷骰",
+            "快进到第 60 天结算（答过不买的 (0,1) 继续不买）"
+          ],
+          "clicked": "快进到第 60 天结算（答过不买的 (0,1) 继续不买）",
+          "status": "第 7 天 · 你的回合 · 现金 7,852 · 存款 981 · 资产 你 12,833 · 对手 13,047"
+        }
+      ]
+    },
+    "buy": {
+      "seed": 26,
+      "viewport": "360x640",
+      "touch": true,
+      "distBytes": 441259,
+      "proof": {
+        "pageSeedText": "26",
+        "pageMapText": "-",
+        "pageSeedMatches": true,
+        "boardMatches": true,
+        "roadCountExpected": 14,
+        "roadCountPage": 14,
+        "diceExpected": "4+5",
+        "diceSeen": "4+5",
+        "diceRaw": "你 掷出 4+5 = 9 步",
+        "diceMatches": true
+      },
+      "externalRequests": 0,
+      "counts": {
+        "forks": 2,
+        "forksByKind": {
+          "stay-go": 2
+        },
+        "buys": 2,
+        "declines": 4,
+        "mortgages": 0,
+        "rolls": 60,
+        "days": 61,
+        "actions": 69
+      },
+      "outcome": {
+        "day": 61,
+        "status": "第 60 天 · 本局已结束 · 现金 0 · 存款 10,659 · 资产 你 18,659 · 对手 18,021",
+        "hint": "第 60 天走完，按资产判，你 赢（资产 18,659）。终局：你 18,659 · 对手 18,021。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+        "cash": 0,
+        "deposit": 10659,
+        "lands": 2,
+        "botCash": 0,
+        "botLands": 3
+      },
+      "rollProof": {
+        "first": "你 掷出 4+5 = 9 步",
+        "diceLines": 120,
+        "sha256": "6c5c2925ab66409730fe9a315b6bd3f0554b1bf4ff3632b42e831bc7fc4a87f4"
+      },
+      "log": {
+        "lines": 892,
+        "sha256": "a6e13398f0890d85519a365e554aa41064e4abd58c50aaa3c78e507fedadc966"
+      },
+      "decisiveClicks": [
+        {
+          "act": "buy-on",
+          "day": 10,
+          "phase": "decide",
+          "seat": "0,2",
+          "buttons": [
+            "买 (0,1) — 4,000 · 剩 51 天≈收 25/7 次",
+            "不买",
+            "快进到第 60 天结算（屏上 (0,1) 的买地键＝再按一次不买；后果没变）（答过不买的 (0,1) 继续不买）"
+          ],
+          "clicked": "买 (0,1) — 4,000 · 剩 51 天≈收 25/7 次",
+          "status": "第 10 天 · 你的回合 · 现金 7,351 · 存款 1,308 · 资产 你 12,659 · 对手 13,941"
+        }
+      ]
+    },
+    "independent-fast-end": {
+      "seed": 26,
+      "viewport": "360x640",
+      "touch": true,
+      "distBytes": 441259,
+      "proof": {
+        "pageSeedText": "26",
+        "pageMapText": "-",
+        "pageSeedMatches": true,
+        "boardMatches": true,
+        "roadCountExpected": 14,
+        "roadCountPage": 14,
+        "diceExpected": "4+5",
+        "diceSeen": "4+5",
+        "diceRaw": "你 掷出 4+5 = 9 步",
+        "diceMatches": true
+      },
+      "externalRequests": 0,
+      "counts": {
+        "forks": 2,
+        "forksByKind": {
+          "stay-go": 2
+        },
+        "buys": 1,
+        "declines": 3,
+        "mortgages": 0,
+        "rolls": 7,
+        "days": 8,
+        "actions": 14
+      },
+      "outcome": {
+        "day": 61,
+        "status": "第 60 天 · 本局已结束 · 现金 0 · 存款 8,484 · 资产 你 12,484 · 对手 26,196",
+        "hint": "快进到第 60 天结算。中间没有出现你还没答过的选择。 第 60 天走完，按资产判，对手 赢（资产 26,196）。终局：对手 26,196 · 你 12,484。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+        "cash": 0,
+        "deposit": 8484,
+        "lands": 1,
+        "botCash": 0,
+        "botLands": 3
+      },
+      "rollProof": {
+        "first": "你 掷出 4+5 = 9 步",
+        "diceLines": 120,
+        "sha256": "6c5c2925ab66409730fe9a315b6bd3f0554b1bf4ff3632b42e831bc7fc4a87f4"
+      },
+      "log": {
+        "lines": 877,
+        "sha256": "9bd2d75ee41604081fe79fd02a562168b1bbc8ac3a0a77216d9c89d10cd8cda8"
+      },
+      "decisiveClicks": [
+        {
+          "act": "tape",
+          "day": 7,
+          "phase": "decide",
+          "seat": "0,4",
+          "buttons": [
+            "结束回合",
+            "结束并掷骰",
+            "快进到第 60 天结算（答过不买的 (0,1) 继续不买）"
+          ],
+          "clicked": "快进到第 60 天结算（答过不买的 (0,1) 继续不买）",
+          "status": "第 7 天 · 你的回合 · 现金 7,852 · 存款 981 · 资产 你 12,833 · 对手 13,047"
+        }
+      ]
+    },
+    "independent-buy": {
+      "seed": 26,
+      "viewport": "360x640",
+      "touch": true,
+      "distBytes": 441259,
+      "proof": {
+        "pageSeedText": "26",
+        "pageMapText": "-",
+        "pageSeedMatches": true,
+        "boardMatches": true,
+        "roadCountExpected": 14,
+        "roadCountPage": 14,
+        "diceExpected": "4+5",
+        "diceSeen": "4+5",
+        "diceRaw": "你 掷出 4+5 = 9 步",
+        "diceMatches": true
+      },
+      "externalRequests": 0,
+      "counts": {
+        "forks": 2,
+        "forksByKind": {
+          "stay-go": 2
+        },
+        "buys": 2,
+        "declines": 4,
+        "mortgages": 0,
+        "rolls": 60,
+        "days": 61,
+        "actions": 69
+      },
+      "outcome": {
+        "day": 61,
+        "status": "第 60 天 · 本局已结束 · 现金 0 · 存款 10,659 · 资产 你 18,659 · 对手 18,021",
+        "hint": "第 60 天走完，按资产判，你 赢（资产 18,659）。终局：你 18,659 · 对手 18,021。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+        "cash": 0,
+        "deposit": 10659,
+        "lands": 2,
+        "botCash": 0,
+        "botLands": 3
+      },
+      "rollProof": {
+        "first": "你 掷出 4+5 = 9 步",
+        "diceLines": 120,
+        "sha256": "6c5c2925ab66409730fe9a315b6bd3f0554b1bf4ff3632b42e831bc7fc4a87f4"
+      },
+      "log": {
+        "lines": 892,
+        "sha256": "a6e13398f0890d85519a365e554aa41064e4abd58c50aaa3c78e507fedadc966"
+      },
+      "decisiveClicks": [
+        {
+          "act": "buy-on",
+          "day": 10,
+          "phase": "decide",
+          "seat": "0,2",
+          "buttons": [
+            "买 (0,1) — 4,000 · 剩 51 天≈收 25/7 次",
+            "不买",
+            "快进到第 60 天结算（屏上 (0,1) 的买地键＝再按一次不买；后果没变）（答过不买的 (0,1) 继续不买）"
+          ],
+          "clicked": "买 (0,1) — 4,000 · 剩 51 天≈收 25/7 次",
+          "status": "第 10 天 · 你的回合 · 现金 7,351 · 存款 1,308 · 资产 你 12,659 · 对手 13,941"
+        }
+      ]
+    },
+    "seed29-manual": {
+      "seed": 29,
+      "viewport": "360x640",
+      "touch": true,
+      "distBytes": 441259,
+      "proof": {
+        "pageSeedText": "29",
+        "pageMapText": "-",
+        "pageSeedMatches": true,
+        "boardMatches": true,
+        "roadCountExpected": 15,
+        "roadCountPage": 15,
+        "diceExpected": "2+1",
+        "diceSeen": "2+1",
+        "diceRaw": "你 掷出 2+1 = 3 步",
+        "diceMatches": true
+      },
+      "externalRequests": 0,
+      "counts": {
+        "forks": 1,
+        "forksByKind": {
+          "stay-go": 1
+        },
+        "buys": 1,
+        "declines": 11,
+        "mortgages": 0,
+        "rolls": 47,
+        "days": 47,
+        "actions": 61
+      },
+      "outcome": {
+        "day": 47,
+        "status": "第 47 天 · 本局已结束 · 现金 0 · 存款 0 · 资产 你 0 · 对手 31,640",
+        "hint": "你破产，只剩 对手 一个，对手 赢（资产 31,640）。终局：对手 31,640 · 你 已破产。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+        "cash": 0,
+        "deposit": 0,
+        "lands": 0,
+        "botCash": 3665,
+        "botLands": 3
+      },
+      "rollProof": {
+        "first": "你 掷出 2+1 = 3 步",
+        "diceLines": 93,
+        "sha256": "8c51159eb0ad1a9756fb64c4075573c422d2420342e3664a538d6cf95ab6a29c"
+      },
+      "log": {
+        "lines": 641,
+        "sha256": "628e7defef8b305eae12b7b38c4d32f61e879cde6eef08e9f2b0e507bea0e854"
+      }
+    },
+    "seed29-fast": {
+      "seed": 29,
+      "viewport": "360x640",
+      "touch": true,
+      "distBytes": 441259,
+      "proof": {
+        "pageSeedText": "29",
+        "pageMapText": "-",
+        "pageSeedMatches": true,
+        "boardMatches": true,
+        "roadCountExpected": 15,
+        "roadCountPage": 15,
+        "diceExpected": "2+1",
+        "diceSeen": "2+1",
+        "diceRaw": "你 掷出 2+1 = 3 步",
+        "diceMatches": true
+      },
+      "externalRequests": 0,
+      "counts": {
+        "forks": 1,
+        "forksByKind": {
+          "stay-go": 1
+        },
+        "buys": 1,
+        "declines": 2,
+        "mortgages": 0,
+        "rolls": 14,
+        "days": 17,
+        "actions": 21
+      },
+      "outcome": {
+        "day": 47,
+        "status": "第 47 天 · 本局已结束 · 现金 0 · 存款 0 · 资产 你 0 · 对手 31,640",
+        "hint": "你破产，只剩 对手 一个，对手 赢（资产 31,640）。终局：对手 31,640 · 你 已破产。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+        "cash": 0,
+        "deposit": 0,
+        "lands": 0,
+        "botCash": 3665,
+        "botLands": 3
+      },
+      "rollProof": {
+        "first": "你 掷出 2+1 = 3 步",
+        "diceLines": 93,
+        "sha256": "8c51159eb0ad1a9756fb64c4075573c422d2420342e3664a538d6cf95ab6a29c"
+      },
+      "log": {
+        "lines": 641,
+        "sha256": "628e7defef8b305eae12b7b38c4d32f61e879cde6eef08e9f2b0e507bea0e854"
+      },
+      "decisiveClicks": [
+        {
+          "act": "tape",
+          "day": 6,
+          "phase": "idle",
+          "seat": "5,3",
+          "buttons": [
+            "掷骰",
+            "快速走到第 29 天（停在「押地凑钱买地」那屏）（答过不买的 (0,1)、(5,4)、(5,2) 继续不买）",
+            "重开一局",
+            "返回玩法选择",
+            "打开合成（「货」+「木」→「箱」；两边进度各自留着）",
+            "打开推挤（路面上的货会被你推走；两边进度各自留着）",
+            "打开挖（花 500 把虚空挖回路面）"
+          ],
+          "clicked": "快速走到第 29 天（停在「押地凑钱买地」那屏）（答过不买的 (0,1)、(5,4)、(5,2) 继续不买）",
+          "status": "第 6 天 · 你的回合 · 现金 7,755 · 存款 0 · 资产 你 11,755 · 对手 13,885"
+        },
+        {
+          "act": "tape",
+          "day": 38,
+          "phase": "decide",
+          "seat": "0,3",
+          "buttons": [
+            "结束回合",
+            "结束并掷骰",
+            "快速走到第 47 天（停在「押地付租」那屏）（(0,1)、(5,4)、(5,2) 买下的后果变了会再问）"
+          ],
+          "clicked": "快速走到第 47 天（停在「押地付租」那屏）（(0,1)、(5,4)、(5,2) 买下的后果变了会再问）",
+          "status": "第 38 天 · 你的回合 · 现金 1,785 · 存款 375 · 资产 你 6,160 · 对手 27,320"
+        }
+      ]
+    },
+    "previous-manual": {
+      "seed": 26,
+      "viewport": "360x640",
+      "touch": true,
+      "distBytes": 442602,
+      "proof": {
+        "pageSeedText": "26",
+        "pageMapText": "-",
+        "pageSeedMatches": true,
+        "boardMatches": true,
+        "roadCountExpected": 14,
+        "roadCountPage": 14,
+        "diceExpected": "4+5",
+        "diceSeen": "4+5",
+        "diceRaw": "你 掷出 4+5 = 9 步",
+        "diceMatches": true
+      },
+      "externalRequests": 0,
+      "counts": {
+        "forks": 2,
+        "forksByKind": {
+          "stay-go": 2
+        },
+        "buys": 1,
+        "declines": 15,
+        "mortgages": 0,
+        "rolls": 60,
+        "days": 61,
+        "actions": 79
+      },
+      "outcome": {
+        "day": 61,
+        "status": "第 60 天 · 本局已结束 · 现金 0 · 存款 8,484 · 资产 你 12,484 · 对手 26,196",
+        "hint": "第 60 天走完，按资产判，对手 赢（资产 26,196）。终局：对手 26,196 · 你 12,484。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+        "cash": 0,
+        "deposit": 8484,
+        "lands": 1,
+        "botCash": 0,
+        "botLands": 3
+      },
+      "rollProof": {
+        "first": "你 掷出 4+5 = 9 步",
+        "diceLines": 120,
+        "sha256": "6c5c2925ab66409730fe9a315b6bd3f0554b1bf4ff3632b42e831bc7fc4a87f4"
+      },
+      "log": {
+        "lines": 877,
+        "sha256": "9bd2d75ee41604081fe79fd02a562168b1bbc8ac3a0a77216d9c89d10cd8cda8"
+      }
+    },
+    "previous-fast": {
+      "seed": 26,
+      "viewport": "360x640",
+      "touch": true,
+      "distBytes": 442602,
+      "proof": {
+        "pageSeedText": "26",
+        "pageMapText": "-",
+        "pageSeedMatches": true,
+        "boardMatches": true,
+        "roadCountExpected": 14,
+        "roadCountPage": 14,
+        "diceExpected": "4+5",
+        "diceSeen": "4+5",
+        "diceRaw": "你 掷出 4+5 = 9 步",
+        "diceMatches": true
+      },
+      "externalRequests": 0,
+      "counts": {
+        "forks": 2,
+        "forksByKind": {
+          "stay-go": 2
+        },
+        "buys": 1,
+        "declines": 2,
+        "mortgages": 0,
+        "rolls": 6,
+        "days": 7,
+        "actions": 12
+      },
+      "outcome": {
+        "day": 61,
+        "status": "第 60 天 · 本局已结束 · 现金 0 · 存款 8,484 · 资产 你 12,484 · 对手 26,196",
+        "hint": "第 5 天停在 (0,4)：实付租 327（现金 327 + 存款 0）。 快进到第 60 天结算。中间没有出现你还没答过的选择。 第 60 天走完，按资产判，对手 赢（资产 26,196）。终局：对手 26,196 · 你 12,484。要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。",
+        "cash": 0,
+        "deposit": 8484,
+        "lands": 1,
+        "botCash": 0,
+        "botLands": 3
+      },
+      "rollProof": {
+        "first": "你 掷出 4+5 = 9 步",
+        "diceLines": 120,
+        "sha256": "6c5c2925ab66409730fe9a315b6bd3f0554b1bf4ff3632b42e831bc7fc4a87f4"
+      },
+      "log": {
+        "lines": 876,
+        "sha256": "d1e578d4129634fccc3c1a0b2f2b11f842bc3d01efdee4f646a51b01eac22bbe"
+      },
+      "decisiveClicks": [
+        {
+          "act": "tape",
+          "day": 6,
+          "phase": "decide",
+          "seat": "0,2"
+        }
+      ]
+    }
+  },
+  "beforeAfter": {
+    "beforeCommit": "4eebec7",
+    "beforeHtmlSha256": "428a07b1636036f6797a642d798f0d15fe5ef0f89d6293e6b4f5581fd509af7b",
+    "earlyScreensEqual": 5,
+    "firstForksEqual": 2,
+    "manualLogEqual": true,
+    "oldBuyScreenFastLogDiff": [
+      "--- manual\n",
+      "+++ fast-before\n",
+      "@@ -74,5 +74,4 @@\n",
+      " 你 只有一条路可走，自动转北",
+      " 你 第 2 次撞墙，动量清零",
+      "-你 没有买地",
+      " 你 停在 (0,2)：四邻 (1,2) 是 对手 的地，付 现金 327 = 327 租金（进 对手 存款）",
+      " 对手 回合开始，拿回合基本收入 200（现金 280）"
+    ]
+  },
+  "buyContrast": {
+    "prefixIdentical": 134,
+    "decisiveLines": [
+      "你 没有买地",
+      "你 买下 (0,1)，付 4000，剩现金 3351"
+    ],
+    "newLotFirstRent": "对手 停在 (0,2)：四邻 (0,1) 是 你 的地，付 现金 80 + 存款 247 = 327 租金（进 你 存款）",
+    "newLotRentCount": 25,
+    "newLotRentTotal": 8175,
+    "addedUpkeep": 2000
+  }
+}

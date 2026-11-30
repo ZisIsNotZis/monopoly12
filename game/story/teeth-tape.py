@@ -70,10 +70,17 @@ CASH_LABEL_PRINT_BROKEN = ("  if (marks.size) parts.push(`答过不买的 ${list
 TRUNC_ANCHOR = "    + (keys.length > cap ? ` 等，另有 ${keys.length - cap} 块没列` : '');"
 TRUNC_BROKEN = "    + (keys.length > cap ? ` 等 ${keys.length} 块` : '');"
 
-GO_ANCHOR = "function tapeGo(fromDecide = false) {"
-GO_BROKEN = "function tapeGo(fromDecide = false) {\n  if (true) { checkpoint(g); render(); return; }"
+GO_ANCHOR = "function tapeGo() {"
+GO_BROKEN = "function tapeGo() {\n  if (true) { checkpoint(g); render(); return; }"
+
+# 恢复旧入口的捷径：开头的买地屏直接结束，漏了玩家本会按的「不买」。
+START_ANCHOR = "    if (g.phase === 'idle') {"
+START_BROKEN = ("    if (steps === 1 && g.phase === 'decide' && g.active === 0) { endTurn(g); continue; }\n"
+                + START_ANCHOR)
 
 CASES = [
+    ('T9 tape skips the first decline', TAPE, START_ANCHOR, START_BROKEN,
+     '首屏快进漏记「你 没有买地」'),
     ('T1 tape ignores pledge-then-buy', TAPE, LIVE_ANCHOR, LIVE_BROKEN, '下一掷就有真按键时不该提供任何快进键'),
     ('T2 tape key with no threshold', MAIN, THRESH_ANCHOR, THRESH_BROKEN, '第 4 天不该出现快进键' ),
     ('T3 dead pledge keys kept', MAIN, PURPOSE_ANCHOR, PURPOSE_BROKEN, '没有后果时不该画抵押键'),
@@ -115,7 +122,7 @@ def main():
     bad = 0
     try:
         tree = os.path.join(tmp, 'tree')
-        shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns('.scratch', '.git', 'node_modules'))
+        shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns('.scratch', '.tmp', '.git', 'node_modules'))
 
         # 每一次 `node ui.smoke.mjs` 都**有界**：宿主机上 `node` 偶发卡在 do_epoll_wait，
         # 无限等会把整份牙齿挂死（2026-11-29 实测：20 分钟零 CPU、零输出、一个用例都没跑完）。

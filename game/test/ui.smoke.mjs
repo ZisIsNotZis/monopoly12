@@ -14,7 +14,7 @@ import { installDom } from './dom-stub.mjs';
 import { BOARD, ECON } from '../src/tuning.js';
 import { LAND_FIT, LAND_FIT_SOURCE } from '../src/landfit.js';
 import { stopForecast, vacantNear, mortgageableOwned, makeGame, mortgage, assetsOf, landingRent } from '../src/engine.js';
-import { liveChoice, declineMark } from '../src/tape.js';
+import { liveChoice, declineMark, tapeForward } from '../src/tape.js';
 import { makeRng } from '../src/rng.js';
 import { armForkAsk } from '../src/forkask.js';
 import { rollDice, advance, chooseDir, buy, declineBuy, endTurn, botPlan } from '../src/engine.js';
@@ -33,6 +33,25 @@ function t(name, fn) {
 }
 
 console.log('monopoly12 界面冒烟测试');
+t('快进·首屏和手点同账：有「不买」才记拒买，只有结束回合则不记', () => {
+  for (const affordable of [true, false]) {
+    const manual = makeGame();
+    const lot = manual.cells.find((c) => c.kind === 'ground' && c.owner === null);
+    assert.ok(lot);
+    manual.day = 6;
+    manual.phase = 'decide';
+    manual.pendingBuy = [lot];
+    manual.players[0].cash = affordable ? ECON.landPrice + ECON.buildCost + 1000 : 0;
+    const marks = new Map([[`${lot.col},${lot.row}`, declineMark(manual)]]);
+    const fast = structuredClone(manual);
+    if (affordable) declineBuy(manual);
+    endTurn(manual);
+    tapeForward(fast, { cap: 1, declined: marks });
+    assert.deepEqual(fast.log, manual.log, affordable ? '首屏快进漏记「你 没有买地」' : '只能结束回合时不得记拒买');
+    assert.equal(fast.active, manual.active);
+  }
+});
+
 
 const { registry, timers } = installDom({ search: '' });
 

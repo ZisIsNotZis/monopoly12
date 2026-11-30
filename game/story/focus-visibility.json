@@ -1,8 +1,8 @@
 {
   "mode": "baseline",
   "dist": {
-    "sha256": "428a07b1636036f6797a642d798f0d15fe5ef0f89d6293e6b4f5581fd509af7b",
-    "bytes": 442602
+    "sha256": "345a3a0f3ccd53441e0a2916c541f6eff304df5cf6a5f697f43e0a01289c0d3b",
+    "bytes": 441259
   },
   "baseline": {
     "390x844": null,
@@ -57,12 +57,12 @@
         "outline": "solid 3px rgb(27, 110, 168) offset 1px",
         "focusVisible": true,
         "scrollY": 0,
-        "scrollMax": 163,
+        "scrollMax": 142,
         "headPos": "static",
-        "headHeight": 320.5,
-        "headBottom": 352.5,
-        "cellTop": 544.4,
-        "cellBottom": 640.5
+        "headHeight": 300.4,
+        "headBottom": 332.4,
+        "cellTop": 524.3,
+        "cellBottom": 620.3
       },
       "ext": 0,
       "cleanup": {

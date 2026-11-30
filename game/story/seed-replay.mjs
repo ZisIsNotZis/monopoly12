@@ -44,6 +44,16 @@ const BUDGET_MS = Number(process.env.M12_BUDGET_MS ?? 240000);
 const DROP_SEED = process.env.M12_DROP_SEED === '1';
 // 抵押臂开关：默认关（普通玩家的默认打法是不押）。开了才把「晚期现金管理」量进同一份回执。
 const MORTGAGE = process.env.M12_MORTGAGE === '1';
+// 账本对照：两臂都只在前五天做一次留有余钱的投资，区别仅在是否用快进。
+const TAPE_PARITY = process.env.M12_TAPE_PARITY;
+if (TAPE_PARITY && !['fast', 'fast-end', 'manual'].includes(TAPE_PARITY)) {
+  throw new Error('M12_TAPE_PARITY must be fast, fast-end or manual');
+}
+// 同一种子、同一条手点路线，只改一次买地决定。格式为「天:列,行」。
+const BUY_ON = process.env.M12_BUY_ON?.match(/^(\d+):(\d+,\d+)$/);
+if (process.env.M12_BUY_ON && (!BUY_ON || TAPE_PARITY !== 'manual')) {
+  throw new Error('M12_BUY_ON requires manual parity mode and DAY:COL,ROW');
+}
 // 默认写到临时目录：裸跑一次不该在仓库里留下 `game/story/*-shots/`（那会让 `git status`
 // 变脏，而脏树的证据文件很容易在下一次提交里被一起带进去）。
 const SHOTS = process.env.M12_SHOTS || join(tmpdir(), `m12-seed-shots-${SEED}`);
@@ -321,6 +331,9 @@ function policy(s) {
   if (!s) return 'noop';
   if (s.over) return 'done';
   if (s.active !== 0) return 'wait';
+  const takeTape = TAPE_PARITY === 'fast' || (TAPE_PARITY === 'fast-end'
+    && s.phase === 'decide' && !s.buttons.includes('不买') && s.buttons.some((x) => x.startsWith('结束')));
+  if (takeTape && s.buttons.some((x) => /^(快进|快速走到)/.test(x))) return 'tape';
   // 盘上给了候选格：点它（这就是「往前/拐向」那一下，两种入口都走这条）。
   if (s.phase === 'moving' && s.candidates.length) return 'dir';
   // 两种「停不停」屏，文案不同，必须都认：
@@ -330,7 +343,9 @@ function policy(s) {
   if (s.buttons.some((x) => x.startsWith('留在 ('))) return 'fork-stay';
   if (s.buttons.some((x) => x.startsWith('留 ('))) return 'fork-stay';
   if (s.phase === 'decide') {
-    if (s.buttons.some((x) => x.startsWith('买 (')) && s.cash >= 4000) return 'buy';
+    if (BUY_ON && s.day === Number(BUY_ON[1]) && s.buttons.some((x) => x.startsWith(`买 (${BUY_ON[2]})`))) return 'buy-on';
+    const buyNow = TAPE_PARITY ? s.day <= 5 && s.lands === 0 && s.cash >= 8000 : s.cash >= 4000;
+    if (buyNow && s.buttons.some((x) => x.startsWith('买 ('))) return 'buy';
     if (s.buttons.some((x) => x.startsWith('不买'))) return 'decline';
   }
   // 抵押臂（只在 M12_MORTGAGE=1 时上膛）：买不了地、手里又只剩一份租金时押一块。
@@ -349,6 +364,10 @@ function policy(s) {
 
 async function doAction(act) {
   switch (act) {
+    case 'tape': {
+      const hit = await b.clickButton('快进');
+      return hit === 'missing' ? await b.clickButton('快速走到') : hit;
+    }
     case 'roll': return await b.clickButton('掷骰');
     case 'roll-end': return await b.clickButton('结束并掷骰');
     case 'mortgage': return await b.clickButton('抵押 (');
@@ -359,6 +378,7 @@ async function doAction(act) {
         if (r !== 'missing') return r;
       }
       return 'missing';
+    case 'buy-on': return await b.clickButton(`买 (${BUY_ON[2]})`);
     case 'buy': return await b.clickButton('买 (');
     case 'decline': return await b.clickButton('不买');
     case 'endturn': return await b.clickButton('结束回合');
@@ -523,6 +543,7 @@ async function main() {
       // 结算屏的原话就是「为什么输赢」的全部依据：逐字存下，报告只引用不改写。
       receipt.outcome = { day: s.day, status: s.status, hint: s.hint,
         cash: s.cash, deposit: s.deposit, lands: s.lands, botCash: s.botCash, botLands: s.botLands };
+      if (TAPE_PARITY) receipt.finalLog = await b.ev('window.__monopoly12.g.log');
       await b.shot('over');
       break;
     }
@@ -547,16 +568,32 @@ async function main() {
 
     lastAct = policy(s);
     receipt.steps.push({ act: lastAct, day: s.day, phase: s.phase, seat: s.seat });
-    await doAction(lastAct);
+    if (lastAct === 'tape' || lastAct === 'buy-on') {
+      const step = receipt.steps.at(-1);
+      step.buttons = s.buttons;
+      step.status = s.status;
+      step.hint = s.hint;
+      await b.shot(`${lastAct}-day${s.day}-${s.phase}`);
+      step.clicked = await doAction(lastAct);
+      if (['missing', 'occluded'].includes(step.clicked)) throw new Error(`${lastAct} 按钮无法点击：${step.clicked}`);
+    } else {
+      await doAction(lastAct);
+    }
   }
 
+  if (TAPE_PARITY?.startsWith('fast') && !receipt.steps.some((step) => step.act === 'tape' && step.clicked)) {
+    throw new Error(`没有走到 ${TAPE_PARITY} 要核对的快进入口`);
+  }
+  if (BUY_ON && !receipt.steps.some((step) => step.act === 'buy-on' && step.clicked)) {
+    throw new Error(`没找到第 ${BUY_ON[1]} 天买 (${BUY_ON[2]}) 的按键`);
+  }
   receipt.steps.push({ act: 'end', day: s ? s.day : null, phase: s ? s.phase : null });
   // 这一局「有多少次真选择」的计数：报告要用它说节奏，而不是靠印象。
   receipt.forks = forks;
   receipt.counts = {
     forks: forks.length,
     forksByKind: forks.reduce((a, f) => (a[f.kind] = (a[f.kind] || 0) + 1, a), {}),
-    buys: receipt.steps.filter((x) => x.act === 'buy').length,
+    buys: receipt.steps.filter((x) => x.act === 'buy' || x.act === 'buy-on').length,
     declines: receipt.steps.filter((x) => x.act === 'decline').length,
     mortgages: receipt.steps.filter((x) => x.act === 'mortgage').length,
     rolls: receipt.steps.filter((x) => x.act === 'roll' || x.act === 'roll-end').length,

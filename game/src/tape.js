@@ -190,7 +190,7 @@ export function liveChoice(g, declined = null) {
  *  见 `declineMarks()`）；只对这几块生效，`Set`/数组按旧的「买不起」口径收。
  *  `days` 是这一次跨过的天数，`receipts` 是逐天的账（给回执用，不写进日志）。
  */
-export function tapeForward(g, { cap = 4000, leadRoll = false, declined = null } = {}) {
+export function tapeForward(g, { cap = 4000, declined = null } = {}) {
   const carried = declineMarks(declined);
   const liveForTape = (gg) => liveChoice(gg, carried);
   const startDay = g.day;
@@ -203,19 +203,6 @@ export function tapeForward(g, { cap = 4000, leadRoll = false, declined = null }
     if (g.active === 0 && g.phase !== 'over') {
       const live = liveForTape(g);
       if (live) return { stop: 'live', why: live, day: g.day, steps, startDay, startCash, startDeposit, startLog };
-      // `leadRoll`：从走完之后的决定屏上起跑时，先把这一回合结束、再掷下一掷 ——
-      // 与玩家按「结束并掷骰」的那条路一致。买/不买屏上的「结束回合」本来也会立刻再掷，
-      // 所以这里不多走一步，只把「玩家本来一定会按的那一下」让快进代按。
-      if (leadRoll && g.phase === 'decide') {
-        // 玩家在这一屏上会按的是「结束回合/结束并掷骰」（`finishPlayerTurn()` → `endTurn()`），
-        // 它**不写**「你 没有买地」。这里不能多调 `declineBuy()`：
-        // 它只做两件事 —— 把 `pendingBuy` 置空（`endTurn()` 本来也会）与写那行日志。
-        // 独立复核 2026-11-29 实测：多调一次会让快进比逐下点击多写 2 行日志（seed 1 的 D44/D46），
-        // 而键上写着「日志一行不少」，读者会以为两支的日志该逐字一样。
-        endTurn(g);
-        leadRoll = false;
-        continue;
-      }
     }
     if (g.phase === 'idle') {
       rollDice(g);
