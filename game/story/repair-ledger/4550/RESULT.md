@@ -135,4 +135,24 @@ python3 game/story/teeth-readme.py   # rc=0，49/49 各红自己那一句、49/4
 ```
 
 要自己看 §1 那个洞：把 `README.md:637` 的 `# 49 个变异` 改成 `# 48 个变异`，`verify-readme.py`
-现在应当 **rc=1**（改前是 rc=0）。
+现在应当 **rc=1**（改前是 rc=0）。实测原文：`README prints 48 个变异 beside teeth-readme.py, but
+the suite has 49`。
+
+---
+
+## 6. 推送回执（SSH，fast-forward，未 force）
+
+```
+推前: e7f57e3ac0707e293937707009dc0d709caa3917  refs/heads/master
+推后: b5295779e7154522ba2eb337fdda513258c7696d  refs/heads/master
+push: e7f57e3..b529577  master -> master
+```
+
+本提交只动 4 个文件（`README.md`、`game/story/verify-readme.py`、`game/story/teeth-readme.py`、
+本回执）。产品字节未动，可自核：
+
+```sh
+git diff --stat e7f57e3 b529577 -- game/src game/dist game/index.html game/style.css game/test   # 空
+git ls-remote git@github.com:ZisIsNotZis/monopoly12.git refs/heads/master
+```
+
