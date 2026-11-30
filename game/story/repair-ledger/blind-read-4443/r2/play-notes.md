@@ -1,7 +1,7 @@
 # 普通局第一次游玩记录（新玩家视角，只读 `page.html`，只看屏幕）
 
 范围：只读了 `.read-4443/read2/page.html` 这一个文件。没读 README / RESULT / game-story / game/src / git 历史 / 别人的目录。
-浏览器：`/home/z/.cache/hypermaker-chrome/chrome-headless-shell-linux64/chrome-headless-shell`，viewport 1280×900（`innerWidth 1280, innerHeight 900` 实测）。
+浏览器：`<本机 Chrome for Testing headless shell 路径>`，viewport 1280×900（`innerWidth 1280, innerHeight 900` 实测）。
 本文件按时间顺序写；**说错的地方原样留着，没事后修饰**，只在后面用「〔更正〕」标出我当时读错的地方。
 
 ---

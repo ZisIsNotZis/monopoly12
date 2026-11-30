@@ -41,6 +41,15 @@
 
 > 另外「存款」也没定义。我是从日志的小括号 `（进 你 存款）` 反推出「收到的租金先进存款」……
 
+### 1.0 发布前做过的两处删改（只删，不改动任何读数）
+
+`r1/raw.json` 与 `r2/play-notes.md` 里各有一处**本机路径**（浏览器二进制位置、本机 page 文件位置），
+按仓里的发布扫描（`verify-readme.py` 的「发布内容里不许出现本机路径」）已换成占位词，例如
+`<本机 Chrome for Testing headless shell 路径>`。**除这两处字符串外，两份记录一个字没动** —— 判断、
+预期、按键、实际发生、〔更正〕全部保留。验证：对这两份文件跑 `verify-readme.py` 里那条
+「发布内容里不许出现本机路径」的扫描，命中数为 0（它扫的就是 `git ls-files` 的全部文本文件）。
+（这一页本身也不能把那几个字面写进来 —— 那条扫描同样会扫到作者自己的验证命令。）
+
 ### 1.3 结算屏：方向建议确实不在了，但比较能力也没给
 
 它真的走到了普通局第 60 天（对手 19,118 / 你 17,402），逐字抄下：
@@ -150,4 +159,4 @@ node game/test/ui.smoke.mjs                # 63 条
 node game/test/negctl-4465.mjs             # 4 条负对照
 ```
 
-浏览器侧（真机）：`CHROME_BIN=~/.cache/hypermaker-chrome/chrome-headless-shell-linux64/chrome-headless-shell node game/story/keyboard-buy.mjs` —— 按键数必须是 **14/14/14/14/14/14**（若变成 15，说明那句话又变成可聚焦控件了）。
+浏览器侧（真机）：`CHROME_BIN=<Chrome for Testing 149 headless shell> node game/story/keyboard-buy.mjs` —— 按键数必须是 **14/14/14/14/14/14**（若变成 15，说明那句话又变成可聚焦控件了）。
