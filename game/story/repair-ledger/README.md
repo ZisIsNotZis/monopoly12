@@ -43,6 +43,20 @@
 > `python3 game/story/repair-ledger/blind-read-4443/tools/first5text.py --selftest` 是不需要浏览器的负对照
 > （健康臂绿、三条变异臂各自真红）。
 >
+> **更正读数的推送回执（SSH，fast-forward，未 force）**：提交 `633cc42`，只动 5 个文档/证据文件
+> （本页、`blind-read-4443/RESULT.md`、`blind-read-4443/tools/README.md`、`tools/first5text.py`、
+> 新增 `tools/narrow-asset-360.py`）—— `game/src`、`game/dist`、`game/test`、`game/index.html`、
+> `game/style.css` 在该提交里逐字节未动，可以自己核：
+> `git show --name-only --format= 633cc42`。推前、推后各一次 `ls-remote` 原文：
+>
+> ```
+> 推前: 9e499242754ce99bb3daa8227d4fa9a9238ca839  refs/heads/master
+> 推后: 633cc42d179c5b5633f5492a2994ea3f9af87d54  refs/heads/master
+> ```
+>
+> **本页没有跟着再推一次**，所以上面「推后」那个 SHA 之后多出来的一个提交就是这次补回执；
+> 判据仍是上面那条 `merge-base --is-ancestor 633cc42 origin/master`。
+>
 > ---
 >
 > **2026-11-30 追加（#4395）**：盲玩指出的三处已经改了，盲玩者没有重招。改动与证据在
