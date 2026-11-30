@@ -7,7 +7,11 @@
 > 证据与三块分区在 [blind-read-4443/RESULT.md](blind-read-4443/RESULT.md)；两位读者的原记录在 `blind-read-4443/r1` 与 `r2`。
 > 产物 `game/dist/monopoly12.html` = 462,552 B / `0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448`。
 >
-> **已推送（SSH，fast-forward，未 force）**。代码提交是 `4f3095e`，父提交 `3a90c47`。
+> **已推送（SSH，fast-forward，未 force）**。代码提交是 `4f3095e`（父提交 `3a90c47`）；
+> 它之后还有三个只改证据/文档的提交（`1a6ec56` 回执、`d8a112c` 清本机路径、`8ef5e82` 随证据附上探针、
+> `44eab23` 修正引用）—— 产品与 `game/dist` 在那三个提交里逐字节未动，可以自己核：
+> `git log --oneline 4f3095e..HEAD -- game/src game/dist game/index.html game/style.css` 为空。
+> 远端最终 `HEAD` = **`44eab23`**（这篇文档提交之前的那一个；本页再推一次就是文档提交，所以不把它当判据）。
 > 推前、推后各一次 `git ls-remote git@github.com:ZisIsNotZis/monopoly12.git refs/heads/master` 原文：
 >
 > ```
