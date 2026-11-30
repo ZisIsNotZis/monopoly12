@@ -1616,9 +1616,65 @@ function addGapActions(you, addBtn) {
   return repair;
 }
 
+/** 「这一屏的账」的正文。**只有一个出口**：`renderActions()` 在开头每帧重置 `openingMath`，
+ *  每一支谁要写就整句覆盖（今天只有开局那一屏的 `compactOpening` 与 `rollJustNotice`），
+ *  `render()` 结尾再由 `syncAssetMath()` 拼上资产构成、写进侧栏一句**常驻的普通文字**。
+ *
+ *  为什么不再做成可折叠的控件（#4465，两次实测决定）：
+ *   ① 它原来是个 `<details>`，而 `renderActions()` 第一行每帧 `hidden = true`，只有第 1 天那张
+ *      三块地的买地屏把它放出来。读屏同伴第 5 天按的是那个位置 —— 那时实测 `hidden=true`、
+ *      盒子 0×0、`elementFromPoint` 命中 `BODY`，自然什么都不会发生（`.tmp/howpanel/probe.py`）。
+ *   ② 把它改成每帧显示、仍用 `<details>` 之后，它确实能打开了，但**每屏多一个 Tab 停位**：
+ *      六组键盘实测全部从 14 键变 15 键（`game/story/keyboard-buy.json`）。
+ *  而读者要的本来就是那句话本身，不是开关（`.read-4443/read2/play-notes.md` §11：
+ *  「屏幕上没有一句写资产 = 现金 + 存款 + 地价」，等式是他自己反推的）。所以：**一句话，常驻，不可聚焦**。 */
+/** `openingMath`：这一屏专属的账（今天只有开局那张买地屏）。空 = 这一屏没有专属的账。 */
+let openingMath = '';
+
+/** 资产与存款的构成。**算式不在这里重写一份**：每一项都从 `assetsOf()` 用的同几个量现算，
+ *  末行给出 `assetsOf()` 的返回值本身，所以这句话不可能与顶栏那个数分家
+ *  （`ui.smoke` 的 `侧栏·资产构成…` 用两种局面逐字对上）。 */
+function assetMathLines(g, me) {
+  if (me.bankrupt) return ['资产：你已破产，按规则记 0。'];
+  const lands = g.cells.filter((c) => c.owner === me.id);
+  const mortgaged = lands.filter((c) => c.mortgaged);
+  const land = lands.length * landValue();
+  /* 抵押的债 = 今天赎回要付多少（`assetsOf()` 扣的就是这个，含已计的利息）。 */
+  const debt = mortgaged.reduce((s, c) => s + (unmortgageCost(g, c) || 0), 0);
+  const parts = [`现金 ${me.cash.toLocaleString()}`, `存款 ${me.deposit.toLocaleString()}`];
+  if (lands.length) parts.push(`地价 ${land.toLocaleString()}（${lands.length} 块 × ${landValue().toLocaleString()}）`);
+  if (debt) parts.push(`− 抵押的债 ${debt.toLocaleString()}（${mortgaged.length} 块，按今天赎回落）`);
+  const lines = [`资产 = ${parts.join(' + ').replace(/ \+ − /g, ' − ')} = ${assetsOf(g, me).toLocaleString()}。`];
+  lines.push('存款：别人付给你的租直接进这里；你付租先掏现金、不够才动存款。');
+  if (lands.length) lines.push('地价按买入价计回资产（抵押中的地也照原价计，只在下面把赎回要还的钱扣掉）。');
+  return lines;
+}
+
+/** 把「这一屏的账」（若有）+ 资产构成写进侧栏那一句。没有控件、没有隐藏态、不可聚焦。 */
+function syncAssetMath() {
+  /* ① 侧栏：资产构成，**每一屏**都在、普通文字、不可聚焦。
+   * 这一句就是读屏同伴 §11 说「屏幕上没有一句写」的那条等式。 */
+  const side = $('asset-math');
+  if (side) side.textContent = assetMathLines(g, g.players[0]).join('\n');
+
+  /* ② 棋盘下方那张折叠卡：**只在开局那张三块地的买地屏**上出现，与改前逐字逐位置相同。
+   * 它装的是那一屏专属的估算（`openingMath`），不是资产定义 —— 资产定义已搬到侧栏常驻。
+   * 为什么不在其余屏也把它放出来：它跟着棋盘走，1280×900 第 3 天落在 y=921–966（视口 900），
+   * 360×640 更在首屏外；而把它挪进侧栏会把第 1 天那一屏从 900px 撑到 1051px、
+   * 把买地键从 y=487 推到 711（实测 `.tmp/howpanel/compare_h.py`）。
+   * 一句话：资产定义留在侧栏（常驻、免费），开局估算留在原地（不动布局）。 */
+  const box = $('opening-land-details');
+  if (!box) return;
+  box.hidden = !openingMath;
+  if (!openingMath) return;
+  /* 正文与标题都**逐字保持上一版**：正文就是 `openingMath` 本身，标题由 HTML 写死（`怎么算的？`）。
+   * 本片只需要「侧栏多一句资产等式」，没有理由顺带动这张卡的两个字 —— 动了就违反
+   * 「普通局前五日逐字不变」那条声明（实测 `.tmp/howpanel/first5text.py` 抓到的就是这个）。 */
+  $('opening-land-math').textContent = openingMath;
+}
+
 function renderActions(directionCosts) {
-  const openingDetails = $('opening-land-details');
-  if (openingDetails) openingDetails.hidden = true;
+  openingMath = '';
   const box = $('actions');
   box.innerHTML = '';
   const you = g.players[0];
@@ -2206,15 +2262,14 @@ function renderActions(directionCosts) {
         : '';
       // 第一次碰到多个同为零的报价：用一笔共同的账代替逐块重复，把棋盘留给玩家看位置。
       // 有收益差、资金短缺或操作风险时不套用这个摘要。
-      const compactOpening = openingDetails && modeOf() === 'default' && BOARD.mapId === DEFAULT_MAP && g.day === 1 && opts.length > 1
+      const compactOpening = modeOf() === 'default' && BOARD.mapId === DEFAULT_MAP && g.day === 1 && opts.length > 1
         && allBad && rowsFit.every(({ m }) => m === 0) && you.cash >= cost && !cannotPayOneRent && stopRent === 0;
       if (compactOpening) {
-        openingDetails.hidden = false;
-        $('opening-land-math').textContent = `估算对手未来 ${leftDays} 天会在哪些路格停下，不数经过。盘上编号是可买的地，浅色格是路。
+        openingMath = `估算对手未来 ${leftDays} 天会在哪些路格停下，不数经过。盘上编号是可买的地，浅色格是路。
 `
           + `每次收租 ${ECON.rent}；维持费 ${upkeepTurns} 回合 × ${upPerLand} = ${upkeepTotal.toLocaleString()}，因此至少要收 ${need} 次。估算不保证实收。
 `
-          + `买后现金 ${(you.cash - cost).toLocaleString()}；不买是 ${you.cash.toLocaleString()}。地价仍计入资产。`;
+          + `买后现金 ${(you.cash - cost).toLocaleString()}；不买是 ${you.cash.toLocaleString()}。地价按原价计回资产，所以这一屏的资产不减。`;
         $('hint').textContent = `${opts.length} 块地都预计收不到租，要收 ${need} 次才抵维持费。`
           + `只可买一块（${cost.toLocaleString()}），也可不买。对手停在地块上下左右的浅色路格才交租。`;
       } else $('hint').textContent =
@@ -3036,13 +3091,10 @@ function render() {
   // #1179：掷骰那一下的自动直行结果。排在合成提示**之后**：合成是这一段推进里发生的事，
   // 步数是这段推进本身 —— 两句只在同一屏出现时才有先后，那时先说「合成了什么」更贴近刚看到的盘面。
   if (rollJustNotice && g.active === 0) {
-    const openingDetails = $('opening-land-details');
-    if (openingDetails && !openingDetails.hidden) {
-      const math = $('opening-land-math');
-      math.textContent = `${rollJustNotice}\n${math.textContent}`;
-    } else {
-      $('hint').textContent = `${rollJustNotice} ${$('hint').textContent}`;
-    }
+    /* 掷骰那一行仍跟着**这一屏的买地账**走：它算的就是那一屏（#1179 的原意）。
+     * 没有买地账时不再塞进 hint —— 这张卡现在每屏都在，塞进 hint 等于同一句话印两遍。 */
+    if (openingMath) openingMath = `${rollJustNotice}\n${openingMath}`;
+    else $('hint').textContent = `${rollJustNotice} ${$('hint').textContent}`;
     rollJustNotice = '';
   }
   // #1391：刚挖开的那一格。排在最后 ⇒ 「刚才做了什么」紧贴着当前可做的事。
@@ -3056,6 +3108,9 @@ function render() {
   if (directionCosts) appendDirectionCosts(directionCosts, directionSummary);
 
   renderRoadTrialNote(directionCosts);
+  /* 「怎么算的？」这张卡排在所有 notice 之后：上面几段都会往 `openingMath`/hint 里写字，
+   * 早写就会被后面那句盖掉。它不碰布局（`details` 收起时只占一行 summary，几何见 style.css）。 */
+  syncAssetMath();
   if (g.roadCollapse) syncTailSpace();
   // #1871：方向屏上把候选格滚进视口。只在「装不下」时动手 ⇒ 宽屏与所有非方向屏 0 像素。
   // 放在这里而不是 renderActions() 之后：上面几段 notice 会让 hint 长高，棋盘随之下移。
@@ -3204,15 +3259,9 @@ if (launch) {
   loadOrdinary();
   render();
 }
-// 展开的算式若落在固定动作条下，只滚动刚好能读到底所需的距离。
-const openingLandDetails = $('opening-land-details');
-openingLandDetails?.addEventListener('toggle', () => {
-  if (openingLandDetails.hidden || !openingLandDetails.open) return;
-  const dock = $('actions');
-  const edge = getComputedStyle(dock).position === 'fixed' ? dock.getBoundingClientRect().top : window.innerHeight;
-  const clipped = openingLandDetails.getBoundingClientRect().bottom + 8 - edge;
-  if (clipped > 0) window.scrollBy(0, Math.ceil(clipped));
-});
+/* #4465：这里原来挂着 `#opening-land-details` 的 `toggle` 监听（展开的算式若落在固定动作条下，
+ * 就滚到刚好读得到）。那张卡已经换成侧栏一句常驻的普通文字，没有「展开」这件事了，
+ * 监听一并删掉 —— 留一个永远不触发的监听，下一个读代码的人会以为那东西还活着。 */
 
 // Space can only reach this normally non-focusable element after keyboard activation.
 $('hint').addEventListener('keydown', (event) => {

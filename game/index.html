@@ -52,6 +52,10 @@
       <div id="hint">按「掷骰」开始这一回合。</div>
     </div>
     <div id="board" aria-label="棋盘"></div>
+    <!-- 开局那张买地屏的估算。**位置不动**：它在棋盘下方，只在第 1 天三块地都收不回时出现。
+         1280×900 上它到 y=809–853，仍在首屏内；挪进侧栏会把这一屏从 900px 撑到 1051px、
+         并把买地键从 y=487 推到 711（实测 `.tmp/howpanel/compare_h.py`）—— 那是在决策屏上
+         用“多一段解释”换掉了“按钮在首屏”。 -->
     <details id="opening-land-details" hidden>
       <summary>怎么算的？</summary>
       <p id="opening-land-math"></p>
@@ -66,6 +70,16 @@
         <dt>存款</dt><dd id="you-deposit">-</dd>
         <dt>地块</dt><dd id="you-land">-</dd>
       </dl>
+      <!-- #4465：资产由什么组成，**用一句常驻的普通文字写出来**，不做成控件。
+           三个理由，都是量出来的：
+             ① 盲读者第 2 位（`.read-4443/read2/play-notes.md` §11）原话「屏幕上没有一句写
+               资产 = 现金 + 存款 + 地价」，那条等式是他自己拿账本行反推的 —— 他要的是**话**，不是开关。
+             ② 它原来被做成棋盘下方一个 `<details>`，而 `renderActions()` 每帧把 `hidden=true`，
+                于是只剩第 1 天那张三块地的屏上活着；第 5 天实测盒子 0×0、`elementFromPoint`
+                命中 `BODY` —— 读屏那位按的是个**看不见的控件**。
+             ③ 做成可聚焦的控件要多占一个 Tab 停位，实测每一档、每一屏都从 14 键变 15 键
+                （`keyboard-buy.json`）。一句话不值一个停位。 -->
+      <p id="asset-math" class="asset-math"></p>
     </div>
     <div class="card">
       <h2>对手</h2>

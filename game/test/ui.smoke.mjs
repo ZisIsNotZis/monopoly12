@@ -594,7 +594,10 @@ t('买地文案·同折算值：只说估算相同且不下判决；m=0、不同
   g.active = 0;
   g.phase = 'decide';
   g.pendingDir = null;
-  g.day = 1;
+  /* 第 3 天，不是第 1 天：第 1 天且三块都收不回时 `renderActions()` 走 `compactOpening` 那一支
+   * （hint 换成短句、账搬进「怎么算的？」卡），屏上根本没有「预计可收租 N 次」。
+   * 这条用例要验的是**多块可买屏**（真局里从第 2 天起天天有），所以把局面放在那一支。（#4465） */
+  g.day = 3;
 
   // #1273：不再钉 seed 1 的表值（29/30），改成**从屏上读出每块地的现算值**再分组。
   // 这样断言与"哪个种子、哪块地"解耦，但强度不变。
@@ -1369,6 +1372,11 @@ t('#1450·多块可买屏：必须说「这一回合只能买一块」，数量�
   g.active = 0;
   g.phase = 'decide';
   g.pendingDir = null;
+  /* #4465：这条用例此前只在**杆子环境**里成立 —— `dom-stub.mjs` 没有 `#opening-land-details`，
+   * 于是 `compactOpening` 永远为假，第 1 天也走「四邻有 N 块」那一支。真实第 1 天三块都收不回时
+   * 走的是另一支（hint 短句 + 卡片），所以这条断言过的是一屏真机不存在的话。
+   * 放到第 3 天：那是真局里多块可买屏天天出现的地方，这条判据在那里才有意义。 */
+  g.day = 3;
   me.cash = 99999; // 只看文案分支：付得起，句子才会写到「剩下的块」
 
   // a) 3 块可买 ⇒ 两个数都必须是 3 与 2（写死 2/1 会红）
@@ -3380,6 +3388,67 @@ t('读档提示·decide 屏上不许让你点一个没渲染的「重开一局�
     assert.ok(hint.includes('刷新会读回本局'),
       '提示必须说清刷新仍读回本局（否则玩家以为刷新能开新局），实际：' + hint);
   } finally { Object.assign(g, snapshot); }
+});
+
+// ── #4465：「怎么算的？」必须每屏都在，而且它报的资产 == assetsOf 现算 ──────────
+// 为什么需要（第 2 位盲读者 `.read-4443/read2/play-notes.md` §6、§11、§12-1 原话）：
+//   他在第 5 天看到棋盘左下那行 `▶ 怎么算的？`，按了**没有任何可见变化**；截图与次日那一屏
+//   逐字节相同（`d713aa7d…`）。他读不出这个控件是干什么的，而且**屏幕上没有一句**定义资产 ——
+//   `资产 = 现金 + 存款 + 每块地 × 4,000` 是他自己拿账本行反推出来的。
+// 真机复现（`.tmp/howpanel/probe.py`，发布版 `3c3a4894…`、1280×900）：
+//   第 5 天 `hidden=true`、盒子 0×0、`elementFromPoint` 命中 `BODY` ⇒ 它不是死 handler，
+//   而是**只在第 1 天那张三块地的买地屏上活着**（`renderActions()` 第一行每帧把它藏掉）。
+// 这条用例钉三件事：
+//   ① 任何屏上侧栏都有这句、且不为空（不是只在第 1 天那张屏上活着）；
+//   ② 它报的资产数与 `assetsOf()` 逐字相同（不是另算一套）；
+//   ③ 它**不是控件**：没有 `tabindex`/`role`/`hidden` —— 因为做成可折叠控件实测每屏多一个
+//      Tab 停位（六组键盘 14→15 键，`keyboard-buy.json`），而读者要的是那句话本身。
+// 有牙证明：`node game/test/negctl-4465.mjs`（两条变异：句子被藏回去 / 资产自己拼一套）。
+t('侧栏·资产构成每屏都在、== assetsOf 现算、且不是控件', () => {
+  if (BOARD.mapId !== 'old-flat') { assert.ok(true); return; }
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  const snapshot = structuredClone(g);
+  const el = registry.get('asset-math');
+  assert.ok(el, '侧栏必须有 #asset-math 这个出口（桩里没有 = 真机上它会静默不存在）');
+  const body = () => el.textContent;
+  try {
+    Object.assign(g, makeGame()); g.rng = makeRng(13);
+    const me = g.players[0];
+    // 两种局面：光手（只有现金/存款），以及有地 + 一块抵押中（抵押的债那一项只在后者出现）。
+    for (const withLand of [false, true]) {
+      me.cash = 6200; me.deposit = 890;
+      for (const c of g.cells) { c.owner = null; c.mortgaged = false; c.mortgagedOn = 0; }
+      if (withLand) {
+        const lots = g.cells.filter((c) => c.kind === 'ground').slice(0, 2);
+        for (const c of lots) c.owner = me.id;
+        lots[0].mortgaged = true; lots[0].mortgagedOn = g.day;
+      }
+      g.phase = 'idle'; g.active = 0; g.pendingBuy = null;
+      api.render();
+      assert.ok(!el.hidden, '这一句在任何一屏都不许被藏掉（hidden=' + el.hidden + '）');
+      // ③ 不可聚焦：有 tabindex 就会多一个 Tab 停位，而它不是一个动作。
+      assert.equal(el.getAttribute('tabindex'), null, '这句话不得带 tabindex（会多一个 Tab 停位）');
+      assert.equal(el.getAttribute('role'), null, '这句话不是 role=button（它不可操作）');
+      const text = body();
+      assert.ok(text && text.trim().length > 0, '正文不许为空，实际：' + JSON.stringify(text));
+      // 与引擎同一个函数逐字对上：不是另算一套。
+      assert.ok(text.includes(assetsOf(g, me).toLocaleString()),
+        '牌上那个资产数必须 == assetsOf()，实际正文：' + text);
+      if (withLand) {
+        assert.ok(/抵押的债/.test(text), '抵押中的地必须把债那一项写出来，实际：' + text);
+      }
+    }
+    // 另一屏（find 一个不是 idle 的局面）：买地屏上仍要在，且多出一句「这一屏的估算」。
+    const free = g.cells.filter((c) => c.kind === 'ground' && c.owner === null).slice(0, 3);
+    if (free.length) {
+      g.phase = 'decide'; g.active = 0; g.pendingBuy = free;
+      api.render();
+      assert.ok(!el.hidden, '买地屏上它必须在');
+      assert.ok(body().includes(assetsOf(g, g.players[0]).toLocaleString()),
+        '买地屏也必须报同一个资产数，实际：' + body());
+    }
+  } finally { Object.assign(g, snapshot); api.render(); }
 });
 
 console.log(`\n${pass} 条通过${process.exitCode ? '（有失败）' : ''}`);

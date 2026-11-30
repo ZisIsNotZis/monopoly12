@@ -1,8 +1,8 @@
 {
   "mode": "keyboard-buy",
   "dist": {
-    "sha256": "3c3a4894704999f37bf7a1b57de55cb60b9fe1a2ae1e7f0bf9a29e741702b155",
-    "bytes": 455564
+    "sha256": "0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448",
+    "bytes": 462552
   },
   "mouseDispatchCalls": 0,
   "runs": [
@@ -86,8 +86,7 @@
               "topmost": 0,
               "total": 9,
               "blockers": [
-                "#actions",
-                "BUTTON"
+                "offscreen"
               ],
               "readable": false
             }
@@ -106,7 +105,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "3c3a4894704999f37bf7a1b57de55cb60b9fe1a2ae1e7f0bf9a29e741702b155",
+      "distShaAfter": "0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448",
       "distSame": true,
       "mouse": 0,
       "ext": 0,
@@ -196,8 +195,7 @@
               "topmost": 0,
               "total": 9,
               "blockers": [
-                "#actions",
-                "BUTTON"
+                "offscreen"
               ],
               "readable": false
             }
@@ -216,7 +214,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "3c3a4894704999f37bf7a1b57de55cb60b9fe1a2ae1e7f0bf9a29e741702b155",
+      "distShaAfter": "0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448",
       "distSame": true,
       "mouse": 0,
       "ext": 0,
@@ -313,7 +311,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "3c3a4894704999f37bf7a1b57de55cb60b9fe1a2ae1e7f0bf9a29e741702b155",
+      "distShaAfter": "0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448",
       "distSame": true,
       "mouse": 0,
       "ext": 0,
@@ -410,7 +408,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "3c3a4894704999f37bf7a1b57de55cb60b9fe1a2ae1e7f0bf9a29e741702b155",
+      "distShaAfter": "0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448",
       "distSame": true,
       "mouse": 0,
       "ext": 0,
@@ -591,18 +589,6 @@
             "key": "Tab",
             "focus": "BUTTON",
             "buyLog": {
-              "topmost": 0,
-              "total": 9,
-              "blockers": [
-                "offscreen"
-              ],
-              "readable": false
-            }
-          },
-          {
-            "key": "Tab",
-            "focus": "LI",
-            "buyLog": {
               "topmost": 9,
               "total": 9,
               "blockers": [],
@@ -613,7 +599,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "3c3a4894704999f37bf7a1b57de55cb60b9fe1a2ae1e7f0bf9a29e741702b155",
+      "distShaAfter": "0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448",
       "distSame": true,
       "mouse": 0,
       "ext": 0,
@@ -794,18 +780,6 @@
             "key": "Tab",
             "focus": "BUTTON",
             "buyLog": {
-              "topmost": 0,
-              "total": 9,
-              "blockers": [
-                "offscreen"
-              ],
-              "readable": false
-            }
-          },
-          {
-            "key": "Tab",
-            "focus": "LI",
-            "buyLog": {
               "topmost": 9,
               "total": 9,
               "blockers": [],
@@ -816,7 +790,7 @@
         "buyLogReadable": true
       },
       "bought": true,
-      "distShaAfter": "3c3a4894704999f37bf7a1b57de55cb60b9fe1a2ae1e7f0bf9a29e741702b155",
+      "distShaAfter": "0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448",
       "distSame": true,
       "mouse": 0,
       "ext": 0,

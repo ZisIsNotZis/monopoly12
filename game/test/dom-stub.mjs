@@ -83,6 +83,10 @@ export function installDom({ search = '', href = 'http://127.0.0.1:8012/', stora
   // 备选入口没有这几个 id——那一路由 seedbar.js 的 `if (!input || !btn) return null` 处理，
   // 所以「没有这张卡不抛」也能被跑到（见 ui.smoke 的 C3 第三条）。
   for (const id of ['seed-now', 'map-now', 'seed-note']) registry.set(id, makeEl('p'));
+  /* #4465：侧栏那句「资产 = 现金 + 存款 + 地价」。`main.js` 每帧都给它写正文。
+   * 桩里没有这个 id 会让那段静默跳过 —— 而「静默跳过」恰好就是这一片要修的病：
+   * 这张卡在真机上曾经从第 2 天起就被 `hidden` 掉，而 62 条用例一条都没报。 */
+  registry.set('asset-math', makeEl('p'));
   for (const id of ['seed-in', 'seed-go']) registry.set(id, makeEl('input'));
 
   globalThis.document = {

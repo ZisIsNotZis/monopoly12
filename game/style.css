@@ -233,6 +233,9 @@ body {
   padding: 8px 10px;
 }
 
+/* 开局那张买地屏的估算：**样式与位置都回到改前**（它在棋盘下方，只在那几屏出现）。
+   为什么不用侧栏那句取代它：侧栏 320px 装得下资产等式，装不下「对手未来 60 天会在哪些路格停下」
+   那三行；而把它塞进侧栏会把第 1 天那一屏从 900px 撑到 1051px（实测 compare_h.py）。 */
 #opening-land-details { color: #4b4137; font-size: 13px; }
 #opening-land-details summary {
   min-height: 44px;
@@ -243,6 +246,20 @@ body {
   text-underline-offset: 3px;
 }
 #opening-land-math { margin: 0 0 8px; line-height: 1.55; white-space: pre-line; }
+
+/* #4465：资产构成那句话。**常驻、不可聚焦、不是控件**（理由见 index.html 那条注与
+   `main.js:syncAssetMath` 的注）：读者要的是「资产 = 现金 + 存款 + 地价」这句话本身，
+   而他原来读到的是一个按下去没反应的折叠控件。`pre-line` 保留换行：一句资产式 + 一句存款说明。 */
+.asset-math {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #d8cbb6;
+  color: #4b4137;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+}
 #actions .opening-buy { min-height: 44px; }
 
 #side { display: flex; flex-direction: column; gap: 12px; }

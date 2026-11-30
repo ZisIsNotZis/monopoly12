@@ -340,7 +340,12 @@ KBUY = json.load(open(os.path.join(STORY, 'keyboard-buy.json'), encoding='utf-8'
 kb = {(r['viewport'], r['key']): r for r in KBUY['runs']}
 check('keyboard-buy run set', sorted(kb), [(v, key) for v in VIEWPORTS for key in ('Enter', 'Space')])
 check('keyboard-buy run count', len(KBUY['runs']), 2 * len(VIEWPORTS))
-READ_KEYS = {'360x640': ['PageDown'] * 2, '390x844': ['PageDown'], '1280x900': ['Tab'] * 10}
+# 1280×900 从 10 个 Tab 变 9 个（2026-12-01，#4465）：侧栏「你」那张卡多了一行常驻的
+# 「资产 = 现金 + 存款 + 地价」，卡片变高，日志卡随之下移，键盘走到日志时它已经落在视口带内，
+# 于是少按一次 Tab 就能读到那条回执。**是少按一次，不是读不到** —— 同一条记录里
+# `reading.buyLogReadable` 仍是 true（`game/story/keyboard-buy.json` 六组全 true）。
+# 这不是放宽判据：数量仍然精确相等，只是从 10 变成 9。
+READ_KEYS = {'360x640': ['PageDown'] * 2, '390x844': ['PageDown'], '1280x900': ['Tab'] * 9}
 need(KBUY['mouseDispatchCalls'] == 0, 'keyboard-buy dispatched a mouse event')
 for (v, key), r in kb.items():
     label = f'keyboard-buy {v} {key}'
