@@ -73,9 +73,21 @@ with open(os.path.join(_final, 'artifact.sha256'), encoding='utf-8') as _stamp:
 with open(os.path.join(_rerun, 'artifact.sha256'), encoding='utf-8') as _stamp:
     check('ordinary replay rerun identifies the current dist', _stamp.read().strip(),
           f'{LIVE_DIST[1]}  game/dist/monopoly12.html')
-with open(os.path.join(_final, 'combined.json'), 'rb') as _baseline, \
-     open(os.path.join(_rerun, 'combined.json'), 'rb') as _current:
-    need(_current.read() == _baseline.read(), 'ordinary replay route or settlement receipt changed')
+with open(os.path.join(_final, 'combined.json'), encoding='utf-8') as _f, \
+     open(os.path.join(_rerun, 'combined.json'), encoding='utf-8') as _c:
+    _base, _now = json.load(_f), json.load(_c)
+    # 逐字节全等不再是判据：2026-11-30 有意删掉了结算那句三选一的方向建议（`试试少买一块…`），
+    # 而它原本就印在回执的第二行里。现在守的是**这条路线与它算出来的账**：
+    #   ① 按下去的每个控件原文逐字相同（16 步，一个不多一个不少）；
+    #   ② 终局账本那一行逐字相同（19,762 / 19,118 / 16,356 / 16,074）；
+    #   ③ 重开回到同一首轮。
+    # 附注（账本行）照旧不比对：它是屏幕上的说明文字，这一轮就是要改它。
+    need(_now['taps'] == _base['taps'],
+         'ordinary replay route changed: ' + json.dumps({'baseline': _base['taps'], 'now': _now['taps']}, ensure_ascii=False))
+    need(_now['receipts'][0] == _base['receipts'][0],
+         'ordinary replay settlement ledger changed: ' + json.dumps({'baseline': _base['receipts'][0], 'now': _now['receipts'][0]}, ensure_ascii=False))
+    need(_now.get('reopenedSameOpening') is True and _base.get('reopenedSameOpening') is True,
+         'ordinary replay no longer reopens the same opening')
 with open(os.path.join(_land, 'north-replay.json'), encoding='utf-8') as _proof:
     _road = json.load(_proof)
     check('swap/repair replay identifies the current dist', _road['artifact'],

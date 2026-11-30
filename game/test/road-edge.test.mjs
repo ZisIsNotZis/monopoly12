@@ -45,13 +45,14 @@ function setRepair({ here, gap, beyondKind }) {
 // Off-board far side: repairing the border gap must not throw and must say where you can stop.
 const off = setRepair({ here: [1, 3], gap: [0, 3], beyondKind: null });
 assert.equal(off.inside, false);
-assert.match(registry.get('hint').textContent, /朝西最多走 1 格到 \(0,3\)/);
+// #4395：报价压成六行以内（360 宽多一行就把棋盘顶到底栏下），所以「最多走」→「走」。
+assert.match(registry.get('hint').textContent, /朝西 1 格到 \(0,3\)，停那付租 0/);
 console.log('  ok  off-board far side renders with a concrete answer');
 
 // Far side is a ground lot: no straight run exists, and the copy must not invent a destination.
 const lot = setRepair({ here: [3, 4], gap: [3, 3], beyondKind: 'ground' });
 assert.equal(lot.inside, true);
-assert.match(registry.get('hint').textContent, /朝北最多走 1 格到 \(3,3\)/);
+assert.match(registry.get('hint').textContent, /朝北 1 格到 \(3,3\)，停那付租 0/);
 registry.get('actions').children.find((c) => c.textContent.startsWith('挖通 (3,3)')).fire('click');
 const paid = registry.get('hint').textContent;
 assert.match(paid, /另一侧没有可直走的路面/);

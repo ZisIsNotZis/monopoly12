@@ -130,11 +130,28 @@ const CONTENT_GLYPH = { 货: '▣', 木: '▤', 箱: '▩' };
 const CONTENT_CLASS = { 货: 'goods', 木: 'wood', 箱: 'crate' };
 const ARROW = { 东: '→', 南: '↓', 西: '←', 北: '↑' };
 let botTimer = null;
-/* 抵押键上那句「押掉后少收 ≈ N 次租」的缓存。键 = `c,r:day`。
+/* 一块地「往后还能替你收几次租」的缓存。键 = `c,r:day`。
  * `stopForecast()` 一次 6~16 ms（实测 `.scratch/midchoice/forecast-cost.mjs`：3 块 × 10 轮 = 154 ms），
- * 而 `mortgageBlock()` 每一屏都跑，不缓存会让每次点击都卡一下。同一天同一块的答案不会变：
+ * 而 `mortgageBlock()` 与断口报价每一屏都跑，不缓存会让每次点击都卡一下。同一天同一块的答案不会变：
  * 抵押只改这块地自己的 `mortgaged` 位，不改对手的走法抽样。按天缓存即成立。 */
 const forgoCache = new Map();
+
+/* 一个窗口、一个函数、一个 reps —— 屏上每一句「往后≈N 次租」都必须从这里出。
+ * 为什么要有这一个出口（#4395）：2026-11-30 的桌面盲玩在断口上付了 4,500，而同一屏的抵押键
+ * 副标题写着「押掉后少收≈0 次租」—— 主按钮在推销、副标题在劝退，两个数本该是同一把尺，却分两处算。
+ * 现在断口报价（`renderRoadTrialNote`）与抵押键（`mortgageBlock`）都调它，天数取自
+ * `LAND_FIT_SOURCE.days`（含今天，与抵押键原有口径逐格相同），所以「开发这块地往后能收几次」
+ * 与「押掉它少收几次」说的确实是同一段日子。返回取整后的次数。 */
+function stopsAhead(cell) {
+  const key = `${cell.col},${cell.row}:${g.day}`;
+  const got = forgoCache.get(key);
+  if (got !== undefined) return got;
+  const turns = Math.max(0, LAND_FIT_SOURCE.days - g.day + 1);
+  const f = stopForecast(g, cell, { turns, reps: 40 });
+  const val = f ? Math.round(f.hits) : 0;
+  forgoCache.set(key, val);
+  return val;
+}
 // 不需要单独清：`restart()` 是 `location.reload()`（模块重载），读档/开新局都换一局，
 // 而 `day` 只会往前走 ⇒ 旧键不会被再次命中。
 
@@ -447,16 +464,7 @@ function mortgageBlock(you, addBtn, rentGap = 0) {
   // 补法与买地屏同一把尺（`stopForecast()`，同一个 engine 函数、同一个 reps），只是用在
   //   **我已经持有的地**上：问「对手接下来还会在它的四邻停几次」。
   // 每条按天缓存：一次 6~16 ms（`.scratch/midchoice/forecast-cost.mjs`），渲染每屏都要调，不缓存会卡。
-  const forgo = (cell) => {
-    const key = `${cell.col},${cell.row}:${g.day}`;
-    const got = forgoCache.get(key);
-    if (got !== undefined) return got;
-    const turns = Math.max(0, LAND_FIT_SOURCE.days - g.day + 1);
-    const f = stopForecast(g, cell, { turns, reps: 40 });
-    const val = f ? Math.round(f.hits) : 0;
-    forgoCache.set(key, val);
-    return val;
-  };
+  const forgo = stopsAhead;
   // 有目的才画键：买得起、能补租、能救维持费。否则下面只留一句真话，不留按键。
   for (const c of (purpose ? free : [])) {
     const rec = receivables.get(`${c.col},${c.row}`);
@@ -1569,10 +1577,15 @@ function ordinaryReplayHint(you) {
   const scope = complete ? '本局' : '保留的账本里';
   const rent = `${scope}实收租 ${earned.toLocaleString()}，付租 ${paid.toLocaleString()}`
     + (best ? `；${best.at} 实收 ${best.amount.toLocaleString()}` : '') + '。';
-  const next = !complete ? '换一次选路或买地决定，看结果会不会不同。'
-    : paid > earned ? '试试走一条少付租的路。'
-    : best ? '试试少买一块，把钱留在手里。' : '试试选一条有地可买的路。';
-  return `${rent} 重开一局仍用同一串骰子。${next}`;
+  /* #4395：原来这里是**三选一的常量**，不是算出来的：
+   *   `paid > earned ? '试试走一条少付租的路。' : best ? '试试少买一块，把钱留在手里。' : …`
+   * 2026-11-30 的桌面盲玩照它做了干净对照（同一串骰子，只把 (0,5) 从「买」改成「不买」）：
+   * 从赢 644 变成输 27,024 —— 放掉的地下一回合被对手买走，自此每停一次付双份租 564。
+   * 一句只看「付得比收得多」就印出来的方向建议，把一个真输了 27,024 的动作推荐给了玩家。
+   * 现在结算屏只报账本自己算了什么（实收 / 付租 / 哪块地最赚）与重开的方法，不给方向：
+   * 两条支路哪条更好，要重开同一串骰子才看得到，那时屏幕会直接把两次的账摆出来。 */
+  const next = '要换一条路，就按上面的「重开一局 · 同一串骰子」，只改一个决定再比一次；这一屏不替你猜哪条更好。';
+  return `${rent}${next}`;
 }
 
 function addGapActions(you, addBtn) {
@@ -1589,6 +1602,10 @@ function addGapActions(you, addBtn) {
   button.disabled = you.cash < fee;
   if (button.disabled) button.textContent += '（现金不够）';
   const cost = developGapCost();
+  /* #4395：4,500 那一档的两个数（资产只记 4,000、往后≈N 次）写在**紧贴着这一排按键的报价里**，
+   * 而不是塞进按键本身：360×640 下这两个键是并排的，把数字塞进「开发」那个键会让它换行、
+   * 把底栏抬高一行，反而盖住棋盘上玩家脚下那格（实测：`road-response-replay` 的
+   * 「local board clipped」就红了）。按键保持一行，数字在它正上方的报价里，两个宽度都不需滚动。 */
   const develop = addBtn(`开发 ${coord(repair)} · 付 ${trialMoney(cost)}`, 'buy', (event) => {
     if (!developGap(g, repair.col, repair.row)) digNotice = '没开发成：需要相邻的断口和足够现金。';
     render();
@@ -1749,7 +1766,9 @@ function renderActions(directionCosts) {
     $('hint').textContent = repair ? '' : g.roadCollapse
       ? `掷骰继续。${mine ? `${rentable} 块地在收租；每回合净收入 ${net}（收入减维持费）。抵押后停收租，赎回有利息。` : ''}`
       : `掷骰，看看这一回合还剩几步。${skeleton}${mergeNote}${digNote}${mortNote}`;
-    addBtn(repair ? '留断并掷骰' : '掷骰', 'primary', rollPlayer);
+    /* #4395：断口在旁边时，主键就是「留断」那个动作本身，不再叫「掷骰」。
+     * 玩家读到「留断不花钱」却不明白它是哪个键 —— 现在它就是键上的第一个词。 */
+    addBtn(repair ? '留断 · 不花钱，掷骰' : '掷骰', 'primary', rollPlayer);
     // 快进：只在「这一掷之后一段里没有任何按键能改变结果」时才出现。
     // 判据在 `tape.js`（`tapeForward()` 遇到任何真按键就停），这里只负责把目的地先说清楚：
     // 玩家按之前要能读到「会跳过哪几天、停在哪」，而不是一个不知道会去哪的按钮。
@@ -2478,7 +2497,7 @@ function renderActions(directionCosts) {
       const stopRent = landingRent(g, you.seat);
       const available = you.cash + you.deposit;
       const gap = stopRent - available;
-      let endLabel = '结束回合';
+      let endLabel = repair ? '留断 · 不花钱，结束回合' : '结束回合';
       if (stopRent > 0 && gap > 0) {
         endLabel = `结束回合（差 ${gap.toLocaleString()}，将破产）`;
         const warning = `⚠ 这一停应付租金 ${stopRent.toLocaleString()}，`
@@ -2769,11 +2788,19 @@ function renderTrialMarket(you, opts, repair, addBtn) {
     if (rent) hint.textContent += ` 再付本停租金 ${fmt(rent)}，手头剩 ${fmt(rest - rent)}。`;
     if (rest - rent < ECON.rent) hint.textContent += ` 此时手头不到一块地的租金 ${fmt(ECON.rent)}。`;
   }
-  hint.textContent += ` 不买：结租后留 ${fmt(Math.max(0, funds - rent))}，对手仍可买。`;
+  /* #4395：按钮上要写「买完、付完这一停还剩多少」。2026-11-30 的 360 盲玩点名这是全场唯一
+   * 拖慢他决定的地方：正文写着「买完剩 760 … 再付本停租金 282，手头剩 478」，
+   * 而那一段在一个要内部滚动的段落里，底部的买地键只写「整地估收 19 次」。
+   * 他自己在记录里把「手头剩 478」当成了硬线 —— 那个数必须站在按键上。
+   * `手头` 只指一件事：现金 + 收租存款 − 地价 − 这一停应付租（`purchaseFunds()` / `landingRent()`
+   * 同一个来源，不另算一套）。「不买」那一边写同一个口径的数，两个键才可比。 */
+  const afterBuy = funds - cost - rent;
+  const afterSkip = funds - rent;
+  const head = afterBuy < 0 ? `手头 −${fmt(-afterBuy)}` : `手头剩 ${fmt(afterBuy)}`;
   for (const c of opts) {
     const estimated = stopForecast(g, c, { turns: 61 - g.day, reps: 8 });
-    const income = estimated ? ` · 整地估收 ${Math.round(estimated.hits)} 次` : '';
-    addBtn(`买 ${coord(c)} · ${fmt(cost)}${trialRoadLot(c) ? ' · 邻新路' : ''}${income}`, 'buy', () => {
+    const income = estimated ? ` · 估收 ${Math.round(estimated.hits)} 次` : '';
+    addBtn(`买 ${coord(c)} · ${fmt(cost)} · ${head}${trialRoadLot(c) ? ' · 邻新路' : ''}${income}`, 'buy', () => {
       if (buyAtStop(c.col, c.row)) finishPlayerTurn();
     });
   }
@@ -2783,9 +2810,10 @@ function renderTrialMarket(you, opts, repair, addBtn) {
   const newRoad = roadside.length ? trialRoadLot(roadside[0]) : null;
   method.textContent = (newRoad
     ? `邻新路：对手停 ${coord(newRoad)} 才触发这格租 ${fmt(ECON.rent)}/块。 ` : '')
-    + '整地估收是模拟次数，不是到账；包含所有相邻停点，不只算新路。';
+    + `手头 = 现金 + 收租存款 − 地价 − 这一停应付租 ${fmt(rent)}（结租后真要拿出去的钱）。 `
+    + '估收是模拟次数，不是到账；包含所有相邻停点，不只算新路。';
   hint.appendChild(method);
-  addBtn('不买 · 留钱', '', () => holdAtMarket());
+  addBtn(`不买 · 手头 ${fmt(afterSkip)}`, '', () => holdAtMarket());
   if (rest < rent) {
     // Being able to pay the seller must not hide the controls that cover today's rent.
     mortgageBlock(you, addBtn, rent - rest);
@@ -2821,22 +2849,38 @@ function renderRoadTrialNote(costs) {
     const endRent = landingRent(g, runEnd.row * BOARD.cols + runEnd.col);
     const canBuy = g.pendingBuy?.length && purchaseFunds(g, you) >= landValue();
     const beforeRoll = g.phase === 'idle';
-    const leave = beforeRoll ? '留断并掷骰' : canBuy ? '照常买地或跳过' : '结束回合';
+    /* #4395：`留断` 必须是**动作的名字**，而且必须能在按钮上读到。
+     * 2026-11-30 两个盲玩都读到「留断不花钱（结束回合）」，然后要自己猜「留断」是不是一个
+     * 可以按的动作 —— 它其实只是「两档都不买、照常把这一回合走完」。
+     * 现在那句话直接从**底栏真会出现的那几个键**生出来（`leave`），并把「哪一个都不按」写成动作。 */
+    const leave = beforeRoll ? '留断 · 不花钱，掷骰'
+      : canBuy ? '留断 · 不花钱，照常买地或跳过'
+        : '留断 · 不花钱，结束回合';
     const fee = ECON.digCost;
     note.classList.add('road-response-note');
     const lead = document.createElement('strong');
     lead.textContent = `怎么用断口 ${coord(repair)}？`;
     const route = document.createElement('span');
     route.className = 'road-repair-what';
-    route.textContent = `挖通 ${fee}：双方可走、不能买。朝${dir}最多走 ${distance} 格到 ${coord(runEnd)}`
-      + `；若停在那，付租 ${trialMoney(endRent)}。`;
+    /* 长度纪律（#4395 实测，360×640）：这一屏的报价**一共只能有 6 行**。
+     * 多一行就会把棋盘上玩家脚下那格 (3,2)/(3,4) 推到固定底栏底下
+     * （`.tmp/fitnote.mjs`：134px → 153px 时 cell2Bottom 481 → 500，底栏顶 488）。
+     * 所以下面三句都压成短句，数字一个不少。 */
+    route.textContent = `挖通 ${fee}：双方可走、不能买。朝${dir} ${distance} 格到 ${coord(runEnd)}，停那付租 ${trialMoney(endRent)}。`;
     const land = document.createElement('span');
     land.className = 'road-repair-what';
     const cost = developGapCost();
-    land.textContent = `开发 ${trialMoney(cost)}：归你，仍不能走。对手停在四邻，你收租 ${ECON.rent}；每回合维持费 ${ECON.upkeepPerLand}。`;
+    /* 4,500 的账（2026-11-30 桌面盲玩是**付完才自己反推出来**的）：开发收 4,500 现金，
+     * 而这块地在 `assetsOf()` 里只按 landValue()=4,000 计回 ⇒ 资产立刻少 500，那 500 是
+     * 掏出去就回不来的施工费。往后按每回合 upkeepPerLand 付维持费，对手停在四邻才付 rent。
+     * 「往后约几次」走与抵押键同一个 `stopsAhead()`：那一屏的病就是主键写「你收租 282」、
+     * 同一屏的抵押副标题写「≈0 次租」—— 同一个数在两处各算一套。现在只许一个来源。 */
+    const developStops = stopsAhead(repair);
+    land.textContent = `开发 ${trialMoney(cost)}：归你，不能走。资产记 ${trialMoney(landValue())}，${trialMoney(cost - landValue())} 施工费；`
+      + `四邻 ${ECON.rent}，往后≈${developStops} 次。`;
     const still = document.createElement('span');
     still.className = 'road-repair-still';
-    still.textContent = `留断不花钱（${leave}）。${beforeRoll ? '' : '本轮不补步。'}`;
+    still.textContent = `留断 = 两项都不做，付 0，按底栏那颗键。${beforeRoll ? '' : '本轮不补步。'}`;
     note.append(lead, route, land, still);
   } else if (trial.last) {
     const { from, to, player } = trial.last;
@@ -3267,4 +3311,14 @@ window.__monopoly12 = { g, render, playable: PLAYABLE, mapId: BOARD.mapId, fit: 
   restoreNoticeForTest: (s) => { restoreNotice = String(s ?? ''); },
   // #1415：把模式开关交出去。守护测试要能区分「本进程没开挖（默认盘，不该有这一段）」
   // 与「开挖了但屏上没说」—— 否则那条断言在默认盘上会静默通过，看起来像绿的。
-  RULES };
+  RULES,
+  /* #4395：屏幕上的数必须能与**引擎自己的函数**对账，而不是与探针里重抄的一堆常量对账。
+   * 验收探针 `game/story/ledger-4395-probe.mjs` 在真浏览器里读按钮上的字，
+   * 再拿这几个函数现算同一个局面的数，逐位比。只读，不参与玩法。 */
+  assetsOf: (game = g, p = game.players[0]) => assetsOf(game, p),
+  landingRent: (game = g, seat = game.players[0].seat) => landingRent(game, seat),
+  purchaseFunds: (game = g, p = game.players[0]) => purchaseFunds(game, p),
+  // 屏上每一句「往后≈N 次租」都必须能被引擎现算的数复对（同一个窗口：剩余天数含今天）。
+  stopsAhead: (cell) => stopsAhead(cell),
+  forecastWindow: () => Math.max(0, LAND_FIT_SOURCE.days - g.day + 1),
+  landValue, developGapCost };

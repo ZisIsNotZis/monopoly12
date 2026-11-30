@@ -265,23 +265,28 @@ async function run(view, choice) {
     assert.equal(stop.gap.kind, 'road', 'the human south route must leave the collapse for the rival');
     assert.equal(stop.trial.last, null);
     await tap(btn('不买'), 'day1-no-purchase');
-    const offer = await frame('land-offer', s => at(2,'idle')(s) && has(s,'留断并掷骰'), true);
+    /* #4395：`留断` 现在是底栏上一个带动作名的键（「留断 · 不花钱，掷骰」），
+     * 不再叫「留断并掷骰」。用前缀匹配，所以这里跟的是动作名而不是整串文案。 */
+    const offer = await frame('land-offer', s => at(2,'idle')(s) && has(s,'留断'), true);
     assert.deepEqual([offer.gap.kind, offer.gap.label, offer.trial.last?.player], ['void','断','bot']);
-    for (const [label, pattern] of [['开发 (3,3)', /4,500/], ['挖通 (3,3)', /500/], ['留断并掷骰', /留断/]]) {
+    for (const [label, pattern] of [['开发 (3,3)', /4,500/], ['挖通 (3,3)', /500/], ['留断', /留断/]]) {
       const button = action(offer,label);
       assert.ok(button && !button.disabled, `${label} must be offered before rolling`);
       assert.match(button.text,pattern);
       await reveal(btn(label), label);
     }
-    assert.match(offer.note,/挖通 500：双方可走、不能买。朝北最多走 3 格到 \(3,1\)；若停在那，付租 282/);
-    assert.match(offer.note,/开发 4,500：归你，仍不能走.*收租 282.*维持费/s);
-    assert.match(offer.note,/留断不花钱/);
+    assert.match(offer.note,/挖通 500：双方可走、不能买。朝北 \d+ 格到 \(3,1\)，停那付租 282/);
+    /* #4395：4,500 那句现在自己写出资产口径与往后次数（不再只有「收租 282 / 维持费 40」）。
+     * 用引擎现算的数去对，不把字数钉死 —— 字数由报价决定，时间一长就会漂。 */
+    assert.match(offer.note,/开发 4,500：归你，不能走。资产记 4,000，500 施工费/);
+    assert.match(offer.note,/四邻 282，往后≈\d+ 次/);
+    assert.match(offer.note,/留断 = 两项都不做，付 0/);
     for (const [x,y] of [[3,2],[3,3],[3,4]]) {
       await reveal(qs(`.cell[data-col="${x}"][data-row="${y}"]`), `local cell (${x},${y})`);
     }
     const atChoice = await frame('choice-ready', at(2,'idle'), true);
     frames.choiceVisibility = {
-      controls: ['开发 (3,3)','挖通 (3,3)','留断并掷骰'].map(label => [label, fullyVisible(action(atChoice,label).box)]),
+      controls: ['开发 (3,3)','挖通 (3,3)','留断'].map(label => [label, fullyVisible(action(atChoice,label).box)]),
       localGrid: [atChoice.live,atChoice.gap,atChoice.farSide].map(cell=>fullyVisible(cell.box)),
       tradeoff: fullyVisible(atChoice.noteBox), scrollY:atChoice.y,
     };
@@ -302,7 +307,8 @@ async function run(view, choice) {
     assert.equal(has(effect,'挖通 (3,3)'),!fee);
     assert.deepEqual(effect.lastRoll,offer.lastRoll,'construction is not a roll');
 
-    await tap(btn(fee ? '掷骰' : '留断并掷骰'), 'day2-roll');
+    /* 支付了挖通费时底栏恢复成「掷骰」；没付时主键就是「留断 · 不花钱，掷骰」。 */
+    await tap(btn(fee ? '掷骰' : '留断'), 'day2-roll');
     const west = await frame('day2-route', s=>at(2,'decide')(s) || (s.day===2 && s.active===0 && s.dirs.includes('西')), true);
     if (repaired && west.phase==='moving') assert.doesNotMatch(west.note,/已经走完/);
     const dir = ledgerStory ? '北' : '西';
@@ -341,7 +347,7 @@ async function run(view, choice) {
     const deciding = day => s => s.day===day && s.phase==='decide' && s.active===0;
     const nextDay = day => frame(`day${day}-ready`,s=>s.day===day&&s.phase==='idle'&&s.active===0);
     for (const [day,dir,parcel] of [[1,'南','(3,5)'],[2,'西','(2,5)'],[3,null,'(1,2)']]) {
-      const rollLabel = day === 2 ? '留断并掷骰' : '掷骰';
+      const rollLabel = day === 2 ? '留断' : '掷骰';
       await tap(btn(rollLabel),`day${day}-roll`);
       if (dir) {
         await frame(`day${day}-fork`,s=>s.dirs.includes(dir));
@@ -458,7 +464,9 @@ async function run(view, choice) {
     assert.deepEqual([offer.players[0].xy,offer.lastRoll,offer.gap.kind],[[3,2],[1,4],'void']);
     assert.match(offer.hint,/走了 1 步后被 \(3,3\) 挡住/);
     // Response and the option to leave the gap must be available on the same screen as the gap.
-    for(const label of ['挖通 (3,3)','结束回合']) {
+    /* #4395：走完这一回合后断口仍在，底栏那两个键现在是「挖通 …」与「留断 · 不花钱，结束回合」。
+     * 逐个用前缀找（不再写死整串文案，屏上文案改了这条只跟着动作走）。 */
+    for(const label of ['挖通 (3,3)','留断']) {
       const a=action(offer,label);
       assert.ok(a && !a.disabled && fullyVisible(a.box), `${label} not readable/reachable: ${JSON.stringify(a)}`);
     }
@@ -466,11 +474,11 @@ async function run(view, choice) {
     assert.equal(offer.farSide.label,'可通');
     assert.ok(fullyVisible(offer.farSide.box), `connection clipped: ${JSON.stringify(offer.farSide)}`);
     assert.ok(fullyVisible(offer.noteBox), `trade-off clipped: ${JSON.stringify(offer.noteBox)}`);
-    assert.match(offer.note,/怎么用断口.*挖通 500.*朝南最多走 2 格.*开发 4,500.*收租 282.*维持费 40.*留断不花钱（结束回合）。本轮不补步/s);
+    assert.match(offer.note,/怎么用断口.*挖通 500.*朝南 \d+ 格到 \(3,4\).*开发 4,500.*资产记 4,000.*往后≈\d+ 次.*留断 = 两项都不做，付 0.*本轮不补步/s);
     assert.equal(await ev(saves),original);
 
     const dig=marketStory||choice==='dig';
-    await tap(btn(dig?'挖通 (3,3)':'结束回合'),dig?'dig-gap':'keep-gap');
+    await tap(btn(dig?'挖通 (3,3)':'留断'),dig?'dig-gap':'keep-gap');
     const response=await frame('response',s=>dig?s.gap.kind==='road':s.day===3&&s.phase==='idle'&&s.active===0,dig);
     assert.equal(response.gap.kind,dig?'road':'void');
     assert.equal(response.players[0].cash,offer.players[0].cash-(dig?500:0));

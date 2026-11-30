@@ -101,6 +101,12 @@ road_market_replay() {
   ROAD_STORY=market "$NODE" game/story/road-response-replay.mjs > "$NEXT_TMP/road-market.json" && echo 'PASS: 抢地/早买/等待/再投/租金安全边界，桌面+手机'
 }
 run road-market-replay road_market_replay
+# #4395：决定那一刻屏幕上的数必须与账本一致（桌面 1280 + 窄屏 360/390，两条真路线）。
+# 与上面两支的区别：它读的是**按钮上的字**与**引擎现算的数**对不对得上，
+# 以及 4,500 那一屏的报价会不会把棋盘顶到底栏底下（几何，不是文案）。
+run ledger-4395        "$NODE" game/story/ledger-4395-probe.mjs
+# 普通局整局路线：只靠 Chrome（签收原稿要 playwright，干净检出里跑不了）。
+run ordinary-route     "$NODE" game/story/ordinary-route.mjs "$NEXT_TMP/ordinary"
 echo "new replay receipts: $NEXT_TMP"
 run home-value            env M12_SEEDS=600 M12_OUT="$TMPDIR/m12home.json" M12_EXPECT=game/story/home-value-probe.json "$NODE" game/story/home-value-probe.mjs
 run buy-reason-probe    "$NODE" game/story/buy-reason-probe.mjs

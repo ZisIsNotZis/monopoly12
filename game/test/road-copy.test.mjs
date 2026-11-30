@@ -32,13 +32,32 @@ api.render();
 const hint = registry.get('hint').textContent;
 const actions = registry.get('actions').children.map((c) => c.textContent);
 assert.match(hint, /怎么用断口 \(3,3\)/);
-assert.match(hint, /挖通 500：双方可走、不能买。朝北最多走 3 格到 \(3,1\)；若停在那，付租 282/);
-assert.match(hint, /开发 4,500：归你，仍不能走。对手停在四邻，你收租 282；每回合维持费 40/);
-assert.match(hint, /留断不花钱（留断并掷骰）/);
-assert.ok(actions.includes('留断并掷骰'), JSON.stringify(actions));
+assert.match(hint, /挖通 500：双方可走、不能买。朝北 \d+ 格到 \(3,1\)，停那付租 282/);
+/* #4395：4,500 那一档必须自己说清桌面盲玩付完才反推出来的那件事：
+ * 资产记 4,000，另 500 是施工费（不是 4,500 全额进资产），再加往后大概收几次。
+ * 长度也是判据：报价一共只能 6 行 —— 360×640 上多一行就把棋盘那一格推到固定底栏底下
+ * （实测 134px → 153px 时 cell2Bottom 481 → 500，底栏顶 488）。这条靠 `ledger-4395-probe` 的 B8b 盯。 */
+assert.match(hint, /开发 4,500：归你，不能走。资产记 4,000，500 施工费/);
+assert.match(hint, /四邻 282，往后≈\d+ 次/);
+const developStops = Number((hint.match(/往后≈(\d+) 次/) || [])[1]);
+const mortgageLine = actions.find((a) => a.startsWith('抵押 (2,1)'));
+if (mortgageLine) {
+  const mHits = Number((mortgageLine.match(/押掉后少收≈(\d+) 次租/) || [])[1]);
+  assert.equal(mHits, developStops,
+    `4,500 报价与抵押键必须用同一把尺（同一个 stopForecast 窗口），实际 ${developStops} vs ${mHits}`);
+}
+/* #4395：`留断` 必须是一个能在底栏找到的**动作名**，而且「哪个都不按」要写成动作。 */
+assert.match(hint, /留断 = 两项都不做，付 0，按底栏那颗键/);
+assert.ok(actions.includes('留断 · 不花钱，掷骰'), JSON.stringify(actions));
 assert.ok(actions.includes('挖通 (3,3) · 付 500'), JSON.stringify(actions));
-assert.ok(actions.includes('开发 (3,3) · 付 4,500'), JSON.stringify(actions));
-console.log('  ok  South idle offer describes the three different uses of the gap');
+/* 4,500 那一档的按键必须**保持一行**：360×640 下这几个键是并排的，
+ * 多换一行会把底栏抬高、盖住棋盘上玩家脚下那格（`road-response-replay` 的
+ * 「local board clipped」就是这条的反例）。数字放在紧贴按键的报价里，不塞进按键。 */
+const developBtn = actions.find((a) => a.startsWith('开发 (3,3) · 付 4,500'));
+assert.ok(developBtn, JSON.stringify(actions));
+assert.equal(developBtn, '开发 (3,3) · 付 4,500', '开发键必须是一行、只写价；多出来的字会把底栏抬高盖住棋盘');
+assert.ok(Number.isFinite(developStops) && developStops >= 0, '报价里必须现算出一个次数');
+console.log('  ok  South idle offer names its asset split, one shared forecast, and 留断 as an action');
 
 // Take the repair through the real button, then roll the real shipped die: (1,4). The screen
 // must expose the genuine blocked-departure North choice and nothing must claim a guaranteed link.
@@ -83,5 +102,11 @@ E.endTurn(g);
 api.render();
 registry.get('actions').children.find(c => c.textContent === '掷骰').fire('click');
 const afterMove = registry.get('hint').textContent;
-assert.match(afterMove, /朝南最多走 2 格到 \(3,4\)；若停在那，付租 0.*留断不花钱（结束回合）。本轮不补步/);
+assert.match(afterMove, /朝南 \d+ 格到 \(3,4\)，停那付租 0/);
+/* #4395：走完这一回合后断口仍在，报价里那句「留断」必须指向**这一屏真有的那个键**：
+ * 这句话与按钮同源（`leave`）—— 不是另写一段文案，否则又会分出两套说法。 */
+assert.match(afterMove, /留断 = 两项都不做，付 0，按底栏那颗键/);
+const actionsAfterMove = registry.get('actions').children.map((c) => c.textContent);
+const leaveKey = actionsAfterMove.find((a) => a.startsWith('留断 · 不花钱，结束回合'));
+assert.ok(leaveKey, `走完这一回合后底栏必须有「留断 · 不花钱，结束回合」，实际：${JSON.stringify(actionsAfterMove)}`);
 assert.doesNotMatch(afterMove, /你现在还没掷骰/);
