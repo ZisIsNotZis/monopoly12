@@ -16,7 +16,9 @@ node game/tools/check_dist.mjs
 
 **双击产出的 HTML 即可玩**（`file://`，不需要伴生文件）。已有一份的玩家不必重建。主游戏产物是生成物，但**随源码一起提交**（`#3257` 改）：干净检出里 `game/dist/monopoly12.html` 直接双击可玩，同一份检出也能用上面两条命令复建出同一字节（`check_dist` 重建后逐字节对账，产物落后于源即退出 1）。`src/maps.js`、`src/mapfit.js` 与 `src/landfit.js` 是已生成、随源码保留的输入；恢复本版本不需要重跑上游实验。
 
-当前双击件：**462,552 B**，SHA-256 `0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448`（源 `game/src/main.js` `f05f737b4a1fb9c745c59305a0f2233d12a3a805968152458a0e2f9d22f02994`、`game/style.css` `f65242e774e70e9e2f60c319d36560fe345f3dcab6b5873c022e42279c3a1e91`）。
+当前双击件：**467,788 B**，SHA-256 `8b1d685eea9a58b4b819e1e08d0437009cdf9560a67919006db26f4ae4d3adb1`（源 `game/src/main.js` `84f84fe0aa042cf6b6c18c3ea4f86e6489e56e3180adc48b20c44bd55de97343`、`game/style.css` `f65242e774e70e9e2f60c319d36560fe345f3dcab6b5873c022e42279c3a1e91`）。
+
+本版改动（#4501）：结算屏那句「点**上面**的「重开一局」」是错的 —— 宽屏侧栏在棋盘**右侧**、窄屏塔成一列在**下方**，两种布局都不是「上面」。现在方位词是**量出来的**（1280×900 读作「右侧栏里的」、360×640 读作「下方那只」），量不出来时只点按钮名、不编方位词。同日修掉「日志尾行印出第 61 天」：天数上限收束时计数器会绕到 61，而那一天并不存在；天头不再印它，顶栏 / 结算原因句 / 日志天头现在共用一个 `displayDay()`。
 
 **想盲玩？** 双击单页，点「开始普通局」，别先看下面的复现路线。首日遇到同为零的多个买地报价，盘上编号和短买键对应，想核账可展开「怎么算的？」。结算会列出实收与付租，并可用同一串骰子重开，换一个决定看看。[普通局盲玩与复核](story/blind-replay/README.md)
 
@@ -270,9 +272,18 @@ node game/story/focus-visibility.mjs --control   # 合成遮挡层令三档都�
 ## 历史研发自测（非主入口恢复步骤）
 
 以下命令依赖开发工作树的测试/历史夹具；前两条的测试注册数以当前版本为准。最小恢复只运行本页开头的两条 Node 命令。
+
+> **⚠ 跑 `game/story/steps.mjs` 会直接覆盖历史基线，不只是「让 `verify-readme.py` 先红」。**
+> `node game/story/steps.mjs <宽> 1` 跑的当下就会把 `game/story/walk.json`、
+> `game/story/390x844-seed1.json`、`game/story/1280x900-seed1.json` 与 **14 张**
+> `game/story/shots/*.png` 覆写成**当前 dist** 的读数。而 `walk.json` 是 **`1dfecf7` 的历史基线**
+> （`verify-readme.py` 的注释原话：`published 1dfecf7, not the current HTML`）——
+> 本页引的 `scrollMax` 七档、格中心、`547.5 / 81%` 都出自它。
+> 它变红不等于它坏了，是基线被踩了。要拿当前 dist 重测那批数，请**另开工作树或另存副本**，
+> 改完再把引用逐处改准（`#4501` 踩过这一次，`game/story/repair-ledger/4501/RESULT.md` §8）。
 ```
-node game/test/engine.test.mjs        # 63 条：引擎不变量 + 地图驱动 + 闸门/landfit
-node game/test/ui.smoke.mjs           # 63 条：真 import main.js 跑渲染 + H2 存盘 + #794 维持费可见 + 买地屏两侧理由（不进浏览器）
+node game/test/engine.test.mjs        # 65 条：引擎不变量 + 地图驱动 + 闸门/landfit
+node game/test/ui.smoke.mjs           # 64 条：真 import main.js 跑渲染 + H2 存盘 + #794 维持费可见 + 买地屏两侧理由（不进浏览器）
 node game/test/upkeep.test.mjs        # 6 条：持有维持费（默认 40；含「关时一分不扣」「开时恰好扣 n×单价」
                                       #        与 #801 的可达性护栏：默认参数下玩家持不到 6 块地）
 node game/test/negctl.mjs             # 1 条：负对照，证明冒烟测试有牙

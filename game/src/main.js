@@ -9,6 +9,9 @@ import {
   MORTGAGE_RATE,
   explainLine, upkeepDue, forecastRoadCollapse, previewCrossesRepair, purchaseFunds, pushLog,
   forkReading, rentRecap,
+  /* #4501 B：屏上「第几天」的唯一出处。顶栏与结算原因句都从这里取，
+   * 不各自写 `g.day` / `g.day - 1` / `Math.min(g.day, 60)`。 */
+  displayDay, LAST_DAY,
 } from './engine.js';
 import { BOARD, ECON, DEFAULT_MAP, RULES, ROAD_COLLAPSE_TRIAL, modeOf } from './tuning.js';
 import { MAP_FIT } from './mapfit.js';
@@ -1439,10 +1442,12 @@ function renderStats() {
   const books = `现金 ${me.cash.toLocaleString()} · 存款 ${me.deposit.toLocaleString()}`;
   // #1342（用户亲见的第二处事实错误）：终局时这里照样拼「X的回合」，屏上走成
   // 「第 61 天 · 你的回合」—— 那是把结算态说成还在等谁走。
-  // 终局是**结算**，没有轮次；天数也按局上限封顶（第 60 天走完 ⇒ 计数器是 61）。
+  // 终局是**结算**，没有轮次；天数走 `displayDay()`，与结算原因句、日志天头同一个派生值
+  // （#4501 B：这三处原来各写一套，屏上能出现 61 / 60 / 60 三种数）。
+  const shownDay = displayDay(g);
   $('status').textContent = g.phase === 'over'
-    ? `第 ${Math.min(g.day, 60)} 天 · 本局已结束 · ${books} · 资产 ${assets}`
-    : `第 ${g.day} 天 · ${g.players[g.active].name}的回合 · ${books} · 资产 ${assets}`;
+    ? `第 ${shownDay} 天 · 本局已结束 · ${books} · 资产 ${assets}`
+    : `第 ${shownDay} 天 · ${g.players[g.active].name}的回合 · ${books} · 资产 ${assets}`;
 }
 
 let lastLogPush;
@@ -1569,8 +1574,34 @@ function renderLog() {
 /** #1342：终局那一句的出口。刷新**不能**重开 —— `save.js` 的 `PHASES` 只存 idle/decide，
  *  终局不入档，restore() 会把玩家送回第 60 天那个检查点（实测见 `.scratch/1342/probe/reload.mjs`）。
  *  真出口是下面那个按钮。一处定义、三支共用，避免以后只改一两支又分家。 */
-const OVER_RESTART = ROAD_COLLAPSE_TRIAL ? '点「重开一局」可重走另一支。'
-  : '要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。';
+/* #4501 A：方位词不能写死。`#actions` 在 `aside#side` 里，而 `#side` 的落点由宽度决定：
+ * 宽屏（>860px）是两列、侧栏在棋盘**右侧**；`style.css` 的 860px 断点把它塔成一列，
+ * 侧栏整块落在棋盘**之下**。所以「点上面那个按钮」在两种布局里都是错的（宽屏在右、窄屏在下）。
+ * 不改断点、不搬按钮（搬进 hint 上方实测会把买地键挤出首屏），只把方位词改成**量出来的**。 */
+function restartDirection() {
+  /* 桩环境没有布局 ⇒ 量不出来。这时**不写方位词**，而不是猜一个：一句指错方向的指示
+   * 比一句不带方向的话更贵。 */
+  if (typeof getComputedStyle !== 'function' || typeof window.innerWidth !== 'number') return '';
+  const bar = $('actions');
+  const hint = $('hint');
+  if (!bar || !hint || typeof bar.getBoundingClientRect !== 'function'
+      || typeof hint.getBoundingClientRect !== 'function') return '';
+  const b = bar.getBoundingClientRect();
+  const h = hint.getBoundingClientRect();
+  if (!b || !h || (!b.width && !b.height)) return '';
+  /* 两列：动作区整个在 hint 右边界之外 ⇒ 读作「右侧栏」。
+   * 塔列：动作区在 hint 下边界之下 ⇒ 读作「下方」。
+   * 两者都不是（例如同一列但并排叠着）⇒ 不写方位，只点按钮名。 */
+  if (b.left >= h.right - 1) return '右侧栏里的';
+  if (b.top >= h.bottom - 1) return '下方那只';
+  return '';
+}
+
+/** 终局那一句里的「重开」指示。**每次要用时现算**，不存常量 —— 方位随布局变。 */
+function overRestartSentence() {
+  if (ROAD_COLLAPSE_TRIAL) return '点「重开一局」可重走另一支。';
+  return `要开新局点${restartDirection()}「重开一局」—— 刷新会读回本局最后一个检查点，不会开新局。`;
+}
 
 function ordinaryReplayHint(you) {
   const { complete, earned, paid, best } = rentRecap(g, you);
@@ -1584,7 +1615,10 @@ function ordinaryReplayHint(you) {
    * 一句只看「付得比收得多」就印出来的方向建议，把一个真输了 27,024 的动作推荐给了玩家。
    * 现在结算屏只报账本自己算了什么（实收 / 付租 / 哪块地最赚）与重开的方法，不给方向：
    * 两条支路哪条更好，要重开同一串骰子才看得到，那时屏幕会直接把两次的账摆出来。 */
-  const next = '要换一条路，就按上面的「重开一局 · 同一串骰子」，只改一个决定再比一次；这一屏不替你猜哪条更好。';
+  /* #4501 A：这句话里也有方位词，同样是写死的「上面」—— 与 `OVER_RESTART` 两处都要量。
+   * 上一版只改了 `OVER_RESTART`，是这条回归（ui.smoke 的 #4501 A）先把这里抓出来的。 */
+  const next = `要换一条路，就按${restartDirection()}「重开一局 · 同一串骰子」，`
+    + '只改一个决定再比一次；这一屏不替你猜哪条更好。';
   return `${rent}${next}`;
 }
 
@@ -1715,13 +1749,13 @@ function renderActions(directionCosts) {
     // 两条收束路径要能读得出来（§2.4）：破产先行（判定链第 1 行）还是天数到顶（第 3 行）。
     const whyText = v.byLine === 'survival'
       ? `${g.players.filter((p) => p.bankrupt).map((p) => p.name).join('、')}破产，只剩 ${v.winners.map((w) => w.name).join('、')} 一个`
-      : `第 ${g.day - 1} 天走完，按资产判`;
+      : `第 ${displayDay(g)} 天走完，按资产判`;
     // #1342（用户亲见的第一处事实错误）：三支原来都写「刷新页面可以重开」。实测（`.scratch/1342/probe/reload.mjs`，
     // seed 25 走到 over 后读同一份 storage）：`save.js` 的 `PHASES` 只含 idle/decide ⇒ 终局从不入档，
     // restore() 读回的是**第 60 天那个检查点**（phase=decide、active=1），再走完仍是这个结算。
     // 真正能开新局的是下面那个按钮（`restart()` → clearSave() + reload）。所以据此改口，不按注释改。
     const ordinary = modeOf() === 'default';
-    const replayHint = ordinary ? ordinaryReplayHint(you) : OVER_RESTART;
+    const replayHint = ordinary ? ordinaryReplayHint(you) : overRestartSentence();
     if (v.byLine === 'none') {
       $('hint').textContent = `全员破产，无胜者、平局。终局：${score}。${replayHint}`;
     } else if (v.tied) {
@@ -3327,7 +3361,14 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 // #3256d：改窗宽会跨过 860/699/399 三档断点，条可能从 fixed 变 static（或反过来）⇒ 重算一次。
 // 只在有变化时才写（syncTailSpace 自己判「已够就不写」），所以静止时是 0 像素。
 if (typeof window !== 'undefined' && window.addEventListener) {
-  window.addEventListener('resize', () => { if (!choosing) syncTailSpace(); });
+  window.addEventListener('resize', () => {
+    if (choosing) return;
+    syncTailSpace();
+    /* #4501 A：结算那一句里的方位词是**量出来的**（两列在右、塔列在下）。窗口跨过 860px
+     * 后面发生改变，不重画就会留着一句指错方向的话。只在结算屏重画：`render()` 会消费
+     * 那几个一次性提示，平时重画等于把它们抹掉。 */
+    if (PLAYABLE && g.phase === 'over' && typeof render === 'function') render();
+  });
 }
 // 读档可能正好落在「轮到对手」的检查点上（save.js 的 isCheckpoint 只看 phase，不看 active）。
 // 不把对手推起来的话，页面就永远停在「对手在想…」、一个按钮都没有 ——

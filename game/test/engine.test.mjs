@@ -1,7 +1,7 @@
 // 引擎的不变量测试。不靠浏览器，不靠随机：骰子被临时固定。
 //   node game/test/engine.test.mjs
 import assert from 'node:assert/strict';
-import { makeGame, rollDice, advance, declineBuy, endTurn, buy, collectRentNow, assetsOf, cellAt, buyableNear, winner, straightRun, roadNeighbors, chooseDir, canStopAtFork, stopAtFork, botPlan, previewDir, pushForecast, autoAdvance, explainLine, mortgage, unmortgageCost, upkeepDue, payForced, vacantNear, mortgageableOwned } from '../src/engine.js';
+import { makeGame, rollDice, advance, declineBuy, endTurn, buy, collectRentNow, assetsOf, cellAt, buyableNear, winner, straightRun, roadNeighbors, chooseDir, canStopAtFork, stopAtFork, botPlan, previewDir, pushForecast, autoAdvance, explainLine, mortgage, unmortgageCost, upkeepDue, payForced, vacantNear, mortgageableOwned, displayDay, LAST_DAY } from '../src/engine.js';
 import { makeRng, nextDie } from '../src/rng.js';
 import * as save from '../src/save.js';
 import { readdirSync } from 'node:fs';
@@ -216,6 +216,59 @@ t('天数上限收束会真的走到 over（60 天 = 120 回合）', () => {
   for (let i = 0; i < 200 && g.phase !== 'over'; i++) endTurn(g);
   assert.equal(g.phase, 'over');
   assert.equal(g.day, 61);
+});
+
+/* #4501 B 回归：日志尾行不许印出一天不会发生的「第 61 天」。
+ * 出错形态：`endTurn()` 绕回第 0 位就先 `g.day += 1` 并印天头，**之后**才判 `g.day > 60` 进 over
+ * ⇒ 屏上出现「—— 第 61 天 ——」，而顶栏夹成 60、结算句减一回 60：同一个计数器三种写法。
+ * 盲读者原话「我读不出第 61 天有没有发生什么」—— 确实什么也没发生，那是印出来的。
+ * 有牙：把 `if (g.day <= LAST_DAY)` 去掉（无条件印）这条立刻红。 */
+t('#4501 B·日志天头永不印出上限之外的那一天', () => {
+  const g = makeGame();
+  for (let i = 0; i < 400 && g.phase !== 'over'; i++) endTurn(g);
+  assert.equal(g.phase, 'over', '这局必须真的走到收束，否则尾行无从谈起');
+  assert.ok(g.day > LAST_DAY, `前置：计数器应当越过上限，实际 ${g.day}`);
+  const headers = g.log.filter((ln) => /^—— 第 \d+ 天 ——$/.test(ln));
+  assert.ok(headers.length > 0, '日志里必须有天头（否则这条断言是空转）');
+  const printed = headers.map((ln) => Number(ln.replace(/\D/g, '')));
+  assert.ok(!printed.includes(LAST_DAY + 1),
+    `天头不得出现第 ${LAST_DAY + 1} 天，实际印了：${headers.slice(-3).join(' / ')}`);
+  assert.equal(Math.max(...printed), LAST_DAY, `最后一天头应当是第 ${LAST_DAY} 天，实际 ${Math.max(...printed)}`);
+});
+
+/* #4501 B 回归（第二节）：屏上「第几天」只有一个派生值。
+ * 顶栏、结算原因句、日志天头原来各写一套（`Math.min(g.day,60)` / `g.day - 1` / 不封顶）。
+ * 有牙：把 `displayDay()` 改回 `return g.day`，天数收束那一支立刻红。 */
+t('#4501 B·结算日与日志天头同源（天数收束 / 破产收束两种）', () => {
+  // ① 天数走完：计数器 61，而屏上必须是第 60 天。
+  //    注意这条路的 `byLine` 是 `'assets'`（两人都还站着，是天数到顶），不是 `'survival'`；
+  //    分辩依据是**计数器越过上限**，不是 `winner()` 的行号。
+  const a = makeGame();
+  for (let i = 0; i < 400 && a.phase !== 'over'; i++) endTurn(a);
+  assert.equal(a.phase, 'over');
+  assert.equal(a.day, LAST_DAY + 1, `前置：天数收束的计数器应当是 ${LAST_DAY + 1}，实际 ${a.day}`);
+  assert.equal(displayDay(a), LAST_DAY, '天数收束：屏上第 60 天，不是计数器 61');
+  const lastHeader = Number([...a.log].reverse()
+    .find((ln) => /^—— 第 \d+ 天 ——$/.test(ln)).replace(/\D/g, ''));
+  assert.equal(lastHeader, displayDay(a), '日志最后一天头必须等于屏上那个天数');
+
+  // ② 破产收束：这一天**已经开始了**（天头早印出去了），计数器停在它上面 ⇒ 屏上就是这一天。
+  //    我的第一版对破产也减了一，真浏览器立刻打出反证：破产收在计数器 55、
+  //    日志尾行「—— 第 55 天 ——」、而顶栏写第 54 天。减一才是新错。
+  const b = makeGame();
+  b.phase = 'over';
+  b.day = 7;
+  b.players[1].bankrupt = true;
+  assert.equal(winner(b).byLine, 'survival', '前置：只剩一个存活座位必须走判定链第 1 行');
+  assert.equal(displayDay(b), 7, `破产收束：计数器 7、屏上也是第 7 天，实际 ${displayDay(b)}`);
+  b.day = LAST_DAY;
+  assert.equal(displayDay(b), LAST_DAY, '破产发生在第 60 天时不许夹成 59');
+
+  // ③ 进行中：计数器就是屏上那一天（这条防「为了修结算把进行中也改了」）。
+  const c = makeGame();
+  assert.equal(displayDay(c), c.day);
+  c.day = 7;
+  assert.equal(displayDay(c), 7);
 });
 
 t('资产 = 现金 + 存款 + 地产估值', () => {

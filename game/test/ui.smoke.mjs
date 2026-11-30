@@ -1096,6 +1096,30 @@ t('#1342·终局两句：hint 不许说刷新能重开、顶栏不许说还在�
   api.render();
 });
 
+/* #4501 A：结算那一句的方位词必须是**量出来的**。
+ * 出错形态：写死「点上面的「重开一局」」。可 `#actions` 在 `aside#side` 里，而 `#side` 的落点由宽度决定：
+ * 宽屏两列 ⇒ 在棋盘**右侧**；860px 以下塔成一列 ⇒ 在棋盘**下方**。两种布局都不是「上面」。
+ * 桩里没有布局 ⇒ 量不出来时**不写方位词**（宁可只说按钮名，不许猜一个）。
+ * 有牙：把这句改回写死「上面的」，第一条断言立刻红。 */
+t('#4501 A·结算屏的重开方位词来自布局，不是写死的「上面」', () => {
+  const api = globalThis.__monopoly12;
+  const g = api.g;
+  const save = { day: g.day, phase: g.phase, active: g.active, momentum: g.momentum, roadCollapse: g.roadCollapse };
+  try {
+    g.day = 60; g.phase = 'over'; g.active = 0; g.momentum = 0; g.roadCollapse = false;
+    api.render();
+    const hint = registry.get('hint').textContent;
+    assert.ok(hint.includes('重开一局'), '终局仍要指向那个按钮，实际：' + hint);
+    assert.ok(!hint.includes('上面的'), '方位词不许写死「上面」（宽屏在右、窄屏在下），实际：' + hint);
+    assert.ok(!hint.includes('右侧栏') && !hint.includes('下方'),
+      '桩环境没有布局 ⇒ 不许编一个方位词出来，实际：' + hint);
+  } finally {
+    Object.assign(g, save);
+    if (!g.phase) g.phase = 'idle';
+    api.render();
+  }
+});
+
 t('普通局结算·逐地实收不重复算，续档尾账不冒充全局，重开说明使用同骰序', () => {
   const { g, render } = globalThis.__monopoly12;
   const snapshot = structuredClone(g);

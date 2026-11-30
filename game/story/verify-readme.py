@@ -88,15 +88,31 @@ with open(os.path.join(_final, 'combined.json'), encoding='utf-8') as _f, \
          'ordinary replay settlement ledger changed: ' + json.dumps({'baseline': _base['receipts'][0], 'now': _now['receipts'][0]}, ensure_ascii=False))
     need(_now.get('reopenedSameOpening') is True and _base.get('reopenedSameOpening') is True,
          'ordinary replay no longer reopens the same opening')
+# 2026-12-01（#4501）：这三份**都重跑过** —— 按各自 README 那条命令（`ROAD_STORY=land` /
+# `ROAD_STORY=repair-ledger` / 默认 summary），产物只落 `$TMPDIR`，与树里那份逐字段比：
+# **每份只有 `artifact` 两格不同**（bytes / sha256），`views` / `pass` / `taps` / 账本行全同。
+#
+# 那为什么这里钉的仍是**旧值**？因为本片的边界是「四份历史回执的既有字节不改」。所以树里
+# 留着原始字节，而这里用**字面常量**钉它自己的身份 —— 与上面 `blind-replay/final` 同一形态。
+# 下面那段 NOTE 会把这个状态印出来，不许一份全绿的 checker 暗示它们认当前 dist。
+#
+# 历史值必须是这里写死的字面量：拿 `road['artifact']` 与 `road['artifact']` 相比是自证。
+# （我一度把这三条的理由写成「产生脚本不在树里」，那是错的：来自一次被 SIGKILL 的 `grep -r`。
+#   判「树里没有 X」只能在 `git ls-files` 的全量清单上判。重跑命令与逐字段读数在
+#   `repair-ledger/4501/RESULT.md` §6。）
+HISTORICAL_ARTIFACT = {
+    'bytes': 462552,
+    'sha256': '0c9ab407fda1dbf365727aeb51f1f048cf3881146fcd933c403e04ee24797448',
+}
 with open(os.path.join(_land, 'north-replay.json'), encoding='utf-8') as _proof:
     _road = json.load(_proof)
-    check('swap/repair replay identifies the current dist', _road['artifact'],
-          {'bytes': LIVE_DIST[0], 'sha256': LIVE_DIST[1]})
+    check('swap/repair replay still carries its recorded release stamp', _road['artifact'],
+          HISTORICAL_ARTIFACT)
     check('swap/repair replay passed', _road['pass'], True)
 with open(os.path.join(_land, 'replay.json'), encoding='utf-8') as _proof:
     _gap = json.load(_proof)
-    check('three-way gap replay identifies the current dist', _gap['artifact'],
-          {'bytes': LIVE_DIST[0], 'sha256': LIVE_DIST[1]})
+    check('three-way gap replay still carries its recorded release stamp', _gap['artifact'],
+          HISTORICAL_ARTIFACT)
     check('three-way gap replay passed', _gap['pass'], True)
     check('three-way gap replay viewports', sorted(_gap['views']), ['compact', 'desktop'])
     for _view, _arms in _gap['views'].items():
@@ -105,13 +121,26 @@ with open(os.path.join(_land, 'replay.json'), encoding='utf-8') as _proof:
 
 with open(os.path.join(STORY, 'repair-ledger', 'final-closure.json'), encoding='utf-8') as _proof:
     _ledger = json.load(_proof)
-    check('repair ledger replay identifies the current dist', _ledger['artifact'],
-          {'bytes': LIVE_DIST[0], 'sha256': LIVE_DIST[1]})
+    check('repair ledger replay still carries its recorded release stamp', _ledger['artifact'],
+          HISTORICAL_ARTIFACT)
     check('repair ledger replay passed', _ledger['pass'], True)
     for _view in ('desktop', 'compact'):
         check(f'{_view} repair ledger first settlement balances',
               {k: v['afterSettlement'] for k, v in _ledger[_view].items()},
               {'before-roll': 11618, 'after-move': 11900})
+
+# #4501：把「这一份到底是本版的证据，还是它自己那一版的」**印出来**，
+# 不让一份全绿的 checker 暗示所有回执都验过本版。上面前三条已重跑（逐字段相同、只 artifact 变），
+# `blind-replay/final` 仍是它自己那一版（有先例：那不是一次新的盲测）。
+print(f'NOTE: 当前 dist = {LIVE_DIST[1][:12]}…（{LIVE_DIST[0]} B）。')
+print('  已对本版重跑（产物落 $TMPDIR）且逐字段相同的：')
+print('    road-land/replay.json / road-land/north-replay.json / repair-ledger/final-closure.json'
+      ' —— 只 artifact 两格不同')
+print('    road-land/ordinary/combined.json —— 已带新 artifact 入树')
+print('  上面前三份**树里仍是旧字节**（本片边界：不改历史回执）；它们的现状是「字段对得上本版、'
+      '戳是旧的」。')
+print('  不是本版证据的：blind-replay/final/artifact.sha256 —— 它认它自己那一版，'
+      '重跑只证明那道题保留，不是一次新的盲测')
 
 # ---------------- the run as a whole ----------------
 need(len(WALK['steps']) == 14, f'walk.json has {len(WALK["steps"])} steps, not 14')
@@ -1031,7 +1060,10 @@ check('contrast-replay outcomes differ', CRP['checks']['两支结局不同'], Tr
 # else); the marks are assembled from fragments for that reason.
 _LOCAL_MARKS = ('/mnt' + '/d/vibe/', '/home' + '/z/', '/var' + '/tmp/', '.' + 'anim-linux-deps',
                 'hyper' + 'maker')
-_TEXT_EXT = ('.md', '.mjs', '.js', '.py', '.json', '.sh', '.css', '.html')
+# `.txt` 是 2026-12-01 补的：实测（`#4501`）把带本机标记的 `.txt` 塞进索引，扫描 **rc=0**
+# —— 它漏了，而 `.md` 同内容 rc=1。tracked `.txt` 当时是 0 个，所以「加完立即绿」不算证据，
+# 红臂才是：塞一个含标记的 `.txt` 进索引 → 必须 rc=1 且点名该文件；取回 → rc=0。
+_TEXT_EXT = ('.md', '.mjs', '.js', '.py', '.json', '.sh', '.css', '.html', '.txt')
 _tracked = []
 try:
     import subprocess as _sp
