@@ -1093,6 +1093,34 @@ t('#1342·终局两句：hint 不许说刷新能重开、顶栏不许说还在�
   api.render();
 });
 
+t('普通局结算·逐地实收不重复算，续档尾账不冒充全局，重开说明使用同骰序', () => {
+  const { g, render } = globalThis.__monopoly12;
+  const snapshot = structuredClone(g);
+  try {
+    Object.assign(g, makeGame(), { day: 61, phase: 'over', active: 0 });
+    g.log = [
+      '对手 停在 (0,4)：四邻 (0,5) 是 你 的地，付 现金 100 + 存款 182 = 282 租金（进 你 存款）',
+      '对手 停在 (0,4)：四邻 (1,4) 是 你 的地，付 现金 118 = 118 租金（进 你 存款）',
+      '对手 停在 (0,4) 这一停共付 400 租金（现金 218 + 存款 182）',
+      '你 的存款 +400（来自 (0,5)、(1,4)）',
+      '你 停在 (0,4)：四邻 (1,3) 是 对手 的地，付 现金 75 = 75 租金（进 对手 存款）',
+    ];
+    g.logIds = [1, 2, 3, 4, 5];
+    g.logSeq = 5;
+    render();
+    const hint = registry.get('hint');
+    assert.match(hint.textContent, /本局实收租 400，付租 75；\(0,5\) 实收 282/);
+    assert.ok(registry.get('actions').children.some((b) => b.textContent === '重开一局 · 同一串骰子'));
+    g.log = g.log.slice(-1); g.logIds = [5];
+    render();
+    assert.match(hint.textContent, /保留的账本里实收租 0，付租 75/);
+    assert.doesNotMatch(hint.textContent, /本局实收租/);
+  } finally {
+    Object.assign(g, snapshot);
+    render();
+  }
+});
+
 // ── #1432：「四邻没有可买的地」只有在**真没有**的时候才能这么说 ────────────────
 // 为什么需要：`pendingBuy` 为空有两条路径 —— ①四邻确实没有无主地；②四邻有无主地，但
 // `buyableNear()` 的现金门槛没过。原句对两条都说「四邻没有可买的地」，于是玩家手上
@@ -2987,7 +3015,8 @@ t('快进·按钮只在跨过 4 天以上时出现，按下去真到结算并把
     const labels = registry.get('actions').children.map((c) => c.textContent);
     const tape = registry.get('actions').children.find((c) => c.textContent.includes('快进到第'));
     assert.ok(tape, '第 8 天的死档必须给出快进键，实际：' + JSON.stringify(labels));
-    assert.ok(/快进到第 60 天结算/.test(tape.textContent), '键上必须写清目的地，实际：' + tape.textContent);
+    assert.ok(/快进到第 60 天结算（这段没有新选择）/.test(tape.textContent),
+      '触屏不看工具提示也须知道目的地以及为何不用再选，实际：' + tape.textContent);
     const day0 = g.day, log0 = g.log.length;
     tape.click();
     assert.equal(g.phase, 'over', '按下去必须真的走到结算');

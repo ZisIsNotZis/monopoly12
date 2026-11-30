@@ -8,7 +8,7 @@ import {
   mortgage, unmortgage, unmortgageCost, mortgageableOwned, mortgagedOwned, landValue,
   MORTGAGE_RATE,
   explainLine, upkeepDue, forecastRoadCollapse, previewCrossesRepair, purchaseFunds, pushLog,
-  forkReading,
+  forkReading, rentRecap,
 } from './engine.js';
 import { BOARD, ECON, DEFAULT_MAP, RULES, ROAD_COLLAPSE_TRIAL, modeOf } from './tuning.js';
 import { MAP_FIT } from './mapfit.js';
@@ -934,7 +934,7 @@ function tapeOffer(fromDecide) {
     };
   }
   return {
-    label: `快进到第 ${r.day - 1} 天结算${reAsk}${carry}`,
+    label: `快进到第 ${r.day - 1} 天结算（这段没有新选择）${reAsk}${carry}`,
     title: '从这里到结算，你答过「不买」的那些地照旧不买（与你自己刚按的一样），'
       + '但只在买下的后果与当时相同的那段时间里算数：现金够了、或买下会不会当场破产变了，快进就会停下来再问你一次。'
       + '中间没有新的一块地、也没有岔口或方向要选；用的是同一串骰子、同一个对手，日志一行不少。',
@@ -1120,6 +1120,8 @@ function appendDirectionCosts(costs, summary) {
   add(hint, 'div', `${summary}${trade ? ' ' + trade : ''}${costs.some(c => c.count) ? (g.roadCollapse ? ' 也可不买。' : ' 按当前局面模拟，不保证；也可不买。') : ''} 点棋盘上带箭头的 ${targetCount} 格。`);
 }
 
+const buyBadge = (i) => ['①', '②', '③', '④'][i] || String(i + 1);
+
 function renderBoard(directionCosts) {
   // #1391：刚挖开那一圈高亮只活一屏（否则它会一直跟着那一格，变成「这一格永久特殊」）。
   const justDug = g.lastDig;
@@ -1151,13 +1153,12 @@ function renderBoard(directionCosts) {
   // 默认盘、方向屏、其他任何屏：`pendingBuy` 为空 ⇒ 这张表是空的 ⇒ 一个类都不加。
   const buyMarks = new Map();
   if (g.phase === 'decide' && Array.isArray(g.pendingBuy) && g.pendingBuy.length) {
-    const BADGE = ['①', '②', '③', '④', '⑤'];
     const n = g.pendingBuy.length;
     g.pendingBuy.forEach((cell, i) => {
       buyMarks.set(key(cell.col, cell.row), {
         idx: i + 1,
         n,
-        badge: n > 1 ? (BADGE[i] || String(i + 1)) : '买',
+        badge: n > 1 ? buyBadge(i) : '买',
         price: (ECON.landPrice + ECON.buildCost).toLocaleString(),
         cost: ECON.landPrice + ECON.buildCost,   // 盘面格用它判断「这笔买得起吗」
       });
@@ -1525,6 +1526,17 @@ function renderLog() {
 const OVER_RESTART = ROAD_COLLAPSE_TRIAL ? '点「重开一局」可重走另一支。'
   : '要开新局点上面的「重开一局」按钮 —— 刷新会读回本局最后一个检查点，不会开新局。';
 
+function ordinaryReplayHint(you) {
+  const { complete, earned, paid, best } = rentRecap(g, you);
+  const scope = complete ? '本局' : '保留的账本里';
+  const rent = `${scope}实收租 ${earned.toLocaleString()}，付租 ${paid.toLocaleString()}`
+    + (best ? `；${best.at} 实收 ${best.amount.toLocaleString()}` : '') + '。';
+  const next = !complete ? '换一次选路或买地决定，看结果会不会不同。'
+    : paid > earned ? '试试走一条少付租的路。'
+    : best ? '试试少买一块，把钱留在手里。' : '试试选一条有地可买的路。';
+  return `${rent} 重开一局仍用同一串骰子。${next}`;
+}
+
 function addRoadRepairAction(you, addBtn) {
   const repair = repairableGap(g);
   if (!repair) return null;
@@ -1541,6 +1553,8 @@ function addRoadRepairAction(you, addBtn) {
 }
 
 function renderActions(directionCosts) {
+  const openingDetails = $('opening-land-details');
+  if (openingDetails) openingDetails.hidden = true;
   const box = $('actions');
   box.innerHTML = '';
   const you = g.players[0];
@@ -1578,15 +1592,17 @@ function renderActions(directionCosts) {
     // seed 25 走到 over 后读同一份 storage）：`save.js` 的 `PHASES` 只含 idle/decide ⇒ 终局从不入档，
     // restore() 读回的是**第 60 天那个检查点**（phase=decide、active=1），再走完仍是这个结算。
     // 真正能开新局的是下面那个按钮（`restart()` → clearSave() + reload）。所以据此改口，不按注释改。
+    const ordinary = modeOf() === 'default';
+    const replayHint = ordinary ? ordinaryReplayHint(you) : OVER_RESTART;
     if (v.byLine === 'none') {
-      $('hint').textContent = `全员破产，无胜者、平局。终局：${score}。${OVER_RESTART}`;
+      $('hint').textContent = `全员破产，无胜者、平局。终局：${score}。${replayHint}`;
     } else if (v.tied) {
-      $('hint').textContent = `${whyText}，${v.winners.map((w) => w.name).join(' 与 ')} 并列第一（资产 ${v.winners[0].assets.toLocaleString()}，现金也相同）。终局：${score}。${OVER_RESTART}`;
+      $('hint').textContent = `${whyText}，${v.winners.map((w) => w.name).join(' 与 ')} 并列第一（资产 ${v.winners[0].assets.toLocaleString()}，现金也相同）。终局：${score}。${replayHint}`;
     } else {
       const w = v.winners[0];
-      $('hint').textContent = `${whyText}，${w.name} 赢（资产 ${w.assets.toLocaleString()}）。终局：${score}。${OVER_RESTART}`;
+      $('hint').textContent = `${whyText}，${w.name} 赢（资产 ${w.assets.toLocaleString()}）。终局：${score}。${replayHint}`;
     }
-    addBtn('重开一局', 'primary', restart);
+    addBtn(ordinary ? '重开一局 · 同一串骰子' : '重开一局', 'primary', restart);
     return;
   }
   if (!isYourTurn) {
@@ -2114,7 +2130,20 @@ function renderActions(directionCosts) {
             + `逐块不同；持有成本 ${upkeepTotal.toLocaleString()}）。`)
         // 不重复「买下就压上 N 现金」：紧接着的下一句已经逐字报过。
         : '';
-      $('hint').textContent =
+      // 第一次碰到多个同为零的报价：用一笔共同的账代替逐块重复，把棋盘留给玩家看位置。
+      // 有收益差、资金短缺或操作风险时不套用这个摘要。
+      const compactOpening = openingDetails && modeOf() === 'default' && BOARD.mapId === DEFAULT_MAP && g.day === 1 && opts.length > 1
+        && allBad && rowsFit.every(({ m }) => m === 0) && you.cash >= cost && !cannotPayOneRent && stopRent === 0;
+      if (compactOpening) {
+        openingDetails.hidden = false;
+        $('opening-land-math').textContent = `估算对手未来 ${leftDays} 天会在哪些路格停下，不数经过。盘上编号是可买的地，浅色格是路。
+`
+          + `每次收租 ${ECON.rent}；维持费 ${upkeepTurns} 回合 × ${upPerLand} = ${upkeepTotal.toLocaleString()}，因此至少要收 ${need} 次。估算不保证实收。
+`
+          + `买后现金 ${(you.cash - cost).toLocaleString()}；不买是 ${you.cash.toLocaleString()}。地价仍计入资产。`;
+        $('hint').textContent = `${opts.length} 块地都预计收不到租，要收 ${need} 次才抵维持费。`
+          + `只可买一块（${cost.toLocaleString()}），也可不买。对手停在地块上下左右的浅色路格才交租。`;
+      } else $('hint').textContent =
         `站在这里，四邻有 ${opts.length} 块无主地。买一块要 ${cost.toLocaleString()}` +
         `（地 ${ECON.landPrice.toLocaleString()} + 建 ${ECON.buildCost.toLocaleString()}），` +
         `买完现金剩 ${(you.cash - cost).toLocaleString()}。` +
@@ -2241,7 +2270,7 @@ function renderActions(directionCosts) {
         + `取它停在这块地上下左右相邻格的平均次数。不数经过或踩中本格，也不保证到账。）`
         // #1391：买地屏也是行动窗口 —— 挖的提示/按钮与 idle 屏共用 `digBlock()`。
         + (digBlock(you, addBtn) || ''));
-      for (const { c: cell, m } of rowsFit) {
+      for (const [i, { c: cell, m }] of rowsFit.entries()) {
         const near = roadNeighbors(g, cell);
         // 回不了本的选项直接标出来 —— 这是本单要回答的那个「值不值」，不是让人自己算。
         // #456：判据从「60 天总收入 < 15」换成「**按剩余天数折算后** < 15」。
@@ -2254,7 +2283,7 @@ function renderActions(directionCosts) {
         const canPay = diesThisStop ? ' ⚠ 买完当场破产' : cannotPayOneRent ? ' ⚠ 买完付不出租' : '';
         // need === 0（没有维持费）时不写「M/0 次」——分母 0 读不成一句话，也没有回本这回事。
         const prog = need > 0 ? `≈收 ${m}/${need} 次` : `≈收 ${m} 次（无维持费，买下不减资产）`;
-        const label = m === null
+        const label = compactOpening ? `买 (${cell.col},${cell.row}) · ${buyBadge(i)}` : m === null
           ? `买 (${cell.col},${cell.row}) — ${cost.toLocaleString()} · 四邻 ${near} 格路${canPay}`
           : `买 (${cell.col},${cell.row}) — ${cost.toLocaleString()} · 剩 ${leftDays} 天${prog}${warn}${canPay}`;
         // 2026-11-27：买不起的地也列出来（标「现金不够」），不再因为现金门槛而**整块消失**。
@@ -2270,7 +2299,7 @@ function renderActions(directionCosts) {
               render();
             });
         } else {
-          addBtn(label, 'buy', () => {
+          addBtn(label, compactOpening ? 'buy opening-buy' : 'buy', () => {
             buy(g, cell.col, cell.row);
             finishPlayerTurn();
           });
@@ -2279,7 +2308,7 @@ function renderActions(directionCosts) {
       // 「不买」必须一直在：它是另一条分支，也是不想买贵/收不回的地时的唯一出路。
       // （这条被覆盖写漏过一次：真按钮驱动当场报 stuck-decide，hint 说有 1 块无主地，
       //   动作区却没任何按钮。）
-      addBtn('不买', '', () => {
+      addBtn('不买', compactOpening ? 'opening-buy' : '', () => {
         rememberDecline();
         declineBuy(g);
         finishPlayerTurn();
@@ -2898,13 +2927,20 @@ function render() {
     mortgageNotice = '';
   }
   if (tapeNotice) {
-    $('hint').textContent = `${tapeNotice} ${$('hint').textContent}`;
+    const hint = $('hint');
+    hint.textContent = g.phase === 'over' ? `${hint.textContent} ${tapeNotice}` : `${tapeNotice} ${hint.textContent}`;
     tapeNotice = '';
   }
   // #1179：掷骰那一下的自动直行结果。排在合成提示**之后**：合成是这一段推进里发生的事，
   // 步数是这段推进本身 —— 两句只在同一屏出现时才有先后，那时先说「合成了什么」更贴近刚看到的盘面。
   if (rollJustNotice && g.active === 0) {
-    $('hint').textContent = `${rollJustNotice} ${$('hint').textContent}`;
+    const openingDetails = $('opening-land-details');
+    if (openingDetails && !openingDetails.hidden) {
+      const math = $('opening-land-math');
+      math.textContent = `${rollJustNotice}\n${math.textContent}`;
+    } else {
+      $('hint').textContent = `${rollJustNotice} ${$('hint').textContent}`;
+    }
     rollJustNotice = '';
   }
   // #1391：刚挖开的那一格。排在最后 ⇒ 「刚才做了什么」紧贴着当前可做的事。
@@ -2912,7 +2948,7 @@ function render() {
     $('hint').textContent = `${digNotice} ${$('hint').textContent}`;
     digNotice = '';
   }
-  if (previousStopReceipt && g.active === 0) {
+  if (previousStopReceipt && g.active === 0 && g.phase !== 'over') {
     $('hint').textContent = `${previousStopReceipt} ${$('hint').textContent}`;
   }
   if (directionCosts) appendDirectionCosts(directionCosts, directionSummary);
@@ -3066,6 +3102,16 @@ if (launch) {
   loadOrdinary();
   render();
 }
+// 展开的算式若落在固定动作条下，只滚动刚好能读到底所需的距离。
+const openingLandDetails = $('opening-land-details');
+openingLandDetails?.addEventListener('toggle', () => {
+  if (openingLandDetails.hidden || !openingLandDetails.open) return;
+  const dock = $('actions');
+  const edge = getComputedStyle(dock).position === 'fixed' ? dock.getBoundingClientRect().top : window.innerHeight;
+  const clipped = openingLandDetails.getBoundingClientRect().bottom + 8 - edge;
+  if (clipped > 0) window.scrollBy(0, Math.ceil(clipped));
+});
+
 // Space can only reach this normally non-focusable element after keyboard activation.
 $('hint').addEventListener('keydown', (event) => {
   if (event.key === ' ') event.preventDefault();

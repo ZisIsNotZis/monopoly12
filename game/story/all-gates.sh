@@ -3,6 +3,10 @@
 # Usage: bash game/story/all-gates.sh
 set -u
 cd "$(dirname "$0")/../.." || exit 1
+mkdir -p .tmp || exit 1
+TMPDIR=$(mktemp -d "$PWD/.tmp/all-gates.XXXXXX") || exit 1
+export TMPDIR
+trap 'rm -r -- "$TMPDIR"' EXIT
 # 本机路径不进公开树：node 取 PATH 里的（可用 M12_NODE 覆盖），
 # 浏览器取 CHROME_BIN（调用方给），没给就用 puppeteer 缓存里最新的 chromium。
 NODE=${M12_NODE:-node}
@@ -43,8 +47,9 @@ run save-probe           "$NODE" game/test/save-probe.mjs
 run negctl-660           "$NODE" game/test/negctl-660.mjs
 run teeth-negctl         python3 game/test/teeth-negctl.py
 run focus-visibility     "$NODE" game/story/focus-visibility.mjs
+run keyboard-buy         "$NODE" game/story/keyboard-buy.mjs
 run log-view            "$NODE" game/story/log-view.mjs
-run verify-readme        env M12_FOCUS_CURRENT=1 python3 game/story/verify-readme.py
+run verify-readme        python3 game/story/verify-readme.py
 run verify-cites         python3 game/story/verify-cites.py
 # teeth-tape 从没进过这个清单（`.scratch/gates73` 抓到）：它被单独跑过 9/9，
 # 但「整套失败 N 条」里从来没有它，也就从没证明过快进规则没坏。
@@ -55,7 +60,6 @@ run teeth-cites          python3 game/story/teeth-cites.py
 run decide-probe         "$NODE" game/story/decide-probe.mjs
 run dblclick-probe       "$NODE" game/story/dblclick-probe.mjs
 run teeth-dblclick       python3 game/story/teeth-dblclick.py
-run keyboard-buy         "$NODE" game/story/keyboard-buy.mjs
 run mobile-viewport      "$NODE" game/story/mobile-viewport-probe.mjs
 run mobile-decide        "$NODE" game/story/mobile-decide-probe.mjs
 run trace-probe          "$NODE" game/story/trace-probe.mjs
@@ -81,7 +85,7 @@ run fork-readability        env M12_EXPECT=game/story/fork-readability.json "$NO
 run first-fork-census      env M12_EXPECT=game/story/first-fork-census.json "$NODE" game/story/first-fork-census.mjs
 run short-fork-200         env M12_EXPECT=game/story/short-fork-probe.json "$NODE" game/story/short-fork-probe.mjs
 run short-fork-browser     env M12_SEED=26 M12_DAY=2 "$NODE" game/story/short-fork-browser.mjs
-NEXT_TMP=$(mktemp -d "${TMPDIR:-/tmp}/m12-next-gates.XXXXXX") || exit 1
+NEXT_TMP=$(mktemp -d "$TMPDIR/m12-next-gates.XXXXXX") || exit 1
 run next-fork-stay       "$NODE" game/story/next-fork-replay.mjs --seed 5 --day 1 --direction 北 --follow policy --max-buys 1 --record-days 1,2 --out "$NEXT_TMP/fork.json"
 run next-fork-pace       "$NODE" game/story/next-fork-replay.mjs --seed 144 --arm direction --direction-only --direction 南 --day 3 --follow policy --record-days 13 --compare-manual --out "$NEXT_TMP/pace.json"
 run next-fork-results    "$NODE" game/story/verify-next-fork.mjs "$NEXT_TMP/fork.json" "$NEXT_TMP/pace.json"

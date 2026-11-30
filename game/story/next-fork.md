@@ -39,7 +39,8 @@
 ```bash
 node game/tools/build_onefile.mjs
 node game/tools/check_dist.mjs
-out=$(mktemp -d)
+# 先按根 README 设置仓库内的 TMPDIR。
+out=$(mktemp -d "${TMPDIR:?}/next-fork.XXXXXX") || exit 1
 node game/story/next-fork-replay.mjs --seed 5 --day 1 --direction 北 --follow policy --max-buys 1 --record-days 1,2 --out "$out/fork.json"
 node game/story/next-fork-replay.mjs --seed 144 --arm direction --direction-only --direction 南 --day 3 --follow policy --record-days 13 --compare-manual --out "$out/pace.json"
 node game/story/verify-next-fork.mjs "$out/fork.json" "$out/pace.json"

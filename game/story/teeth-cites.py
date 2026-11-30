@@ -20,7 +20,7 @@ def run(rm):
     tmp = tempfile.mkdtemp(prefix='m12teeth-')
     try:
         shutil.copytree(ROOT, os.path.join(tmp, 'r'), ignore=shutil.ignore_patterns(
-            '.scratch', '.git', '.praxis2', 'node_modules'))
+            '.scratch', '.tmp', '.git', '.praxis2', 'node_modules'))
         r = os.path.join(tmp, 'r')
         open(os.path.join(r, 'README.md'), 'w', encoding='utf-8').write(rm)
         out = subprocess.run(['python3', CHECK, os.path.join(r, 'README.md'), r],

@@ -1,5 +1,5 @@
 // Standalone CDP replay. Copy next to chrome-path.mjs in game/story/.
-// node game/story/next-fork-replay.mjs --seed N --direction 南 --compare-manual --out /tmp/m12.json
+// node game/story/next-fork-replay.mjs --seed N --direction 南 --compare-manual --out "$TMPDIR/m12.json"
 // Old artifact: --arm baseline --html /path/to/monopoly12.html
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -15,7 +15,7 @@ const help = `Usage: node next-fork-replay.mjs [--seed 5] [--width 390] [--heigh
   [--html ../dist/monopoly12.html] [--arm both|direction|stay|baseline]
   [--direction 北] [--day N] [--occurrence 1] [--stay-label 留在]
   [--follow 2:北|policy] [--record-days 1,2,13] [--direction-only]
-  [--max-buys N] [--manual | --compare-manual] [--out /tmp/replay.json]
+  [--max-buys N] [--manual | --compare-manual] [--out .tmp/replay.json]
 Default: fork at the first screen offering movement and 留在, select the first
 printed direction unless --direction is set, and prefer 结束并掷骰. --day filters
 eligible screens, then --occurrence selects among those. With --arm both the

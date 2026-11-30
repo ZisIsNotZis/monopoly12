@@ -15,7 +15,7 @@
 # 依赖（与 README「复建与验证」一致，换机器只需指到自己的路径）：
 #   NODE_BIN     node 可执行文件（默认走 PATH）
 #   CHROME_BIN   一个 Chromium/Chrome（必需；没有就按 CHROME_BIN 找）
-#   TMPDIR       可选：Chrome profile 放哪（默认系统临时目录）
+#   TMPDIR       可选：Chrome profile 放哪（默认使用仓库内独立的 .tmp 运行目录）
 # 任一环节非 0 ⇒ 本脚本以非 0 退出，并把失败全文留在 $LOGDIR。
 set -u
 cd "$(dirname "$0")/../.." || exit 1
@@ -26,7 +26,14 @@ N="${NODE_BIN:-$(command -v node || true)}"
 [ -x "$CHROME_BIN" ] || { echo "CHROME_BIN 不可执行：$CHROME_BIN" >&2; exit 2; }
 
 N_RUNS=${1:-8}
-LOGDIR="${LOGDIR:-$(mktemp -d "${TMPDIR:-/tmp}/reopen-control.XXXXXX")}"
+if [ -z "${TMPDIR:-}" ]; then
+  mkdir -p .tmp || exit 1
+  TMPDIR=$(mktemp -d "$PWD/.tmp/reopen-tmp.XXXXXX") || exit 1
+  trap 'rm -r -- "$TMPDIR"' EXIT
+fi
+export TMPDIR
+mkdir -p .tmp || exit 1
+LOGDIR="${LOGDIR:-$(mktemp -d "$PWD/.tmp/reopen-logs.XXXXXX")}"
 mkdir -p "$LOGDIR"
 fail=0
 

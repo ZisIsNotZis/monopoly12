@@ -1,47 +1,18 @@
 {
   "mode": "baseline",
   "dist": {
-    "sha256": "345a3a0f3ccd53441e0a2916c541f6eff304df5cf6a5f697f43e0a01289c0d3b",
-    "bytes": 441259
+    "sha256": "731fb16d7d8105cbdb5d5a1b55a3a58d459a54b12e50d4604540f5f8cc8da2e4",
+    "bytes": 446014
   },
   "baseline": {
+    "360x640": null,
     "390x844": null,
     "1280x900": null
   },
   "runs": [
     {
-      "viewport": "390x844",
-      "toOrdinary": 1,
-      "toRoll": 3,
-      "toCell": 8,
-      "decide": true,
-      "look": {
-        "cell": "5,2|cell ground buyable",
-        "topmost": 25,
-        "inViewport": 25,
-        "total": 25,
-        "blockers": [
-          "BUTTON.cell"
-        ],
-        "outline": "solid 3px rgb(27, 110, 168) offset 1px",
-        "focusVisible": true,
-        "scrollY": 104,
-        "scrollMax": 610,
-        "headPos": "sticky",
-        "headHeight": 306.4,
-        "headBottom": 306.4,
-        "cellTop": 319.4,
-        "cellBottom": 363
-      },
-      "ext": 0,
-      "cleanup": {
-        "aliveAfterKill0": false,
-        "profileGone": true,
-        "removed": true
-      }
-    },
-    {
-      "viewport": "1280x900",
+      "viewport": "360x640",
+      "bareEntry": true,
       "toOrdinary": 1,
       "toRoll": 3,
       "toCell": 7,
@@ -57,12 +28,76 @@
         "outline": "solid 3px rgb(27, 110, 168) offset 1px",
         "focusVisible": true,
         "scrollY": 0,
-        "scrollMax": 142,
+        "scrollMax": 684,
+        "headPos": "sticky",
+        "headHeight": 142.8,
+        "headBottom": 172.8,
+        "cellTop": 251.3,
+        "cellBottom": 290.6
+      },
+      "ext": 0,
+      "cleanup": {
+        "aliveAfterKill0": false,
+        "profileGone": true,
+        "removed": true
+      }
+    },
+    {
+      "viewport": "390x844",
+      "bareEntry": true,
+      "toOrdinary": 1,
+      "toRoll": 3,
+      "toCell": 7,
+      "decide": true,
+      "look": {
+        "cell": "5,2|cell ground buyable",
+        "topmost": 25,
+        "inViewport": 25,
+        "total": 25,
+        "blockers": [
+          "BUTTON.cell"
+        ],
+        "outline": "solid 3px rgb(27, 110, 168) offset 1px",
+        "focusVisible": true,
+        "scrollY": 0,
+        "scrollMax": 490,
+        "headPos": "sticky",
+        "headHeight": 142.8,
+        "headBottom": 172.8,
+        "cellTop": 259.8,
+        "cellBottom": 303.5
+      },
+      "ext": 0,
+      "cleanup": {
+        "aliveAfterKill0": false,
+        "profileGone": true,
+        "removed": true
+      }
+    },
+    {
+      "viewport": "1280x900",
+      "bareEntry": true,
+      "toOrdinary": 1,
+      "toRoll": 3,
+      "toCell": 7,
+      "decide": true,
+      "look": {
+        "cell": "5,2|cell ground buyable",
+        "topmost": 25,
+        "inViewport": 25,
+        "total": 25,
+        "blockers": [
+          "BUTTON.cell"
+        ],
+        "outline": "solid 3px rgb(27, 110, 168) offset 1px",
+        "focusVisible": true,
+        "scrollY": 0,
+        "scrollMax": 0,
         "headPos": "static",
-        "headHeight": 300.4,
-        "headBottom": 332.4,
-        "cellTop": 524.3,
-        "cellBottom": 620.3
+        "headHeight": 99,
+        "headBottom": 131,
+        "cellTop": 322.9,
+        "cellBottom": 418.9
       },
       "ext": 0,
       "cleanup": {

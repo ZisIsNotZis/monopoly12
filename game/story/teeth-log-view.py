@@ -55,26 +55,17 @@ def main():
         return 1
 
     bad = 0
-    # 临时区默认落在**仓库内**的 `.scratch/`：本机 `/tmp` 是 7.7G 的 tmpfs，实测会满
-    # （拷贝整树时报 `No space left on device`）。`.scratch/` 不进库，也不影响被测的路径解析。
-    # `M12_TMP` 可覆盖；没有 `.scratch/` 时退回系统临时目录。
-    tmproot = os.environ.get('M12_TMP') or os.path.join(ROOT, '.scratch', 'm1final', 'tmp')
-    if not os.path.isdir(tmproot):
-        tmproot = tempfile.gettempdir()
+    tmproot = os.environ.get('M12_TMP') or os.environ.get('TMPDIR') or os.path.join(ROOT, '.tmp')
+    os.makedirs(tmproot, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix='logview-', dir=tmproot)
     try:
         tree = os.path.join(tmp, 'tree')
-        shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns('.git', '.scratch', '.praxis2', 'node_modules'))
+        shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns('.git', '.scratch', '.tmp', '.praxis2', 'node_modules'))
 
         def run():
             env = dict(os.environ)
             env.setdefault('CHROME_BIN', '')  # 由调用方给；没给时探针自己找
-            # 浏览器 profile 的落点：沿用调用者的 TMPDIR（本机 /tmp 是 7.7G tmpfs，满了以后
-            # Chrome 起不来；但把 profile 放到仓库所在的 9p/drvfs 上 Chrome 也会在 zygote 阶段
-            # 断管）。两种情况都实测过，所以**不在这里猜**：调用者给什么就用什么，
-            # 没给就用系统默认，并在失败时把 Chrome 自己的 stderr 带出来。
-            if os.environ.get('M12_TMP'):
-                env['TMPDIR'] = os.environ['M12_TMP']
+            env['TMPDIR'] = os.path.abspath(tmproot)
             p = subprocess.run([NODE, os.path.join(tree, 'game', 'story', 'log-view.mjs')],
                                capture_output=True, text=True, env=env, cwd=tree, timeout=400)
             return p.returncode, p.stdout + p.stderr

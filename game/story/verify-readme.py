@@ -8,7 +8,6 @@ moves, and the README keeps saying 445.2. So each cited number is checked **twic
 
     python3 game/story/verify-readme.py                        # repo default
     python3 game/story/verify-readme.py <readme> <story-dir>   # for testing the checker itself
-    M12_FOCUS_CURRENT=1 python3 game/story/verify-readme.py     # after measuring current dist
 
 Exit 0 = every cited number reproduced; 1 = at least one drifted (each is printed).
 """
@@ -62,6 +61,12 @@ def check(what, actual, expected):
     a structural expectation (a dict of centres, a geometry tuple) is never printed in prose."""
     need(actual == expected, f'{what}: evidence says {actual}, expects {expected}')
 
+
+# Exact-byte identity of the independent final default-game replay (not the historical WALK).
+_final = os.path.join(ROOT, 'game', 'story', 'blind-replay', 'final')
+with open(os.path.join(_final, 'artifact.sha256'), encoding='utf-8') as _stamp:
+    check('independent final replay identifies the current dist', _stamp.read().strip(),
+          f'{LIVE_DIST[1]}  game/dist/monopoly12.html')
 
 # ---------------- the run as a whole ----------------
 need(len(WALK['steps']) == 14, f'walk.json has {len(WALK["steps"])} steps, not 14')
@@ -282,79 +287,68 @@ check('1280 capped box', cap1280,
       {'hasCapClass': True, 'maxHeight': 'none', 'overflowY': 'visible', 'clientHeight': 278})
 cited('max-height: none', 'wide-screen cap is inert')
 
-# ---------------- keyboard: Enter/Space on a focused cell really buys ----------------
-# The README used to attribute "121 次真按键" to a `.scratch/` directory: wrong number (121 is the
-# MOUSE story's click count, pinned above) and an unshippable location (§5 T16). The shipped probe
-# `keyboard-buy.mjs` is the replacement; these lines pin what it prints.
+# ---------------- current release keyboard checks, unlike the archived WALK above ----------------
+# Don't accept a plausible geometry receipt from another layout. The two probes use a fresh
+# profile and the very same bare file entry we give players.
+VIEWPORTS = ('1280x900', '360x640', '390x844')
 KBUY = json.load(open(os.path.join(STORY, 'keyboard-buy.json'), encoding='utf-8'))
 kb = {(r['viewport'], r['key']): r for r in KBUY['runs']}
-need(sorted(kb) == [('1280x900', 'Enter'), ('1280x900', 'Space'),
-                    ('390x844', 'Enter'), ('390x844', 'Space')],
-     f'keyboard-buy run set: {sorted(kb)}')
+check('keyboard-buy run set', sorted(kb), [(v, key) for v in VIEWPORTS for key in ('Enter', 'Space')])
+check('keyboard-buy run count', len(KBUY['runs']), 2 * len(VIEWPORTS))
+READ_KEYS = {'360x640': ['PageDown'] * 2, '390x844': ['PageDown'], '1280x900': ['Tab'] * 10}
 need(KBUY['mouseDispatchCalls'] == 0, 'keyboard-buy dispatched a mouse event')
-for k, r in kb.items():
-    need(r['bought'] is True, f'keyboard-buy {k} did not buy')
-    check(f'keyboard-buy {k} cash before', r['before']['cash'], 12200)
-    check(f'keyboard-buy {k} cash after', r['after']['cash'], 8200)
-    check(f'keyboard-buy {k} log line', r['buyLogLine'], '你 买下 (5,2)，付 4000，剩现金 8200')
-    need(r['ext'] == 0, f'keyboard-buy {k} made external requests')
-    need(r['distSame'] is True, f'keyboard-buy {k} changed the dist')
-    need(r['cleanup']['aliveAfterKill0'] is False, f'keyboard-buy {k} browser survived the kill')
-    need(r['cleanup']['profileGone'] is True, f'keyboard-buy {k} left a profile behind')
-check('keyboard-buy keys at 390', kb[('390x844', 'Enter')]['keys'], 15)
-check('keyboard-buy keys at 1280', kb[('1280x900', 'Enter')]['keys'], 14)
-check('keyboard-buy Tab count at 390', kb[('390x844', 'Enter')]['toRoll'], 3)
-check('keyboard-buy launcher Tabs', kb[('390x844', 'Enter')]['toOrdinary'], 1)
-check('keyboard-buy Tab count to the cell at 390', kb[('390x844', 'Enter')]['toCell'], 8)
-check('keyboard-buy Tab count to the cell at 1280', kb[('1280x900', 'Enter')]['toCell'], 7)
-# The prose prints "14–15" as a range, so pin both ends by name rather than the numeral alone.
-need('14–15' in text, 'README does not state the measured key range 14–15')
-need('12,200' in text and '8,200' in text, 'README does not cite the cash before/after the key buy')
+for (v, key), r in kb.items():
+    label = f'keyboard-buy {v} {key}'
+    need(r['bought'] is True, f'{label} did not buy')
+    check(f'{label} cash before', r['before']['cash'], 12200)
+    check(f'{label} cash after', r['after']['cash'], 8200)
+    check(f'{label} log line', r['buyLogLine'], '你 买下 (5,2)，付 4000，剩现金 8200')
+    check(f'keyboard-buy keys at {v} ({key})', r['keys'], 14)
+    check(f'{label} Tabs (menu / roll / cell)', (r['toOrdinary'], r['toRoll'], r['toCell']), (1, 3, 7))
+    need(r['bareEntry'] is True, f'{label} did not open the public bare file')
+    check(f'{label} focus target', r['cell'].split('|')[0], '5,2')
+    status = r['receiptAfterPress']['statusCash']
+    check(f'{label} visible cash samples', (status['topmost'], status['total'], status['readable']), (9, 9, True))
+    steps = r['reading']['steps']
+    check(f'{label} keys to read the buy log', [s['key'] for s in steps], READ_KEYS.get(v))
+    log = (steps[-1] if steps else r['receiptAfterPress'])['buyLog']
+    check(f'{label} visible log samples', (log['topmost'], log['total'], log['readable']), (9, 9, True))
+    need(r['reading']['buyLogReadable'] is True, f'{label} could not read the purchase log with keys alone')
+    need(r['ext'] == 0, f'{label} made external requests')
+    need(r['distSame'] is True, f'{label} changed the dist')
+    need(r['cleanup']['aliveAfterKill0'] is False, f'{label} browser survived the kill')
+    need(r['cleanup']['profileGone'] is True, f'{label} left a profile behind')
 need('game/story/keyboard-buy.mjs' in text, 'README does not name the probe behind the keyboard claim')
 need('.scratch/kbd' not in text, 'README still cites .scratch/kbd, which does not ship (§5 T16)')
 
-# ---------------- keyboard focus visibility (§5 T17 — FIXED 2026-11-27) ----------------
-# This block used to pin a DEFECT (390: 0/25 topmost because the sticky head covered the cell).
-# That is exactly how it earned its keep: the fix made it go red, and the red is what forced these
-# numbers and the prose to be rewritten rather than quietly leaving a stale "known bug" line.
-# It now pins the FIXED geometry — and the pin that matters is not "25/25" but `cellTop >
-# headBottom`: topmost can be 25/25 while the cell sits in the sliver between the head and the
-# bar. The defect is re-provable on demand via `focus-visibility.mjs --control` (forces
-# --head-h:0px), which is where the teeth for this claim live.
 FOCUS = json.load(open(os.path.join(STORY, 'focus-visibility.json'), encoding='utf-8'))
 focus = {r['viewport']: r for r in FOCUS['runs']}
-need(sorted(focus) == ['1280x900', '390x844'], f'focus run viewports: {sorted(focus)}')
-check('390 focused-cell topmost samples', focus['390x844']['look']['topmost'], 25)
-check('390 focused-cell in-viewport samples', focus['390x844']['look']['inViewport'], 25)
-# Archived focus geometry is allowed in standalone docs/mutation checks. Full gates may
-# instead require a fresh probe matching the live payload exactly. An intermediate or
-# mixed bytes/hash identity cannot satisfy either mode.
-focus_dist = (FOCUS['dist']['bytes'], FOCUS['dist']['sha256'])
+check('focus run viewports', sorted(focus), list(VIEWPORTS))
+check('focus run count', len(FOCUS['runs']), len(VIEWPORTS))
 need(FOCUS['mode'] == 'baseline', 'focus evidence must be a non-control run')
-if os.environ.get('M12_FOCUS_CURRENT') == '1':
-    check('focus run saw the current dist (bytes, sha256)', focus_dist, LIVE_DIST)
-else:
-    need(focus_dist in (WALK_DIST, LIVE_DIST),
-         f'focus run dist is neither published WALK nor current dist: {focus_dist}; '
-         'rerun game/story/focus-visibility.mjs')
-if focus_dist == WALK_DIST:
-    check('390 focus head height', focus['390x844']['look']['headHeight'], 306.4)
-# The cell must clear the sticky head, not merely be inside the viewport — that was the defect.
-need(focus['390x844']['look']['cellTop'] > focus['390x844']['look']['headBottom'],
-     'the focused cell sits under the sticky head again (cellTop '
-     f"{focus['390x844']['look']['cellTop']} vs headBottom {focus['390x844']['look']['headBottom']})")
-check('390 the focused cell is topmost at every sample',
-      (focus['390x844']['look']['topmost'], focus['390x844']['look']['blockers']), (25, ['BUTTON.cell']))
-check('1280 focused-cell topmost samples', focus['1280x900']['look']['topmost'], 25)
-check('1280 head is not sticky', focus['1280x900']['look']['headPos'], 'static')
-for v in ('390x844', '1280x900'):
-    need(focus[v]['look']['focusVisible'] is True, f'{v}: the ring is not even computed')
-    check(f'{v} ring', focus[v]['look']['outline'], 'solid 3px rgb(27, 110, 168) offset 1px')
-    need(focus[v]['ext'] == 0, f'{v} focus run made external requests')
-    need(focus[v]['cleanup']['aliveAfterKill0'] is False, f'{v} browser survived the kill')
-    need(focus[v]['cleanup']['profileGone'] is True, f'{v} left a profile behind')
+for label, r in (('focus', FOCUS), ('keyboard-buy', KBUY)):
+    check(f'{label} run saw the current dist (bytes, sha256)',
+          (r['dist']['bytes'], r['dist']['sha256']), LIVE_DIST)
+for v, r in focus.items():
+    look = r['look']
+    width = v.split('x')[0]
+    need(r['bareEntry'] is True, f'{v}: focus probe did not open the public bare file')
+    check(f'{width} focus target', look['cell'].split('|')[0], '5,2')
+    check(f'{width} focus scrollY', look['scrollY'], 0)
+    check(f'{width} focused-cell topmost samples', look['topmost'], 25)
+    check(f'{width} focused-cell in-viewport samples', look['inViewport'], 25)
+    check(f'{width} focused-cell blockers', look['blockers'], ['BUTTON.cell'])
+    need(look['cellTop'] > look['headBottom'],
+         f'{v}: the focused cell sits under the sticky head again (cellTop '
+         f"{look['cellTop']} vs headBottom {look['headBottom']})")
+    check(f'{width} head position', look['headPos'], 'static' if v == '1280x900' else 'sticky')
+    need(look['focusVisible'] is True, f'{v}: the ring is not even computed')
+    check(f'{v} ring', look['outline'], 'solid 3px rgb(27, 110, 168) offset 1px')
+    need(r['ext'] == 0, f'{v} focus run made external requests')
+    need(r['cleanup']['aliveAfterKill0'] is False, f'{v} browser survived the kill')
+    need(r['cleanup']['profileGone'] is True, f'{v} left a profile behind')
 for y in (306.4, 319.4, 104):
-    cited(y, 'keyboard focus geometry')
+    cited(y, 'historical keyboard focus geometry')
 need('T17' in text, 'README does not name the debt row it points at')
 need('--control' in text, 'README does not say how the focus judgement is proven to have teeth')
 
@@ -996,7 +990,7 @@ try:
 except Exception:
     # 没有 git（例如从 tar 解出的树）时退回遍历，但**不跳过任何文件**。
     for _root, _dirs, _files in os.walk(ROOT):
-        if any(x in _root for x in ('.git', '.scratch', '.praxis2', 'node_modules')):
+        if any(x in _root for x in ('.git', '.scratch', '.tmp', '.praxis2', 'node_modules')):
             continue
         for _f in _files:
             _tracked.append(os.path.relpath(os.path.join(_root, _f), ROOT))

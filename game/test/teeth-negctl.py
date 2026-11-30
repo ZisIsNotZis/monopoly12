@@ -47,7 +47,7 @@ def probe(path):
 def copy_tree():
     tmp = tempfile.mkdtemp(prefix='t14mut-')
     dst = os.path.join(tmp, 'repo')
-    shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns('.git', '.scratch', 'node_modules'))
+    shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns('.git', '.scratch', '.tmp', '.praxis2', 'node_modules'))
     return tmp, dst
 
 src = open(SAVE, encoding='utf-8').read()
@@ -114,7 +114,7 @@ for label, edits in MUTS:
 # ---------------- Z: the shipped file is never touched ----------------
 case('Z0 真件 save.js 跑前跑后逐字节相同',
      hashlib.sha256(open(SAVE, encoding='utf-8').read().encode()).hexdigest() == orig_sha)
-left = [d for d in os.listdir('/tmp') if d.startswith('t14mut-')]
+left = [d for d in os.listdir(tempfile.gettempdir()) if d.startswith('t14mut-')]
 case('Z1 临时目录残留 0', not left, str(left))
 
 print()

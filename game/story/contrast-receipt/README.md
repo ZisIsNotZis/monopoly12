@@ -17,7 +17,8 @@
 ## 可复跑的入口（用随源单页）
 
 ```bash
-TMPDIR=$(mktemp -d) node game/story/contrast-replay.mjs
+# 沿用项目根 README 的 .tmp 复跑环境。
+node game/story/contrast-replay.mjs
 ```
 
 它用**随源的离线单页** `game/dist/monopoly12.html`，浏览器按 `CHROME_BIN`（默认 puppeteer 缓存）解析，

@@ -1436,6 +1436,35 @@ function explainCredit(g, line, snap) {
   };
 }
 
+function matchLandRent(line) {
+  return line.match(/^(.+?) 停在 \((\d+),(\d+)\)：四邻 \((\d+),(\d+)\) 是 (.+?) 的地，付 (?:现金 (\d+)(?: \+ 存款 (\d+))?) = (\d+) 租金/);
+}
+
+/** 只数逐地实付，不重复计入停点合计或存款合计。续档只保留尾部账本，不能当整局。 */
+export function rentRecap(g, player) {
+  const { log, logIds, logSeq } = g;
+  const complete = log.length === logSeq && logIds.length === log.length
+    && logIds.every((id, i) => id === i + 1);
+  const lots = new Map();
+  let earned = 0, paid = 0;
+  for (const line of log) {
+    const m = matchLandRent(line);
+    if (!m) continue;
+    const actual = +m[7] + (m[8] ? +m[8] : 0);
+    if (m[1] === player.name) paid += actual;
+    if (m[6] === player.name) {
+      const at = `(${m[4]},${m[5]})`;
+      earned += actual;
+      lots.set(at, (lots.get(at) || 0) + actual);
+    }
+  }
+  let best = null;
+  for (const [at, amount] of lots) {
+    if (!best || amount > best.amount) best = { at, amount };
+  }
+  return { complete, earned, paid, best };
+}
+
 export function explainLine(g, line, id) {
   if (typeof line !== 'string') return null;
   /* T19 续：不是租金行就交给其它几个解释器（每一种都只认自己那种行的形状）。
@@ -1445,7 +1474,7 @@ export function explainLine(g, line, id) {
     || explainMortgage(g, line) || explainRedeem(g, line)
     || explainStopTotal(g, line, snap0) || explainCredit(g, line, snap0);
   if (other) return other;
-  const m = line.match(/^(.+?) 停在 \((\d+),(\d+)\)：四邻 \((\d+),(\d+)\) 是 (.+?) 的地，付 (?:现金 (\d+)(?: \+ 存款 (\d+))?) = (\d+) 租金/);
+  const m = matchLandRent(line);
   if (!m) return null;
   const payName = m[1], stopCol = +m[2], stopRow = +m[3], landCol = +m[4], landRow = +m[5];
   const ownerName = m[6];

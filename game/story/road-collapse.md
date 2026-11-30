@@ -26,7 +26,8 @@
 node game/tools/build_onefile.mjs
 node game/tools/check_dist.mjs
 node --test game/test/road-collapse.test.mjs
-shots=$(mktemp -d)
+# 先按根 README 设置仓库内的 TMPDIR。
+shots=$(mktemp -d "${TMPDIR:?}/road-collapse.XXXXXX") || exit 1
 node game/story/road-collapse-replay.mjs "$shots" > "$shots/replay.json"
 ```
 

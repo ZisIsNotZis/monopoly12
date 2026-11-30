@@ -2,7 +2,7 @@
 
     python3 game/story/teeth-tape.py
 
-做法与 `teeth-log-view.py` 同形：整树复制到仓库内 `.scratch/` 下的临时目录（本机 `/tmp` 是
+做法与 `teeth-log-view.py` 同形：整树复制到仓库内 `.tmp/` 下的临时目录（本机 `/tmp` 是
 7.7G tmpfs，拷整树会满），在副本里改 `game/src/tape.js` / `main.js`，重建副本产物，再跑
 `node game/test/ui.smoke.mjs`。**真件从不被打开写入**：跑前跑后核 main.js / tape.js / dist 的 sha。
 
@@ -116,7 +116,7 @@ def main():
                   f'{src.count(old)} times, expected 1\n  anchor: {old!r}')
             return 1
 
-    tmproot = os.path.join(ROOT, '.scratch')
+    tmproot = os.path.join(ROOT, '.tmp')
     os.makedirs(tmproot, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix='t14tape-', dir=tmproot)
     bad = 0

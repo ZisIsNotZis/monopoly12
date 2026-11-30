@@ -1,8 +1,9 @@
 // 短而复跑的**种子入口**：`M12_SEED` 就是这一局的种子，不是贴在回执上的标签。
 //
-//   TMPDIR=/tmp M12_SEED=9 node game/story/seed-replay.mjs                       # 玩到第 4 天，约 5 s
-//   TMPDIR=/tmp M12_SEED=9 M12_DAYS=60 M12_OUT=/tmp/one.json node game/story/seed-replay.mjs
-//   TMPDIR=/tmp M12_SEED=1 M12_WIDTH=1280 M12_HEIGHT=900 node game/story/seed-replay.mjs
+// 先按项目 README 设置仓库内的 TMPDIR。
+//   M12_SEED=9 node game/story/seed-replay.mjs                       # 玩到第 4 天，约 5 s
+//   M12_SEED=9 M12_DAYS=60 M12_OUT="$TMPDIR/one.json" node game/story/seed-replay.mjs
+//   M12_SEED=1 M12_WIDTH=1280 M12_HEIGHT=900 node game/story/seed-replay.mjs
 //
 // 为什么单独一支：`forkask-browser.mjs` 只把 `M12_SEED` 写进**回执的标签**，六次
 // `Page.navigate` 的地址都是 `file://…monopoly12.html`（没有 `?seed=`）⇒ 传 `M12_SEED=9`

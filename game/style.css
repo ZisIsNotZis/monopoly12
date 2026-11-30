@@ -233,6 +233,18 @@ body {
   padding: 8px 10px;
 }
 
+#opening-land-details { color: #4b4137; font-size: 13px; }
+#opening-land-details summary {
+  min-height: 44px;
+  padding: 12px 0;
+  box-sizing: border-box;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#opening-land-math { margin: 0 0 8px; line-height: 1.55; white-space: pre-line; }
+#actions .opening-buy { min-height: 44px; }
+
 #side { display: flex; flex-direction: column; gap: 12px; }
 
 .card {

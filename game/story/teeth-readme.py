@@ -335,7 +335,7 @@ def _(tmp):
     def f(d):
         for r in d['runs']:
             if r['viewport'] == '390x844':
-                r['look']['cellTop'] = 240.4
+                r['look']['cellTop'] = r['look']['headBottom'] - 1
     edit_json(os.path.join(tmp, 'focus-visibility.json'), f)
 
 
@@ -399,7 +399,8 @@ def _(tmp):
 @case('M35 default follow silently stops working', 'follow-by-default is not measured green')
 def _(tmp):
     def f(d):
-        d['runs'][0]['steps'][0]['ok'] = False
+        step = next(s for s in d['runs'][0]['steps'] if s['phase'] == 'follow')
+        step['ok'] = False
     edit_json(os.path.join(tmp, 'log-view.json'), f)
 
 
@@ -416,7 +417,9 @@ def _(tmp):
 def _(tmp):
     # 漂移量由**健康值**推出来：写死 13 在这一轮真值恰好变成 13 之后就不再生效（空操作）。
     def f(d):
-        d['runs'][0]['keys'] = d['runs'][0]['keys'] + 1
+        for r in d['runs']:
+            if r['viewport'] == '390x844' and r['key'] == 'Enter':
+                r['keys'] += 1
     edit_json(os.path.join(tmp, 'keyboard-buy.json'), f)
 
 

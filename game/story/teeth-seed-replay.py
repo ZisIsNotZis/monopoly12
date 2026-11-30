@@ -10,8 +10,8 @@
 做法：把探针复制到临时目录、按字面替换注入变异、实跑一次，读回执里的 `checks` 与退出码。
 **不碰**仓库里的真件（真件 sha 在跑前跑后各记一次，必须相同）。
 
-    TMPDIR=/tmp python3 game/story/teeth-seed-replay.py
-    TMPDIR=/tmp python3 game/story/teeth-seed-replay.py --control   # 不注入变异，必须 0 退出且全 ok
+    python3 game/story/teeth-seed-replay.py
+    python3 game/story/teeth-seed-replay.py --control   # 不注入变异，必须 0 退出且全 ok
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def run(work: Path, label: str, mutate=None):
     dst.write_text(text, encoding='utf-8')
 
     out = work / f'receipt-{label}.json'
-    env = {**os.environ, 'TMPDIR': os.environ.get('TMPDIR', '/tmp'),
+    env = {**os.environ, 'TMPDIR': tempfile.gettempdir(),
            'M12_SEED': SEED, 'M12_OUT': str(out),
            'M12_SHOTS': str(work / 'shots')}
     proc = subprocess.run([os.environ.get('M12_NODE', 'node'), str(dst)],
