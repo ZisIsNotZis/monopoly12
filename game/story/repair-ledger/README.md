@@ -4,6 +4,12 @@
 > [ledger-4395/RESULT.md](ledger-4395/RESULT.md)：买地键写「手头剩 N」、4,500 报价写「资产记 4,000，500 施工费」、
 > 「留断」成为底栏上一个有名字的键、结算那句三选一的方向建议已删。**普通局前五日 12 张屏与上一版逐字相同**
 > （下表与下面各节的记录都是上一轮的，本轮未改）。
+>
+> 已推送：**这一片的代码提交是 `5c25666`**（父提交 `292c1f1`，fast-forward，未 force）；本段文字随其后的一个提交进 master，
+> 所以 `origin/master` 的头部会比 `5c25666` 再往后一格（那一格只改文档）。
+> 核对回执：`git ls-remote origin refs/heads/master` 连续两次都给出 `5c2566618cd8907c4f9940dd1ffb92a77fa7cf36`，
+> 与本地 `git rev-parse HEAD` 逐字相同。产物 `game/dist/monopoly12.html` = 455,564 B /
+> `3c3a4894704999f37bf7a1b57de55cb60b9fe1a2ae1e7f0bf9a29e741702b155`。
 
 **想盲玩，先别往下看。** 双击[离线单页](../../dist/monopoly12.html)，点「进入经营试玩」。不用改种子、也不用读走法。
 
