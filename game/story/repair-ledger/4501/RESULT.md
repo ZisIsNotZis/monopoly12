@@ -104,6 +104,25 @@ green_rc=0（加 .txt 之前，tracked .txt = 0 个）
 
 ---
 
+## 5.5 推送回执（SSH，fast-forward，未 force）
+
+```
+$ git ls-remote git@github.com:ZisIsNotZis/monopoly12.git refs/heads/master   # 推前
+b243bb7f9811e5d120e88b1fd7ee315e6e78dfc4	refs/heads/master
+
+$ git push git@github.com:ZisIsNotZis/monopoly12.git HEAD:refs/heads/master
+   b243bb7..06de6f0  HEAD -> master
+push_rc=0
+
+$ git ls-remote git@github.com:ZisIsNotZis/monopoly12.git refs/heads/master   # 推后
+06de6f0cad71d90335ab27d48635cdf9b7f3196f	refs/heads/master
+```
+
+代码提交是 `06de6f0`。它与本页的关系：本页是在它之后补推的文档提交，所以上面那个 SHA 与本页的
+`HEAD` 不是同一个 —— 要核本页与产物是否一致，自己 `git ls-remote` 再 `git cat-file -p` 即可。
+
+---
+
 ## 6. 重跑了什么（先纠正我自己一个错）
 
 **我上一版写「四份回执的产生脚本都不在树里」，那是错的，而且错因可复现。** 那次判断用的是
