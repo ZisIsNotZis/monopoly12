@@ -3,7 +3,7 @@
 `63660a0` 把 monopoly12 那一行的 ① 改对了（数字换成 `634..699` / `887..953`、
 「未重测」换成「已重测」、点明 `658/822` 无出处）。**但那一行的 pin 还是 `04cba6f`**
 （`git ls-files --stage monopoly12` = `160000 04cba6f…`，与行内 `tree/04cba6f…` 一致，
-所以 `tests/test_project_index.py` 是绿的 —— 它只核「pin 与 gitlink 一致」，不核 pin 是否落后）。
+所以那条测试是绿的 —— 它只核「pin 与 gitlink 一致」，不核 pin 是否落后）。
 
 后果：读者从索引点进 `blind-read-4443/RESULT.md` 时，看到的是**没有那条勘误的版本**
 （`git show 04cba6f:…/RESULT.md | grep 勘误` → 0），而索引正文刚刚让人去看勘误；
@@ -18,7 +18,9 @@
    然后 `git add PROJECTS.md monopoly12` —— **`git add` 必须带上那个子模块路径**，
    否则只改了文字、gitlink 还停在 `04cba6f`，测试会点名不一致。
 
-改完请跑 `python3 tests/test_project_index.py`（当前 rc=0，改后仍应 rc=0）。
+改完请跑 **`python3 -m unittest tests.test_project_index`**（当前 `OK (skipped=1)`，改后仍应 OK）。
+注意**不要**用 `python3 tests/test_project_index.py`：那个文件没有 `unittest.main()`，
+那样调用一条测试都不跑、永远 rc=0 —— 见同目录 [INDEX-GATE-NOTE.md](INDEX-GATE-NOTE.md) 第 1 条。
 
 ## 我核过的事实
 
