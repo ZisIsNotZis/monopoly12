@@ -549,3 +549,12 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
   font: 700 10px/1.2 system-ui, sans-serif;
   pointer-events: none;
 }
+
+.retry-summary {
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  background: #fffaf0;
+  border-left: 3px solid var(--mine);
+  font-variant-numeric: tabular-nums;
+}
+.retry-summary strong { display: block; color: #324d38; font-size: 15px; }

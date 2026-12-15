@@ -27,7 +27,7 @@ const OUT = process.argv[2] ? path.resolve(process.argv[2]) : null;
 const CHROME = process.env.CHROME_BIN || findChrome();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function connect(url) {
+function connect(url, external) {
   const ws = new WebSocket(url);
   let id = 0;
   const pending = new Map();
@@ -35,6 +35,8 @@ function connect(url) {
   const errors = [];
   ws.addEventListener('message', (ev) => {
     const m = JSON.parse(ev.data);
+    if (m.method === 'Network.requestWillBeSent' && /^(https?|wss?):/.test(m.params.request.url))
+      external.push(m.params.request.url);
     if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); return; }
     if (m.method === 'Runtime.exceptionThrown') {
       errors.push(m.params?.exceptionDetails?.exception?.description
@@ -117,9 +119,9 @@ async function main() {
   }
   if (!target) throw new Error('Chrome did not come up');
 
-  const c = connect(target.webSocketDebuggerUrl);
-  await c.ready;
   const external = [];
+  const c = connect(target.webSocketDebuggerUrl, external);
+  await c.ready;
   await c.send('Page.enable');
   await c.send('Runtime.enable');
   await c.send('Network.enable');
@@ -148,6 +150,7 @@ async function main() {
     await tap(c, taps, byText('/^买 \\(1,2\\)/'), '买 (1,2)');
     await tap(c, taps, byText('/^掷骰$/'), '掷骰');
     await tap(c, taps, candidate('南'), '棋盘 ↓南');
+    const investment = await evaluate(c, 'JSON.stringify(window.__monopoly12.g)');
     await tap(c, taps, byText('/^买 \\(0,5\\)/'), '买 (0,5)');
     await tap(c, taps, byText('/^掷骰$/'), '掷骰');
     await tap(c, taps, byText('/^结束并掷骰/'), '结束并掷骰');
@@ -171,6 +174,19 @@ async function main() {
       const shot = await c.send('Page.captureScreenshot', { format: 'png' });
       fs.writeFileSync(path.join(OUT, 'final-recap.png'), Buffer.from(shot.result.data, 'base64'));
     }
+
+    // 将重选单独记账，保留原有从开局到重开的固定路线回执。
+    const retryTaps = [];
+    await tap(c, retryTaps, byText('/^回到第 4 天/'), '重选买地');
+    if (await evaluate(c, 'JSON.stringify(window.__monopoly12.g)') !== investment)
+      throw new Error('重选没有还原第 4 天买地前的完整局面');
+    for (const label of ['不买', '掷骰', '结束并掷骰', '快进到第 60 天结算']) {
+      await tap(c, retryTaps, byText(`/^${label}/`), label);
+    }
+    const summary = await evaluate(c, 'document.querySelector(".retry-summary")?.innerText');
+    if (!summary?.includes('资产少了 13,834') || !summary.includes('最终归了对手'))
+      throw new Error('重选后的结算对比不符：' + summary);
+    if (OUT) fs.writeFileSync(path.join(OUT, 'retry.json'), JSON.stringify({ retryTaps, summary }, null, 2) + '\n');
 
     await tap(c, taps, byText('/^重开一局 · 同一串骰子$/'), '重开一局 · 同一串骰子');
     await sleep(900);

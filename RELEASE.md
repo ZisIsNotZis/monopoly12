@@ -2,7 +2,9 @@
 
 ## 当前：块地主 · 离线单页
 
-双击 [game/dist/monopoly12.html](game/dist/monopoly12.html) 即可开始。单页 **468,187 B**，SHA-256 `eba47b782344c699312c50af06ff0bc3e0ee822704cbde529f1dd424d4b25fdd`。
+双击 [game/dist/monopoly12.html](game/dist/monopoly12.html) 即可开始。单页 **470,329 B**，SHA-256 `105f4d6c55fe4dd017f568359eef148b8dd57ce53b0929173066003bb2e63076`。
+
+普通局结算新增「回到第 N 天 · 重新选」。重选时沿用原骰子流，再次结算可对比上局资产和地块归属。[同骰重选实测](COMPLETION.md)
 
 普通局支持本机续局，经营试玩单独开局。窄屏首屏可核算资产，结算按实际布局提示重开按钮位置。[复建](game/README.md#复建并玩双击单文件推荐) · [验收范围](COMPLETION.md) · [项目看板](dashboard.html)
 

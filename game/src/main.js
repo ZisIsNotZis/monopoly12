@@ -768,7 +768,7 @@ let marketDecision = null;
 const trialMoney = n => n.toLocaleString();
 
 function buyAtStop(col, row) {
-  if (!g.roadCollapse) return buy(g, col, row);
+  if (!g.roadCollapse) return buyInvestment(col, row);
   const { deposit } = g.players[0];
   if (!buy(g, col, row)) return false;
   const you = g.players[0];
@@ -1603,23 +1603,76 @@ function overRestartSentence() {
   return `要开新局点${restartDirection()}「重开一局」—— 刷新会读回本局最后一个检查点，不会开新局。`;
 }
 
+// 普通局只留一个可重走的决定。优先选最近成交的一笔，避免随后重复的
+// “不买”挤掉它。全局没买才取最近一次买得起的拒绝。刷新后只恢复普通档。
+let retryPoint = null;
+let lastFinish = null;
+
+function investmentPoint(choice) {
+  if (modeOf() !== 'default' || g.active !== 0 || !g.pendingBuy?.length
+      || g.players[0].cash < ECON.landPrice + ECON.buildCost) return null;
+  if (!choice && retryPoint?.choice) return null;
+  // 整体克隆，保留 pendingBuy 与 cells 对同一格的引用以及骰子流状态。
+  return { game: structuredClone(g), declines: new Map(declinedLots), choice };
+}
+
+function retryInvestment() {
+  if (g.phase !== 'over' || !retryPoint) return;
+  const { game, declines, choice } = retryPoint;
+  lastFinish = {
+    day: game.day, lot: choice, choice: choice ? '买 ' + coord(choice) : '不买',
+    assets: assetsOf(g, g.players[0]), rival: assetsOf(g, g.players[1]),
+  };
+  retryPoint = null;
+  for (const key of Object.keys(g)) delete g[key];
+  Object.assign(g, game);
+  declinedLots.clear();
+  for (const [key, value] of declines) declinedLots.set(key, value);
+  forgoCache.clear();
+  previousStopReceipt = '';
+  rollAfterBot = false;
+  const trace = $('trace');
+  if (trace) { trace.hidden = true; trace.dataset.lineId = ''; }
+  tapeNotice = `回到第 ${g.day} 天。上次你选了「${lastFinish.choice}」，这次呢？`;
+  render();
+  $('hint').scrollTop = 0;
+  window.scrollTo(0, 0);
+  focusTurnStatus();
+}
+
+function finishComparison(you) {
+  const { day, choice, assets, rival, lot } = lastFinish;
+  const diff = assetsOf(g, you) - assets;
+  const change = diff === 0 ? '不变' : (diff > 0 ? '多了 ' : '少了 ') + Math.abs(diff).toLocaleString();
+  const summary = document.createElement('div');
+  summary.className = 'retry-summary';
+  const headline = document.createElement('strong');
+  headline.textContent = `同骰再战 · 你的资产${change}`;
+  summary.appendChild(headline);
+  const owner = lot && cellAt(g, lot.col, lot.row).owner;
+  const now = lot && owner !== you.id
+    ? (owner == null ? '这块地最终无人持有。' : '这块地最终归了对手。') : '';
+  summary.append(`上局第 ${day} 天选「${choice}」，你 ${assets.toLocaleString()}、对手 ${rival.toLocaleString()}。${now}`);
+  return summary;
+}
+
+function buyInvestment(col, row) {
+  const point = investmentPoint({ col, row });
+  if (!buy(g, col, row)) return false;
+  if (point) retryPoint = point;
+  return true;
+}
+
 function ordinaryReplayHint(you) {
   const { complete, earned, paid, best } = rentRecap(g, you);
   const scope = complete ? '本局' : '保留的账本里';
   const rent = `${scope}实收租 ${earned.toLocaleString()}，付租 ${paid.toLocaleString()}`
     + (best ? `；${best.at} 实收 ${best.amount.toLocaleString()}` : '') + '。';
-  /* #4395：原来这里是**三选一的常量**，不是算出来的：
-   *   `paid > earned ? '试试走一条少付租的路。' : best ? '试试少买一块，把钱留在手里。' : …`
-   * 2026-11-30 的桌面盲玩照它做了干净对照（同一串骰子，只把 (0,5) 从「买」改成「不买」）：
-   * 从赢 644 变成输 27,024 —— 放掉的地下一回合被对手买走，自此每停一次付双份租 564。
-   * 一句只看「付得比收得多」就印出来的方向建议，把一个真输了 27,024 的动作推荐给了玩家。
-   * 现在结算屏只报账本自己算了什么（实收 / 付租 / 哪块地最赚）与重开的方法，不给方向：
-   * 两条支路哪条更好，要重开同一串骰子才看得到，那时屏幕会直接把两次的账摆出来。 */
-  /* #4501 A：这句话里也有方位词，同样是写死的「上面」—— 与 `OVER_RESTART` 两处都要量。
-   * 上一版只改了 `OVER_RESTART`，是这条回归（ui.smoke 的 #4501 A）先把这里抓出来的。 */
-  const next = `要换一条路，就按${restartDirection()}「重开一局 · 同一串骰子」，`
-    + '只改一个决定再比一次；这一屏不替你猜哪条更好。';
-  return `${rent}${next}`;
+  const revisit = retryPoint
+    ? `第 ${retryPoint.game.day} 天你${retryPoint.choice ? '买了 ' + coord(retryPoint.choice) : '没买地'}。回去重选会替换存档。也可`
+    : '';
+  const next = `${revisit}点${restartDirection()}「重开一局 · 同一串骰子」从头玩。`;
+  return rent + next;
 }
 
 function addGapActions(you, addBtn) {
@@ -1775,7 +1828,10 @@ function renderActions(directionCosts) {
       const w = v.winners[0];
       $('hint').textContent = `${whyText}，${w.name} 赢（资产 ${w.assets.toLocaleString()}）。终局：${score}。${replayHint}`;
     }
-    addBtn(ordinary ? '重开一局 · 同一串骰子' : '重开一局', 'primary', restart);
+    if (ordinary && retryPoint) {
+      addBtn(`回到第 ${retryPoint.game.day} 天 · 重新选`, 'primary', retryInvestment);
+    }
+    addBtn(ordinary ? '重开一局 · 同一串骰子' : '重开一局', ordinary && retryPoint ? '' : 'primary', restart);
     return;
   }
   if (!isYourTurn) {
@@ -2474,7 +2530,7 @@ function renderActions(directionCosts) {
             });
         } else {
           addBtn(label, compactOpening ? 'buy opening-buy' : 'buy', () => {
-            buy(g, cell.col, cell.row);
+            buyAtStop(cell.col, cell.row);
             finishPlayerTurn();
           });
         }
@@ -2483,6 +2539,7 @@ function renderActions(directionCosts) {
       // （这条被覆盖写漏过一次：真按钮驱动当场报 stuck-decide，hint 说有 1 块无主地，
       //   动作区却没任何按钮。）
       addBtn('不买', compactOpening ? 'opening-buy' : '', () => {
+        retryPoint = investmentPoint(null) || retryPoint;
         rememberDecline();
         declineBuy(g);
         finishPlayerTurn();
@@ -3150,6 +3207,7 @@ function render() {
   if (previousStopReceipt && g.active === 0 && g.phase !== 'over') {
     $('hint').textContent = `${previousStopReceipt} ${$('hint').textContent}`;
   }
+  if (g.phase === 'over' && lastFinish) $('hint').prepend(finishComparison(g.players[0]));
   if (directionCosts) appendDirectionCosts(directionCosts, directionSummary);
 
   renderRoadTrialNote(directionCosts);
