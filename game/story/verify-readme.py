@@ -78,14 +78,17 @@ with open(os.path.join(_final, 'combined.json'), encoding='utf-8') as _f, \
     _base, _now = json.load(_f), json.load(_c)
     # 逐字节全等不再是判据：2026-11-30 有意删掉了结算那句三选一的方向建议（`试试少买一块…`），
     # 而它原本就印在回执的第二行里。现在守的是**这条路线与它算出来的账**：
-    #   ① 按下去的每个控件原文逐字相同（16 步，一个不多一个不少）；
+    #   ① 按下去的每个控件原文逐字相同（与基线等长）；
     #   ② 终局账本那一行逐字相同（19,762 / 19,118 / 16,356 / 16,074）；
     #   ③ 重开回到同一首轮。
     # 附注（账本行）照旧不比对：它是屏幕上的说明文字，这一轮就是要改它。
     need(_now['taps'] == _base['taps'],
          'ordinary replay route changed: ' + json.dumps({'baseline': _base['taps'], 'now': _now['taps']}, ensure_ascii=False))
-    need(_now['receipts'][0] == _base['receipts'][0],
-         'ordinary replay settlement ledger changed: ' + json.dumps({'baseline': _base['receipts'][0], 'now': _now['receipts'][0]}, ensure_ascii=False))
+    # 窄屏资产式先于顶栏出现。按语义定位唯一的终局顶栏，再逐字比较。
+    _status = [line for line in _now['receipts'] if '本局已结束' in line]
+    check('ordinary replay settlement ledger changed', _status, [_base['receipts'][0]])
+    need(any('本局实收租 16,356，付租 16,074' in line for line in _now['receipts']),
+         'ordinary replay rent totals changed')
     need(_now.get('reopenedSameOpening') is True and _base.get('reopenedSameOpening') is True,
          'ordinary replay no longer reopens the same opening')
 # 2026-12-01（#4501）：这三份**都重跑过** —— 按各自 README 那条命令（`ROAD_STORY=land` /
@@ -129,18 +132,8 @@ with open(os.path.join(STORY, 'repair-ledger', 'final-closure.json'), encoding='
               {k: v['afterSettlement'] for k, v in _ledger[_view].items()},
               {'before-roll': 11618, 'after-move': 11900})
 
-# #4501：把「这一份到底是本版的证据，还是它自己那一版的」**印出来**，
-# 不让一份全绿的 checker 暗示所有回执都验过本版。上面前三条已重跑（逐字段相同、只 artifact 变），
-# `blind-replay/final` 仍是它自己那一版（有先例：那不是一次新的盲测）。
 print(f'NOTE: 当前 dist = {LIVE_DIST[1][:12]}…（{LIVE_DIST[0]} B）。')
-print('  已对本版重跑（产物落 $TMPDIR）且逐字段相同的：')
-print('    road-land/replay.json / road-land/north-replay.json / repair-ledger/final-closure.json'
-      ' —— 只 artifact 两格不同')
-print('    road-land/ordinary/combined.json —— 已带新 artifact 入树')
-print('  上面前三份**树里仍是旧字节**（本片边界：不改历史回执）；它们的现状是「字段对得上本版、'
-      '戳是旧的」。')
-print('  不是本版证据的：blind-replay/final/artifact.sha256 —— 它认它自己那一版，'
-      '重跑只证明那道题保留，不是一次新的盲测')
+print('  本检查读取归档回执，不运行浏览器。历史经营回放与盲读只代表各自版本。')
 
 # ---------------- the run as a whole ----------------
 need(len(WALK['steps']) == 14, f'walk.json has {len(WALK["steps"])} steps, not 14')
@@ -849,6 +842,12 @@ cited('267.2', 'trade sentence bottom')
 REL = os.path.join(ROOT, 'RELEASE.md')
 if os.path.exists(REL):
     _rel = open(REL, encoding='utf-8').read()
+    # Keep the current release distinct from archived measurements below it.
+    _current = _rel.split('\n## 历史记录', 1)[0]
+    with open(os.path.join(ROOT, 'game', 'dist', 'monopoly12.html'), 'rb') as artifact:
+        _dist = artifact.read()
+    need(f"**{len(_dist):,} B**" in _current, 'current RELEASE.md byte count differs from dist')
+    need(hashlib.sha256(_dist).hexdigest() in _current, 'current RELEASE.md SHA-256 differs from dist')
     need(WALK['dist_sha256'] in _rel, 'RELEASE.md does not stamp the historical WALK dist sha')
     need(f"{WALK['dist_bytes']:,}" in _rel, 'RELEASE.md does not stamp the historical WALK dist byte count')
     need('假设' in _rel or '无实证支持' in _rel,

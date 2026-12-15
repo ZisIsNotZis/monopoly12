@@ -125,7 +125,11 @@ function finish(reason) {
   console.log(`  页面种子卡「${receipt.proof.pageSeedText}」一致=${receipt.proof.pageSeedMatches}`
     + ` · 盘面逐格一致=${receipt.proof.boardMatches}（${receipt.proof.roadCountPage}/${receipt.proof.roadCountExpected} 块路）`
     + ` · 第一掷 期望「${receipt.proof.diceExpected}」实读「${receipt.proof.diceSeen}」一致=${receipt.proof.diceMatches}`);
-  console.log(`  走到第 ${end ? end.day : '?'} 天 · 岔口屏 ${receipt.forks ? receipt.forks.length : '?'} 张`
+  // 引擎结束时可能已经递增到 61，结算日以玩家看到的顶栏为准。
+  const progress = receipt.outcome
+    ? `结算屏「${receipt.outcome.status}」`
+    : `走到第 ${end ? end.day : '?'} 天`;
+  console.log(`  ${progress} · 岔口屏 ${receipt.forks ? receipt.forks.length : '?'} 张`
     + ` · 动作 ${receipt.counts ? receipt.counts.actions : '?'} 次 · 外部请求 ${receipt.externalRequests}`);
   for (const c of checks) {
     console.log(`  [${c.done ? 'ok' : 'FAIL'}] ${c.why}${c.detail ? ' —— ' + c.detail : ''}`);

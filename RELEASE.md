@@ -1,6 +1,12 @@
 # 发布记录
 
-## 当前：普通局首轮、快进与结算
+## 当前：块地主 · 离线单页
+
+双击 [game/dist/monopoly12.html](game/dist/monopoly12.html) 即可开始。单页 **468,187 B**，SHA-256 `eba47b782344c699312c50af06ff0bc3e0ee822704cbde529f1dd424d4b25fdd`。
+
+普通局支持本机续局，经营试玩单独开局。窄屏首屏可核算资产，结算按实际布局提示重开按钮位置。[复建](game/README.md#复建并玩双击单文件推荐) · [验收范围](COMPLETION.md) · [项目看板](dashboard.html)
+
+## 历史记录：普通局首轮、快进与结算
 
 双击 [game/dist/monopoly12.html](game/dist/monopoly12.html)，无需服务器或联网。单页 **446,014 B**，SHA-256 `731fb16d7d8105cbdb5d5a1b55a3a58d459a54b12e50d4604540f5f8cc8da2e4`。[复建与验证](README.md#复建与验证)。
 

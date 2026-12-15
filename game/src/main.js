@@ -1684,15 +1684,26 @@ function assetMathLines(g, me) {
   return lines;
 }
 
-/** 把「这一屏的账」（若有）+ 资产构成写进侧栏那一句。没有控件、没有隐藏态、不可聚焦。 */
+// 侧栏和棋盘是不同的布局容器。窄屏只移资产说明，放在吸顶区外，
+// 让它能随页面滚走，给岔路留出点击空间。宽屏还原到玩家卡。
+if (typeof window.matchMedia === 'function' && $('asset-math')) {
+  const math = $('asset-math');
+  const card = math.parentElement;
+  const narrow = window.matchMedia('(max-width: 860px)');
+  function placeAssetMath() {
+    if (narrow.matches) $('board-pane').prepend(math);
+    else card.append(math);
+  }
+  narrow.addEventListener('change', placeAssetMath);
+  if (narrow.matches) placeAssetMath();
+}
+
 function syncAssetMath() {
-  /* ① 侧栏：资产构成，**每一屏**都在、普通文字、不可聚焦。
-   * 这一句就是读屏同伴 §11 说「屏幕上没有一句写」的那条等式。 */
   const side = $('asset-math');
   if (side) side.textContent = assetMathLines(g, g.players[0]).join('\n');
 
   /* ② 棋盘下方那张折叠卡：**只在开局那张三块地的买地屏**上出现，与改前逐字逐位置相同。
-   * 它装的是那一屏专属的估算（`openingMath`），不是资产定义 —— 资产定义已搬到侧栏常驻。
+   * 它装的是那一屏专属的估算（`openingMath`），不是资产定义 —— 资产定义常驻页面。
    * 为什么不在其余屏也把它放出来：它跟着棋盘走，1280×900 第 3 天落在 y=921–966（视口 900），
    * 360×640 更在首屏外；而把它挪进侧栏会把第 1 天那一屏从 900px 撑到 1051px、
    * 把买地键从 y=487 推到 711（实测 `.tmp/howpanel/compare_h.py`）。

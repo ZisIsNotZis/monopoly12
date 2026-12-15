@@ -1,0 +1,68 @@
+{
+ "viewport": [
+  360,
+  640
+ ],
+ "mutation": "none",
+ "results": {
+  "1": {
+   "viewport": [
+    360,
+    640
+   ],
+   "scrollY": 0,
+   "day": "1",
+   "el_exists": true,
+   "hidden": false,
+   "display": "block",
+   "box": {
+    "x": 32,
+    "y": 32,
+    "w": 296,
+    "h": 65,
+    "bottom": 97
+   },
+   "bar_top": 453,
+   "text": "资产 = 现金 12,000 + 存款 0 = 12,000。\n存款：别人付给你的租直接进这里；你付租先掏现金、不够才动存款。",
+   "recompute": {
+    "cash": 12000,
+    "deposit": 0,
+    "land": 0,
+    "lots": 0,
+    "debt": 0,
+    "shown": 12000
+   },
+   "mutation_applied": null
+  },
+  "3": {
+   "viewport": [
+    360,
+    640
+   ],
+   "scrollY": 0,
+   "day": "3",
+   "el_exists": true,
+   "hidden": false,
+   "display": "block",
+   "box": {
+    "x": 32,
+    "y": 32,
+    "w": 296,
+    "h": 65,
+    "bottom": 97
+   },
+   "bar_top": 623,
+   "text": "资产 = 现金 12,600 + 存款 0 = 12,600。\n存款：别人付给你的租直接进这里；你付租先掏现金、不够才动存款。",
+   "recompute": {
+    "cash": 12600,
+    "deposit": 0,
+    "land": 0,
+    "lots": 0,
+    "debt": 0,
+    "shown": 12600
+   },
+   "mutation_applied": null
+  }
+ },
+ "fails": []
+}

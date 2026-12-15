@@ -462,12 +462,12 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
      >860px 不进这段 ⇒ 宽屏布局逐像素不变（`#pane-head` 在那段外没有 sticky）。 */
   #hint.buy-capped { max-height: 240px; overflow-y: auto; }
 
-  /* #4972：360×640 首屏装不下「顶栏 + 三行账 + 资产句」，资产句折到 y=699（day1）/
-     953（day3），压进底部固定动作栏 —— 玩家做「买不买/付不付」决定时读不到现金、资产
-     与条件租金怎么变（narrow-asset-360 走查实测，改前 day1 bottom=699 / day3 bottom=953）。
-     最小改法：窄屏把「你」卡排到棋盘**之上** —— 做决定前先看账，棋盘在其下。
-     只挪顺序，一个字没改；宽屏（>860px）不进这段查询，布局逐像素不变。 */
-  #side .card:first-child { order: -1; }
+  #board-pane > .asset-math {
+    margin: 0 0 8px;
+    padding: 0 0 8px;
+    border: 0;
+    border-bottom: 1px solid #d8cbb6;
+  }
 }
 
 @media (max-width: 699px) {

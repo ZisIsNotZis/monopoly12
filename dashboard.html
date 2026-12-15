@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>块地主 · 项目看板</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:0 5% 4em;background:#f7f4eb;color:#193b35;font:16px/1.75 system-ui,sans-serif}
+header,footer,.row{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:.6em}
+header,footer{padding:1.3em 0;font-size:.9rem}a{color:#086657;text-underline-offset:4px}section,footer{border-top:1px solid #b3beb2;margin-top:2rem;padding-top:1.4rem}
+article,.pair{display:grid;grid-template-columns:1.15fr 1fr;gap:2em;align-items:center}
+article{background:#103f38;color:#fffbed;padding:clamp(20px,4vw,48px);border-radius:18px}
+h1,h2,h3,p{margin:0 0 .65em}h1{font:700 clamp(32px,4vw,49px)/1.22 serif}h2{font-size:1.55em}h3{font-size:1.13em}
+small{font-size:.87rem;color:#506760}article small{color:#c0dfce}article a{display:inline-block;padding:.55em 1.1em;color:#103f38;background:#ffce73;border-radius:7px;font-weight:bold;text-decoration:none;margin-top:.6em}
+figure{margin:0;background:#fffdf6;border:1px solid #d3d8ca;padding:1.25em;border-radius:12px}
+svg{width:100%;display:block}input{width:100%;accent-color:#096451}output{display:block;font-size:1.5em;font-weight:bold;font-variant-numeric:tabular-nums}
+.bar{display:flex;text-align:center;color:white;background:#156758;margin:.5em 0 1em;border-radius:5px;overflow:hidden;line-height:2.6}.bar b{background:#ffce73;color:#413220;width:31.746%}
+.pair{align-items:start}.metric{font:700 2rem/1.5 system-ui;color:#096451}summary{cursor:pointer;font-weight:bold}details{padding:.8em 0}
+@media(max-width:720px){article,.pair{grid-template-columns:1fr;gap:1em}article svg{max-width:330px;margin:auto}body{font-size:15px}}
+</style>
+<header><strong>块地主　/　Tilelord</strong><small>项目看板　·　2026.12.15　·　离线版已验收</small></header>
+<article>
+<div><small>普通局　／　60 天棋盘经营</small>
+<h1>这一步，<br>该不该买地？</h1>
+<p>掷骰后选路，停稳后买地。让玩家看清每次选择怎样改变手头的钱、沿途的租金和最后的胜负，再用同一串骰子试另一种决定。</p>
+<a href="game/dist/monopoly12.html">打开游戏　↗</a></div>
+<svg viewBox="0 0 300 243" role="img" aria-label="收租示意，中心地产的上下左右四格是相邻路，斜角经过不收租">
+<defs><rect id="tile" width="58" height="58" rx="8"/></defs>
+<g fill="#305951"><use href="#tile" x="57" y="10"/><use href="#tile" x="185" y="10"/><use href="#tile" x="57" y="138"/><use href="#tile" x="185" y="138"/></g>
+<g fill="#e5eed6"><use href="#tile" x="121" y="10"/><use href="#tile" x="121" y="138"/><use href="#tile" x="57" y="74"/><use href="#tile" x="185" y="74"/></g>
+<use href="#tile" x="121" y="74" fill="#ffce73"/>
+<path d="M132 100l18-14 18 14v17h-13v-12h-10v12h-13Z" fill="#123d35"/>
+<path d="M86 39h128v60" stroke="#df7351" stroke-dasharray="5 5" stroke-width="3" fill="none"/>
+<circle cx="214" cy="103" r="14" fill="#b54c2f" stroke="white" stroke-width="3"/>
+<g fill="#fffbed" text-anchor="middle" font-size="13"><text x="150" y="224">对手停在浅色邻路才付租，经过不算</text></g></svg>
+</article>
+<section><h2>一笔买卖，两种结果</h2>
+<div class="pair"><div>
+<p>普通局种子 1，第 3 天。往南要付 282，往北免租，还多一块地可选。读者选北，花 4,000 买下一块地。</p>
+<div class="row"><strong>买前现金</strong>12,600</div>
+<div class="bar"><span style="flex:1">现金 8,600</span><b>地 4,000</b></div>
+<p>买下这刻，总资产仍是 12,600。普通局买地只能花现金。收租进存款，付租先扣现金，再用存款。抵押地停收租，算资产时还要减去当天赎回额。</p>
+<a href="game/story/blind-read-5143.md">查看这局的决策记录</a></div>
+<figure><h3>要收几次租才够养这块地？</h3>
+<p>未来还有 57 次维持费，每次 40，共 2,280。每次收租 282。</p>
+<label for="n">试着改变实际收租次数</label>
+<input type="range" id="n" min="0" max="35" value="9">
+<output for="n" aria-live="polite"></output>
+<small>8 次还差 24，9 次刚够。页面估计能收 29 次，实际取决于对手落点。这里只算这块地的租金和维持费。</small></figure></div>
+</section>
+<section><h2>验收发现了什么</h2><div class="pair">
+<div><h3>小屏上的账终于能看全</h3>
+<p>旧样式只能改变侧栏内部顺序。现在窄屏把资产说明移到棋盘前，往下滚动时让出选路空间。宽屏仍放在玩家卡里。</p>
+<figure><small>360 × 640 · 从屏顶到资产说明底部的距离</small>
+<svg viewBox="0 0 310 135" role="img" aria-label="第1天从699像素降到97，第3天从953降到97，均在640像素以内">
+<path d="M55 35h168 M55 93h229" stroke="#b4b8aa" stroke-width="12"/>
+<path d="M55 51h23 M55 109h23" stroke="#156758" stroke-width="12"/>
+<path d="M209 19v105" stroke="#a54728" stroke-dasharray="3 3"/>
+<g font-size="12" fill="#173e36"><text x="166" y="13">屏底 640 px</text><text x="0" y="46">第 1 天</text><text x="0" y="105">第 3 天</text><text x="228" y="39">699</text><text x="287" y="97">953</text><text x="85" y="55">97</text><text x="85" y="113">97</text></g></svg>
+<small>灰色为修复前，绿色为修复后。种子 1，页面位于顶部。</small></figure></div>
+<div><h3>普通局离线走完全程</h3>
+<div class="metric">20,424 对 15,936</div>
+<p>种子 9 的终局资产。360 × 640 触摸模拟走过两次岔口，完成 66 次操作，到第 60 天结算。未发出外部请求，抽查的己方回合未横向溢出。</p>
+<p>一次盲读能说清现金、资产和收租条件，但读者仍对“两本账”、格子符号和抵押提示有疑问。自动回放只能验证流程。</p>
+<a href="COMPLETION.md">核对方法与证据边界</a></div></div></section>
+<section><h2>下一次值得验证的问题</h2>
+<div class="pair"><div><h3>新玩家能否分清哪些钱可以花？</h3><p>下次观察可选现金不足、存款充足的局面，让新玩家分别判断能否买地和付租。如果多人都误判，再试把“两本账”改成明确的账户名。</p></div>
+<div><h3>本轮已收口</h3><p>本地 Chromium 复验，完整回放约半分钟。未开模型实验，无待协助事项。尚未验证多名真人的理解程度或长期重玩意愿。</p></div></div>
+<details><summary>经营试玩与普通局有什么不同？</summary><p>经营试玩让路线本身也能改变。走过“活”路留下断口，之后可留断、花 500 挖通，或花 4,500 开发为地产。它单独开局，不覆盖普通局进度。本轮完整回放只覆盖普通局。</p></details></section>
+<footer><a href="README.md">项目说明</a><a href="RELEASE.md">发布与校验</a><a href="game/story/repair-ledger/blind-read-4443/tools/README.md">复跑手机测量</a></footer>
+<script>
+const slider=document.querySelector('input');
+function update(){
+ const count=Number(slider.value), net=count*282-2280;
+ document.querySelector('output').value=count+' 次 · '+(net<0?'还差 ':'结余 ')+Math.abs(net).toLocaleString('zh-CN');
+}
+slider.addEventListener('input',update);
+update();
+</script>
+</html>

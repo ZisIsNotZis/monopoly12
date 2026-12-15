@@ -1,8 +1,8 @@
 {
   "mode": "baseline",
   "dist": {
-    "sha256": "8b1d685eea9a58b4b819e1e08d0437009cdf9560a67919006db26f4ae4d3adb1",
-    "bytes": 467788
+    "sha256": "eba47b782344c699312c50af06ff0bc3e0ee822704cbde529f1dd424d4b25fdd",
+    "bytes": 468187
   },
   "baseline": {
     "360x640": null,
@@ -31,9 +31,9 @@
         "scrollMax": 757,
         "headPos": "sticky",
         "headHeight": 142.8,
-        "headBottom": 172.8,
-        "cellTop": 251.3,
-        "cellBottom": 290.6
+        "headBottom": 246,
+        "cellTop": 324.5,
+        "cellBottom": 363.9
       },
       "ext": 0,
       "cleanup": {
@@ -63,9 +63,9 @@
         "scrollMax": 563,
         "headPos": "sticky",
         "headHeight": 142.8,
-        "headBottom": 172.8,
-        "cellTop": 259.8,
-        "cellBottom": 303.5
+        "headBottom": 246,
+        "cellTop": 333.1,
+        "cellBottom": 376.7
       },
       "ext": 0,
       "cleanup": {

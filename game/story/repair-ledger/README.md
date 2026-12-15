@@ -164,7 +164,7 @@
 
 [小屏付款前](compact-repair-choice-ready.png) · [第 2 天账](compact-repair-land-settlement.png) · [隔天实际上路](compact-dig-day3-move.png) · [两种输入各两臂回执](final-closure.json)。固定路线在每臂先从普通入口实际买地存档，完成试玩后点「重开一局」并确认，回到第 1 天现金 12,000，无旧回执；退出后普通档原字节不变，位置、地块与双方账户恢复，无外部请求。**这个重开是验收动作，不是盲玩的重开意愿。** 360×640 两臂由独立同伴从同一裸页复跑通过。
 
-普通局[同路线整局回执](../road-land/ordinary/combined.json)与上一版逐字节一致。原有[三臂](../road-land/replay.json)和[北线两臂](../road-land/north-replay.json)的读数未变；旧市场五臂也复验通过。下一轮如继续观察经营选择，可以把单页交给一个**先想保现金或收租**、而非先想保通路的新玩家，再记录是否开发、看到结算后是否想改选。
+普通局[同路线整局回执](../road-land/ordinary/combined.json)与上一版的操作和终局金额一致。原有[三臂](../road-land/replay.json)和[北线两臂](../road-land/north-replay.json)的读数未变；旧市场五臂也复验通过。下一轮如继续观察经营选择，可以把单页交给一个**先想保现金或收租**、而非先想保通路的新玩家，再记录是否开发、看到结算后是否想改选。
 
 从仓库根运行（Node 24、已有 Chrome；可以设 `CHROME_BIN` 指向本地 Chrome for Testing 149 headless shell）：
 
